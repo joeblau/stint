@@ -172,4 +172,119 @@ final class CircuitEdgeOverlayTests: XCTestCase {
         XCTAssertEqual(bytes[asphalt], bytes[asphalt + 2], "Asphalt must not inherit sector color")
         XCTAssertEqual(bytes[infield + 3], 0, "Do not fill the circuit's infield")
     }
+
+    func testOverlayBatchingReducesMapKitLayersAndPreservesOrder() throws {
+        let silverstone = try XCTUnwrap(CircuitEdgeDocument.load(circuitID: "silverstone"))
+        let silverOverlays = CircuitTrackOverlays.make(document: silverstone, circuit: [])
+        XCTAssertLessThanOrEqual(silverOverlays.count, 3, "Silverstone's 47 features should batch into 3 overlays")
+        XCTAssertTrue(silverOverlays[0] is CircuitAsphaltOverlay)
+        XCTAssertEqual((silverOverlays[1] as? CircuitEdgeOverlay)?.line.kind, "kerb")
+        XCTAssertEqual((silverOverlays[2] as? CircuitEdgeOverlay)?.line.kind, "road_edge")
+
+        let miami = try XCTUnwrap(CircuitEdgeDocument.load(circuitID: "miami"))
+        let miamiOverlays = CircuitTrackOverlays.make(document: miami, circuit: [])
+        XCTAssertEqual(miamiOverlays.count, 5, "Miami should batch into 1 asphalt + 1 kerb + 3 sector overlays")
+        XCTAssertTrue(miamiOverlays[0] is CircuitAsphaltOverlay)
+        XCTAssertEqual((miamiOverlays[1] as? CircuitEdgeOverlay)?.line.kind, "kerb")
+
+        let suzuka = try XCTUnwrap(CircuitEdgeDocument.load(circuitID: "suzuka"))
+        let suzukaOverlays = CircuitTrackOverlays.make(document: suzuka, circuit: [])
+        let suzukaAsphalts = suzukaOverlays.prefix { $0 is CircuitAsphaltOverlay }.count
+        XCTAssertEqual(suzukaAsphalts, suzuka.surfaces.count, "Figure-8 split polygons must stay separate")
+        XCTAssertLessThanOrEqual(suzukaOverlays.count, suzuka.surfaces.count + 2)
+    }
+
+    func testTileCullingSkipsEmptyInfieldWithoutDroppingAnyVisibleRoadPixels() throws {
+        for circuitID in ["miami", "silverstone", "monza"] {
+            let doc = try XCTUnwrap(CircuitEdgeDocument.load(circuitID: circuitID))
+            let overlays = CircuitTrackOverlays.make(document: doc, circuit: [])
+            let asphalt = try XCTUnwrap(overlays.first as? CircuitAsphaltOverlay)
+            let asphaltRenderer = CircuitAsphaltRenderer(asphalt: asphalt)
+            asphaltRenderer.displayScale = 2
+
+            // Completely outside the circuit bounding box must never draw.
+            let outside = MKMapRect(x: asphalt.boundingMapRect.maxX + 10_000,
+                                    y: asphalt.boundingMapRect.maxY + 10_000,
+                                    width: 1_000, height: 1_000)
+            XCTAssertFalse(asphaltRenderer.canDraw(outside, zoomScale: 0.5))
+
+            // Verify 16x16 grid culling skips empty infield tiles and has ZERO false negatives.
+            let tiles = 16
+            let bbox = asphalt.boundingMapRect
+            let tw = bbox.width / Double(tiles), th = bbox.height / Double(tiles)
+            var skipped = 0
+            let tilePx = 32
+            let ctx = try XCTUnwrap(CGContext(data: nil, width: tilePx, height: tilePx, bitsPerComponent: 8,
+                                              bytesPerRow: tilePx * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            let rawPath = CGMutablePath()
+            for ring in asphalt.rings {
+                for (i, p) in ring.enumerated() {
+                    let pt = asphaltRenderer.point(for: p)
+                    if i == 0 { rawPath.move(to: pt) } else { rawPath.addLine(to: pt) }
+                }
+                rawPath.closeSubpath()
+            }
+            for ty in 0..<tiles {
+                for tx in 0..<tiles {
+                    let tileRect = MKMapRect(x: bbox.minX + Double(tx) * tw, y: bbox.minY + Double(ty) * th,
+                                             width: tw, height: th)
+                    if !asphaltRenderer.canDraw(tileRect, zoomScale: 0.5) {
+                        skipped += 1
+                        // Prove zero false negatives: rendering the full unculled path into this tile must be empty.
+                        ctx.clear(CGRect(x: 0, y: 0, width: tilePx, height: tilePx))
+                        ctx.saveGState()
+                        let local = asphaltRenderer.rect(for: tileRect)
+                        ctx.scaleBy(x: CGFloat(tilePx) / local.width, y: CGFloat(tilePx) / local.height)
+                        ctx.translateBy(x: -local.minX, y: -local.minY)
+                        ctx.setFillColor(CGColor(gray: 0.19, alpha: 1))
+                        ctx.addPath(rawPath)
+                        ctx.drawPath(using: .eoFill)
+                        ctx.restoreGState()
+                        let bytes = try XCTUnwrap(ctx.data).assumingMemoryBound(to: UInt8.self)
+                        var nonZero = 0
+                        for idx in stride(from: 3, to: tilePx * tilePx * 4, by: 4) where bytes[idx] > 0 {
+                            nonZero += 1
+                        }
+                        XCTAssertEqual(nonZero, 0, "\(circuitID) tile (\(tx),\(ty)) was culled despite having \(nonZero) road pixels")
+                    }
+                }
+            }
+            XCTAssertGreaterThan(skipped, 100, "\(circuitID) should cull >40% of empty infield/outfield tiles (culled \(skipped)/256)")
+
+            // Verify edge renderer skips the majority of empty tiles too.
+            let edgeOverlays = overlays.compactMap { $0 as? CircuitEdgeOverlay }
+            var edgeTotal = 0, edgeSkipped = 0
+            for edge in edgeOverlays {
+                let renderer = CircuitEdgeRenderer(edge: edge)
+                renderer.displayScale = 2
+                for ty in 0..<tiles {
+                    for tx in 0..<tiles {
+                        edgeTotal += 1
+                        let tileRect = MKMapRect(x: bbox.minX + Double(tx) * tw, y: bbox.minY + Double(ty) * th,
+                                                 width: tw, height: th)
+                        if !renderer.canDraw(tileRect, zoomScale: 0.5) { edgeSkipped += 1 }
+                    }
+                }
+            }
+            XCTAssertGreaterThan(Double(edgeSkipped) / Double(edgeTotal), 0.60,
+                                 "\(circuitID) batched edge renderers should cull >60% of empty tiles")
+        }
+    }
+
+    func testSurfaceAndCenterlineCachesReturnImmediatelyOnWarmLoad() throws {
+        _ = try XCTUnwrap(CircuitEdgeDocument.load(circuitID: "miami"))
+        let t0 = CFAbsoluteTimeGetCurrent()
+        let cached = try XCTUnwrap(CircuitEdgeDocument.load(circuitID: "miami"))
+        let surfaceElapsed = CFAbsoluteTimeGetCurrent() - t0
+        XCTAssertEqual(cached.surfaces.count, 1)
+        XCTAssertLessThan(surfaceElapsed, 0.005, "Cached Miami surface load must be instant")
+
+        _ = try DemoCircuit.monza.loadCircuit()
+        let t1 = CFAbsoluteTimeGetCurrent()
+        let cachedCircuit = try DemoCircuit.monza.loadCircuit()
+        let circuitElapsed = CFAbsoluteTimeGetCurrent() - t1
+        XCTAssertGreaterThan(cachedCircuit.count, 1_000)
+        XCTAssertLessThan(circuitElapsed, 0.005, "Cached circuit load must be instant")
+    }
 }

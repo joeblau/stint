@@ -75,6 +75,7 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
     private var labels: [String: SCNNode] = [:]
     private var session: RaceSession
     private var revision: UUID?
+    private var resolvedCircuitID: String?
     private var cameraRequest: UUID?
     private var overviewCamera: MKMapCamera?
     private var overviewSize = CGSize.zero
@@ -310,20 +311,23 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
     func update(session: RaceSession, now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         self.session = session
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let startCamera = map.camera.copy() as! MKMapCamera
         let sourceChanged = revision != session.revision
         let overviewRequested = cameraRequest != session.cameraRequest
         let enteringFollow = session.followsDriver && followedDriverID != session.selectedDriverID
         let tiltChanged = tilted != nil && tilted != session.tilted
-        if sourceChanged { finishCameraTransition() }
+        let needsTransitionStart = !sourceChanged && active && !reduceMotion && (enteringFollow || overviewRequested || tiltChanged)
+        let startCamera: MKMapCamera? = needsTransitionStart ? (map.camera.copy() as? MKMapCamera) : nil
+        if sourceChanged {
+            finishCameraTransition()
+            resolvedCircuitID = CircuitEdgeDocument.resolveCircuitID(
+                preferred: session.demoCircuit?.id,
+                circuit: session.replay?.circuit ?? []
+            )
+        }
         if sourceChanged || satellite != session.satellite { settleLighting() }
         preparingCamera = true
         let isDay = session.lightingIsDay
         if dayLighting != isDay { applyLighting(isDay: isDay) }
-        let resolvedCircuitID = CircuitEdgeDocument.resolveCircuitID(
-            preferred: session.demoCircuit?.id,
-            circuit: session.replay?.circuit ?? []
-        )
         if sourceChanged || satellite != session.satellite {
             satellite = session.satellite
             map.showsBuildings = !session.satellite
@@ -376,14 +380,18 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
             next.pitch = session.tilted ? (session.followsDriver ? FollowCamera.chasePitch : 48) : 0
             map.setCamera(next, animated: false)
         }
-        var destination = requestedOverview ?? (tiltChanged ? map.camera.copy() as! MKMapCamera
-            : cameraTransition?.destination ?? map.camera.copy() as! MKMapCamera)
+        var destination: MKMapCamera?
+        let needsDestination = requestedOverview != nil || tiltChanged || session.followsDriver || cameraTransition != nil || needsTransitionStart
+        if needsDestination {
+            destination = requestedOverview ?? (tiltChanged ? map.camera.copy() as? MKMapCamera
+                : cameraTransition?.destination ?? map.camera.copy() as? MKMapCamera)
+        }
         positions = session.positions(at: session.renderTime)
         if session.followsDriver, let selected = positions.first(where: { $0.id == session.selectedDriverID }) {
             let elapsed = lastFollowUpdate.map { now - $0 } ?? 0
             let switchedDriver = followedDriverID != selected.id
             let soughtReplay = lastReplayTime.map { abs(session.renderTime - $0) > 1 || session.renderTime < $0 } ?? true
-            let next = destination.copy() as! MKMapCamera
+            let next = (destination ?? map.camera).copy() as! MKMapCamera
             next.centerCoordinate = selected.point.coordinate
             // Enter follow at MapKit's closest supported zoom and lowest viewing angle.
             // Heading places the camera behind the car, looking along its direction of travel.
@@ -421,16 +429,16 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
             resetFollowCamera()
         }
         preparingCamera = false
-        if !sourceChanged, active, !reduceMotion, enteringFollow || overviewRequested || tiltChanged {
+        if let startCamera, let destination {
             // Restart from the displayed camera when the user reverses direction mid-flight.
             cameraTransition = CameraTransition(start: startCamera, destination: destination, began: now)
             startDisplayClock()
-        } else if cameraTransition != nil, session.followsDriver {
+        } else if cameraTransition != nil, session.followsDriver, let destination {
             cameraTransition?.destination = destination
         }
         if cameraTransition != nil {
             advanceCameraTransition(at: now)
-        } else if session.followsDriver || overviewRequested {
+        } else if session.followsDriver || overviewRequested, let destination {
             map.setCamera(destination, animated: false)
         }
         if sourceChanged || overviewRequested || tiltChanged || session.followsDriver || cameraTransition != nil {
@@ -756,14 +764,19 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
     }
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-        if let asphalt = overlay as? CircuitAsphaltOverlay { return CircuitAsphaltRenderer(asphalt: asphalt) }
+        #if os(macOS)
+        let scale = mapView.window?.backingScaleFactor ?? 2
+        #else
+        let scale = mapView.window?.screen.scale ?? 2
+        #endif
+        if let asphalt = overlay as? CircuitAsphaltOverlay {
+            let renderer = CircuitAsphaltRenderer(asphalt: asphalt)
+            renderer.displayScale = scale
+            return renderer
+        }
         if let edge = overlay as? CircuitEdgeOverlay {
             let renderer = CircuitEdgeRenderer(edge: edge)
-            #if os(macOS)
-            renderer.displayScale = mapView.window?.backingScaleFactor ?? 2
-            #else
-            renderer.displayScale = mapView.window?.screen.scale ?? 2
-            #endif
+            renderer.displayScale = scale
             return renderer
         }
         guard let track = overlay as? TrackSurfaceOverlay else { return MKOverlayRenderer(overlay: overlay) }
@@ -829,34 +842,64 @@ final class TrackSurfaceOverlay: NSObject, MKOverlay {
 }
 
 final class TrackSurfaceRenderer: MKOverlayRenderer {
+    private static let asphalt = CGColor(gray: 0.19, alpha: 1)
+    private static let edge = CGColor(gray: 0.87, alpha: 1)
     private let trackPath = CGMutablePath()
+    private var boundsChunks: [CGRect] = []
     private let trackWidth: CGFloat
     private let edgeWidth: CGFloat
-    private let asphalt = CGColor(gray: 0.19, alpha: 1)
-    private let edge = CGColor(gray: 0.87, alpha: 1)
 
     init(track: TrackSurfaceOverlay) {
         trackWidth = track.width
         edgeWidth = track.edgeWidth
         super.init(overlay: track)
-        for (index, mapPoint) in track.points.enumerated() {
-            let local = point(for: mapPoint)
+        var boundsList: [CGRect] = []
+        let localPoints = track.points.map { point(for: $0) }
+        for (index, local) in localPoints.enumerated() {
             if index == 0 { trackPath.move(to: local) } else { trackPath.addLine(to: local) }
         }
         trackPath.closeSubpath()
+        let step = 48
+        var start = 0
+        while start < localPoints.count {
+            let end = min(localPoints.count - 1, start + step)
+            var minX = CGFloat.infinity, minY = CGFloat.infinity
+            var maxX = -CGFloat.infinity, maxY = -CGFloat.infinity
+            for i in start...end {
+                let p = localPoints[i]
+                if p.x < minX { minX = p.x }; if p.y < minY { minY = p.y }
+                if p.x > maxX { maxX = p.x }; if p.y > maxY { maxY = p.y }
+            }
+            if minX.isFinite {
+                boundsList.append(CGRect(x: minX, y: minY, width: max(1, maxX - minX), height: max(1, maxY - minY)))
+            }
+            if end == localPoints.count - 1 { break }
+            start = end
+        }
+        boundsChunks = boundsList
+    }
+
+    override func canDraw(_ mapRect: MKMapRect, zoomScale: MKZoomScale) -> Bool {
+        let expanded = rect(for: mapRect).insetBy(dx: -trackWidth, dy: -trackWidth)
+        for chunk in boundsChunks where chunk.intersects(expanded) { return true }
+        return false
     }
 
     override func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) {
+        let clip = rect(for: mapRect)
+        let expanded = clip.insetBy(dx: -trackWidth, dy: -trackWidth)
+        guard boundsChunks.contains(where: { $0.intersects(expanded) }) else { return }
         context.saveGState()
+        context.clip(to: clip)
         context.setLineJoin(.round)
         context.setLineCap(.round)
         // Physical map-space widths stay attached to the ground as the camera zooms or tilts.
         context.addPath(trackPath)
-        context.setStrokeColor(edge)
+        context.setStrokeColor(Self.edge)
         context.setLineWidth(trackWidth)
         context.strokePath()
         context.addPath(trackPath)
-        context.setStrokeColor(asphalt)
+        context.setStrokeColor(Self.asphalt)
         context.setLineWidth(trackWidth - 2 * edgeWidth)
         context.strokePath()
         context.restoreGState()

@@ -140,9 +140,15 @@ struct RaceView: View {
             do {
                 let race = Season2026.races.first { $0.circuitID == circuit.id }
                 let saved = race.map { library.isSaved($0) } ?? false
+                CircuitEdgeDocument.preload(circuitID: circuit.id)
                 let replay: RaceReplay
                 if saved, let race { replay = try await library.load(race) }
-                else { replay = try await Task.detached(priority: .userInitiated) { try circuit.load() }.value }
+                else {
+                    replay = try await Task.detached(priority: .userInitiated) {
+                        _ = try? CircuitEdgeDocument.load(circuitID: circuit.id)
+                        return try circuit.load()
+                    }.value
+                }
                 guard !Task.isCancelled else { return }
                 session.install(replay, source: saved ? "OPENF1" : "SIMULATED", circuit: circuit)
                 // Let the retained race map prepare its exact fitted/follow camera.

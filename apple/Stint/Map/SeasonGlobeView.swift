@@ -610,22 +610,29 @@ final class SeasonGlobeSurface: PlatformView, MKMapViewDelegate {
             map.preferredConfiguration.elevationStyle = CircuitSurfacePolicy.elevation(circuitID: id)
         }
         map.removeOverlays(map.overlays.filter { $0 is CircuitEdgeOverlay || $0 is CircuitAsphaltOverlay || $0 is TrackSurfaceOverlay })
-        guard let id, let race = Season2026.races.first(where: { $0.circuitID == id }),
-              let circuit = try? race.circuit.loadCircuit() else { return }
+        guard let id, let race = Season2026.races.first(where: { $0.circuitID == id }) else { return }
         let document = try? CircuitEdgeDocument.load(circuitID: id)
-        map.addOverlays(CircuitTrackOverlays.make(document: document, circuit: circuit), level: .aboveRoads)
+        // Only spline the centerline on demand when no measured surface overlay exists.
+        let fallbackCircuit: [GeoPoint] = document == nil ? ((try? race.circuit.loadCircuit()) ?? []) : []
+        guard document != nil || !fallbackCircuit.isEmpty else { return }
+        map.addOverlays(CircuitTrackOverlays.make(document: document, circuit: fallbackCircuit), level: .aboveRoads)
     }
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-        if let asphalt = overlay as? CircuitAsphaltOverlay { return CircuitAsphaltRenderer(asphalt: asphalt) }
+        #if os(macOS)
+        let scale = mapView.window?.backingScaleFactor ?? 2
+        #else
+        let scale = mapView.window?.screen.scale ?? 2
+        #endif
+        if let asphalt = overlay as? CircuitAsphaltOverlay {
+            let renderer = CircuitAsphaltRenderer(asphalt: asphalt)
+            renderer.displayScale = scale
+            return renderer
+        }
         if let track = overlay as? TrackSurfaceOverlay { return TrackSurfaceRenderer(track: track) }
         if let edge = overlay as? CircuitEdgeOverlay {
             let renderer = CircuitEdgeRenderer(edge: edge)
-            #if os(macOS)
-            renderer.displayScale = mapView.window?.backingScaleFactor ?? 2
-            #else
-            renderer.displayScale = mapView.window?.screen.scale ?? 2
-            #endif
+            renderer.displayScale = scale
             return renderer
         }
         return MKOverlayRenderer(overlay: overlay)

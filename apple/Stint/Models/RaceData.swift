@@ -229,16 +229,34 @@ enum ReplayError: LocalizedError {
 }
 
 extension DemoCircuit {
+    private static let circuitCacheLock = NSLock()
+    private static var circuitCache: [String: [GeoPoint]] = [:]
+
     func loadCircuit() throws -> [GeoPoint] {
+        Self.circuitCacheLock.lock()
+        if let cached = Self.circuitCache[rawValue] {
+            Self.circuitCacheLock.unlock()
+            return cached
+        }
+        Self.circuitCacheLock.unlock()
+
         guard let url = Bundle.main.url(forResource: rawValue, withExtension: "geojson") else {
             throw ReplayError.invalid("The bundled circuit is missing. Regenerate the Xcode project.")
         }
-        let collection = try JSONDecoder().decode(CircuitCollection.self, from: Data(contentsOf: url))
+        let collection = try JSONDecoder().decode(CircuitCollection.self, from: Data(contentsOf: url, options: .mappedIfSafe))
         guard let line = collection.features.first?.geometry.coordinates, line.count >= 3,
               line.allSatisfy({ $0.count >= 2 }) else { throw ReplayError.invalid("Invalid circuit geometry.") }
-        var points = line.map { GeoPoint(latitude: $0[1], longitude: $0[0]) }
+        var points: [GeoPoint] = []
+        points.reserveCapacity(line.count + 1)
+        for coord in line {
+            points.append(GeoPoint(latitude: coord[1], longitude: coord[0]))
+        }
         if points.first != points.last { points.append(points[0]) }
-        return CircuitRoute.smoothed(points: points).points
+        let smoothed = CircuitRoute.smoothed(points: points).points
+        Self.circuitCacheLock.lock()
+        Self.circuitCache[rawValue] = smoothed
+        Self.circuitCacheLock.unlock()
+        return smoothed
     }
 
     func load() throws -> RaceReplay {
@@ -281,11 +299,32 @@ struct CircuitRoute {
 
     init(points: [GeoPoint]) {
         self.points = points
-        var cumulative = [0.0]
+        var cumulative: [Double] = []
+        cumulative.reserveCapacity(max(1, points.count))
+        cumulative.append(0.0)
+        // WGS-84 ellipsoidal chord distance avoids allocating 2×N CLLocation objects
+        // while matching CoreLocation to sub-millimeter precision over track segments.
+        let degToRad = Double.pi / 180.0
+        let a = 6_378_137.0
+        let e2 = 0.0066943799901413165
         for index in 1..<points.count {
-            let a = CLLocation(latitude: points[index - 1].latitude, longitude: points[index - 1].longitude)
-            let b = CLLocation(latitude: points[index].latitude, longitude: points[index].longitude)
-            cumulative.append(cumulative.last! + a.distance(from: b))
+            let p0 = points[index - 1]
+            let p1 = points[index]
+            let lat1 = p0.latitude * degToRad
+            let lat2 = p1.latitude * degToRad
+            let dLat = lat2 - lat1
+            var dLonDeg = p1.longitude - p0.longitude
+            if dLonDeg > 180 { dLonDeg -= 360 } else if dLonDeg < -180 { dLonDeg += 360 }
+            let dLon = dLonDeg * degToRad
+            let midLat = 0.5 * (lat1 + lat2)
+            let sinLat = sin(midLat)
+            let denom = 1.0 - e2 * sinLat * sinLat
+            let sqrtDenom = denom.squareRoot()
+            let rn = a / sqrtDenom
+            let rm = a * (1.0 - e2) / (denom * sqrtDenom)
+            let dy = dLat * rm
+            let dx = dLon * rn * cos(midLat)
+            cumulative.append(cumulative[index - 1] + (dx * dx + dy * dy).squareRoot())
         }
         distances = cumulative
         length = cumulative.last ?? 0
