@@ -326,8 +326,69 @@ struct SeasonCalendarView: View {
                 .contentShape(Rectangle())
             }
             .accessibilityIdentifier("open-calendar-race")
-            Text(library.isSaved(race) ? "Saved on this device · OpenF1" : "Simulated replay")
-                .font(.system(size: 9)).foregroundStyle(.tertiary)
+            if library.isSaved(race) {
+                HStack(spacing: 8) {
+                    if let manifest = library.packManifests[race.circuitID], manifest.locked {
+                        Label("Race Pack locked · \(manifest.includedStreams.count) streams", systemImage: "lock.shield.fill")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        Text("Saved on this device · OpenF1")
+                            .font(.system(size: 9)).foregroundStyle(.tertiary)
+                    }
+                    Spacer(minLength: 4)
+                    Button { library.deletePack(race) } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Remove saved race pack so it can be downloaded again.")
+                    .accessibilityLabel("Remove saved race pack")
+                    .accessibilityIdentifier("delete-race-pack")
+                }
+            } else if library.downloadingCircuitID == race.circuitID {
+                VStack(alignment: .leading, spacing: 6) {
+                    ProgressView(value: library.progress)
+                        .tint(StintPalette.red)
+                    HStack {
+                        Text(library.progressLabel)
+                            .font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Button("Cancel") { library.cancelDownload() }
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(StintPalette.red)
+                            .accessibilityIdentifier("cancel-race-pack")
+                    }
+                }
+                .padding(10)
+                .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+            } else if race.isCompleted(at: now) {
+                Button { library.download(race) } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.down.circle.fill")
+                        Text("Download Race Pack")
+                        Spacer()
+                        Text("Weather · Radio · Flags")
+                            .font(.system(size: 9)).foregroundStyle(.secondary)
+                    }
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(10)
+                    .background(.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.18), lineWidth: 1))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(library.downloadingCircuitID != nil)
+                .accessibilityIdentifier("download-race-pack")
+                .help("Download telemetry, race control flags, weather, pit stops, overtakes, and offline team radio into a locked bundle.")
+            } else {
+                Text("Simulated replay")
+                    .font(.system(size: 9)).foregroundStyle(.tertiary)
+            }
             Link("Race data by OpenF1", destination: URL(string: "https://openf1.org")!)
                 .font(.system(size: 9)).foregroundStyle(.secondary)
         }

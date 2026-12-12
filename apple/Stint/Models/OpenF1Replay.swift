@@ -252,7 +252,9 @@ enum OpenF1ReplayBuilder {
 
     static func recording(driver: Driver, locations: [OpenF1.Location], telemetry: [OpenF1.CarData],
                           positions: [OpenF1.Position], intervals: [OpenF1.Interval], stints: [OpenF1.Stint],
-                          transform: OpenF1MapTransform, start: Date, end: Date) throws -> DriverRecording {
+                          transform: OpenF1MapTransform, start: Date, end: Date,
+                          pitStops: [OpenF1.Pit] = [],
+                          startingGridPosition: Int? = nil) throws -> DriverRecording {
         let locations = locations.sorted { $0.date < $1.date }
         let telemetry = telemetry.sorted { $0.date < $1.date }
         let positions = positions.sorted { $0.date < $1.date }
@@ -296,13 +298,343 @@ enum OpenF1ReplayBuilder {
                                   throttle: sample.throttle, brake: sample.brake, drs: sample.drs, gear: sample.gear, rpm: sample.rpm)
         }
         var tyreStints: [Int: String] = [:]
+        let compounds = ["SOFT": "S", "MEDIUM": "M", "HARD": "H", "INTERMEDIATE": "I", "WET": "W"]
         for stint in stints {
-            guard let lap = stint.lapStart, lap >= 1, let compound = stint.compound,
-                  let letter = ["SOFT": "S", "MEDIUM": "M", "HARD": "H", "INTERMEDIATE": "I", "WET": "W"][compound] else { continue }
+            guard let lap = stint.lapStart, lap >= 1,
+                  let compound = stint.compound?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+                  let letter = compounds[compound] else { continue }
             tyreStints[lap] = letter
         }
-        return DriverRecording(driver: driver, samples: samples, gridPosition: positions.first?.position,
-                               stints: tyreStints.sorted { $0.key < $1.key }.map { TyreStint(startLap: $0.key, compound: $0.value) })
+        let raceDuration = min(86_400.0, max(samples.last?.time ?? 0, end.timeIntervalSince(start)))
+        let validatedPitStops = buildPitStops(pitStops, start: start, raceDuration: raceDuration)
+        let resolvedGridPosition = startingGridPosition.flatMap { (1...24).contains($0) ? $0 : nil }
+            ?? (positions.first?.position).flatMap { (1...24).contains($0) ? $0 : nil }
+        return DriverRecording(driver: driver, samples: samples, gridPosition: resolvedGridPosition,
+                               stints: tyreStints.sorted { $0.key < $1.key }.map { TyreStint(startLap: $0.key, compound: $0.value) },
+                               pitStops: validatedPitStops.isEmpty ? nil : validatedPitStops)
+    }
+
+    static func buildExtras(
+        drivers: [OpenF1.DriverInfo],
+        laps: [OpenF1.Lap],
+        raceControl: [OpenF1.RaceControl],
+        weather: [OpenF1.Weather],
+        teamRadio: [OpenF1.TeamRadio],
+        overtakes: [OpenF1.Overtake],
+        startingGrid: [OpenF1.StartingGrid],
+        sessionResults: [OpenF1.SessionResult],
+        audioFilenames: [String: String] = [:],
+        start: Date,
+        end: Date
+    ) -> RacePackExtras {
+        let raceDuration = min(86_400.0, max(0, end.timeIntervalSince(start)))
+        var driverByNumber: [Int: Driver] = [:]
+        for info in drivers {
+            if driverByNumber[info.driverNumber] == nil {
+                driverByNumber[info.driverNumber] = info.driver
+            }
+        }
+
+        // 1. Race Control
+        var raceControlEvents: [RaceControlEvent] = []
+        let sortedRaceControl = raceControl.enumerated().sorted { lhs, rhs in
+            if lhs.element.date != rhs.element.date { return lhs.element.date < rhs.element.date }
+            return lhs.offset < rhs.offset
+        }
+        for (_, event) in sortedRaceControl {
+            let rawTime = event.date.timeIntervalSince(start)
+            guard rawTime.isFinite, rawTime >= -60, rawTime <= raceDuration + 300 else { continue }
+            let time = min(raceDuration, max(0, rawTime))
+            let flag = trimmedNonEmpty(event.flag)
+            let scope = trimmedNonEmpty(event.scope)
+            let rawMessage = trimmedNonEmpty(event.message)
+            guard let message = rawMessage ?? flag else { continue }
+            let category = trimmedNonEmpty(event.category) ?? (flag != nil ? "Flag" : "Other")
+            let sector = event.sector.flatMap { $0 >= 1 ? $0 : nil }
+            let driverNumber = event.driverNumber.flatMap { (0...999).contains($0) ? $0 : nil }
+            let lapNumber = event.lapNumber.flatMap { $0 >= 1 ? $0 : nil }
+            raceControlEvents.append(RaceControlEvent(
+                id: "rc-\(raceControlEvents.count)",
+                time: time,
+                category: category,
+                flag: flag,
+                scope: scope,
+                sector: sector,
+                driverNumber: driverNumber,
+                lapNumber: lapNumber,
+                message: message
+            ))
+        }
+
+        // 2. Weather
+        let sortedWeather = weather.sorted { $0.date < $1.date }
+        var latestPreStartWeather: WeatherSample?
+        var inRaceWeather: [WeatherSample] = []
+        for sample in sortedWeather {
+            let rawTime = sample.date.timeIntervalSince(start)
+            guard rawTime.isFinite, rawTime >= -3_600, rawTime <= raceDuration + 300 else { continue }
+            let validAir = sample.airTemperature.flatMap { ($0.isFinite && (-60...100).contains($0)) ? $0 : nil }
+            let validTrack = sample.trackTemperature.flatMap { ($0.isFinite && (-60...120).contains($0)) ? $0 : nil }
+            guard let air = validAir ?? validTrack, let track = validTrack ?? validAir else { continue }
+            let humidity = sample.humidity.flatMap { $0.isFinite ? min(100, max(0, $0)) : nil } ?? 50
+            let pressure = sample.pressure.flatMap { ($0.isFinite && (700...1_200).contains($0)) ? $0 : nil } ?? 1013.25
+            let windSpeed = sample.windSpeed.flatMap { $0.isFinite ? min(200, max(0, $0)) : nil } ?? 0
+            let windDirection = sample.windDirection.flatMap { $0.isFinite ? normalizedDegrees($0) : nil } ?? 0
+            let rainfall = sample.rainfall.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil } ?? 0
+            let converted = WeatherSample(
+                time: min(raceDuration, max(0, rawTime)),
+                airTemperature: air,
+                trackTemperature: track,
+                humidity: humidity,
+                pressure: pressure,
+                windSpeed: windSpeed,
+                windDirection: windDirection,
+                rainfall: rainfall
+            )
+            if rawTime < 0 {
+                latestPreStartWeather = converted
+            } else {
+                if let last = inRaceWeather.last, last.time == converted.time {
+                    inRaceWeather[inRaceWeather.count - 1] = converted
+                } else {
+                    inRaceWeather.append(converted)
+                }
+            }
+        }
+        var weatherSamples = inRaceWeather
+        if let preStart = latestPreStartWeather, weatherSamples.first?.time != 0 {
+            weatherSamples.insert(preStart, at: 0)
+        }
+
+        // 3. Team Radio
+        var radioClips: [TeamRadioClip] = []
+        let sortedRadio = teamRadio.enumerated().sorted { lhs, rhs in
+            if lhs.element.date != rhs.element.date { return lhs.element.date < rhs.element.date }
+            if lhs.element.driverNumber != rhs.element.driverNumber { return lhs.element.driverNumber < rhs.element.driverNumber }
+            return lhs.offset < rhs.offset
+        }
+        for (_, radio) in sortedRadio {
+            let rawTime = radio.date.timeIntervalSince(start)
+            guard rawTime.isFinite, rawTime >= -120, rawTime <= raceDuration + 300 else { continue }
+            let time = min(raceDuration, max(0, rawTime))
+            let driver = driverByNumber[radio.driverNumber]
+            let driverID = driver?.id ?? String(radio.driverNumber)
+            let driverName = driver?.name ?? "Driver \(radio.driverNumber)"
+            let teamColor = driver?.color ?? "#A7A7A7"
+            let remoteURL = trimmedNonEmpty(radio.recordingUrl)
+            let clipID = "radio-\(radioClips.count)-\(driverID)"
+            let candidateFilename = remoteURL.flatMap { audioFilenames[$0] } ?? audioFilenames[clipID]
+            let localFilename = candidateFilename.flatMap { isSafeFilename($0) ? $0 : nil }
+            radioClips.append(TeamRadioClip(
+                id: clipID,
+                time: time,
+                driverID: driverID,
+                driverNumber: radio.driverNumber,
+                driverName: driverName,
+                teamColor: teamColor,
+                remoteURL: remoteURL,
+                localAudioFilename: localFilename
+            ))
+        }
+
+        // 4. Overtakes
+        var overtakeEvents: [OvertakeEvent] = []
+        let sortedOvertakes = overtakes.enumerated().sorted { lhs, rhs in
+            if lhs.element.date != rhs.element.date { return lhs.element.date < rhs.element.date }
+            let lp = lhs.element.position ?? Int.max
+            let rp = rhs.element.position ?? Int.max
+            if lp != rp { return lp < rp }
+            return lhs.offset < rhs.offset
+        }
+        for (_, overtake) in sortedOvertakes {
+            let rawTime = overtake.date.timeIntervalSince(start)
+            guard rawTime.isFinite, rawTime >= -10, rawTime <= raceDuration + 60 else { continue }
+            guard overtake.overtakingDriverNumber != overtake.overtakenDriverNumber else { continue }
+            guard let position = overtake.position, (1...24).contains(position) else { continue }
+            let overtakingID = driverByNumber[overtake.overtakingDriverNumber]?.id ?? String(overtake.overtakingDriverNumber)
+            let overtakenID = driverByNumber[overtake.overtakenDriverNumber]?.id ?? String(overtake.overtakenDriverNumber)
+            guard overtakingID != overtakenID else { continue }
+            let time = min(raceDuration, max(0, rawTime))
+            overtakeEvents.append(OvertakeEvent(
+                id: "ot-\(overtakeEvents.count)-\(overtakingID)-\(overtakenID)",
+                time: time,
+                overtakingDriverID: overtakingID,
+                overtakenDriverID: overtakenID,
+                position: position
+            ))
+        }
+
+        // 5. Official Lap Telemetry
+        var lapRecords: [OfficialLapRecord] = []
+        for lap in laps {
+            guard lap.lapNumber >= 1 else { continue }
+            let duration = validPositiveDuration(lap.lapDuration)
+            let s1 = validPositiveDuration(lap.durationSector1)
+            let s2 = validPositiveDuration(lap.durationSector2)
+            let s3 = validPositiveDuration(lap.durationSector3)
+            let rawTime: Double
+            if let lapStart = lap.dateStart {
+                let startOffset = lapStart.timeIntervalSince(start)
+                guard startOffset.isFinite else { continue }
+                let inferredDuration = duration ?? ((s1 != nil && s2 != nil && s3 != nil) ? (s1! + s2! + s3!) : nil)
+                rawTime = startOffset + (inferredDuration ?? 0)
+            } else if lap.lapNumber == 1, let duration {
+                rawTime = duration
+            } else {
+                continue
+            }
+            guard rawTime.isFinite, rawTime >= -60, rawTime <= raceDuration + 300 else { continue }
+            let time = min(raceDuration, max(0, rawTime))
+            let driverID = driverByNumber[lap.driverNumber]?.id ?? String(lap.driverNumber)
+            lapRecords.append(OfficialLapRecord(
+                driverID: driverID,
+                lapNumber: lap.lapNumber,
+                time: time,
+                lapDuration: duration,
+                sector1: s1,
+                sector2: s2,
+                sector3: s3,
+                segmentsSector1: sanitizedSegments(lap.segmentsSector1),
+                segmentsSector2: sanitizedSegments(lap.segmentsSector2),
+                segmentsSector3: sanitizedSegments(lap.segmentsSector3),
+                i1Speed: validSpeed(lap.i1Speed),
+                i2Speed: validSpeed(lap.i2Speed),
+                stSpeed: validSpeed(lap.stSpeed),
+                isPitOutLap: lap.isPitOutLap ?? false
+            ))
+        }
+        lapRecords.sort { lhs, rhs in
+            if lhs.time != rhs.time { return lhs.time < rhs.time }
+            if lhs.lapNumber != rhs.lapNumber { return lhs.lapNumber < rhs.lapNumber }
+            return lhs.driverID < rhs.driverID
+        }
+
+        // 6. Driver Classifications
+        var gridByNumber: [Int: OpenF1.StartingGrid] = [:]
+        for entry in startingGrid {
+            gridByNumber[entry.driverNumber] = entry
+        }
+        var resultByNumber: [Int: OpenF1.SessionResult] = [:]
+        for entry in sessionResults {
+            resultByNumber[entry.driverNumber] = entry
+        }
+        let classifiedNumbers = Set(gridByNumber.keys).union(resultByNumber.keys)
+        let classifications = classifiedNumbers.map { number -> DriverClassification in
+            let driverID = driverByNumber[number]?.id ?? String(number)
+            let gridPosition = gridByNumber[number]?.position.flatMap { (1...24).contains($0) ? $0 : nil }
+            let result = resultByNumber[number]
+            let finishPosition = result?.position.flatMap { (1...24).contains($0) ? $0 : nil }
+            let points = result?.points.flatMap { ($0.isFinite && $0 >= 0 && $0 <= 100) ? $0 : nil }
+            let lapsCompleted = result?.numberOfLaps.flatMap { $0 >= 0 ? $0 : nil }
+            let status: ClassificationStatus = if result?.dsq == true {
+                .dsq
+            } else if result?.dns == true {
+                .dns
+            } else if result?.dnf == true {
+                .dnf
+            } else {
+                .finished
+            }
+            return DriverClassification(
+                driverID: driverID,
+                gridPosition: gridPosition,
+                finishPosition: finishPosition,
+                points: points,
+                status: status,
+                lapsCompleted: lapsCompleted
+            )
+        }.sorted { lhs, rhs in
+            let lf = lhs.finishPosition ?? Int.max
+            let rf = rhs.finishPosition ?? Int.max
+            if lf != rf { return lf < rf }
+            let lg = lhs.gridPosition ?? Int.max
+            let rg = rhs.gridPosition ?? Int.max
+            if lg != rg { return lg < rg }
+            return lhs.driverID < rhs.driverID
+        }
+
+        return RacePackExtras(
+            raceControl: raceControlEvents,
+            weather: weatherSamples,
+            teamRadio: radioClips,
+            overtakes: overtakeEvents,
+            lapTelemetry: lapRecords,
+            classifications: classifications
+        )
+    }
+
+    private static func buildPitStops(_ pitStops: [OpenF1.Pit], start: Date, raceDuration: Double) -> [PitStop] {
+        guard !pitStops.isEmpty, raceDuration > 0 else { return [] }
+        var candidates: [PitStop] = []
+        candidates.reserveCapacity(pitStops.count)
+        for pit in pitStops {
+            guard let lap = pit.lapNumber, lap >= 1 else { continue }
+            let laneDuration: Double? = if let lane = pit.laneDuration, lane.isFinite, lane > 0 {
+                lane
+            } else if let total = pit.pitDuration, total.isFinite, total > 0 {
+                total
+            } else if let stop = pit.stopDuration, stop.isFinite, stop > 0 {
+                stop
+            } else {
+                nil
+            }
+            guard let duration = laneDuration else { continue }
+            let rawEntry = pit.date.timeIntervalSince(start)
+            guard rawEntry.isFinite else { continue }
+            let rawExit = rawEntry + duration
+            guard rawExit > 0, rawEntry < raceDuration else { continue }
+            let entryTime = max(0, min(raceDuration, rawEntry))
+            let exitTime = max(0, min(raceDuration, rawExit))
+            guard exitTime > entryTime, exitTime <= 86_400 else { continue }
+            let effectiveLane = exitTime - entryTime
+            let stationary = pit.stopDuration.flatMap { ($0.isFinite && $0 > 0 && $0 <= effectiveLane) ? $0 : nil }
+            candidates.append(PitStop(lap: lap, entryTime: entryTime, exitTime: exitTime, stationary: stationary))
+        }
+        candidates.sort { lhs, rhs in
+            if lhs.entryTime != rhs.entryTime { return lhs.entryTime < rhs.entryTime }
+            if lhs.lap != rhs.lap { return lhs.lap < rhs.lap }
+            return lhs.exitTime < rhs.exitTime
+        }
+        var nonOverlapping: [PitStop] = []
+        nonOverlapping.reserveCapacity(candidates.count)
+        for stop in candidates {
+            if let last = nonOverlapping.last, stop.entryTime < last.exitTime { continue }
+            nonOverlapping.append(stop)
+        }
+        return nonOverlapping
+    }
+
+    private static func trimmedNonEmpty(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+            return nil
+        }
+        return trimmed
+    }
+
+    private static func normalizedDegrees(_ degrees: Double) -> Double {
+        let mod = degrees.truncatingRemainder(dividingBy: 360)
+        let wrapped = mod < 0 ? mod + 360 : mod
+        return (wrapped >= 360 || wrapped == 0) ? 0 : wrapped
+    }
+
+    private static func validPositiveDuration(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, value > 0, value <= 86_400 else { return nil }
+        return value
+    }
+
+    private static func validSpeed(_ value: Double?) -> Double? {
+        guard let value, value.isFinite, (0...500).contains(value) else { return nil }
+        return value
+    }
+
+    private static func sanitizedSegments(_ segments: [Int]?) -> [Int]? {
+        guard let segments, !segments.isEmpty else { return nil }
+        return segments.map { max(0, $0) }
+    }
+
+    private static func isSafeFilename(_ filename: String) -> Bool {
+        !filename.isEmpty && filename != "." && filename != ".."
+            && !filename.contains("/") && !filename.contains("\\") && !filename.contains("\0")
     }
 
     private static func latest<T>(_ values: [T], index: inout Int, at date: Date, date timestamp: (T) -> Date) -> T? {

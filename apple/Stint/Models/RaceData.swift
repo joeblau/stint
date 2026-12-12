@@ -118,12 +118,21 @@ struct DriverRecording: Codable {
             guard let first, let second else { return nil }
             return first + (second - first) * fraction
         }
+        // Smooth the on-board pitch and readout between nearby samples. Preserve
+        // the exact step at a shift, engine stop or gap in the recording.
+        let rpm: Int?
+        if a.gear == b.gear, b.time - a.time <= 1,
+           let first = a.rpm, let second = b.rpm, first > 0, second > 0 {
+            rpm = first + Int((Double(second - first) * fraction).rounded())
+        } else {
+            rpm = fraction < 1 ? a.rpm : b.rpm
+        }
         return CarPosition(driver: driver, point: spatialA.point.interpolated(to: spatialB.point, fraction: spatialFraction),
                            heading: heading, speedKPH: speed,
                            racePosition: fraction < 1 ? a.racePosition : b.racePosition, gapToLeader: gap,
                            throttle: pedal(a.throttle, b.throttle), brake: pedal(a.brake, b.brake),
                            drs: fraction < 1 ? a.drs : b.drs,
-                           gear: fraction < 1 ? a.gear : b.gear, rpm: fraction < 1 ? a.rpm : b.rpm)
+                           gear: fraction < 1 ? a.gear : b.gear, rpm: rpm)
     }
 }
 
@@ -261,19 +270,27 @@ extension DemoCircuit {
 
     func load() throws -> RaceReplay {
         let route = CircuitRoute(points: try loadCircuit())
+        let lap = DemoLap(route: route, duration: lapTime)
         let drivers = Grid2026.drivers
         let recordings = drivers.enumerated().map { index, driver in
-            let speed = route.length / lapTime
+            let gap = Double(index) * 0.026 * lapTime
+            let ratios = (PowerUnit.supplier(for: driver) ?? .mercedes).demoRatios
+            var gear = 1
             let samplesPerSecond = 30.0
             let samples = (0...Int(lapTime * 3 * samplesPerSecond)).map { tick -> PositionSample in
                 let time = Double(tick) / samplesPerSecond
-                let distance = time * speed + route.length * (1 - Double(index) * 0.026)
-                let point = route.point(at: distance)
-                let next = route.point(at: distance + 1)
-                let previous = route.point(at: distance - 1)
+                let state = lap.sample(at: time + lapTime - gap)
+                // Separate thresholds keep the gearbox from hunting at a corner exit.
+                while gear < ratios.count && state.speedKPH * ratios[gear - 1] >= 11_800 { gear += 1 }
+                while gear > 1 && state.speedKPH * ratios[gear - 2] < 10_600 { gear -= 1 }
+                let rpm = Int((state.speedKPH * ratios[gear - 1]).rounded())
+                let point = route.point(at: state.distance)
+                let next = route.point(at: state.distance + 1)
+                let previous = route.point(at: state.distance - 1)
                 return PositionSample(time: time, latitude: point.latitude, longitude: point.longitude,
-                                      heading: previous.bearing(to: next), speedKPH: speed * 3.6,
-                                      racePosition: index + 1, gapToLeader: Double(index) * 0.026 * lapTime)
+                                      heading: previous.bearing(to: next), speedKPH: state.speedKPH,
+                                      racePosition: index + 1, gapToLeader: gap,
+                                      throttle: state.throttle, brake: state.brake, gear: gear, rpm: rpm)
             }
             // Simulated tyre choices so the standings can show a compound and its age.
             let compound = ["M", "S", "H"][index % 3]

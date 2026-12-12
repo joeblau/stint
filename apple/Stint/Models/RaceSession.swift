@@ -5,8 +5,12 @@ import MapKit
 @MainActor @Observable
 final class RaceSession {
     @ObservationIgnored var displayedCamera: MKMapCamera?
+    @ObservationIgnored let engineAudio = EngineAudio()
+    let radioPlayer = TeamRadioPlayer()
     let overlays = OverlayVisibility()
     var replay: RaceReplay?
+    var racePack: RacePack?
+    var weatherOverride: WeatherOverride = .auto
     var revision = UUID()
     var sourceName = "SIMULATED"
     var demoCircuit: DemoCircuit? = .monaco
@@ -70,6 +74,15 @@ final class RaceSession {
     }
 
     var duration: Double { replay?.duration ?? 1 }
+    var packExtras: RacePackExtras { racePack?.extras ?? .empty }
+    var currentWeather: WeatherSample? { packExtras.weather(at: time) }
+    var effectiveWeather: WeatherSample? { weatherOverride.resolved(from: currentWeather) }
+    var currentTrackState: TrackFlagState { packExtras.trackState(at: time) }
+    var activeSectorYellows: Set<Int> { packExtras.activeSectorYellows(at: time) }
+    var latestRaceControl: RaceControlEvent? { packExtras.latestRaceControl(at: time) }
+    var visibleRadioClips: [TeamRadioClip] { packExtras.radioClips(upTo: time) }
+    var activeRadioClip: TeamRadioClip? { packExtras.activeRadioClip(at: time) }
+    var visibleOvertakes: [OvertakeEvent] { packExtras.overtakes(upTo: time) }
     var timingRows: [String: RaceTiming.Row] {
         let timing = timing // Observe completion even when a row snapshot is cached.
         if let cache = rowsCache, cache.revision == revision, cache.time == time { return cache.rows }
@@ -91,6 +104,7 @@ final class RaceSession {
         return formation?.place(raw, at: time) ?? raw
     }
     var selectedPosition: CarPosition? { positions.first { $0.id == selectedDriverID } }
+    var selectedRecording: DriverRecording? { replay?.recordings.first { $0.driver.id == selectedDriverID } }
     var standings: [CarPosition] {
         if let cache = standingsCache, cache.revision == revision, cache.time == time { return cache.positions }
         let result = positions.enumerated().sorted {
@@ -128,7 +142,7 @@ final class RaceSession {
         } catch { self.error = error.localizedDescription }
     }
 
-    func install(_ replay: RaceReplay, source: String, circuit: DemoCircuit? = nil) {
+    func install(_ replay: RaceReplay, source: String, circuit: DemoCircuit? = nil, pack: RacePack? = nil) {
         // Build once when opening downloaded data, including previously saved replays.
         // Telemetry and timing still use the original samples and timestamps.
         self.replay = source == "OPENF1"
@@ -136,10 +150,12 @@ final class RaceSession {
                          recordings: replay.recordings.map { $0.preparingMotion() },
                          totalLaps: replay.totalLaps, startDate: replay.startDate)
             : replay
+        self.racePack = pack
+        radioPlayer.resetSession()
         lighting = .raceTime
         sourceName = source
         demoCircuit = circuit
-        time = 0
+        seek(to: 0)
         if !replay.recordings.contains(where: { $0.driver.id == selectedDriverID }) {
             selectedDriverID = replay.recordings.first?.driver.id
         }
@@ -175,6 +191,12 @@ final class RaceSession {
         }
     }
 
+    func seek(to position: Double) {
+        engineAudio.reset()
+        radioPlayer.stop()
+        time = position
+    }
+
     func advance(by elapsed: Double) {
         guard isPlaying, replay != nil else { return }
         // Ignore suspension/background gaps instead of jumping forward several laps.
@@ -188,6 +210,9 @@ final class RaceSession {
         guard isPlaying, replay != nil else { return }
         let delta = min(max(0, elapsed), 0.25)
         renderTime = min(duration, renderTime + delta * playbackRate)
+        if engineAudio.isEnabled {
+            engineAudio.update(recording: selectedRecording, at: renderTime)
+        }
         hudElapsed += delta
         if hudElapsed >= 0.1 || renderTime >= duration {
             hudElapsed = hudElapsed.truncatingRemainder(dividingBy: 0.1)
@@ -197,7 +222,7 @@ final class RaceSession {
     }
 
     func togglePlayback() {
-        if time >= duration { time = 0 }
+        if time >= duration { seek(to: 0) }
         if isPlaying { time = renderTime }
         isPlaying.toggle()
     }

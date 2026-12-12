@@ -1,10 +1,13 @@
 import SwiftUI
 import MapKit
+import AVFAudio
 
 struct RaceView: View {
     private enum Mode: String, CaseIterable { case calendar = "Calendar", race = "Race" }
     @State private var mode = Mode.race
     @AppStorage("hud-auto-hide") private var autoHideHUD = true
+    @AppStorage("engine-sound") private var engineSound = false
+    @State private var soundError: String?
     @AppStorage("standings-column") private var standingsColumnID = StandingsColumn.gap.rawValue
     @AppStorage("standings-column-order") private var standingsOrderIDs = StandingsColumn.stored(StandingsColumn.defaultOrder)
     @State private var flight: MapFlight?
@@ -14,6 +17,9 @@ struct RaceView: View {
     @State private var session = RaceSession()
     @State private var showsSettings = false
     @State private var showsLighting = false
+    @State private var showsWeather = false
+    @State private var showsRadio = false
+    @State private var showsRacePack = false
     @State private var library = ReplayLibrary()
     @State private var isScrubbing = false
     @State private var wasPlayingBeforeScrub = false
@@ -25,6 +31,10 @@ struct RaceView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var glassColorScheme: ColorScheme { mode == .race && session.lightingIsDay ? .light : .dark }
+    private var shouldPlayEngine: Bool {
+        engineSound && scenePhase == .active && mode == .race && !transitioning
+            && session.isPlaying && !isScrubbing && session.selectedDriverID != nil
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -42,6 +52,12 @@ struct RaceView: View {
                     .accessibilityIdentifier("race-map")
                     .simultaneousGesture(TapGesture().onEnded { session.overlays.reveal() })
                     .simultaneousGesture(DragGesture(minimumDistance: 2).onChanged { _ in session.overlays.reveal() })
+                RaceWeatherOverlay(weather: session.effectiveWeather,
+                                   isDay: session.lightingIsDay,
+                                   active: scenePhase == .active && mode == .race && !transitioning,
+                                   reduceMotion: reduceMotion)
+                    .ignoresSafeArea()
+                    .opacity(transitioning && transitionDestination == .race ? raceFade : 1)
                 SeasonCalendarView(active: mode == .calendar || transitioning, transitioning: transitioning,
                                    flight: flight, onFlightComplete: finishTransition, onOpenRace: openRace,
                                    library: library)
@@ -52,10 +68,13 @@ struct RaceView: View {
                         standings(compact: compact)
                         Spacer(minLength: 4)
                         VStack(alignment: .trailing, spacing: 16) {
-                            if let recording = session.replay?.recordings.first(where: { $0.driver.id == session.selectedDriverID }) {
+                            if let recording = session.selectedRecording {
                                 TelemetryGaugeView(telemetry: TelemetryEstimator.estimate(recording: recording, at: session.time),
                                                    raceYear: session.replay?.startDate.map { Calendar(identifier: .gregorian).component(.year, from: $0) } ?? 2026,
                                                    diameter: compact ? 170 : 210)
+                                    .overlay(alignment: .bottomLeading) {
+                                        engineSoundButton.offset(x: compact ? -16 : -12, y: compact ? 16 : 12)
+                                    }
                             }
                             Spacer(minLength: 8)
                             mapControls
@@ -75,13 +94,25 @@ struct RaceView: View {
 
             }
             .overlay(alignment: .top) {
-                VStack(spacing: 0) {
+                VStack(spacing: 8) {
                     if mode == .calendar || session.overlays.isVisible {
                         modeTabs
                             .padding(4)
                             .glassPanel(in: Capsule())
                             .padding(.top, edge)
                             .transition(.opacity)
+                    }
+                    if mode == .race && !transitioning {
+                        RaceControlBanner(
+                            trackState: session.currentTrackState,
+                            sectorYellows: session.activeSectorYellows,
+                            latestMessage: session.latestRaceControl
+                        ) {
+                            session.overlays.reveal()
+                            showsRacePack.toggle()
+                        }
+                        .padding(.top, session.overlays.isVisible ? 0 : edge)
+                        .transition(.opacity)
                     }
                 }
                 .animation(.easeInOut(duration: reduceMotion ? 0 : 0.35), value: session.overlays.isVisible)
@@ -101,8 +132,18 @@ struct RaceView: View {
         .ignoresSafeArea(.container, edges: .bottom)
         .statusBarHidden(true)
         #endif
-        .onDisappear { transitionTask?.cancel() }
-        .onChange(of: showsSettings) { session.overlays.reveal() }
+        .onDisappear { transitionTask?.cancel(); session.engineAudio.stop(); session.radioPlayer.stop() }
+        .onChange(of: shouldPlayEngine, initial: true) { updateEnginePlayback() }
+        .onChange(of: session.activeRadioClip?.id) { handleActiveRadioChange() }
+        .onReceive(NotificationCenter.default.publisher(for: .AVAudioEngineConfigurationChange)
+            .receive(on: RunLoop.main)) { _ in
+            // Changing audio output can stop the graph while the replay continues.
+            if shouldPlayEngine { updateEnginePlayback() }
+        }
+        .alert("Engine audio unavailable", isPresented: Binding(get: { soundError != nil }, set: { if !$0 { soundError = nil } })) {
+            Button("OK") { soundError = nil }
+        } message: { Text(soundError ?? "") }
+        .onChange(of: anyPopoverOpen) { session.overlays.reveal() }
         .onChange(of: autoHideHUD) { session.overlays.reveal() }
         .onChange(of: library.error) {
             if let error = library.error { session.error = error; library.error = nil }
@@ -110,24 +151,38 @@ struct RaceView: View {
         .alert("Replay unavailable", isPresented: Binding(get: { session.error != nil }, set: { if !$0 { session.error = nil } })) {
             Button("OK") { session.error = nil; session.overlays.reveal() }
         } message: { Text(session.error ?? "") }
-        .task(id: scenePhase) {
-            guard scenePhase == .active else { return }
-            session.overlays.reveal()
-            while !Task.isCancelled {
-                do { try await Task.sleep(for: .milliseconds(transitioning ? 16 : 100)) } catch { return }
-                let now = ProcessInfo.processInfo.systemUptime
-                if transitioning, let flight {
-                    let progress = min(1, max(0, (now - flightBegan) / max(0.001, flight.duration)))
-                    // Crossfades ride the flight: the destination fades in while the camera is already moving.
-                    calendarFade = min(1, progress / 0.25)
-                    raceFade = max(0, (progress - 0.8) / 0.2)
-                } else {
-                    calendarFade = 1
-                    raceFade = 1
-                }
-                session.overlays.update(at: now, isInteracting: showsSettings || showsLighting
-                                        || mode == .calendar || transitioning || isScrubbing || session.error != nil || voiceOverEnabled, autoHideEnabled: autoHideHUD)
+        .task(id: scenePhase) { await runOverlayLoop() }
+    }
+
+    private var anyPopoverOpen: Bool {
+        showsSettings || showsLighting || showsWeather || showsRadio || showsRacePack
+    }
+
+    private func handleActiveRadioChange() {
+        guard session.isPlaying, !isScrubbing, mode == .race, !transitioning,
+              let clip = session.activeRadioClip else { return }
+        if session.selectedDriverID == nil || clip.driverID == session.selectedDriverID {
+            session.radioPlayer.maybeAutoPlay(clip: clip, localURL: session.racePack?.audioURL(for: clip))
+        }
+    }
+
+    private func runOverlayLoop() async {
+        guard scenePhase == .active else { return }
+        session.overlays.reveal()
+        while !Task.isCancelled {
+            do { try await Task.sleep(for: .milliseconds(transitioning ? 16 : 100)) } catch { return }
+            let now = ProcessInfo.processInfo.systemUptime
+            if transitioning, let flight {
+                let progress = min(1, max(0, (now - flightBegan) / max(0.001, flight.duration)))
+                // Crossfades ride the flight: the destination fades in while the camera is already moving.
+                calendarFade = min(1, progress / 0.25)
+                raceFade = max(0, (progress - 0.8) / 0.2)
+            } else {
+                calendarFade = 1
+                raceFade = 1
             }
+            let interacting = anyPopoverOpen || mode == .calendar || transitioning || isScrubbing || session.error != nil || voiceOverEnabled
+            session.overlays.update(at: now, isInteracting: interacting, autoHideEnabled: autoHideHUD)
         }
     }
 
@@ -142,15 +197,20 @@ struct RaceView: View {
                 let saved = race.map { library.isSaved($0) } ?? false
                 CircuitEdgeDocument.preload(circuitID: circuit.id)
                 let replay: RaceReplay
-                if saved, let race { replay = try await library.load(race) }
-                else {
+                let loadedPack: RacePack?
+                if saved, let race {
+                    let pack = try await library.loadPack(race)
+                    replay = pack.replay
+                    loadedPack = pack
+                } else {
                     replay = try await Task.detached(priority: .userInitiated) {
                         _ = try? CircuitEdgeDocument.load(circuitID: circuit.id)
                         return try circuit.load()
                     }.value
+                    loadedPack = nil
                 }
                 guard !Task.isCancelled else { return }
-                session.install(replay, source: saved ? "OPENF1" : "SIMULATED", circuit: circuit)
+                session.install(replay, source: saved ? "OPENF1" : "SIMULATED", circuit: circuit, pack: loadedPack)
                 // Let the retained race map prepare its exact fitted/follow camera.
                 try await Task.sleep(for: .milliseconds(80))
                 beginFlight(to: .race)
@@ -286,8 +346,89 @@ struct RaceView: View {
         .accessibilityIdentifier("standings-panel")
     }
 
+    private func updateEnginePlayback() {
+        guard shouldPlayEngine else { session.engineAudio.stop(); return }
+        do { try session.engineAudio.start() }
+        catch { engineSound = false; soundError = error.localizedDescription }
+    }
+
+    private var engineSoundButton: some View {
+        control(engineSound ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                label: engineSound ? "Mute engine" : "Listen to engine", active: engineSound) {
+            engineSound.toggle()
+        }
+        .glassPanel(in: Circle())
+        .accessibilityIdentifier("engine-sound")
+        .accessibilityValue(engineSound ? "On" : "Off")
+        .accessibilityHint("Play synthesized engine sounds for the selected driver during replay.")
+    }
+
     private var mapControls: some View {
         VStack(spacing: 10) {
+            VStack(spacing: 0) {
+                control("antenna.radiowaves.left.and.right", label: "Team radio",
+                        active: showsRadio || session.radioPlayer.isPlaying || session.activeRadioClip != nil) {
+                    showsRadio.toggle()
+                }
+                .overlay(alignment: .topTrailing) {
+                    if session.activeRadioClip != nil || session.radioPlayer.isPlaying {
+                        Circle()
+                            .fill(StintPalette.red)
+                            .frame(width: 8, height: 8)
+                            .offset(x: -9, y: 9)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .accessibilityIdentifier("team-radio-toggle")
+                .popover(isPresented: $showsRadio, arrowEdge: .trailing) {
+                    TeamRadioPopover(
+                        clips: session.visibleRadioClips,
+                        totalClipCount: session.packExtras.teamRadio.count,
+                        selectedDriverID: session.selectedDriverID,
+                        currentTime: session.time,
+                        packLocked: session.racePack?.isLockedAndVerified == true,
+                        player: session.radioPlayer,
+                        audioURL: { session.racePack?.audioURL(for: $0) },
+                        onSeek: { session.seek(to: $0) },
+                        onSelectDriver: { session.selectedDriverID = $0 }
+                    )
+                    .preferredColorScheme(glassColorScheme)
+                }
+                Divider().frame(width: 24)
+                control(WeatherPopover.conditionSymbol(for: session.effectiveWeather, isDay: session.lightingIsDay),
+                        label: "Track weather",
+                        active: session.weatherOverride != .auto || (session.effectiveWeather?.rainfall ?? 0) > 0.01) {
+                    showsWeather.toggle()
+                }
+                .accessibilityIdentifier("weather-toggle")
+                .popover(isPresented: $showsWeather, arrowEdge: .trailing) {
+                    WeatherPopover(
+                        weather: session.effectiveWeather,
+                        packWeatherAvailable: session.currentWeather != nil,
+                        override: $session.weatherOverride,
+                        isDay: session.lightingIsDay
+                    )
+                    .preferredColorScheme(glassColorScheme)
+                }
+                Divider().frame(width: 24)
+                control(session.racePack?.isLockedAndVerified == true ? "lock.shield.fill" : "flag.2.crossed",
+                        label: "Race control & pack",
+                        active: showsRacePack || session.currentTrackState != .green) {
+                    showsRacePack.toggle()
+                }
+                .accessibilityIdentifier("race-pack-toggle")
+                .popover(isPresented: $showsRacePack, arrowEdge: .trailing) {
+                    RacePackPopover(
+                        manifest: session.racePack?.manifest,
+                        extras: session.packExtras,
+                        currentTime: session.time,
+                        trackState: session.currentTrackState,
+                        onSeek: { session.seek(to: $0) }
+                    )
+                    .preferredColorScheme(glassColorScheme)
+                }
+            }
+            .glassPanel(in: Capsule())
             VStack(spacing: 0) {
                 control("map", label: "Map appearance") { showsSettings.toggle() }
                     .popover(isPresented: $showsSettings, arrowEdge: .trailing) { settings.preferredColorScheme(glassColorScheme) }
@@ -372,7 +513,7 @@ struct RaceView: View {
 
     private var playback: some View {
         HStack(spacing: 12) {
-            Button { session.overlays.reveal(); session.time = 0 } label: {
+            Button { session.overlays.reveal(); session.seek(to: 0) } label: {
                 Image(systemName: "backward.end.fill").font(.system(size: 12)).frame(width: 26, height: 40)
             }
             .accessibilityLabel("Restart replay")
@@ -384,15 +525,20 @@ struct RaceView: View {
             .accessibilityLabel(session.isPlaying ? "Pause replay" : "Play replay")
             .keyboardShortcut(.space, modifiers: [])
             Text(timestamp(session.time)).font(.system(size: 11, weight: .medium, design: .monospaced)).frame(width: 40)
-            Slider(value: Binding(get: { session.time }, set: { session.time = $0 }), in: 0...max(1, session.duration), onEditingChanged: { editing in
-                session.overlays.reveal()
-                isScrubbing = editing
-                if editing {
-                    wasPlayingBeforeScrub = session.isPlaying
-                    session.isPlaying = false
-                } else { session.isPlaying = wasPlayingBeforeScrub && session.time < session.duration }
-            })
-            .accessibilityLabel("Replay position")
+            VStack(spacing: 2) {
+                Slider(value: Binding(get: { session.time }, set: { session.seek(to: $0) }), in: 0...max(1, session.duration), onEditingChanged: { editing in
+                    session.overlays.reveal()
+                    isScrubbing = editing
+                    if editing {
+                        wasPlayingBeforeScrub = session.isPlaying
+                        session.isPlaying = false
+                    } else { session.isPlaying = wasPlayingBeforeScrub && session.time < session.duration }
+                })
+                .accessibilityLabel("Replay position")
+                if !session.packExtras.isEmpty && session.duration > 1 {
+                    timelineEventMarkers
+                }
+            }
             Button {
                 session.overlays.reveal()
                 let rates = [0.5, 1.0, 2.0, 4.0]
@@ -405,6 +551,37 @@ struct RaceView: View {
             .accessibilityLabel("Playback speed")
         }
         .padding(.horizontal, 14).padding(.vertical, 8).glassPanel()
+    }
+
+    private var timelineEventMarkers: some View {
+        GeometryReader { geo in
+            let dur = max(1, session.duration)
+            let w = geo.size.width
+            ZStack(alignment: .leading) {
+                ForEach(session.packExtras.raceControl.filter {
+                    let f = ($0.flag ?? "").uppercased()
+                    let m = $0.message.uppercased()
+                    return f == "RED" || m.contains("SAFETY CAR") || f == "DOUBLE YELLOW"
+                }.prefix(40)) { event in
+                    let frac = min(1, max(0, event.time / dur))
+                    let isRed = (event.flag ?? "").uppercased() == "RED" || event.message.uppercased().contains("RED FLAG")
+                    Capsule()
+                        .fill(isRed ? Color.red : Color.yellow)
+                        .frame(width: 2.5, height: 5)
+                        .offset(x: frac * max(0, w - 3))
+                }
+                ForEach(session.packExtras.teamRadio.prefix(60)) { clip in
+                    let frac = min(1, max(0, clip.time / dur))
+                    Circle()
+                        .fill(Color.cyan.opacity(0.85))
+                        .frame(width: 3, height: 3)
+                        .offset(x: frac * max(0, w - 3), y: 1)
+                }
+            }
+        }
+        .frame(height: 5)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private func timestamp(_ time: Double) -> String { String(format: "%02d:%02d", Int(time) / 60, Int(time) % 60) }

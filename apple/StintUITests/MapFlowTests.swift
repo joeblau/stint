@@ -107,6 +107,28 @@ final class MapFlowTests: XCTestCase {
         await fulfillment(of: [restored], timeout: 5)
     }
 
+    @MainActor func testEngineSoundFollowsDriverSelection() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-hud-auto-hide", "NO", "-onboarding-completed", "YES"]
+        app.launch()
+        revealControls(app)
+        let speaker = app.buttons["engine-sound"]
+        XCTAssertTrue(speaker.waitForExistence(timeout: 5))
+        let wasEnabled = speaker.value as? String == "On"
+        if !wasEnabled { speaker.press() }
+        XCTAssertEqual(speaker.value as? String, "On")
+        app.buttons["driver-LEC"].press()
+        app.buttons["Pause replay"].press()
+        XCTAssertEqual(speaker.value as? String, "On")
+        let controls = XCTAttachment(screenshot: screenshot(app))
+        controls.name = "Selected driver with engine sound enabled"
+        controls.lifetime = .keepAlways
+        add(controls)
+        speaker.press()
+        XCTAssertEqual(speaker.value as? String, "Off")
+        if wasEnabled { speaker.press() }
+    }
+
     @MainActor func testGaugeSpeedUnits() {
         let app = XCUIApplication()
         app.launch()
