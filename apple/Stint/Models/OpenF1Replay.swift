@@ -10,20 +10,38 @@ struct OpenF1MapTransform {
     let rotation: SIMD2<Double>
     let errorMeters: Double
 
+    /// WGS-84 ellipsoidal meters per degree of (longitude, latitude) at `latitude`.
+    /// Avoids the 3–5 m aspect-ratio distortion of a spherical 111,320 m/deg approximation on 2 km tracks.
+    static func metersPerDegree(atLatitude latitude: Double) -> SIMD2<Double> {
+        let a = 6_378_137.0
+        let e2 = 0.0066943799901413165
+        let rad = latitude * .pi / 180
+        let s = sin(rad)
+        let c = cos(rad)
+        let denom = 1 - e2 * s * s
+        let meridional = a * (1 - e2) / pow(denom, 1.5)
+        let primeVertical = a / sqrt(denom)
+        return SIMD2(primeVertical * c * .pi / 180, meridional * .pi / 180)
+    }
+
     func point(_ source: SIMD2<Double>) -> GeoPoint {
+        let scales = Self.metersPerDegree(atLatitude: origin.latitude)
         let p = source - sourceCenter
         let mapped = SIMD2(rotation.x * p.x - rotation.y * p.y, rotation.y * p.x + rotation.x * p.y) + targetCenter
-        return GeoPoint(latitude: origin.latitude + mapped.y / 111_320,
-                        longitude: origin.longitude + mapped.x / (111_320 * cos(origin.latitude * .pi / 180)))
+        return GeoPoint(latitude: origin.latitude + mapped.y / scales.y,
+                        longitude: origin.longitude + mapped.x / scales.x)
     }
 
     static func fit(lap: [SIMD2<Double>], circuit: [GeoPoint]) throws -> Self {
         guard lap.count >= 20, circuit.count >= 3, lap.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else {
             throw ReplayError.invalid("OpenF1 has insufficient location data to align this circuit.")
         }
-        let origin = circuit[0]
-        let longitudeScale = 111_320 * cos(origin.latitude * .pi / 180)
-        let target = circuit.map { SIMD2(($0.longitude - origin.longitude) * longitudeScale, ($0.latitude - origin.latitude) * 111_320) }
+        let origin = GeoPoint(
+            latitude: circuit.reduce(0) { $0 + $1.latitude } / Double(circuit.count),
+            longitude: circuit.reduce(0) { $0 + $1.longitude } / Double(circuit.count)
+        )
+        let scales = metersPerDegree(atLatitude: origin.latitude)
+        let target = circuit.map { SIMD2(($0.longitude - origin.longitude) * scales.x, ($0.latitude - origin.latitude) * scales.y) }
         let count = 256
         let source = try resample(lap, count: count)
         let destination = try resample(target, count: count)
@@ -55,10 +73,116 @@ struct OpenF1MapTransform {
                 }
             }
         }
-        guard let best, best.errorMeters < 50, simd_length(best.rotation) > 0.001 else {
+        guard var refined = best, simd_length(refined.rotation) > 0.001 else {
             throw ReplayError.invalid("OpenF1’s circuit trace doesn’t match this map closely enough to replay. Try again when more complete data is available.")
         }
-        return best
+
+        // Point-to-polyline trimmed ICP refinement removes arc-length phase bias and start/finish gaps.
+        let poly = try resample(target, count: 512)
+        var currentRotation = refined.rotation
+        var currentTargetCenter = refined.targetCenter
+        for iteration in 0..<15 {
+            var mapped = [SIMD2<Double>]()
+            mapped.reserveCapacity(lap.count)
+            var nearest = [SIMD2<Double>]()
+            nearest.reserveCapacity(lap.count)
+            var dists = [Double]()
+            dists.reserveCapacity(lap.count)
+            for sample in lap {
+                let p = sample - refined.sourceCenter
+                let m = SIMD2(currentRotation.x * p.x - currentRotation.y * p.y,
+                              currentRotation.y * p.x + currentRotation.x * p.y) + currentTargetCenter
+                let (q, d) = closestPoint(to: m, onClosedPolyline: poly)
+                mapped.append(m)
+                nearest.append(q)
+                dists.append(d)
+            }
+            let threshold: Double
+            if iteration >= 2 {
+                let sorted = dists.sorted()
+                threshold = max(8.0, sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.95))])
+            } else {
+                threshold = .infinity
+            }
+            var muSrc = SIMD2<Double>.zero, muTgt = SIMD2<Double>.zero
+            var inliers = 0
+            for i in 0..<lap.count where dists[i] <= threshold {
+                muSrc += mapped[i]
+                muTgt += nearest[i]
+                inliers += 1
+            }
+            guard inliers >= 20 else { break }
+            muSrc /= Double(inliers)
+            muTgt /= Double(inliers)
+            var dot = 0.0, cross = 0.0, den = 0.0
+            for i in 0..<lap.count where dists[i] <= threshold {
+                let ds = mapped[i] - muSrc
+                let dt = nearest[i] - muTgt
+                dot += simd_dot(ds, dt)
+                cross += ds.x * dt.y - ds.y * dt.x
+                den += simd_length_squared(ds)
+            }
+            guard den > 1e-6 else { break }
+            let step = SIMD2(dot, cross) / den
+            guard step.x.isFinite, step.y.isFinite, simd_length(step) > 0.5, simd_length(step) < 2.0 else { break }
+            let nextRotation = SIMD2(step.x * currentRotation.x - step.y * currentRotation.y,
+                                     step.y * currentRotation.x + step.x * currentRotation.y)
+            let delta = currentTargetCenter - muSrc
+            let nextTargetCenter = SIMD2(step.x * delta.x - step.y * delta.y,
+                                         step.y * delta.x + step.x * delta.y) + muTgt
+            var maxMove = 0.0
+            for m in mapped {
+                let dm = m - muSrc
+                let nm = SIMD2(step.x * dm.x - step.y * dm.y, step.y * dm.x + step.x * dm.y) + muTgt
+                maxMove = max(maxMove, simd_distance(m, nm))
+            }
+            currentRotation = nextRotation
+            currentTargetCenter = nextTargetCenter
+            if maxMove < 0.005 { break }
+        }
+
+        var finalSq = 0.0
+        for sample in lap {
+            let p = sample - refined.sourceCenter
+            let m = SIMD2(currentRotation.x * p.x - currentRotation.y * p.y,
+                          currentRotation.y * p.x + currentRotation.x * p.y) + currentTargetCenter
+            let (_, d) = closestPoint(to: m, onClosedPolyline: poly)
+            finalSq += d * d
+        }
+        let finalRMS = sqrt(finalSq / Double(lap.count))
+        if finalRMS < refined.errorMeters {
+            refined = Self(origin: origin, sourceCenter: refined.sourceCenter, targetCenter: currentTargetCenter,
+                           rotation: currentRotation, errorMeters: finalRMS)
+        }
+        guard refined.errorMeters < 50, simd_length(refined.rotation) > 0.001 else {
+            throw ReplayError.invalid("OpenF1’s circuit trace doesn’t match this map closely enough to replay. Try again when more complete data is available.")
+        }
+        return refined
+    }
+
+    private static func closestPoint(to point: SIMD2<Double>, onClosedPolyline poly: [SIMD2<Double>]) -> (SIMD2<Double>, Double) {
+        let n = poly.count
+        var bestPoint = poly[0]
+        var bestSq = Double.infinity
+        for i in 0..<n {
+            let a = poly[i]
+            let b = poly[(i + 1) % n]
+            let ab = b - a
+            let lenSq = simd_length_squared(ab)
+            let q: SIMD2<Double>
+            if lenSq > 1e-9 {
+                let t = min(1, max(0, simd_dot(point - a, ab) / lenSq))
+                q = a + ab * t
+            } else {
+                q = a
+            }
+            let dSq = simd_length_squared(point - q)
+            if dSq < bestSq {
+                bestSq = dSq
+                bestPoint = q
+            }
+        }
+        return (bestPoint, sqrt(bestSq))
     }
 
     private static func resample(_ points: [SIMD2<Double>], count: Int) throws -> [SIMD2<Double>] {
@@ -98,6 +222,8 @@ enum OpenF1ReplayBuilder {
     }
 
     static func transform(locations: [OpenF1.Location], laps: [OpenF1.Lap], circuit: [GeoPoint]) throws -> OpenF1MapTransform {
+        var best: OpenF1MapTransform?
+        var evaluated = 0
         for lap in laps.sorted(by: { ($0.lapDuration ?? .infinity) < ($1.lapDuration ?? .infinity) }) {
             guard lap.lapNumber > 1, lap.isPitOutLap != true, let start = lap.dateStart,
                   let duration = lap.lapDuration, duration > 20, duration < 300 else { continue }
@@ -106,8 +232,21 @@ enum OpenF1ReplayBuilder {
             guard trace.count >= 40, let first = trace.first, let last = trace.last,
                   first.date.timeIntervalSince(start) < 2, end.timeIntervalSince(last.date) < 2,
                   zip(trace, trace.dropFirst()).allSatisfy({ $1.date.timeIntervalSince($0.date) < 5 }) else { continue }
-            if let transform = try? OpenF1MapTransform.fit(lap: trace.map(\.vector), circuit: circuit) { return transform }
+            // Reject laps with spatial teleport glitches (observed in some upstream OpenF1 feeds).
+            let vectors = trace.map(\.vector)
+            let steps = zip(vectors, vectors.dropFirst()).map { simd_distance($0, $1) }
+            let totalPath = steps.reduce(0, +)
+            let sortedSteps = steps.sorted()
+            let p90Step = sortedSteps[min(sortedSteps.count - 1, Int(Double(sortedSteps.count) * 0.9))]
+            let maxStep = sortedSteps.last ?? 0
+            if totalPath > 0, maxStep > max(p90Step * 6, totalPath * 0.08) { continue }
+            if let candidate = try? OpenF1MapTransform.fit(lap: vectors, circuit: circuit) {
+                if best == nil || candidate.errorMeters < best!.errorMeters { best = candidate }
+                evaluated += 1
+                if evaluated >= 5 || candidate.errorMeters < 1.8 { break }
+            }
         }
+        if let best { return best }
         throw ReplayError.invalid("OpenF1 has no complete lap that can be aligned with this circuit map yet.")
     }
 

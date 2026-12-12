@@ -320,10 +320,14 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
         preparingCamera = true
         let isDay = session.lightingIsDay
         if dayLighting != isDay { applyLighting(isDay: isDay) }
+        let resolvedCircuitID = CircuitEdgeDocument.resolveCircuitID(
+            preferred: session.demoCircuit?.id,
+            circuit: session.replay?.circuit ?? []
+        )
         if sourceChanged || satellite != session.satellite {
             satellite = session.satellite
             map.showsBuildings = !session.satellite
-            let elevation = MiamiSurfacePolicy.elevation(circuitID: session.demoCircuit?.id)
+            let elevation = CircuitSurfacePolicy.elevation(circuitID: resolvedCircuitID)
             if session.satellite {
                 map.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: elevation)
             } else {
@@ -344,8 +348,7 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
             articulationTimes.removeAll()
             articulations.removeAll()
             if let replay = session.replay {
-                let circuitID = session.demoCircuit?.id
-                let edgeDocument = circuitID.flatMap { try? CircuitEdgeDocument.load(circuitID: $0) }
+                let edgeDocument = resolvedCircuitID.flatMap { try? CircuitEdgeDocument.load(circuitID: $0) }
                 map.addOverlays(CircuitTrackOverlays.make(document: edgeDocument, circuit: replay.circuit), level: .aboveRoads)
                 for recording in replay.recordings {
                     let rig = CarGeometry.make(color: recording.driver.color)

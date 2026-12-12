@@ -1,14 +1,20 @@
 import Foundation
 import MapKit
 
-/// This rollout is limited to Miami. MapKit owns terrain; source geometry stays 2D.
-enum MiamiSurfacePolicy {
-    static func isEnabled(circuitID: String?) -> Bool { circuitID == "miami" }
+/// Measured 2D road surfaces and edge overlays bundled as `<circuitID>.surface.geojson`.
+/// MapKit owns realistic terrain elevation; source geometry stays 2D WGS-84.
+enum CircuitSurfacePolicy {
+    static func isEnabled(circuitID: String?, bundle: Bundle = .main) -> Bool {
+        guard let circuitID, !circuitID.isEmpty else { return false }
+        return bundle.url(forResource: "\(circuitID).surface", withExtension: "geojson") != nil
+    }
 
-    static func elevation(circuitID: String?) -> MKMapConfiguration.ElevationStyle {
-        isEnabled(circuitID: circuitID) ? .realistic : .flat
+    static func elevation(circuitID: String?, bundle: Bundle = .main) -> MKMapConfiguration.ElevationStyle {
+        isEnabled(circuitID: circuitID, bundle: bundle) ? .realistic : .flat
     }
 }
+
+typealias MiamiSurfacePolicy = CircuitSurfacePolicy
 
 /// Native MapKit overlays accept only two-dimensional coordinates. Asphalt stays neutral;
 /// sector colors belong exclusively to the edge lines.
@@ -91,9 +97,53 @@ struct CircuitEdgeDocument {
     }
 
     static func load(circuitID: String, bundle: Bundle = .main) throws -> CircuitEdgeDocument? {
-        guard MiamiSurfacePolicy.isEnabled(circuitID: circuitID) else { return nil }
+        guard CircuitSurfacePolicy.isEnabled(circuitID: circuitID, bundle: bundle) else { return nil }
         guard let url = bundle.url(forResource: "\(circuitID).surface", withExtension: "geojson") else { return nil }
         return try CircuitEdgeDocument(data: Data(contentsOf: url))
+    }
+
+    /// Resolves a circuit ID for surface loading, falling back to geographic proximity
+    /// when opening an imported or external replay without an explicit `DemoCircuit`.
+    static func resolveCircuitID(preferred: String?, circuit: [GeoPoint], bundle: Bundle = .main) -> String? {
+        if let preferred, CircuitSurfacePolicy.isEnabled(circuitID: preferred, bundle: bundle) {
+            return preferred
+        }
+        guard !circuit.isEmpty else { return nil }
+        let meanLat = circuit.reduce(0.0) { $0 + $1.latitude } / Double(circuit.count)
+        let meanLon = circuit.reduce(0.0) { $0 + $1.longitude } / Double(circuit.count)
+        let target = CLLocation(latitude: meanLat, longitude: meanLon)
+        var best: (id: String, distance: Double)?
+        for (id, anchor) in circuitAnchors(in: bundle) {
+            guard CircuitSurfacePolicy.isEnabled(circuitID: id, bundle: bundle) else { continue }
+            let distance = target.distance(from: anchor)
+            if distance < 5_000, best == nil || distance < best!.distance {
+                best = (id, distance)
+            }
+        }
+        return best?.id
+    }
+
+    private static var cachedAnchors: [String: CLLocation]?
+
+    private static func circuitAnchors(in bundle: Bundle) -> [String: CLLocation] {
+        if bundle == .main, let cachedAnchors { return cachedAnchors }
+        var anchors: [String: CLLocation] = [:]
+        for race in Season2026.races {
+            anchors[race.circuitID] = CLLocation(latitude: race.point.latitude, longitude: race.point.longitude)
+        }
+        for circuit in DemoCircuit.allCases where anchors[circuit.id] == nil {
+            if let url = bundle.url(forResource: circuit.rawValue, withExtension: "geojson"),
+               let data = try? Data(contentsOf: url),
+               let doc = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let features = doc["features"] as? [[String: Any]],
+               let geom = features.first?["geometry"] as? [String: Any],
+               let coords = geom["coordinates"] as? [[Double]],
+               let first = coords.first, first.count >= 2 {
+                anchors[circuit.id] = CLLocation(latitude: first[1], longitude: first[0])
+            }
+        }
+        if bundle == .main { cachedAnchors = anchors }
+        return anchors
     }
 }
 

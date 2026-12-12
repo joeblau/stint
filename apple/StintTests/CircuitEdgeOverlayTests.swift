@@ -21,14 +21,25 @@ final class CircuitEdgeOverlayTests: XCTestCase {
         XCTAssertFalse(overlays.contains { $0 is TrackSurfaceOverlay }, "Miami must load the extracted asset, not the constant-width fallback")
     }
 
-    func testMiamiRolloutUsesAppleTerrainAndLeavesOtherCircuitsDisabled() throws {
-        XCTAssertEqual(MiamiSurfacePolicy.elevation(circuitID: "miami"), .realistic)
-        for circuit in DemoCircuit.allCases where circuit.id != "miami" {
-            XCTAssertFalse(MiamiSurfacePolicy.isEnabled(circuitID: circuit.id))
-            XCTAssertEqual(MiamiSurfacePolicy.elevation(circuitID: circuit.id), .flat)
-            XCTAssertNil(try CircuitEdgeDocument.load(circuitID: circuit.id))
+    func testAllBundledCircuitsLoadMeasuredSurfacesAndUseRealisticElevation() throws {
+        XCTAssertEqual(CircuitSurfacePolicy.elevation(circuitID: nil), .flat)
+        XCTAssertFalse(CircuitSurfacePolicy.isEnabled(circuitID: "nonexistent"))
+        XCTAssertNil(try CircuitEdgeDocument.load(circuitID: "nonexistent"))
+
+        for circuit in DemoCircuit.allCases {
+            XCTAssertTrue(CircuitSurfacePolicy.isEnabled(circuitID: circuit.id), "Missing surface policy for \(circuit.id)")
+            XCTAssertEqual(CircuitSurfacePolicy.elevation(circuitID: circuit.id), .realistic, "Expected realistic elevation for \(circuit.id)")
+            let doc = try XCTUnwrap(try CircuitEdgeDocument.load(circuitID: circuit.id), "Failed to load surface for \(circuit.id)")
+            XCTAssertFalse(doc.surfaces.isEmpty, "\(circuit.id) must include at least one road polygon")
+            XCTAssertGreaterThanOrEqual(doc.lines.count, 2, "\(circuit.id) must include inner and outer edge lines")
+            let overlays = CircuitTrackOverlays.make(document: doc, circuit: try circuit.loadCircuit())
+            XCTAssertFalse(overlays.contains { $0 is TrackSurfaceOverlay }, "\(circuit.id) must not fall back to uniform 12 m stroke")
         }
-        XCTAssertEqual(MiamiSurfacePolicy.elevation(circuitID: nil), .flat)
+
+        // Geographic fallback resolves external/imported replays by proximity.
+        let monzaCircuit = try DemoCircuit.monza.loadCircuit()
+        XCTAssertEqual(CircuitEdgeDocument.resolveCircuitID(preferred: nil, circuit: monzaCircuit), "monza")
+        XCTAssertNil(CircuitEdgeDocument.resolveCircuitID(preferred: nil, circuit: [GeoPoint(latitude: 0, longitude: 0)]))
     }
 
     func testRejectsBundledAssetWithAMissingReviewedKerb() throws {

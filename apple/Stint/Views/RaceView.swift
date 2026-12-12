@@ -144,8 +144,7 @@ struct RaceView: View {
                 if saved, let race { replay = try await library.load(race) }
                 else { replay = try await Task.detached(priority: .userInitiated) { try circuit.load() }.value }
                 guard !Task.isCancelled else { return }
-                session.install(replay, source: saved ? "OPENF1" : "SIMULATED")
-                session.demoCircuit = circuit
+                session.install(replay, source: saved ? "OPENF1" : "SIMULATED", circuit: circuit)
                 // Let the retained race map prepare its exact fitted/follow camera.
                 try await Task.sleep(for: .milliseconds(80))
                 beginFlight(to: .race)

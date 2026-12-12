@@ -58,7 +58,7 @@ final class SeasonGlobeSurface: PlatformView, MKMapViewDelegate {
     private var onFlightComplete: (() -> Void)?
     private var flightStyleIsGlobe = true
     private var flightStyleSatellite = true
-    private var flightStyleMiami = false
+    private var flightStyleMeasuredSurface = false
     private var markerSignatures: [UInt64] = Array(repeating: 0, count: Season2026.races.count)
     private var projection: GlobeProjection.Camera?
     private let venues = Season2026.races.map { (race: $0, vertex: GlobeVertex($0.point.coordinate)) }
@@ -435,12 +435,12 @@ final class SeasonGlobeSurface: PlatformView, MKMapViewDelegate {
         let style: UIUserInterfaceStyle = (!globe && day) ? .light : .dark
         if map.overrideUserInterfaceStyle != style { map.overrideUserInterfaceStyle = style }
         #endif
-        let miami = MiamiSurfacePolicy.isEnabled(circuitID: edgeCircuitID)
-        guard flightStyleIsGlobe != globe || flightStyleSatellite != satellite || flightStyleMiami != miami else { return }
+        let measured = CircuitSurfacePolicy.isEnabled(circuitID: edgeCircuitID)
+        guard flightStyleIsGlobe != globe || flightStyleSatellite != satellite || flightStyleMeasuredSurface != measured else { return }
         flightStyleIsGlobe = globe
         flightStyleSatellite = satellite
-        flightStyleMiami = miami
-        let elevation = MiamiSurfacePolicy.elevation(circuitID: edgeCircuitID)
+        flightStyleMeasuredSurface = measured
+        let elevation = CircuitSurfacePolicy.elevation(circuitID: edgeCircuitID)
         if globe { map.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: .realistic) }
         else if satellite { map.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: elevation) }
         else { map.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: elevation, emphasisStyle: .muted) }
@@ -607,7 +607,7 @@ final class SeasonGlobeSurface: PlatformView, MKMapViewDelegate {
         guard id != edgeCircuitID else { return }
         edgeCircuitID = id
         if !flightStyleIsGlobe {
-            map.preferredConfiguration.elevationStyle = MiamiSurfacePolicy.elevation(circuitID: id)
+            map.preferredConfiguration.elevationStyle = CircuitSurfacePolicy.elevation(circuitID: id)
         }
         map.removeOverlays(map.overlays.filter { $0 is CircuitEdgeOverlay || $0 is CircuitAsphaltOverlay || $0 is TrackSurfaceOverlay })
         guard let id, let race = Season2026.races.first(where: { $0.circuitID == id }),

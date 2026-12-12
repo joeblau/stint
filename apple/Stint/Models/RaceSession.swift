@@ -107,12 +107,11 @@ final class RaceSession {
 
     func loadDemo(_ circuit: DemoCircuit) {
         do {
-            install(try circuit.load(), source: "SIMULATED")
-            demoCircuit = circuit
+            install(try circuit.load(), source: "SIMULATED", circuit: circuit)
         } catch { self.error = error.localizedDescription }
     }
 
-    func install(_ replay: RaceReplay, source: String) {
+    func install(_ replay: RaceReplay, source: String, circuit: DemoCircuit? = nil) {
         // Build once when opening downloaded data, including previously saved replays.
         // Telemetry and timing still use the original samples and timestamps.
         self.replay = source == "OPENF1"
@@ -122,7 +121,7 @@ final class RaceSession {
             : replay
         lighting = .raceTime
         sourceName = source
-        demoCircuit = nil
+        demoCircuit = circuit
         time = 0
         if !replay.recordings.contains(where: { $0.driver.id == selectedDriverID }) {
             selectedDriverID = replay.recordings.first?.driver.id

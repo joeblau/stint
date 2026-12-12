@@ -67,6 +67,47 @@ final class OpenF1ReplayTests: XCTestCase {
         XCTAssertThrowsError(try OpenF1MapTransform.fit(lap: Array(repeating: SIMD2(2.0, 3.0), count: 50), circuit: try DemoCircuit.monaco.loadCircuit()))
     }
 
+    func testICPRefinementRecoversAccurateAlignmentDespiteStartFinishGap() throws {
+        let circuit = try DemoCircuit.monza.loadCircuit()
+        let origin = circuit[0]
+        let scales = OpenF1MapTransform.metersPerDegree(atLatitude: origin.latitude)
+        let angle = 0.62
+        let scale = 10.0
+        let c = cos(angle), s = sin(angle)
+        // Simulate an OpenF1 lap missing the final 4% before start/finish (a real ~220 m chord gap).
+        let strideStep = max(1, circuit.count / 240)
+        let rawLap: [SIMD2<Double>] = stride(from: 0, to: Int(Double(circuit.count) * 0.96), by: strideStep).map { i in
+            let mx = (circuit[i].longitude - origin.longitude) * scales.x
+            let my = (circuit[i].latitude - origin.latitude) * scales.y
+            return SIMD2((c * mx - s * my) * scale + 4200, (s * mx + c * my) * scale - 1800)
+        }
+        let transform = try OpenF1MapTransform.fit(lap: rawLap, circuit: circuit)
+        XCTAssertLessThan(transform.errorMeters, 1.5, "ICP must remove start/finish chord bias down to sub-1.5 m RMS")
+    }
+
+    func testTransformSkipsSpatialTeleportGlitchLap() throws {
+        let circuit = try DemoCircuit.monza.loadCircuit()
+        let origin = circuit[0]
+        let scales = OpenF1MapTransform.metersPerDegree(atLatitude: origin.latitude)
+        let start = Date(timeIntervalSince1970: 10_000)
+        func makeLapLocations(lapStart: Date, duration: Double, glitch: Bool) -> [OpenF1.Location] {
+            let count = 120
+            return (0..<count).map { i in
+                let idx = (i * circuit.count) / count
+                var x = (circuit[idx].longitude - origin.longitude) * scales.x * 10
+                var y = (circuit[idx].latitude - origin.latitude) * scales.y * 10
+                if glitch && i == 60 { x += 9000; y -= 7000 }
+                return OpenF1.Location(date: lapStart.addingTimeInterval(duration * Double(i) / Double(count)), x: x, y: y)
+            }
+        }
+        let lap2 = OpenF1.Lap(driverNumber: 1, lapNumber: 2, dateStart: start, lapDuration: 80, isPitOutLap: false)
+        let lap3 = OpenF1.Lap(driverNumber: 1, lapNumber: 3, dateStart: start.addingTimeInterval(85), lapDuration: 82, isPitOutLap: false)
+        let locations = makeLapLocations(lapStart: start, duration: 80, glitch: true)
+            + makeLapLocations(lapStart: start.addingTimeInterval(85), duration: 82, glitch: false)
+        let transform = try OpenF1ReplayBuilder.transform(locations: locations, laps: [lap2, lap3], circuit: circuit)
+        XCTAssertLessThan(transform.errorMeters, 2.0, "Builder must skip glitched faster lap and select clean lap")
+    }
+
     func testConversionSortsDeduplicatesAndDoesNotUseFutureTelemetry() throws {
         let start = Date(timeIntervalSince1970: 1000)
         let transform = OpenF1MapTransform(origin: GeoPoint(latitude: 43.73, longitude: 7.42),

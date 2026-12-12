@@ -1,0 +1,1674 @@
+{
+  "generatedAt": "2026-12-12T19:42:44Z",
+  "totalCircuits": 40,
+  "elapsedS": 55.41,
+  "circuits": [
+    {
+      "id": "austin",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(346pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 11.442,
+          "imgPen": 0.75,
+          "f1Rms": 3.297
+        },
+        "osm-relation(346pts)": {
+          "score": 11.065,
+          "imgPen": 0.512,
+          "f1Rms": 3.418
+        }
+      },
+      "osmStatus": "osm-relation(346pts)",
+      "mosaic": "austin",
+      "oldLengthM": 5523.9,
+      "newLengthM": 5497.1,
+      "officialLengthM": 5513,
+      "shiftMedianM": 0.68,
+      "shiftP95M": 2.62,
+      "shiftMaxM": 3.54,
+      "recenterRmsM": 0.819,
+      "recenterMaxM": 2.671,
+      "pctImageryMeasured": 83.6,
+      "widthRangeM": [
+        9.17,
+        21.0
+      ],
+      "medianWidthM": 12.22,
+      "kerbStrips": 40,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11396,
+        "oldRmsM": 3.297,
+        "newRmsM": 3.242,
+        "newP95M": 5.995,
+        "newMaxM": 10.169,
+        "directionMatches": true,
+        "insideRoadPct": 98.5,
+        "inside1_5mPct": 99.5
+      },
+      "elapsedS": 23.79
+    },
+    {
+      "id": "baku",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 14.236,
+          "imgPen": 2.11,
+          "f1Rms": 3.624
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "baku",
+      "oldLengthM": 5954.5,
+      "newLengthM": 5959.0,
+      "officialLengthM": 6003,
+      "shiftMedianM": 0.4,
+      "shiftP95M": 2.38,
+      "shiftMaxM": 2.74,
+      "recenterRmsM": 1.012,
+      "recenterMaxM": 2.742,
+      "pctImageryMeasured": 31.1,
+      "widthRangeM": [
+        8.03,
+        16.0
+      ],
+      "medianWidthM": 12.0,
+      "kerbStrips": 0,
+      "figure8": true,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11377,
+        "oldRmsM": 3.624,
+        "newRmsM": 3.474,
+        "newP95M": 6.707,
+        "newMaxM": 13.495,
+        "directionMatches": true,
+        "insideRoadPct": 93.5,
+        "inside1_5mPct": 96.5
+      },
+      "elapsedS": 23.75
+    },
+    {
+      "id": "barcelona",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(224pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 9.917,
+          "imgPen": 1.575,
+          "f1Rms": 2.529
+        },
+        "osm-relation(224pts)": {
+          "score": 9.215,
+          "imgPen": 1.588,
+          "f1Rms": 2.506
+        }
+      },
+      "osmStatus": "osm-relation(224pts)",
+      "mosaic": "catalunya",
+      "oldLengthM": 4670.3,
+      "newLengthM": 4674.5,
+      "officialLengthM": 4657,
+      "shiftMedianM": 0.64,
+      "shiftP95M": 1.7,
+      "shiftMaxM": 8.97,
+      "recenterRmsM": 0.82,
+      "recenterMaxM": 2.171,
+      "pctImageryMeasured": 67.6,
+      "widthRangeM": [
+        8.5,
+        15.35
+      ],
+      "medianWidthM": 10.81,
+      "kerbStrips": 29,
+      "figure8": true,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11307,
+        "oldRmsM": 2.529,
+        "newRmsM": 2.404,
+        "newP95M": 4.506,
+        "newMaxM": 5.62,
+        "directionMatches": true,
+        "insideRoadPct": 97.6,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 22.11
+    },
+    {
+      "id": "budapest",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(428pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 10.717,
+          "imgPen": 2.051,
+          "f1Rms": 2.679
+        },
+        "osm-relation(428pts)": {
+          "score": 8.834,
+          "imgPen": 1.265,
+          "f1Rms": 2.518
+        }
+      },
+      "osmStatus": "osm-relation(428pts)",
+      "mosaic": "budapest",
+      "oldLengthM": 4384.8,
+      "newLengthM": 4378.4,
+      "officialLengthM": 4381,
+      "shiftMedianM": 3.52,
+      "shiftP95M": 6.55,
+      "shiftMaxM": 9.7,
+      "recenterRmsM": 0.983,
+      "recenterMaxM": 3.22,
+      "pctImageryMeasured": 73.3,
+      "widthRangeM": [
+        8.5,
+        21.0
+      ],
+      "medianWidthM": 11.7,
+      "kerbStrips": 11,
+      "figure8": false,
+      "openf1": {
+        "year": 2025,
+        "sessionKey": 9928,
+        "oldRmsM": 2.679,
+        "newRmsM": 2.784,
+        "newP95M": 5.295,
+        "newMaxM": 6.405,
+        "directionMatches": true,
+        "insideRoadPct": 97.8,
+        "inside1_5mPct": 99.0
+      },
+      "elapsedS": 21.73
+    },
+    {
+      "id": "interlagos",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 13.163,
+          "imgPen": 2.313,
+          "f1Rms": 3.372
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "sao-paulo",
+      "oldLengthM": 4292.7,
+      "newLengthM": 4294.2,
+      "officialLengthM": 4309,
+      "shiftMedianM": 0.51,
+      "shiftP95M": 2.17,
+      "shiftMaxM": 2.62,
+      "recenterRmsM": 0.977,
+      "recenterMaxM": 2.625,
+      "pctImageryMeasured": 53.4,
+      "widthRangeM": [
+        9.0,
+        21.0
+      ],
+      "medianWidthM": 12.36,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11412,
+        "oldRmsM": 3.372,
+        "newRmsM": 3.548,
+        "newP95M": 6.276,
+        "newMaxM": 8.143,
+        "directionMatches": true,
+        "insideRoadPct": 96.2,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 20.7
+    },
+    {
+      "id": "lasvegas",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed+openf1-corridor",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 19.59,
+          "imgPen": 1.901,
+          "f1Rms": 5.438
+        },
+        "osm-relation(228pts)": {
+          "score": 20.968,
+          "imgPen": 1.964,
+          "f1Rms": 5.904
+        }
+      },
+      "osmStatus": "osm-relation(228pts)",
+      "mosaic": "las-vegas",
+      "oldLengthM": 6227.0,
+      "newLengthM": 6158.8,
+      "officialLengthM": 6201,
+      "shiftMedianM": 3.69,
+      "shiftP95M": 8.91,
+      "shiftMaxM": 17.16,
+      "recenterRmsM": 0.323,
+      "recenterMaxM": 1.249,
+      "pctImageryMeasured": 19.1,
+      "widthRangeM": [
+        10.0,
+        15.0
+      ],
+      "medianWidthM": 12.74,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11420,
+        "oldRmsM": 5.438,
+        "newRmsM": 0.52,
+        "newP95M": 1.158,
+        "newMaxM": 2.114,
+        "directionMatches": true,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 15.41
+    },
+    {
+      "id": "lusail",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 8.593,
+          "imgPen": 1.898,
+          "f1Rms": 2.054
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "lusail",
+      "oldLengthM": 5421.7,
+      "newLengthM": 5426.4,
+      "officialLengthM": 5419,
+      "shiftMedianM": 1.05,
+      "shiftP95M": 3.32,
+      "shiftMaxM": 3.88,
+      "recenterRmsM": 1.501,
+      "recenterMaxM": 3.875,
+      "pctImageryMeasured": 77.7,
+      "widthRangeM": [
+        9.01,
+        20.75
+      ],
+      "medianWidthM": 12.9,
+      "kerbStrips": 25,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11428,
+        "oldRmsM": 2.054,
+        "newRmsM": 2.457,
+        "newP95M": 4.884,
+        "newMaxM": 6.54,
+        "directionMatches": true,
+        "insideRoadPct": 99.4,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 12.64
+    },
+    {
+      "id": "madrid",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 14.489,
+          "imgPen": 6.226,
+          "f1Rms": 2.49
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "madrid",
+      "oldLengthM": 5445.2,
+      "newLengthM": 5444.8,
+      "officialLengthM": 5470,
+      "shiftMedianM": 0.0,
+      "shiftP95M": 0.0,
+      "shiftMaxM": 0.0,
+      "recenterRmsM": 0.0,
+      "recenterMaxM": 0.0,
+      "pctImageryMeasured": 0.0,
+      "widthRangeM": [
+        10.85,
+        12.4
+      ],
+      "medianWidthM": 12.4,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11369,
+        "oldRmsM": 2.49,
+        "newRmsM": 2.487,
+        "newP95M": 4.748,
+        "newMaxM": 7.999,
+        "directionMatches": true,
+        "insideRoadPct": 99.0,
+        "inside1_5mPct": 99.5
+      },
+      "elapsedS": 8.7
+    },
+    {
+      "id": "melbourne",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(308pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 19.169,
+          "imgPen": 1.656,
+          "f1Rms": 5.162
+        },
+        "osm-relation(308pts)": {
+          "score": 9.987,
+          "imgPen": 1.286,
+          "f1Rms": 2.785
+        }
+      },
+      "osmStatus": "osm-relation(308pts)",
+      "mosaic": "melbourne",
+      "oldLengthM": 5276.6,
+      "newLengthM": 5304.4,
+      "officialLengthM": 5278,
+      "shiftMedianM": 0.85,
+      "shiftP95M": 9.01,
+      "shiftMaxM": 26.69,
+      "recenterRmsM": 0.805,
+      "recenterMaxM": 1.723,
+      "pctImageryMeasured": 68.5,
+      "widthRangeM": [
+        9.3,
+        16.0
+      ],
+      "medianWidthM": 12.18,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11234,
+        "oldRmsM": 5.162,
+        "newRmsM": 2.872,
+        "newP95M": 5.087,
+        "newMaxM": 9.139,
+        "directionMatches": true,
+        "insideRoadPct": 98.5,
+        "inside1_5mPct": 99.4
+      },
+      "elapsedS": 12.22
+    },
+    {
+      "id": "mexicocity",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 11.71,
+          "imgPen": 1.651,
+          "f1Rms": 3.127
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "mexico-city",
+      "oldLengthM": 4302.6,
+      "newLengthM": 4302.7,
+      "officialLengthM": 4304,
+      "shiftMedianM": 0.9,
+      "shiftP95M": 1.79,
+      "shiftMaxM": 2.26,
+      "recenterRmsM": 1.045,
+      "recenterMaxM": 2.268,
+      "pctImageryMeasured": 52.0,
+      "widthRangeM": [
+        8.5,
+        16.82
+      ],
+      "medianWidthM": 11.9,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11404,
+        "oldRmsM": 3.127,
+        "newRmsM": 3.083,
+        "newP95M": 5.284,
+        "newMaxM": 8.003,
+        "directionMatches": true,
+        "insideRoadPct": 95.2,
+        "inside1_5mPct": 99.7
+      },
+      "elapsedS": 9.72
+    },
+    {
+      "id": "miami",
+      "tier": "2026",
+      "status": "preserved-county-surface",
+      "centerlineSource": "bacinger+county-surface-verified",
+      "oldLengthM": 5429.6,
+      "newLengthM": 5429.6,
+      "officialLengthM": 5412,
+      "centerInsideSurfacePct": 100.0,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11280,
+        "rmsM": 3.028,
+        "p95M": 5.975,
+        "maxM": 7.293,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 3.99
+    },
+    {
+      "id": "monaco",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 10.32,
+          "imgPen": 1.557,
+          "f1Rms": 2.683
+        },
+        "osm-streets(415pts)": {
+          "score": 11.59,
+          "imgPen": 1.318,
+          "f1Rms": 3.429
+        }
+      },
+      "osmStatus": "osm-streets(415pts)",
+      "mosaic": "monaco",
+      "oldLengthM": 3332.4,
+      "newLengthM": 3330.5,
+      "officialLengthM": 3337,
+      "shiftMedianM": 0.22,
+      "shiftP95M": 0.93,
+      "shiftMaxM": 1.25,
+      "recenterRmsM": 0.433,
+      "recenterMaxM": 1.236,
+      "pctImageryMeasured": 34.9,
+      "widthRangeM": [
+        8.0,
+        13.26
+      ],
+      "medianWidthM": 10.01,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2025,
+        "sessionKey": 9979,
+        "oldRmsM": 2.683,
+        "newRmsM": 2.635,
+        "newP95M": 4.996,
+        "newMaxM": 11.804,
+        "directionMatches": true,
+        "insideRoadPct": 92.2,
+        "inside1_5mPct": 96.9
+      },
+      "elapsedS": 7.4
+    },
+    {
+      "id": "montreal",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(233pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 9.546,
+          "imgPen": 1.044,
+          "f1Rms": 2.562
+        },
+        "osm-relation(233pts)": {
+          "score": 8.717,
+          "imgPen": 1.279,
+          "f1Rms": 2.493
+        }
+      },
+      "osmStatus": "osm-relation(233pts)",
+      "mosaic": "montreal",
+      "oldLengthM": 4369.7,
+      "newLengthM": 4368.9,
+      "officialLengthM": 4361,
+      "shiftMedianM": 1.0,
+      "shiftP95M": 3.05,
+      "shiftMaxM": 5.09,
+      "recenterRmsM": 0.53,
+      "recenterMaxM": 1.5,
+      "pctImageryMeasured": 44.5,
+      "widthRangeM": [
+        10.0,
+        14.61
+      ],
+      "medianWidthM": 11.37,
+      "kerbStrips": 6,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11291,
+        "oldRmsM": 2.562,
+        "newRmsM": 2.521,
+        "newP95M": 4.424,
+        "newMaxM": 6.94,
+        "directionMatches": true,
+        "insideRoadPct": 98.6,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 9.89
+    },
+    {
+      "id": "monza",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(293pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 10.435,
+          "imgPen": 1.572,
+          "f1Rms": 2.704
+        },
+        "osm-relation(293pts)": {
+          "score": 10.348,
+          "imgPen": 1.077,
+          "f1Rms": 2.925
+        }
+      },
+      "osmStatus": "osm-relation(293pts)",
+      "mosaic": "monza",
+      "oldLengthM": 5792.2,
+      "newLengthM": 5797.1,
+      "officialLengthM": 5793,
+      "shiftMedianM": 0.97,
+      "shiftP95M": 2.45,
+      "shiftMaxM": 3.68,
+      "recenterRmsM": 0.576,
+      "recenterMaxM": 1.879,
+      "pctImageryMeasured": 68.5,
+      "widthRangeM": [
+        8.63,
+        15.68
+      ],
+      "medianWidthM": 10.04,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11361,
+        "oldRmsM": 2.704,
+        "newRmsM": 2.574,
+        "newP95M": 5.031,
+        "newMaxM": 6.353,
+        "directionMatches": true,
+        "insideRoadPct": 94.8,
+        "inside1_5mPct": 97.5
+      },
+      "elapsedS": 10.68
+    },
+    {
+      "id": "sepang",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.566,
+          "imgPen": 1.506,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "sepang",
+      "oldLengthM": 5554.2,
+      "newLengthM": 5543.9,
+      "officialLengthM": 5543,
+      "shiftMedianM": 0.76,
+      "shiftP95M": 2.61,
+      "shiftMaxM": 3.78,
+      "recenterRmsM": 1.255,
+      "recenterMaxM": 3.787,
+      "pctImageryMeasured": 43.0,
+      "widthRangeM": [
+        9.03,
+        18.42
+      ],
+      "medianWidthM": 14.14,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 9.07
+    },
+    {
+      "id": "shanghai",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(256pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 5.726,
+          "imgPen": 1.582,
+          "f1Rms": 1.212
+        },
+        "osm-relation(256pts)": {
+          "score": 4.36,
+          "imgPen": 2.594,
+          "f1Rms": 0.699
+        }
+      },
+      "osmStatus": "osm-relation(256pts)",
+      "mosaic": "shanghai",
+      "oldLengthM": 5451.7,
+      "newLengthM": 5455.5,
+      "officialLengthM": 5451,
+      "shiftMedianM": 1.39,
+      "shiftP95M": 3.12,
+      "shiftMaxM": 4.98,
+      "recenterRmsM": 2.276,
+      "recenterMaxM": 3.53,
+      "pctImageryMeasured": 94.0,
+      "widthRangeM": [
+        11.62,
+        18.41
+      ],
+      "medianWidthM": 13.5,
+      "kerbStrips": 12,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11245,
+        "oldRmsM": 1.212,
+        "newRmsM": 0.843,
+        "newP95M": 2.042,
+        "newMaxM": 3.315,
+        "directionMatches": true,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 12.53
+    },
+    {
+      "id": "silverstone",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(506pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 13.541,
+          "imgPen": 1.261,
+          "f1Rms": 3.795
+        },
+        "osm-relation(506pts)": {
+          "score": 12.902,
+          "imgPen": 1.016,
+          "f1Rms": 3.816
+        }
+      },
+      "osmStatus": "osm-relation(506pts)",
+      "mosaic": "silverstone-clarity",
+      "oldLengthM": 5894.4,
+      "newLengthM": 5891.1,
+      "officialLengthM": 5891,
+      "shiftMedianM": 1.25,
+      "shiftP95M": 3.46,
+      "shiftMaxM": 4.11,
+      "recenterRmsM": 1.055,
+      "recenterMaxM": 2.45,
+      "pctImageryMeasured": 91.6,
+      "widthRangeM": [
+        9.5,
+        18.36
+      ],
+      "medianWidthM": 13.86,
+      "kerbStrips": 44,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11326,
+        "oldRmsM": 3.795,
+        "newRmsM": 4.008,
+        "newP95M": 7.353,
+        "newMaxM": 9.354,
+        "directionMatches": true,
+        "insideRoadPct": 93.5,
+        "inside1_5mPct": 98.1
+      },
+      "elapsedS": 13.35
+    },
+    {
+      "id": "singapore",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed+openf1-corridor",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 16.954,
+          "imgPen": 1.675,
+          "f1Rms": 4.575
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "singapore",
+      "oldLengthM": 4937.7,
+      "newLengthM": 4848.0,
+      "officialLengthM": 4940,
+      "shiftMedianM": 2.35,
+      "shiftP95M": 9.0,
+      "shiftMaxM": 13.9,
+      "recenterRmsM": 0.615,
+      "recenterMaxM": 2.0,
+      "pctImageryMeasured": 23.1,
+      "widthRangeM": [
+        9.3,
+        15.96
+      ],
+      "medianWidthM": 12.24,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11388,
+        "oldRmsM": 4.575,
+        "newRmsM": 0.728,
+        "newP95M": 1.398,
+        "newMaxM": 2.394,
+        "directionMatches": true,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 12.18
+    },
+    {
+      "id": "spafrancorchamps",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(329pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 9.548,
+          "imgPen": 1.25,
+          "f1Rms": 2.567
+        },
+        "osm-relation(329pts)": {
+          "score": 9.353,
+          "imgPen": 1.0,
+          "f1Rms": 2.735
+        }
+      },
+      "osmStatus": "osm-relation(329pts)",
+      "mosaic": "spa",
+      "oldLengthM": 6993.2,
+      "newLengthM": 7007.4,
+      "officialLengthM": 7004,
+      "shiftMedianM": 0.79,
+      "shiftP95M": 2.3,
+      "shiftMaxM": 7.74,
+      "recenterRmsM": 0.652,
+      "recenterMaxM": 2.179,
+      "pctImageryMeasured": 68.7,
+      "widthRangeM": [
+        8.5,
+        19.03
+      ],
+      "medianWidthM": 9.85,
+      "kerbStrips": 4,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11334,
+        "oldRmsM": 2.567,
+        "newRmsM": 2.698,
+        "newP95M": 4.757,
+        "newMaxM": 13.624,
+        "directionMatches": true,
+        "insideRoadPct": 97.2,
+        "inside1_5mPct": 98.8
+      },
+      "elapsedS": 14.7
+    },
+    {
+      "id": "spielberg",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 9.641,
+          "imgPen": 1.25,
+          "f1Rms": 2.584
+        },
+        "osm-relation(247pts)": {
+          "score": 9.9,
+          "imgPen": 1.75,
+          "f1Rms": 2.699
+        }
+      },
+      "osmStatus": "osm-relation(247pts)",
+      "mosaic": "spielberg",
+      "oldLengthM": 4314.5,
+      "newLengthM": 4312.3,
+      "officialLengthM": 4318,
+      "shiftMedianM": 0.78,
+      "shiftP95M": 1.97,
+      "shiftMaxM": 2.57,
+      "recenterRmsM": 1.07,
+      "recenterMaxM": 2.543,
+      "pctImageryMeasured": 87.5,
+      "widthRangeM": [
+        8.75,
+        18.24
+      ],
+      "medianWidthM": 11.75,
+      "kerbStrips": 25,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11315,
+        "oldRmsM": 2.584,
+        "newRmsM": 2.785,
+        "newP95M": 5.135,
+        "newMaxM": 8.447,
+        "directionMatches": true,
+        "insideRoadPct": 97.6,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 10.53
+    },
+    {
+      "id": "suzuka",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(268pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 8.188,
+          "imgPen": 1.506,
+          "f1Rms": 2.026
+        },
+        "osm-relation(268pts)": {
+          "score": 6.805,
+          "imgPen": 1.767,
+          "f1Rms": 1.706
+        }
+      },
+      "osmStatus": "osm-relation(268pts)",
+      "mosaic": "suzuka",
+      "oldLengthM": 5817.8,
+      "newLengthM": 5805.2,
+      "officialLengthM": 5807,
+      "shiftMedianM": 1.48,
+      "shiftP95M": 3.76,
+      "shiftMaxM": 4.59,
+      "recenterRmsM": 1.186,
+      "recenterMaxM": 3.553,
+      "pctImageryMeasured": 40.7,
+      "widthRangeM": [
+        8.5,
+        20.44
+      ],
+      "medianWidthM": 12.82,
+      "kerbStrips": 12,
+      "figure8": true,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11253,
+        "oldRmsM": 2.026,
+        "newRmsM": 1.861,
+        "newP95M": 3.519,
+        "newMaxM": 4.629,
+        "directionMatches": true,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 12.27
+    },
+    {
+      "id": "yasmarina",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 12.221,
+          "imgPen": 1.048,
+          "f1Rms": 3.448
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "yas-marina",
+      "oldLengthM": 5289.4,
+      "newLengthM": 5280.6,
+      "officialLengthM": 5281,
+      "shiftMedianM": 0.92,
+      "shiftP95M": 2.04,
+      "shiftMaxM": 2.5,
+      "recenterRmsM": 1.17,
+      "recenterMaxM": 2.498,
+      "pctImageryMeasured": 82.3,
+      "widthRangeM": [
+        9.06,
+        18.3
+      ],
+      "medianWidthM": 13.01,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11436,
+        "oldRmsM": 3.448,
+        "newRmsM": 3.303,
+        "newP95M": 5.822,
+        "newMaxM": 6.708,
+        "directionMatches": true,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 10.73
+    },
+    {
+      "id": "zandvoort",
+      "tier": "2026",
+      "status": "ok",
+      "centerlineSource": "osm-relation(597pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 10.188,
+          "imgPen": 1.03,
+          "f1Rms": 2.781
+        },
+        "osm-relation(597pts)": {
+          "score": 8.89,
+          "imgPen": 0.673,
+          "f1Rms": 2.682
+        }
+      },
+      "osmStatus": "osm-relation(597pts)",
+      "mosaic": "zandvoort",
+      "oldLengthM": 4271.6,
+      "newLengthM": 4259.3,
+      "officialLengthM": 4259,
+      "shiftMedianM": 0.9,
+      "shiftP95M": 2.14,
+      "shiftMaxM": 3.58,
+      "recenterRmsM": 0.63,
+      "recenterMaxM": 2.859,
+      "pctImageryMeasured": 92.7,
+      "widthRangeM": [
+        8.5,
+        19.0
+      ],
+      "medianWidthM": 12.07,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2026,
+        "sessionKey": 11353,
+        "oldRmsM": 2.781,
+        "newRmsM": 2.67,
+        "newP95M": 5.265,
+        "newMaxM": 6.48,
+        "directionMatches": true,
+        "insideRoadPct": 100.0,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 9.94
+    },
+    {
+      "id": "imola",
+      "tier": "2025",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 8.748,
+          "imgPen": 0.783,
+          "f1Rms": 2.446
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "imola",
+      "oldLengthM": 4911.2,
+      "newLengthM": 4903.4,
+      "officialLengthM": 4909,
+      "shiftMedianM": 0.48,
+      "shiftP95M": 1.19,
+      "shiftMaxM": 2.26,
+      "recenterRmsM": 0.66,
+      "recenterMaxM": 2.262,
+      "pctImageryMeasured": 78.3,
+      "widthRangeM": [
+        8.5,
+        15.49
+      ],
+      "medianWidthM": 10.08,
+      "kerbStrips": 2,
+      "figure8": false,
+      "openf1": {
+        "year": 2025,
+        "sessionKey": 9987,
+        "oldRmsM": 2.446,
+        "newRmsM": 2.34,
+        "newP95M": 4.225,
+        "newMaxM": 5.141,
+        "directionMatches": true,
+        "insideRoadPct": 99.7,
+        "inside1_5mPct": 100.0
+      },
+      "elapsedS": 21.21
+    },
+    {
+      "id": "jeddah",
+      "tier": "2025",
+      "status": "ok",
+      "centerlineSource": "osm-raceway(310pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 12.855,
+          "imgPen": 1.348,
+          "f1Rms": 3.567
+        },
+        "osm-raceway(310pts)": {
+          "score": 11.374,
+          "imgPen": 1.838,
+          "f1Rms": 3.15
+        }
+      },
+      "osmStatus": "osm-raceway(310pts)",
+      "mosaic": "jeddah",
+      "oldLengthM": 6184.4,
+      "newLengthM": 6171.0,
+      "officialLengthM": 6174,
+      "shiftMedianM": 1.09,
+      "shiftP95M": 3.13,
+      "shiftMaxM": 4.42,
+      "recenterRmsM": 0.641,
+      "recenterMaxM": 1.875,
+      "pctImageryMeasured": 34.8,
+      "widthRangeM": [
+        10.0,
+        16.0
+      ],
+      "medianWidthM": 12.77,
+      "kerbStrips": 8,
+      "figure8": false,
+      "openf1": {
+        "year": 2025,
+        "sessionKey": 10022,
+        "oldRmsM": 3.567,
+        "newRmsM": 3.171,
+        "newP95M": 5.394,
+        "newMaxM": 7.708,
+        "directionMatches": true,
+        "insideRoadPct": 97.5,
+        "inside1_5mPct": 99.7
+      },
+      "elapsedS": 13.63
+    },
+    {
+      "id": "sakhir",
+      "tier": "2025",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 13.14,
+          "imgPen": 1.0,
+          "f1Rms": 3.661
+        }
+      },
+      "osmStatus": "no-osm-file",
+      "mosaic": "sakhir",
+      "oldLengthM": 5416.9,
+      "newLengthM": 5410.1,
+      "officialLengthM": 5412,
+      "shiftMedianM": 0.75,
+      "shiftP95M": 2.11,
+      "shiftMaxM": 3.69,
+      "recenterRmsM": 1.101,
+      "recenterMaxM": 3.692,
+      "pctImageryMeasured": 51.8,
+      "widthRangeM": [
+        9.69,
+        21.0
+      ],
+      "medianWidthM": 13.06,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": {
+        "year": 2025,
+        "sessionKey": 10014,
+        "oldRmsM": 3.661,
+        "newRmsM": 3.626,
+        "newP95M": 6.973,
+        "newMaxM": 14.999,
+        "directionMatches": true,
+        "insideRoadPct": 94.5,
+        "inside1_5mPct": 97.4
+      },
+      "elapsedS": 11.0
+    },
+    {
+      "id": "buenosaires",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.17,
+          "imgPen": 0.847,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "buenosaires",
+      "oldLengthM": 4304.9,
+      "newLengthM": 4298.4,
+      "officialLengthM": 4259,
+      "shiftMedianM": 0.36,
+      "shiftP95M": 1.53,
+      "shiftMaxM": 2.87,
+      "recenterRmsM": 0.669,
+      "recenterMaxM": 2.868,
+      "pctImageryMeasured": 65.8,
+      "widthRangeM": [
+        8.5,
+        17.6
+      ],
+      "medianWidthM": 12.32,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 17.87
+    },
+    {
+      "id": "estoril",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-streets(432pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 2.355,
+          "imgPen": 2.273,
+          "f1Rms": null
+        },
+        "osm-streets(432pts)": {
+          "score": 0.029,
+          "imgPen": 0.5,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-streets(432pts)",
+      "mosaic": "estoril",
+      "oldLengthM": 4170.6,
+      "newLengthM": 4164.3,
+      "officialLengthM": 4182,
+      "shiftMedianM": 2.95,
+      "shiftP95M": 5.29,
+      "shiftMaxM": 6.1,
+      "recenterRmsM": 0.597,
+      "recenterMaxM": 2.009,
+      "pctImageryMeasured": 89.4,
+      "widthRangeM": [
+        8.5,
+        17.12
+      ],
+      "medianWidthM": 12.5,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 17.45
+    },
+    {
+      "id": "hockenheim",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-relation(267pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.306,
+          "imgPen": 1.25,
+          "f1Rms": null
+        },
+        "osm-relation(267pts)": {
+          "score": 0.65,
+          "imgPen": 1.25,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-relation(267pts)",
+      "mosaic": "hockenheim",
+      "oldLengthM": 4565.4,
+      "newLengthM": 4574.3,
+      "officialLengthM": 4574,
+      "shiftMedianM": 1.19,
+      "shiftP95M": 3.51,
+      "shiftMaxM": 5.05,
+      "recenterRmsM": 1.111,
+      "recenterMaxM": 2.728,
+      "pctImageryMeasured": 44.6,
+      "widthRangeM": [
+        9.39,
+        18.74
+      ],
+      "medianWidthM": 13.08,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 18.45
+    },
+    {
+      "id": "indianapolis",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.759,
+          "imgPen": 1.0,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "indianapolis",
+      "oldLengthM": 4085.9,
+      "newLengthM": 4081.4,
+      "officialLengthM": 4192,
+      "shiftMedianM": 0.53,
+      "shiftP95M": 1.83,
+      "shiftMaxM": 2.76,
+      "recenterRmsM": 0.894,
+      "recenterMaxM": 2.759,
+      "pctImageryMeasured": 70.4,
+      "widthRangeM": [
+        10.32,
+        18.66
+      ],
+      "medianWidthM": 13.77,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 17.32
+    },
+    {
+      "id": "istanbul",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-raceway(240pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 3.095,
+          "imgPen": 3.013,
+          "f1Rms": null
+        },
+        "osm-raceway(240pts)": {
+          "score": 2.483,
+          "imgPen": 3.0,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-raceway(240pts)",
+      "mosaic": "istanbul",
+      "oldLengthM": 5323.5,
+      "newLengthM": 5337.5,
+      "officialLengthM": 5338,
+      "shiftMedianM": 2.85,
+      "shiftP95M": 9.34,
+      "shiftMaxM": 10.59,
+      "recenterRmsM": 2.442,
+      "recenterMaxM": 3.761,
+      "pctImageryMeasured": 88.5,
+      "widthRangeM": [
+        11.23,
+        21.0
+      ],
+      "medianWidthM": 13.5,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 11.74
+    },
+    {
+      "id": "jacarepagua",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 0.374,
+          "imgPen": 0.0,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "demolished-skip",
+      "mosaic": "jacarepagua",
+      "oldLengthM": 4968.3,
+      "newLengthM": 4968.2,
+      "officialLengthM": 5031,
+      "shiftMedianM": 0.0,
+      "shiftP95M": 0.0,
+      "shiftMaxM": 0.0,
+      "recenterRmsM": 0.0,
+      "recenterMaxM": 0.0,
+      "pctImageryMeasured": 0.0,
+      "widthRangeM": [
+        13.0,
+        13.0
+      ],
+      "medianWidthM": 13.0,
+      "kerbStrips": 0,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 4.22
+    },
+    {
+      "id": "kyalami",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-raceway(168pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.529,
+          "imgPen": 1.514,
+          "f1Rms": null
+        },
+        "osm-raceway(168pts)": {
+          "score": 0.415,
+          "imgPen": 1.007,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-raceway(168pts)",
+      "mosaic": "kyalami",
+      "oldLengthM": 4524.2,
+      "newLengthM": 4511.6,
+      "officialLengthM": 4522,
+      "shiftMedianM": 1.78,
+      "shiftP95M": 3.9,
+      "shiftMaxM": 4.62,
+      "recenterRmsM": 1.045,
+      "recenterMaxM": 3.231,
+      "pctImageryMeasured": 93.9,
+      "widthRangeM": [
+        9.26,
+        19.56
+      ],
+      "medianWidthM": 11.5,
+      "kerbStrips": 13,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 8.95
+    },
+    {
+      "id": "lecastellet",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.585,
+          "imgPen": 1.519,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "lecastellet",
+      "oldLengthM": 5829.1,
+      "newLengthM": 5824.7,
+      "officialLengthM": 5842,
+      "shiftMedianM": 0.8,
+      "shiftP95M": 1.63,
+      "shiftMaxM": 3.66,
+      "recenterRmsM": 0.959,
+      "recenterMaxM": 3.681,
+      "pctImageryMeasured": 75.7,
+      "widthRangeM": [
+        8.74,
+        17.22
+      ],
+      "medianWidthM": 11.25,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 9.58
+    },
+    {
+      "id": "magnycours",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-relation(345pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.682,
+          "imgPen": 1.293,
+          "f1Rms": null
+        },
+        "osm-relation(345pts)": {
+          "score": 1.032,
+          "imgPen": 1.293,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-relation(345pts)",
+      "mosaic": "magnycours",
+      "oldLengthM": 4468.3,
+      "newLengthM": 4455.0,
+      "officialLengthM": 4411,
+      "shiftMedianM": 0.8,
+      "shiftP95M": 2.54,
+      "shiftMaxM": 3.44,
+      "recenterRmsM": 0.758,
+      "recenterMaxM": 2.396,
+      "pctImageryMeasured": 71.4,
+      "widthRangeM": [
+        8.5,
+        16.69
+      ],
+      "medianWidthM": 9.75,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 8.76
+    },
+    {
+      "id": "mugello",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-relation(620pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.048,
+          "imgPen": 1.024,
+          "f1Rms": null
+        },
+        "osm-relation(620pts)": {
+          "score": 0.667,
+          "imgPen": 1.256,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-relation(620pts)",
+      "mosaic": "mugello",
+      "oldLengthM": 5249.1,
+      "newLengthM": 5251.8,
+      "officialLengthM": 5245,
+      "shiftMedianM": 0.81,
+      "shiftP95M": 2.31,
+      "shiftMaxM": 3.21,
+      "recenterRmsM": 1.062,
+      "recenterMaxM": 3.078,
+      "pctImageryMeasured": 87.3,
+      "widthRangeM": [
+        8.5,
+        16.13
+      ],
+      "medianWidthM": 9.75,
+      "kerbStrips": 37,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 7.84
+    },
+    {
+      "id": "nurburgring",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-streets(346pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 0.764,
+          "imgPen": 0.75,
+          "f1Rms": null
+        },
+        "osm-streets(346pts)": {
+          "score": 0.217,
+          "imgPen": 0.75,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-streets(346pts)",
+      "mosaic": "nurburgring",
+      "oldLengthM": 5150.4,
+      "newLengthM": 5141.0,
+      "officialLengthM": 5148,
+      "shiftMedianM": 0.51,
+      "shiftP95M": 1.82,
+      "shiftMaxM": 2.73,
+      "recenterRmsM": 0.695,
+      "recenterMaxM": 1.719,
+      "pctImageryMeasured": 80.1,
+      "widthRangeM": [
+        8.5,
+        17.46
+      ],
+      "medianWidthM": 11.6,
+      "kerbStrips": 1,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 7.53
+    },
+    {
+      "id": "portimao",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-relation(171pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.26,
+          "imgPen": 1.25,
+          "f1Rms": null
+        },
+        "osm-relation(171pts)": {
+          "score": 0.441,
+          "imgPen": 1.0,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-relation(171pts)",
+      "mosaic": "portimao",
+      "oldLengthM": 4654.6,
+      "newLengthM": 4629.9,
+      "officialLengthM": 4653,
+      "shiftMedianM": 1.37,
+      "shiftP95M": 3.65,
+      "shiftMaxM": 4.31,
+      "recenterRmsM": 1.322,
+      "recenterMaxM": 3.238,
+      "pctImageryMeasured": 95.2,
+      "widthRangeM": [
+        11.54,
+        19.13
+      ],
+      "medianWidthM": 13.71,
+      "kerbStrips": 44,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 6.38
+    },
+    {
+      "id": "sochi",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "bacinger-smoothed",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 4.765,
+          "imgPen": 4.761,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-no-closed-loop",
+      "mosaic": "sochi",
+      "oldLengthM": 5847.2,
+      "newLengthM": 5847.7,
+      "officialLengthM": 5848,
+      "shiftMedianM": 0.02,
+      "shiftP95M": 1.83,
+      "shiftMaxM": 3.68,
+      "recenterRmsM": 0.741,
+      "recenterMaxM": 3.679,
+      "pctImageryMeasured": 16.9,
+      "widthRangeM": [
+        11.02,
+        17.78
+      ],
+      "medianWidthM": 13.0,
+      "kerbStrips": 8,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 8.38
+    },
+    {
+      "id": "watkinsglen",
+      "tier": "historic",
+      "status": "ok",
+      "centerlineSource": "osm-relation(156pts)",
+      "candidates": {
+        "bacinger-smoothed": {
+          "score": 1.387,
+          "imgPen": 1.25,
+          "f1Rms": null
+        },
+        "osm-relation(156pts)": {
+          "score": 0.535,
+          "imgPen": 1.0,
+          "f1Rms": null
+        }
+      },
+      "osmStatus": "osm-relation(156pts)",
+      "mosaic": "watkinsglen",
+      "oldLengthM": 5454.8,
+      "newLengthM": 5453.9,
+      "officialLengthM": 5430,
+      "shiftMedianM": 1.41,
+      "shiftP95M": 4.13,
+      "shiftMaxM": 4.98,
+      "recenterRmsM": 0.894,
+      "recenterMaxM": 1.992,
+      "pctImageryMeasured": 87.4,
+      "widthRangeM": [
+        9.25,
+        20.93
+      ],
+      "medianWidthM": 11.25,
+      "kerbStrips": 13,
+      "figure8": false,
+      "openf1": null,
+      "elapsedS": 9.04
+    }
+  ]
+}
