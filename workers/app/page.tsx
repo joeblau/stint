@@ -24,9 +24,9 @@ export default function Home() {
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
-        <Image src="/icon.png" alt="Stint app icon" width={128} height={128} className={styles.icon} priority />
+        <Image src="/stint/icon.png" alt="Stint app icon" width={128} height={128} className={styles.icon} priority />
         <h1 className={styles.title}>
-          <Image src="/wordmark.svg" alt="Stint" width={2515} height={436} className={styles.wordmark} priority />
+          <Image src="/stint/wordmark.svg" alt="Stint" width={2515} height={436} className={styles.wordmark} priority />
         </h1>
         <span className={styles.speedBar} aria-hidden="true" />
         <p className={styles.tagline}>Live racing. Deeper insights.</p>

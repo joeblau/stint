@@ -2,10 +2,11 @@
   "name": "stint-workers",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --port 20000",
     "build": "next build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "preview": "bun run build:worker && opennextjs-cloudflare preview",
+    "deploy": "bun run build:worker && opennextjs-cloudflare deploy",
+    "build:worker": "opennextjs-cloudflare build && mv .open-next/assets/stint/_headers .open-next/assets/_headers"
   },
   "dependencies": {
     "next": "^15.5.0",

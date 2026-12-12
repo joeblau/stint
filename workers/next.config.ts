@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  basePath: "/stint",
+  images: { unoptimized: true },
+};
 
 export default nextConfig;
 

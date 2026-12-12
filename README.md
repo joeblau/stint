@@ -15,7 +15,7 @@ Monorepo for the Stint race viewer, managed with [Turborepo](https://turborepo.d
 
 ```sh
 bun install       # install workspace dependencies (once)
-bun dev           # landing page dev server → http://localhost:3000
+bun dev           # landing page dev server → http://localhost:20000
 bun mac:stint     # build and launch the Mac app
 bun ipad:stint    # build and deploy to a physical iPad
 bun ipad:stint:sim # build and deploy to an iPad simulator
