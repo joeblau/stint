@@ -132,4 +132,12 @@ final class RaceDataTests: XCTestCase {
             XCTAssertEqual(length, route.length / 3, accuracy: route.length * 0.01, "sector \(index)")
         }
     }
+
+    @MainActor func testInitialCircuitSupportsLaunchOverridesAndDefaultsToMonaco() {
+        XCTAssertEqual(RaceSession.initialCircuit(environment: [:], arguments: []), .monaco)
+        XCTAssertEqual(RaceSession.initialCircuit(environment: ["STINT_CIRCUIT": "miami"], arguments: []).id, "miami")
+        XCTAssertEqual(RaceSession.initialCircuit(environment: ["STINT_CIRCUIT": "MIAMI"], arguments: []).id, "miami")
+        XCTAssertEqual(RaceSession.initialCircuit(environment: ["STINT_CIRCUIT": "monza"], arguments: ["Stint", "-circuit", "miami"]).id, "miami")
+        XCTAssertEqual(RaceSession.initialCircuit(environment: ["STINT_CIRCUIT": "unknown"], arguments: []), .monaco)
+    }
 }

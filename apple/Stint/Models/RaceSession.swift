@@ -102,8 +102,25 @@ final class RaceSession {
         return result
     }
 
-    init() { loadDemo(.monaco) }
+    init() { loadDemo(Self.initialCircuit()) }
     deinit { timingTask?.cancel() }
+
+    static func initialCircuit(
+        environment: [String: String] = ProcessInfo.processInfo.environment,
+        arguments: [String] = ProcessInfo.processInfo.arguments
+    ) -> DemoCircuit {
+        var requested: String?
+        if let flagIndex = arguments.firstIndex(of: "-circuit"), flagIndex + 1 < arguments.count {
+            requested = arguments[flagIndex + 1]
+        } else if let env = environment["STINT_CIRCUIT"], !env.isEmpty {
+            requested = env
+        }
+        if let requested = requested?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+           let matched = DemoCircuit.allCases.first(where: { $0.id == requested }) {
+            return matched
+        }
+        return .monaco
+    }
 
     func loadDemo(_ circuit: DemoCircuit) {
         do {

@@ -25,4 +25,17 @@ xcodebuild -quiet \
   CODE_SIGNING_ALLOWED=NO \
   build
 
-open "build/Build/Products/$STINT_BUILD_CONFIGURATION/Stint.app"
+APP="build/Build/Products/$STINT_BUILD_CONFIGURATION/Stint.app"
+if pkill -x Stint 2>/dev/null; then
+  sleep 0.3
+fi
+
+OPEN_ARGS=()
+if [[ -n "${STINT_CIRCUIT:-}" ]]; then
+  OPEN_ARGS+=(--env "STINT_CIRCUIT=$STINT_CIRCUIT")
+fi
+if [[ -n "${STINT_RENDER_STATS:-}" ]]; then
+  OPEN_ARGS+=(--env "STINT_RENDER_STATS=$STINT_RENDER_STATS")
+fi
+
+open -n "${OPEN_ARGS[@]}" "$APP"
