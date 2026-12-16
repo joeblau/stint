@@ -1,0 +1,1558 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stint-circuit-override-v1",
+  "title": "Stint per-circuit override file: unreal/Tools/circuit_builder/circuits/<cid>.json",
+  "description": "One file per 2026 circuit, loaded and validated by circuit_builder/overrides.py (a small built-in validator that understands only the keywords used here). CONVENTIONS. (1) Positions along the lap are Anchors: a number = metres along the lap from the control line in race direction (after the start_line roll; numbers outside [0, lap] wrap); {'ll': [lon, lat], 'hint_s': m} = a WGS84 point projected onto the closed centerline (hint_s picks the branch at crossings/hairpins); {'local': [x, z]} = legacy local glTF metres (+X east, +Z south), projected the same way. (2) A Range is {'from': Anchor, 'to': Anchor} in race direction and may wrap across the control line (from > to). (3) Station indices and lap fractions are FORBIDDEN (keys containing 'station' or 'frac' are rejected; numeric ranges inside [0, 1] are rejected as probable lap fractions). The only exception is the legacy key bridges.fake_fractions. (4) Colours are sRGB '#RRGGBB'; overrides.profile() converts them to linear floats (IEC 61966-2-1) once. (5) Coordinates are [lon, lat] (longitude first) and must lie within 0.1 deg of the circuit bbox in tracks.csv. (6) Sides 'left'/'right' are relative to the race direction. (7) Every key is optional except circuit and schemaVersion. overrides.load() fills every 'default' below; values described as 'derived default' are filled by load() from profile.street/profile.night. 'auto' always means the legacy/automatic behaviour of the generator. Unknown keys, wrong types and bad enum values raise ValueError naming the JSON path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["circuit", "schemaVersion"],
+  "properties": {
+    "circuit": {
+      "type": "string",
+      "pattern": "^[a-z]+$",
+      "description": "Circuit id; must equal the file stem (e.g. 'monaco')."
+    },
+    "schemaVersion": {"const": 1, "description": "Override format version. Always 1."},
+    "sources": {
+      "type": "array",
+      "default": [],
+      "description": "Provenance of every external id or dataset the file relies on.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "kind"],
+        "properties": {
+          "key": {"type": "string", "description": "Short handle used in notes, e.g. 'osm-pit'."},
+          "kind": {"enum": ["osm_way", "osm_relation", "osm_node", "overture_id", "dataset", "url"]},
+          "id": {"type": ["string", "integer"], "description": "OSM id, Overture GERS id, dataset name or URL."},
+          "licence": {"type": "string", "description": "e.g. 'ODbL-1.0', 'CDLA-Permissive-2.0', 'CC-BY-4.0'."},
+          "retrieved": {"type": "string", "description": "ISO date of retrieval, e.g. '2026-12-14'."},
+          "note": {"type": "string", "description": "Free-form remark."}
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "description": "Look profile. overrides.profile(cid) returns these merged with sun angles, colours converted to linear. coords.CIRCUIT_PROFILES[cid] is that dict.",
+      "properties": {
+        "biome": {
+          "type": "string",
+          "pattern": "^[a-z][a-z_]*$",
+          "default": "generic",
+          "description": "Regional architecture/vegetation biome. Legacy values: parkland, asian_modern, japanese, subtropical, monaco, mediterranean, alpine, british, european, coastal_dunes, caspian, tropical, asian_night, texas, latin, vegas_night, desert_night, desert_dusk. Consumers treat unknown values as 'generic'."
+        },
+        "lighting": {
+          "enum": ["day", "overcast_day", "dusk_night", "night", "desert_night", "miami_sun", "riviera", "golden"],
+          "default": "day",
+          "description": "Lighting mode. miami_sun, riviera and golden are legacy day variants. Lighting class (for exposure/fog/temperature defaults): day|miami_sun|riviera|golden -> day, overcast_day -> overcast, dusk_night -> dusk, night|desert_night -> night."
+        },
+        "street": {
+          "type": "boolean",
+          "default": false,
+          "description": "Street circuit (drives derived defaults for widths, barriers, aprons, catch fences, lamps)."
+        },
+        "night": {"type": "boolean", "default": false, "description": "Night/floodlit race."},
+        "kerb_a": {"$ref": "#/$defs/Color", "default": "#D12424", "description": "Primary kerb colour (sRGB)."},
+        "kerb_b": {"$ref": "#/$defs/Color", "default": "#F0F0F0", "description": "Secondary kerb colour (sRGB)."},
+        "apron": {"$ref": "#/$defs/Color", "default": "#3D7038", "description": "Paved/painted apron colour (sRGB)."},
+        "water": {"type": "boolean", "default": false, "description": "Venue has visible water bodies."},
+        "facade_palette": {"$ref": "#/$defs/FacadePalette"},
+        "cinema_sun_scale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5,
+          "description": "Cinema-mode sun pitch multiplier. Absent: 0.76 (profile() fills it)."
+        },
+        "exposure_min_ev": {
+          "type": "number",
+          "minimum": -6,
+          "maximum": 20,
+          "description": "Auto-exposure minimum EV100. Absent: by lighting class day 10, overcast 9, dusk 6, night 3."
+        },
+        "exposure_max_ev": {
+          "type": "number",
+          "minimum": -6,
+          "maximum": 20,
+          "description": "Auto-exposure maximum EV100. Absent: by lighting class day 14, overcast 13, dusk 11, night 8."
+        },
+        "fog": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Exponential height fog. Absent members default by lighting class (values StintLook.cpp used before this format): density day/overcast 0.015, dusk 0.018, night 0.022; height_falloff 0.20; max_opacity 0.76; color day '#A1BCD8', night '#22324A'.",
+          "properties": {
+            "density": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Exponential height fog density (UE units)."
+            },
+            "height_falloff": {"type": "number", "minimum": 0, "maximum": 10, "description": "UE fog height falloff."},
+            "max_opacity": {"type": "number", "minimum": 0, "maximum": 1, "description": "UE fog maximum opacity."},
+            "color": {"$ref": "#/$defs/Color"}
+          }
+        },
+        "color_temperature_k": {
+          "type": "number",
+          "minimum": 1500,
+          "maximum": 15000,
+          "description": "Key light colour temperature. Absent: day 5120, overcast 6000, dusk 4300, night 7200."
+        },
+        "signage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stripes": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/$defs/Color"}},
+            "bar": {"$ref": "#/$defs/Color"},
+            "background": {"$ref": "#/$defs/Color"},
+            "ink": {"$ref": "#/$defs/Color"}
+          },
+          "description": "Film bridge-board colours (generic graphics, no logos). Absent: the default dark board with black/yellow/red stripes."
+        }
+      }
+    },
+    "sun": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "description": "Sun direction. Explicit pitch_deg/yaw_deg win. Otherwise, when race_start_utc is set, overrides.sun_angles() evaluates the NOAA solar position at race_start_utc + offset_min at the circuit lat/lon (tracks.csv): pitch = -elevation, yaw = deg(atan2(cos az, -sin az)) with az clockwise from north, world +X east, +Y south (UE FRotator(pitch, yaw, 0)). Otherwise pitch -42, yaw -48.",
+      "properties": {
+        "race_start_utc": {"$ref": "#/$defs/UtcTime", "description": "Race start, e.g. '2026-03-08T04:00:00Z'."},
+        "offset_min": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 300,
+          "default": 30,
+          "description": "Minutes after race_start_utc at which the representative race sun is evaluated (30 = about the first third of the race)."
+        },
+        "pitch_deg": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Explicit UE sun pitch in degrees (negative = sun above the horizon). Wins over race_start_utc."
+        },
+        "yaw_deg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Explicit UE sun yaw in degrees (direction the light travels; 0 = toward +X east, 90 = toward +Y south). Wins over race_start_utc."
+        }
+      }
+    },
+    "centerline": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": ["auto", "route", "resources", "surface", "ref"],
+          "default": "auto",
+          "description": "auto = legacy priority (data/<cid>/route.geojson, then apple/Stint/Resources/<cid>.geojson). route, resources, surface (<cid>.surface.geojson), ref (circuits/<cid>.ref.geojson feature with properties.role == 'centerline')."
+        },
+        "reverse": {"type": "boolean", "default": false, "description": "Reverse the source polyline before use."},
+        "expect": {
+          "enum": ["cw", "ccw"],
+          "description": "Asserted race direction seen from above (signed area with +X east, +Z south)."
+        },
+        "snap": {
+          "type": "array",
+          "default": [],
+          "items": {"$ref": "#/$defs/Range"},
+          "description": "Ranges replaced by the ref centerline between their anchors."
+        },
+        "smoothing_sigma": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 2.2,
+          "description": "Gaussian smoothing of the resampled centerline, in METRES along the lap (legacy 1.1 stations at 2 m = 2.2 m)."
+        }
+      },
+      "description": "Race centerline source and conditioning."
+    },
+    "start_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ll"],
+      "description": "Control line. When present every per-station array is rolled so station 0 sits at the projection of ll. Absent: no roll (legacy station 0).",
+      "properties": {
+        "ll": {"$ref": "#/$defs/LonLat"},
+        "hint_s": {"type": "number", "description": "Disambiguates the projection (metres along the un-rolled lap)."}
+      }
+    },
+    "widths": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": ["auto", "tumftm", "surface", "ref", "default"],
+          "default": "auto",
+          "description": "auto = legacy priority (TUMFTM csv, else surface polygon rays, else default_half_m)."
+        },
+        "tum_registration": {
+          "enum": ["spatial", "fraction"],
+          "default": "spatial",
+          "description": "spatial = rigid/mirrored ICP of TUM x,y onto the centerline; fraction = legacy lap-fraction mapping."
+        },
+        "default_half_m": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 15,
+          "description": "Half width used when no measurement exists. Derived default: 5.4 if profile.street else 6.8."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2,
+          "default": 1.0,
+          "description": "Multiplier on all measured half widths."
+        },
+        "ranges": {
+          "type": "array",
+          "default": [],
+          "description": "Explicit half widths (centreline to edge, metres) over ranges; either side may be omitted.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": {"$ref": "#/$defs/Anchor"},
+              "to": {"$ref": "#/$defs/Anchor"},
+              "left_m": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 20,
+                "description": "Half width, centreline to the LEFT edge."
+              },
+              "right_m": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 20,
+                "description": "Half width, centreline to the RIGHT edge."
+              }
+            }
+          }
+        }
+      },
+      "description": "Track half widths."
+    },
+    "pit": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "description": "Pit lane. Polyline priority: polyline_ll or from_ref > surface.geojson pit line > OSM pit_lane ways > synthetic lane on 'side' between entry and exit.",
+      "properties": {
+        "polyline_ll": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"$ref": "#/$defs/LonLat"},
+          "description": "Pit lane centerline in driving direction."
+        },
+        "from_ref": {
+          "type": "boolean",
+          "default": false,
+          "description": "Take the pit polyline from circuits/<cid>.ref.geojson role == 'pit'."
+        },
+        "osm_way_ids": {
+          "type": "array",
+          "default": [],
+          "items": {"type": "integer"},
+          "description": "OSM ways (raceway=pit_lane) forming the pit lane."
+        },
+        "side": {
+          "$ref": "#/$defs/Side",
+          "description": "Side of the main straight the pit lane lies on (asserted against the polyline). Absent: inferred; synthetic lanes fall back to left."
+        },
+        "width_m": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 30,
+          "default": 10.4,
+          "description": "Full paved width of the pit lane (legacy 2 x 5.2 m)."
+        },
+        "entry": {"$ref": "#/$defs/Anchor", "description": "Pit entry merge point on the track."},
+        "exit": {"$ref": "#/$defs/Anchor", "description": "Pit exit merge point on the track."},
+        "tunnels": {
+          "type": "array",
+          "default": [],
+          "description": "Covered parts of the pit lane (e.g. a pit exit tunnel).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_ll", "to_ll"],
+            "properties": {
+              "from_ll": {"$ref": "#/$defs/LonLat"},
+              "to_ll": {"$ref": "#/$defs/LonLat"},
+              "depth_m": {"type": "number", "minimum": 0, "description": "Pit floor depth below the lowest adjacent racing surface, including roof thickness. Omit for at-grade cover."},
+              "name": {"type": "string", "description": "Label."}
+            }
+          }
+        },
+        "garages": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": false,
+          "properties": {
+            "side": {
+              "enum": ["away", "left", "right"],
+              "default": "away",
+              "description": "away = side of the pit lane away from the track."
+            },
+            "depth_m": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 80,
+              "default": 15.0,
+              "description": "Garage block depth, perpendicular to the pit lane."
+            },
+            "height_m": {
+              "type": "number",
+              "minimum": 3,
+              "maximum": 60,
+              "default": 11.6,
+              "description": "Garage block height."
+            },
+            "from_building_ids": {
+              "type": "array",
+              "default": [],
+              "items": {"type": "string"},
+              "description": "Overture building ids that ARE the pit building (styled pit_building wherever they lie, no box added)."
+            },
+            "modules": {
+              "type": "boolean",
+              "description": "Generic garage modules along the pit run. Absent: true only when from_building_ids is empty."
+            },
+            "range": {
+              "$ref": "#/$defs/Range",
+              "description": "Restrict the generic garage modules to this lap range (pit stations nearest to it)."
+            }
+          },
+          "description": "Pit garage block along the pit lane."
+        },
+        "race_control": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ll": {"$ref": "#/$defs/LonLat"},
+            "height_m": {"type": "number", "minimum": 3, "maximum": 80, "description": "Tower height above ground."},
+            "enabled": {"type": "boolean", "default": true, "description": "false: no generic race control box."}
+          },
+          "description": "Race control tower (absent: near the pit lane midpoint)."
+        }
+      }
+    },
+    "tunnels": {
+      "type": "object",
+      "default": {"mode": "auto"},
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["auto", "explicit", "none"],
+          "default": "auto",
+          "description": "explicit = only the spans below; auto = classifier (parallel Overture/OSM tunnel segments); none = no racing tunnel."
+        },
+        "spans": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": {"$ref": "#/$defs/Anchor"},
+              "to": {"$ref": "#/$defs/Anchor"},
+              "name": {"type": "string", "description": "Label."},
+              "shell": {
+                "type": "boolean",
+                "default": true,
+                "description": "Build a tunnel shell (walls/roof/lights) and cut terrain within shell half-width + 3 m."
+              },
+              "shell_half_width_m": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 30,
+                "description": "Absent: road half width + 1.5 m."
+              },
+              "max_grade_pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 40,
+                "description": "Road grade limit inside the span (percent)."
+              }
+            }
+          },
+          "description": "Explicit tunnel spans (used when mode == explicit)."
+        }
+      },
+      "description": "Racing-line tunnels (Tunnel Louis II is the only one on the 2026 calendar)."
+    },
+    "bridges": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "fake_fractions": {
+          "type": "array",
+          "items": {"type": "number", "minimum": 0, "maximum": 1},
+          "description": "LEGACY ONLY: generic footbridges at these lap fractions (the only place fractions are allowed). Generators place them only while this key is present. Remove it once real over_track structures are declared."
+        },
+        "over_track": {
+          "type": "array",
+          "default": [],
+          "description": "Structures crossing OVER the racing line.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind"],
+            "oneOf": [{"required": ["at"]}, {"required": ["ll"]}],
+            "properties": {
+              "at": {"$ref": "#/$defs/Anchor"},
+              "ll": {"$ref": "#/$defs/LonLat", "description": "Crossing point; projected onto the centerline."},
+              "kind": {
+                "enum": ["road", "rail", "monorail", "footbridge", "ad_arch", "hotel", "gondola", "grandstand_wing"]
+              },
+              "clearance_m": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 60,
+                "description": "Road surface to deck underside."
+              },
+              "deck_depth_m": {"type": "number", "minimum": 0.2, "maximum": 30, "description": "Deck structural depth."},
+              "width_m": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 300,
+                "description": "Deck width measured along the track."
+              },
+              "span_m": {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 400,
+                "description": "Length across the track between supports."
+              },
+              "yaw": {
+                "anyOf": [{"const": "track"}, {"type": "number", "minimum": -360, "maximum": 360}],
+                "default": "track",
+                "description": "'track' = perpendicular to the track tangent; else degrees (UE yaw convention)."
+              },
+              "span_left_m": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 400,
+                "description": "Half span from the crossing point to the LEFT support (asymmetric decks; overrides span_m on that side)."
+              },
+              "span_right_m": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 400,
+                "description": "Half span from the crossing point to the RIGHT support."
+              },
+              "crossfall_pct": {
+                "type": "number",
+                "minimum": -20,
+                "maximum": 20,
+                "description": "Deck crossfall along the track (road/rail decks; positive raises the deck's forward edge). The lowest underside keeps clearance_m."
+              },
+              "label": {"type": "string", "description": "Generic label only; no real brand names."}
+            }
+          }
+        },
+        "track_on_bridge": {
+          "type": "array",
+          "default": [],
+          "description": "Track sections carried on a deck over something else.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": {"$ref": "#/$defs/Anchor"},
+              "to": {"$ref": "#/$defs/Anchor"},
+              "clearance_m": {
+                "type": "number",
+                "minimum": 2,
+                "maximum": 60,
+                "description": "Lower road surface to deck underside."
+              },
+              "over": {
+                "anyOf": [{"$ref": "#/$defs/Anchor"}, {"$ref": "#/$defs/LonLat"}],
+                "description": "What the deck crosses (Anchor on the lower track branch, or a [lon, lat] point)."
+              },
+              "deck_len_m": {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 1000,
+                "description": "Flat deck length; grade-limited ramps lie outside it."
+              },
+              "parapet": {"type": "boolean", "default": true, "description": "Build parapet walls along the deck."}
+            }
+          }
+        },
+        "crossover": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clearance_m"],
+          "description": "Figure-of-eight crossover (Suzuka). Absent 'upper': the later branch of the centerline self-intersection is the upper deck (legacy rule).",
+          "properties": {
+            "upper": {"$ref": "#/$defs/Range"},
+            "clearance_m": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 30,
+              "description": "Lower road surface to upper road surface at the crossing."
+            }
+          }
+        }
+      },
+      "description": "Structures over the track and track sections on decks."
+    },
+    "elevation": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["auto", "dtm", "lidar", "masked_dsm", "dsm"],
+          "default": "auto",
+          "description": "auto = chain LiDAR > USGS 1 m > data/<cid>/dtm*.tif > masked_dsm."
+        },
+        "dtm": {
+          "type": "string",
+          "description": "GeoTIFF/VRT path; relative paths resolve against the repo root (overrides.resolve_path)."
+        },
+        "base": {
+          "enum": ["p2", "sea_level", "abs"],
+          "default": "p2",
+          "description": "p2 = subtract the 2nd percentile of the road; sea_level = keep the datum but lift so min road >= 2.2 m; abs = keep the datum."
+        },
+        "control_points": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "y_m"],
+            "properties": {
+              "at": {"$ref": "#/$defs/Anchor"},
+              "y_m": {
+                "type": "number",
+                "minimum": -500,
+                "maximum": 5000,
+                "description": "Road surface Y in metres (see 'ref')."
+              },
+              "ref": {
+                "enum": ["abs", "start"],
+                "default": "abs",
+                "description": "abs = final road Y; start = relative to road Y at the control line."
+              }
+            }
+          },
+          "description": "Known road heights; corrections blend smoothly between anchors."
+        },
+        "max_grade_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Clamp |longitudinal grade| to this percentage."
+        },
+        "smoothing_sigma": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Longitudinal smoothing in METRES. Absent: legacy (9 m with LiDAR, 15 m otherwise)."
+        },
+        "suppress_above_m": {
+          "type": "number",
+          "description": "Road samples above this Y are overhead decks and get interpolated."
+        },
+        "camber_from": {"enum": ["none", "lidar", "dtm"], "default": "lidar"},
+        "camber_max_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "camber_from dtm: clip of the cross-slope in degrees (absent: 2.3 deg)."
+        }
+      },
+      "description": "Road elevation model and conditioning."
+    },
+    "ortho": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "source": {"type": "string", "description": "Free-form source description, e.g. 'PDOK 8 cm'."},
+        "path": {"type": "string", "description": "GeoTIFF path; relative paths resolve against the repo root."}
+      },
+      "description": "Orthophoto override."
+    },
+    "banking": {
+      "type": "array",
+      "default": [],
+      "description": "Banked corners. Bank is 0 outside [from, to], 'deg' inside [peak_from, peak_to], cosine ramps between. Absent peak_from/peak_to: 24 m ramps inside [from, to].",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "deg"],
+        "properties": {
+          "from": {"$ref": "#/$defs/Anchor"},
+          "to": {"$ref": "#/$defs/Anchor"},
+          "peak_from": {"$ref": "#/$defs/Anchor"},
+          "peak_to": {"$ref": "#/$defs/Anchor"},
+          "deg": {
+            "type": "number",
+            "minimum": -35,
+            "maximum": 35,
+            "description": "Peak bank angle in degrees; the 'outside' edge is raised."
+          },
+          "outside": {
+            "enum": ["auto", "left", "right"],
+            "default": "auto",
+            "description": "Edge raised. auto = outside of the curve at the peak centre."
+          },
+          "name": {"type": "string", "description": "Label (corner name)."}
+        }
+      }
+    },
+    "resurfaced_2026": {
+      "type": "array",
+      "default": [],
+      "items": {"$ref": "#/$defs/Range"},
+      "description": "Sections with fresh 2026 asphalt."
+    },
+    "escape_openings": {
+      "type": "array",
+      "default": [],
+      "description": "Escape roads / barrier openings. Barriers stop where their line enters the area.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [{"required": ["polygon_ll"]}, {"required": ["local_box"]}],
+        "properties": {
+          "polygon_ll": {"$ref": "#/$defs/PolygonLL"},
+          "local_box": {
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 4,
+            "maxItems": 4,
+            "description": "LEGACY [x_min, z_min, x_max, z_max] in local glTF metres."
+          },
+          "side": {"$ref": "#/$defs/SideBoth", "default": "both"},
+          "name": {"type": "string", "description": "Label."},
+          "pave": {
+            "type": "boolean",
+            "default": false,
+            "description": "Emit a paved escape lane (Permanent_Track_EscapeLanes)."
+          }
+        }
+      }
+    },
+    "barriers": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "default_type": {"$ref": "#/$defs/BarrierType", "default": "concrete"},
+        "offset_left_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 80,
+          "description": "Barrier face offset from the LEFT track edge. Derived default: 3.6 if street else 7.0."
+        },
+        "offset_right_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 80,
+          "description": "Barrier face offset from the RIGHT track edge. Derived default: 3.6 if street else 7.0."
+        },
+        "height_m": {"type": "number", "minimum": 0.3, "maximum": 6, "default": 1.05, "description": "Barrier height."},
+        "catch_fence": {
+          "enum": ["street", "corners", "explicit", "none"],
+          "description": "street = fence on every barrier segment; corners = where |curvature| > 0.006 1/m; explicit = only segments with fence:true; none. Derived default: street if profile.street else corners."
+        },
+        "segments": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "side"],
+            "properties": {
+              "from": {"$ref": "#/$defs/Anchor"},
+              "to": {"$ref": "#/$defs/Anchor"},
+              "side": {"$ref": "#/$defs/SideBoth"},
+              "type": {"$ref": "#/$defs/BarrierType"},
+              "offset_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 150,
+                "description": "Barrier face offset from the track edge."
+              },
+              "offset_to_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 150,
+                "description": "Offset at 'to': the offset ramps linearly from offset_m at 'from' (needs offset_m)."
+              },
+              "taper_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "description": "At both ends the offset changes linearly over this length (inside the segment) instead of jumping."
+              },
+              "height_m": {"type": "number", "minimum": 0.3, "maximum": 6, "description": "Barrier height."},
+              "fence": {
+                "type": "boolean",
+                "description": "Catch fence on this segment (with catch_fence explicit, only these get one)."
+              }
+            }
+          },
+          "description": "Per-range barrier overrides."
+        },
+        "gaps": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "side"],
+            "properties": {
+              "from": {"$ref": "#/$defs/Anchor"},
+              "to": {"$ref": "#/$defs/Anchor"},
+              "side": {"$ref": "#/$defs/SideBoth"}
+            }
+          },
+          "description": "Ranges with no barrier (openings)."
+        }
+      },
+      "description": "Trackside barriers, catch fences and openings."
+    },
+    "aprons": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "description": "Continuous paved apron ribbon each side of the track (Permanent_Track_Aprons). bake-ground.py classifies it into grass/gravel/paved.",
+      "properties": {
+        "left_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Derived default: 4.2 if street else 7.5."
+        },
+        "right_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Derived default: 4.2 if street else 7.5."
+        },
+        "surface": {
+          "enum": ["classified", "paved"],
+          "default": "classified",
+          "description": "Run-off prior for the apron ribbon: classified = photo/curvature grass-gravel classifier; paved = all paved (street venues)."
+        },
+        "gravel_prior": {
+          "type": "boolean",
+          "default": false,
+          "description": "Low-resolution imagery fallback puts gravel on the outside of fast corners."
+        }
+      }
+    },
+    "runoff": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "side", "kind"],
+        "properties": {
+          "from": {"$ref": "#/$defs/Anchor"},
+          "to": {"$ref": "#/$defs/Anchor"},
+          "side": {"$ref": "#/$defs/SideBoth"},
+          "kind": {"enum": ["asphalt", "gravel", "grass", "sadu", "painted"]},
+          "width_m": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 200,
+            "description": "Width from start_m (absent: up to the barrier at each station, segment offsets included)."
+          },
+          "start_m": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "description": "Distance from the track edge where this surface starts (layering: tarmac then gravel)."
+          },
+          "color": {"$ref": "#/$defs/Color", "description": "Surface colour (not a tint of the kind's base colour)."}
+        }
+      },
+      "description": "Run-off surfaces beside the track (emitted 2 cm above terrain)."
+    },
+    "kerbs": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": false,
+          "properties": {
+            "pattern": {"$ref": "#/$defs/KerbPattern", "default": "alternating"},
+            "colors": {
+              "type": "array",
+              "default": [],
+              "items": {"$ref": "#/$defs/Color"},
+              "description": "Empty = [profile.kerb_a, profile.kerb_b]."
+            },
+            "width_m": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 4,
+              "default": 0.95,
+              "description": "Kerb width across the track."
+            },
+            "block_m": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 10,
+              "default": 2.0,
+              "description": "Length of one colour block in metres."
+            },
+            "profile": {"$ref": "#/$defs/KerbProfile", "default": "flat"}
+          },
+          "description": "Style of automatic (curvature) kerbs and default for spans."
+        },
+        "auto": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also place default kerbs on corners (|curvature| > auto_min_curvature) outside explicit spans."
+        },
+        "auto_min_curvature": {"type": "number", "minimum": 0, "maximum": 0.2, "default": 0.0085, "description": "1/m."},
+        "spans": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "side"],
+            "properties": {
+              "from": {"$ref": "#/$defs/Anchor"},
+              "to": {"$ref": "#/$defs/Anchor"},
+              "side": {
+                "enum": ["left", "right", "both", "inside", "outside"],
+                "description": "inside/outside = relative to the corner."
+              },
+              "pattern": {"$ref": "#/$defs/KerbPattern"},
+              "colors": {
+                "type": "array",
+                "items": {"$ref": "#/$defs/Color"},
+                "description": "sRGB colours in block order (absent: kerbs.default.colors)."
+              },
+              "width_m": {"type": "number", "minimum": 0.2, "maximum": 4, "description": "Kerb width across the track."},
+              "block_m": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 10,
+                "description": "Length of one colour block in metres."
+              },
+              "profile": {"$ref": "#/$defs/KerbProfile"}
+            }
+          },
+          "description": "Explicit kerbs."
+        },
+        "track_limit_line": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional coloured track-limit ribbon (absent = none beyond the standard white edge line).",
+          "properties": {
+            "color": {"$ref": "#/$defs/Color", "default": "#F2F2F2"},
+            "width_m": {"type": "number", "minimum": 0.05, "maximum": 2, "default": 0.18, "description": "Ribbon width."},
+            "spans": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["from", "to", "side"],
+                "properties": {
+                  "from": {"$ref": "#/$defs/Anchor"},
+                  "to": {"$ref": "#/$defs/Anchor"},
+                  "side": {"$ref": "#/$defs/SideBoth"},
+                  "color": {"$ref": "#/$defs/Color"},
+                  "width_m": {"type": "number", "minimum": 0.05, "maximum": 2},
+                  "offset_m": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10,
+                    "description": "Distance of the line's inner edge from the track edge (absent: 1.0 m beside a kerb, else 0)."
+                  }
+                }
+              },
+              "description": "Present: lines only on these ranges (FIA corner-exit / yellow lines), beside kerbs rather than replacing them."
+            }
+          }
+        }
+      },
+      "description": "Kerb placement and style."
+    },
+    "markings": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "grid_slots": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 22,
+          "description": "Number of grid boxes (22 cars in 2026)."
+        },
+        "grid_pitch_m": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 20,
+          "default": 8.0,
+          "description": "Distance between successive grid slots along the track."
+        },
+        "pole_side": {"$ref": "#/$defs/Side", "default": "left"},
+        "first_slot_m": {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 100,
+          "default": 12.0,
+          "description": "Distance of the pole box behind the start line (markings.start_line; default the control line at station 0). Negative = pole box ahead of the start line."
+        },
+        "start_line": {
+          "$ref": "#/$defs/Anchor",
+          "description": "Painted START line (grid reference and start-light gantry) when it is not the timing control line at station 0. Station 0 stays the control line (Road.bin contract); a white stripe is painted at both."
+        },
+        "control_line": {
+          "type": "object",
+          "required": ["ll"],
+          "additionalProperties": false,
+          "properties": {"ll": {"$ref": "#/$defs/LonLat"}},
+          "description": "Position of the control stripe when Road.bin zero is the painted start."
+        },
+        "start_offset_m": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Signed correction to the painted start stripe only, preserving independently surveyed grid slots, lamp truss and replay origin."
+        },
+        "control_offset_m": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Signed metres from the control stripe to the painted start. Positive places the control before the start, negative after it. Preserves the replay station origin."
+        },
+        "gantry_at": {
+          "$ref": "#/$defs/Anchor",
+          "description": "Start-light gantry position (absent: the start line)."
+        },
+        "gantry": {"type": "boolean", "default": true, "description": "Build the generic start gantry (false: a venue module builds it)."},
+        "gantry_setback_m": {
+          "type": "number",
+          "minimum": 1.5,
+          "maximum": 30,
+          "default": 3.75,
+          "description": "Start gantry legs this far outside each track edge."
+        }
+      },
+      "description": "Starting grid, control line and start gantry."
+    },
+    "buildings": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "survey_infill": {
+          "type": "boolean",
+          "default": false,
+          "description": "Fill gaps outside mapped lots using contiguous class 6 survey returns."
+        },
+        "max_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20000,
+          "default": 1500,
+          "description": "Maximum number of buildings, nearest to the track first."
+        },
+        "exclude_ids": {
+          "type": "array",
+          "default": [],
+          "items": {"type": "string"},
+          "description": "Overture building ids to drop."
+        },
+        "exclude_polygons_ll": {
+          "type": "array",
+          "default": [],
+          "items": {"$ref": "#/$defs/PolygonLL"},
+          "description": "Drop buildings whose centroid lies inside any polygon."
+        },
+        "keep_ids": {
+          "type": "array",
+          "default": [],
+          "items": {"type": "string"},
+          "description": "Overture ids always kept (ranking/max_count ignored)."
+        },
+        "height_overrides": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["height_m"],
+            "oneOf": [{"required": ["id"]}, {"required": ["ll"]}],
+            "properties": {
+              "id": {"type": "string", "description": "Overture building id."},
+              "ll": {"$ref": "#/$defs/LonLat", "description": "Building containing this point."},
+              "height_m": {"type": "number", "minimum": 1, "maximum": 900, "description": "Height above ground."}
+            }
+          },
+          "description": "Explicit building heights (highest priority)."
+        },
+        "archetypes": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["archetype"],
+            "oneOf": [{"required": ["id"]}, {"required": ["polygon_ll"]}],
+            "properties": {
+              "id": {"type": "string", "description": "Overture building id."},
+              "polygon_ll": {"$ref": "#/$defs/PolygonLL", "description": "Every building whose centroid lies inside."},
+              "archetype": {
+                "enum": [
+                  "grandstand",
+                  "pit_building",
+                  "hotel",
+                  "office",
+                  "residential",
+                  "industrial",
+                  "exhibition_hall",
+                  "stadium",
+                  "landmark",
+                  "canopy",
+                  "garage",
+                  "pavilion"
+                ]
+              }
+            }
+          },
+          "description": "Building class overrides (height defaults and facade choice)."
+        },
+        "clip_corridor_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "default": 2.4,
+          "description": "Footprints are clipped to stay this far outside each track edge."
+        },
+        "over_tunnel_clearance_m": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 40,
+          "default": 6.0,
+          "description": "Footprints over an explicit tunnel span start this far above the road."
+        },
+        "height_fallback": {
+          "enum": ["class", "median"],
+          "default": "class",
+          "description": "Footprints with no height, floors or LiDAR: class default (+-15 %) or the venue median of known Overture heights for the same archetype (>= 3 samples)."
+        },
+        "min_overture_height_m": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2.5,
+          "default": 2.5,
+          "description": "Overture heights from this value up to 2.5 m are kept as max(2.6, h) instead of falling back to the class default."
+        },
+        "small_unclassed_m": {
+          "type": "number",
+          "minimum": 2.5,
+          "maximum": 20,
+          "description": "Non-street circuits: unclassed footprints under 400 m2 with no height default to this (+-10 %)."
+        }
+      },
+      "description": "Overture building selection, clipping and styling."
+    },
+    "grandstands": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "side"],
+        "properties": {
+          "name": {"type": "string", "description": "Generic label."},
+          "from": {"$ref": "#/$defs/Anchor"},
+          "to": {"$ref": "#/$defs/Anchor"},
+          "side": {"$ref": "#/$defs/Side"},
+          "setback_m": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200,
+            "description": "Front row distance from the track edge."
+          },
+          "tiers": {"type": "integer", "minimum": 1, "maximum": 60, "description": "Number of seating tiers."},
+          "roof": {"type": "boolean", "description": "Covered stand."},
+          "footprint_id": {
+            "type": "string",
+            "description": "Overture building id whose footprint IS this stand (raked stand built from the footprint, never extruded as a building; from/to/side are kept for reference). tiers/roof apply when given."
+          },
+          "base": {
+            "enum": ["track", "front"],
+            "default": "track",
+            "description": "track = min(track-edge ground, front-row ground); front = ground under the stand's own front edge (stands set back on rising ground)."
+          }
+        }
+      },
+      "description": "Explicit grandstands along the track."
+    },
+    "grandstands_auto": {
+      "type": "boolean",
+      "default": false,
+      "description": "Automatic grandstands in addition to 'grandstands': Overture class=grandstand footprints, plus the legacy evenly spaced stands while 'grandstands_legacy' is present."
+    },
+    "grandstands_legacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "LEGACY ONLY: evenly spaced (linspace) generic stands, used only when grandstands_auto is true. Remove once real stands are declared.",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "default": 14,
+          "description": "Number of evenly spaced candidate stands around the lap."
+        },
+        "offset_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 17.5,
+          "description": "Stand centre offset from the track edge."
+        },
+        "length_m": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 400,
+          "default": 46.0,
+          "description": "Stand length along the track."
+        }
+      }
+    },
+    "landmarks": {
+      "type": "array",
+      "default": [],
+      "description": "Generic landmark forms (no logos or brand names) built by landmarks.py / kit.py.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ll"],
+        "properties": {
+          "kind": {
+            "enum": [
+              "ferris_wheel",
+              "observation_tower",
+              "sphere",
+              "geodesic_sphere",
+              "gridshell_canopy",
+              "flame_towers",
+              "tower",
+              "skyline_cluster",
+              "stadium_bowl",
+              "membrane_canopy",
+              "podium_bridge",
+              "sculpture",
+              "grandstand_wing",
+              "generic_mesh"
+            ]
+          },
+          "name": {"type": "string", "description": "Generic descriptive name."},
+          "ll": {"$ref": "#/$defs/LonLat", "description": "Centre / base point."},
+          "height_m": {"type": "number", "minimum": 0, "maximum": 1000, "description": "Overall height above ground."},
+          "radius_m": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Radius (wheel, sphere, tower shaft)."
+          },
+          "width_m": {"type": "number", "minimum": 0, "maximum": 2000, "description": "Overall width."},
+          "yaw_deg": {
+            "anyOf": [{"const": "track"}, {"type": "number", "minimum": -360, "maximum": 360}],
+            "description": "'track' = aligned with the track tangent at the nearest station."
+          },
+          "kit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_\\-]+$",
+            "description": "Optional unreal/Assets/_shared/kit/<kit>.glb; procedural fallback otherwise."
+          },
+          "params": {
+            "type": "object",
+            "description": "Kind-specific parameters (free-form; keys must not mention stations or fractions)."
+          }
+        }
+      }
+    },
+    "vegetation": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "palms": {"type": "boolean", "default": false, "description": "Palms allowed."},
+        "species": {
+          "type": "object",
+          "default": {},
+          "propertyNames": {"pattern": "^[a-z][a-z_]*$"},
+          "additionalProperties": {"type": "number", "minimum": 0},
+          "description": "Relative weights, e.g. {'palm': 0.72, 'broadleaf': 0.28}. Empty = legacy shares."
+        },
+        "conifer_share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.0,
+          "description": "Share of forest trees that are conifers (bake-ground.py)."
+        },
+        "tree_source": {
+          "enum": ["auto", "overture", "ortho", "none"],
+          "default": "auto",
+          "description": "auto = legacy chain (LiDAR canopy, then land cover)."
+        },
+        "exclude_polygons_ll": {
+          "type": "array",
+          "default": [],
+          "items": {"$ref": "#/$defs/PolygonLL"},
+          "description": "No vegetation inside these polygons."
+        },
+        "forest": {
+          "type": "boolean",
+          "default": false,
+          "description": "Dense forest scattering in bake-ground.py (legacy WOODS set)."
+        },
+        "forest_step_m": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 50,
+          "default": 6.7,
+          "description": "Forest scatter grid step."
+        },
+        "instance_trees": {
+          "type": "boolean",
+          "description": "Generic canopy/land-cover tree instances (tropical Island/Palm). Absent: on, except Island trees where species has no palm/island/tropical entry and forest is true."
+        },
+        "max_instances": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20000,
+          "default": 380,
+          "description": "Cap per instance kind (Island, Palm, Shrub); venue extra_instances rows are kept first."
+        }
+      },
+      "description": "Trees, palms and forest."
+    },
+    "water": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "datum_m": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 3000,
+          "description": "Level (local Y, metres) of sea/ocean bodies. Absent: automatic per body."
+        },
+        "per_body": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ll"],
+            "properties": {
+              "ll": {"$ref": "#/$defs/LonLat", "description": "A point inside the water body."},
+              "level_m": {
+                "type": "number",
+                "minimum": -100,
+                "maximum": 3000,
+                "description": "Level, local Y metres (absent: automatic)."
+              },
+              "sea": {
+                "type": "boolean",
+                "default": false,
+                "description": "Sea level body: never rigidly shifted by the film pass."
+              },
+              "drop": {"type": "boolean", "default": false, "description": "Do not model this body (no surface, no seabed)."},
+              "shore_rise_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "Land outside the body rises from its level to level + shore_rise_m over shore_band_m (smoothstep)."
+              },
+              "shore_band_m": {"type": "number", "minimum": 5, "maximum": 300, "default": 60, "description": "Width of the shore rise."},
+              "name": {"type": "string", "description": "Label."}
+            }
+          },
+          "description": "Per-body levels."
+        },
+        "min_area_m2": {
+          "type": "number",
+          "minimum": 120,
+          "maximum": 10000000,
+          "default": 120,
+          "description": "Connected water bodies smaller than this are not modelled."
+        },
+        "shore_clamp": {
+          "type": "boolean",
+          "default": true,
+          "description": "Seabed only one terrain cell in from the shore (rim just under the surface) and land within one cell outside kept above the level."
+        },
+        "keep_pools": {"type": "boolean", "default": false, "description": "Keep Overture swimming pools as water."}
+      },
+      "description": "Water body levels."
+    },
+    "lamps": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean", "description": "Derived default: profile.night or profile.street."},
+        "spacing_m": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 500,
+          "description": "Derived default: 36 if night else 56 (legacy 18/28 stations at 2 m), alternating sides."
+        },
+        "setback_m": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 100,
+          "description": "From the track edge. Derived default: 8.8."
+        },
+        "type": {"enum": ["lamp", "floodlight"], "description": "Derived default: floodlight if night else lamp."}
+      },
+      "description": "Trackside street lamps / floodlight towers (HISM instances)."
+    },
+    "cranes": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean", "default": true, "description": "false: no generic TV/recovery cranes."},
+        "at": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {"$ref": "#/$defs/Anchor"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["at"],
+                "properties": {"at": {"$ref": "#/$defs/Anchor"}, "side": {"enum": ["left", "right"]}}
+              }
+            ]
+          },
+          "description": "Explicit crane stations (absent: about 9 at curves on the outside). Cranes stand behind the barrier line at that station and never in a run-off area."
+        }
+      },
+      "description": "Generic TV / recovery cranes."
+    },
+    "cameras": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "description": "Generated trackside TV cameras (track.py).",
+      "properties": {
+        "trackside_offset_m": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 16.5,
+          "description": "Camera offset from the track edge on the outside of the corner."
+        },
+        "height_m": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 100,
+          "default": 8.4,
+          "description": "Camera height above the road."
+        }
+      }
+    },
+    "film": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "description": "Film/Season/profile.py OpenF1 re-height of the road.",
+      "properties": {
+        "openf1_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.9,
+          "description": "Blend weight of the OpenF1 lap profile when the reference lap is accepted."
+        },
+        "clip_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 9.0,
+          "description": "Max |OpenF1 - baked| correction."
+        },
+        "keep_baked": {"type": "boolean", "default": false, "description": "Keep the baked road heights unchanged."},
+        "expect_reverse": {
+          "type": "boolean",
+          "description": "Assert the OpenF1 reference runs reversed (absent = auto-detect)."
+        }
+      }
+    },
+    "acoustics": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "covers": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/Range"},
+          "description": "Covered sections for the reverb model. Absent: the tunnel spans."
+        }
+      },
+      "description": "Reverb model inputs for VenueAcoustics.json."
+    },
+    "qa": {
+      "type": "object",
+      "default": {},
+      "additionalProperties": false,
+      "properties": {
+        "thresholds": {
+          "type": "object",
+          "default": {},
+          "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+          "additionalProperties": {
+            "anyOf": [
+              {"type": "number"},
+              {"type": "boolean"},
+              {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+            ]
+          },
+          "description": "QA threshold overrides keyed by metric (overrides.QA_DEFAULTS lists the known keys and defaults; [min, max] pairs allowed)."
+        },
+        "skip": {
+          "type": "array",
+          "default": [],
+          "items": {"type": "string"},
+          "description": "QA checks to skip (with a reason in notes)."
+        },
+        "notes": {"type": "string", "description": "Why thresholds were changed or checks skipped."}
+      },
+      "description": "QA expectations for validator.py and qa/qa_geometry.py."
+    },
+    "notes": {
+      "anyOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}],
+      "description": "Free-form notes."
+    },
+    "fixes": {
+      "type": "array",
+      "default": [],
+      "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$"},
+      "description": "Audit defect ids addressed by this file, e.g. 'MC-01'."
+    }
+  },
+  "$defs": {
+    "LonLat": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[lon, lat] in WGS84 degrees, longitude FIRST."
+    },
+    "LocalXZ": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, z] local glTF metres (+X east, +Z south) of the circuit LocalFrame."
+    },
+    "PolygonLL": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/LonLat"},
+      "minItems": 3,
+      "description": "Closed or open ring of [lon, lat]."
+    },
+    "Anchor": {
+      "description": "Position along the lap: metres from the control line, a projected [lon, lat], or a projected legacy local [x, z].",
+      "anyOf": [
+        {"type": "number"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ll"],
+          "properties": {
+            "ll": {"$ref": "#/$defs/LonLat"},
+            "hint_s": {
+              "type": "number",
+              "description": "Approximate metres along the lap; picks the right branch where the track passes near itself."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["local"],
+          "properties": {"local": {"$ref": "#/$defs/LocalXZ"}, "hint_s": {"type": "number"}}
+        }
+      ]
+    },
+    "Range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {"from": {"$ref": "#/$defs/Anchor"}, "to": {"$ref": "#/$defs/Anchor"}}
+    },
+    "Side": {"enum": ["left", "right"]},
+    "SideBoth": {"enum": ["left", "right", "both"]},
+    "Color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "sRGB '#RRGGBB'."},
+    "UtcTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "BarrierType": {"enum": ["concrete", "armco", "tecpro", "tyre"]},
+    "KerbPattern": {"enum": ["alternating", "solid", "triple", "none"]},
+    "KerbProfile": {"enum": ["flat", "sausage", "rumble"]},
+    "FacadeStyle": {"enum": ["BelleEpoque", "Riviera", "Tower", "Subtropical", "Paddock", "NightTower"]},
+    "FacadeWeights": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/FacadeStyle"},
+      "additionalProperties": {"type": "number", "minimum": 0},
+      "description": "Facade material -> relative weight."
+    },
+    "FacadePalette": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Facade materials for generic (office/residential/hotel/unknown) buildings, applied in this order: buildings taller than night_tower_min_m use NightTower (night venues); footprints larger than large_min_m2 use large_footprint; buildings taller than high_rise_min_m draw from high_rise; everything else draws from low_rise (weighted, deterministic per building). Missing high_rise_min_m/high_rise = low_rise only. Absent palette: generator default.",
+      "properties": {
+        "low_rise": {"$ref": "#/$defs/FacadeWeights"},
+        "high_rise": {"$ref": "#/$defs/FacadeWeights"},
+        "high_rise_min_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Buildings at least this tall use the high_rise weights."
+        },
+        "night_tower_min_m": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Buildings at least this tall use NightTower (night circuits)."
+        },
+        "large_footprint": {"$ref": "#/$defs/FacadeStyle"},
+        "large_min_m2": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Footprints at least this large (m^2) use the large_footprint weights."
+        }
+      }
+    }
+  }
+}

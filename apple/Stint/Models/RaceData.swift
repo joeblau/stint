@@ -66,7 +66,7 @@ struct DriverRecording: Codable {
     var gridPosition: Int? = nil
     var stints: [TyreStint]? = nil
     var pitStops: [PitStop]? = nil
-    private var motion: ReplayMotion? = nil
+    private(set) var motion: ReplayMotion? = nil
 
     private enum CodingKeys: String, CodingKey {
         case driver, samples, gridPosition, stints, pitStops
@@ -81,10 +81,33 @@ struct DriverRecording: Codable {
         self.pitStops = pitStops
     }
 
-    func preparingMotion() -> Self {
+    func preparingMotion(regularSamples: Bool = false, circuit: [GeoPoint] = [], optimizedTrajectory: Bool = false) -> Self {
+        guard motion == nil else { return self }
         var recording = self
-        recording.motion = ReplayMotion(samples: samples)
+        recording.motion = ReplayMotion(
+            samples: samples,
+            regularSamples: regularSamples,
+            circuit: circuit,
+            optimizedTrajectory: optimizedTrajectory
+        )
         return recording
+    }
+
+    func restoringMotion(_ archive: ReplayMotion.Archive) -> Self? {
+        guard let motion = ReplayMotion(archive: archive, samples: samples) else { return nil }
+        var recording = self
+        recording.motion = motion
+        return recording
+    }
+
+    /// The OpenF1 importer duplicates the first location at time zero to
+    /// satisfy the file format. A delayed first fix already at speed is not
+    /// evidence of a car sitting at that point on the grid.
+    var movingStartDelay: Double {
+        guard samples.count >= 2, samples[0].time == 0, samples[0].speedKPH == nil,
+              samples[0].racePosition == nil, samples[0].point == samples[1].point,
+              samples[1].time > 1, let speed = samples[1].speedKPH, speed > 5 else { return 0 }
+        return samples[1].time
     }
 
     func position(at time: Double) -> CarPosition {
@@ -98,12 +121,9 @@ struct DriverRecording: Codable {
         let a = samples[low]
         let b = samples[high]
         let fraction = min(1, max(0, (time - a.time) / (b.time - a.time)))
-        let location = motion?.location(at: time, segment: low, samples: samples)
-        let spatialA = location.map { samples[$0.index] } ?? a
-        let spatialB = location.map { samples[$0.index + 1] } ?? b
-        let spatialFraction = location?.fraction ?? fraction
-        let turn = (spatialB.heading - spatialA.heading + 540).truncatingRemainder(dividingBy: 360) - 180
-        let heading = (spatialA.heading + turn * spatialFraction + 360).truncatingRemainder(dividingBy: 360)
+        let pose = motion?.pose(at: time, segment: low, fraction: fraction, samples: samples)
+        let turn = (b.heading - a.heading + 540).truncatingRemainder(dividingBy: 360) - 180
+        let heading = pose?.heading ?? (a.heading + turn*fraction + 360).truncatingRemainder(dividingBy: 360)
         let speed: Double?
         if let first = a.speedKPH, let second = b.speedKPH {
             speed = first + (second - first) * fraction
@@ -127,8 +147,9 @@ struct DriverRecording: Codable {
         } else {
             rpm = fraction < 1 ? a.rpm : b.rpm
         }
-        return CarPosition(driver: driver, point: spatialA.point.interpolated(to: spatialB.point, fraction: spatialFraction),
+        return CarPosition(driver: driver, point: pose?.point ?? a.point.interpolated(to: b.point, fraction: fraction),
                            heading: heading, speedKPH: speed,
+                           odometer: pose?.distance, yawRate: pose?.yawRate, motionRange: pose?.continuousRange,
                            racePosition: fraction < 1 ? a.racePosition : b.racePosition, gapToLeader: gap,
                            throttle: pedal(a.throttle, b.throttle), brake: pedal(a.brake, b.brake),
                            drs: fraction < 1 ? a.drs : b.drs,
@@ -136,14 +157,22 @@ struct DriverRecording: Codable {
     }
 }
 
-/// Where a car is drawn. `point` and `heading` come from the recording; `trackDistance` is the
-/// authoritative position along the lap once timing is derived, and `lateralOffset` is an inferred
-/// visualization value in meters to the right of `heading` (see `RaceFormation`), never telemetry.
+/// A presentation sample. RaceFormation can adjust position, heading and yaw toward the
+/// racing line. Track distance always comes from the recording. The independent lateral
+/// offset separates cars in traffic and scales with the rendered model on the map.
 struct CarPosition: Identifiable {
     let driver: Driver
-    let point: GeoPoint
-    let heading: Double
+    var point: GeoPoint
+    var heading: Double
     let speedKPH: Double?
+    var odometer: Double? = nil
+    var yawRate: Float? = nil
+    var motionRange: ClosedRange<Double>? = nil
+    /// Reduce the angle before converting to Float to keep sub-millimetre
+    /// precision in late race laps. Tyre radius matches the baked slicks.
+    var wheelRoll: Float {
+        Float(((odometer ?? trackDistance ?? 0) / 0.359).truncatingRemainder(dividingBy: 2 * .pi))
+    }
     var trackDistance: Double? = nil
     var lateralOffset: Double = 0
     var racePosition: Int? = nil
@@ -163,8 +192,31 @@ struct RaceReplay: Codable {
     let recordings: [DriverRecording]
     var totalLaps: Int? = nil
     var startDate: Date? = nil
+    /// Non-nil once coordinates have been translated by `RaceTrajectoryOptimizer` onto
+    /// the optimal racing line with collision-free passing trajectories.
+    var trajectoryVersion: Int? = nil
 
     var duration: Double { recordings.compactMap { $0.samples.last?.time }.max() ?? 0 }
+
+    var firstPlaybackTime: Double { recordings.map(\.movingStartDelay).min() ?? 0 }
+
+    func preparingMotion() -> Self {
+        let optimized = trajectoryVersion != nil
+        return withRecordings(recordings.map { $0.preparingMotion(circuit: circuit, optimizedTrajectory: optimized) })
+    }
+
+    func restoringMotion(_ archives: [ReplayMotion.Archive]) -> Self? {
+        guard archives.count == recordings.count else { return nil }
+        let restored = zip(recordings, archives).compactMap { $0.restoringMotion($1) }
+        guard restored.count == recordings.count else { return nil }
+        return withRecordings(restored)
+    }
+
+    private func withRecordings(_ recordings: [DriverRecording]) -> Self {
+        RaceReplay(version: version, title: title, circuit: circuit,
+                   recordings: recordings, totalLaps: totalLaps, startDate: startDate,
+                   trajectoryVersion: trajectoryVersion)
+    }
 
     func validated() throws -> RaceReplay {
         guard version == 1 else { throw ReplayError.invalid("This replay version isn’t supported. Use version 1.") }
@@ -295,7 +347,7 @@ extension DemoCircuit {
             // Simulated tyre choices so the standings can show a compound and its age.
             let compound = ["M", "S", "H"][index % 3]
             return DriverRecording(driver: driver, samples: samples, gridPosition: index + 1,
-                                   stints: [TyreStint(startLap: 1, compound: compound)])
+                                   stints: [TyreStint(startLap: 1, compound: compound)]).preparingMotion(regularSamples: true)
         }
         return try RaceReplay(version: 1, title: title, circuit: route.points, recordings: recordings, totalLaps: 3).validated()
     }

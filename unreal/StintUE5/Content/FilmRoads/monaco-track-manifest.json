@@ -1,0 +1,1469 @@
+{
+  "version": 2,
+  "circuitID": "monaco",
+  "displayName": "Monaco",
+  "eventName": "Monaco Grand Prix",
+  "circuitName": "Circuit de Monaco",
+  "round": 6,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 43.73488,
+    "longitude": 7.4213,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111107.06680663498,
+    "lonMetersPerDeg": 80562.47983382887
+  },
+  "lapLengthMeters": 3312.3,
+  "fiaLengthMeters": 3337.0,
+  "stationCount": 1661,
+  "elevationSource": "DTM dtm-ignlidarhd-1m-filled.tif (EPSG:4326, 1.00 m)",
+  "elevationRangeMeters": {
+    "min": 2.217,
+    "max": 44.063,
+    "span": 41.846
+  },
+  "maxBankingDegrees": 3.85,
+  "lighting": {
+    "mode": "riviera",
+    "night": false,
+    "sunPitchDeg": -57.52,
+    "sunYawDeg": -30.31
+  },
+  "glbFile": "MonacoVenue.glb",
+  "glbSHA256": "635d82ec485eaa2da053faa73186346275098e567973d121da822abae1a1dc23",
+  "glbBytes": 60786424,
+  "provenanceFile": "monaco-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -426.8,
+      -4.2,
+      -1112.1
+    ],
+    "max": [
+      1150.0,
+      382.3,
+      699.7
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -42680.0,
+      -111210.0,
+      -420.0
+    ],
+    "max": [
+      115000.0,
+      69970.0,
+      38230.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Monaco_Tunnel",
+      "material": "M_Concrete",
+      "vertices": 11280,
+      "triangles": 5640
+    },
+    {
+      "name": "Permanent_Monaco_TunnelLights",
+      "material": "M_TunnelLight",
+      "vertices": 7240,
+      "triangles": 3620
+    },
+    {
+      "name": "Permanent_Monaco_TunnelCover",
+      "material": "M_OrthoGround",
+      "vertices": 4719,
+      "triangles": 1573
+    },
+    {
+      "name": "Permanent_Monaco_Landmarks",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 272,
+      "triangles": 136
+    },
+    {
+      "name": "Permanent_Monaco_LandmarkRoofs",
+      "material": "M_CopperRoof",
+      "vertices": 3026,
+      "triangles": 1398
+    },
+    {
+      "name": "Permanent_Monaco_LandmarkSlate",
+      "material": "M_SlateRoof",
+      "vertices": 4000,
+      "triangles": 1802
+    },
+    {
+      "name": "Permanent_Monaco_LandmarkQuayStone",
+      "material": "M_PortLimestone",
+      "vertices": 126208,
+      "triangles": 51662,
+      "materials": [
+        "M_PortLimestone",
+        "M_Foliage"
+      ]
+    },
+    {
+      "name": "Permanent_Monaco_LandmarkQuayWindows",
+      "material": "M_GlassDark",
+      "vertices": 11720,
+      "triangles": 5860
+    },
+    {
+      "name": "Permanent_Monaco_LandmarkQuayRails",
+      "material": "M_PortRail",
+      "vertices": 53718,
+      "triangles": 21544
+    },
+    {
+      "name": "Permanent_Monaco_SwimmingPool",
+      "material": "M_PoolWater",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Permanent_Monaco_SwimmingPoolDeck",
+      "material": "M_Concrete",
+      "vertices": 548,
+      "triangles": 274
+    },
+    {
+      "name": "Temporary_Monaco_Superyachts_Hull",
+      "material": "M_YachtWhite",
+      "vertices": 21276,
+      "triangles": 10638
+    },
+    {
+      "name": "Temporary_Monaco_Superyachts_Deck",
+      "material": "M_TeakDeck",
+      "vertices": 3140,
+      "triangles": 1570
+    },
+    {
+      "name": "Temporary_Monaco_Superyachts_Glass",
+      "material": "M_GlassDark",
+      "vertices": 6860,
+      "triangles": 3430
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 13296,
+      "triangles": 13288
+    },
+    {
+      "name": "Permanent_Track_Asphalt_Resurfaced",
+      "material": "M_AsphaltResurfaced",
+      "vertices": 2608,
+      "triangles": 2584
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 6648,
+      "triangles": 6644
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2055,
+      "triangles": 685
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 238,
+      "triangles": 236
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 948,
+      "triangles": 474
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 2988,
+      "triangles": 1494
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 2880,
+      "triangles": 1440
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 5872,
+      "triangles": 2936
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 6648,
+      "triangles": 6644
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87010
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1167,
+      "triangles": 389
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 28861,
+      "triangles": 9657
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 34140,
+      "triangles": 17070
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 4368,
+      "triangles": 2184
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 11380,
+      "triangles": 5690
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 6848,
+      "triangles": 3424
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 2060,
+      "triangles": 1030
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 360,
+      "triangles": 180
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 280,
+      "triangles": 140
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 320,
+      "triangles": 160
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_BelleEpoque",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 20896,
+      "triangles": 10448
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 16032,
+      "triangles": 8016
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 12852,
+      "triangles": 6426
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Track_EscapeLanes",
+      "material": "M_AsphaltMain",
+      "vertices": 858,
+      "triangles": 286
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 256,
+      "triangles": 128
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Monaco TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 184.0,
+      "gltfPositionMeters": [
+        -17.765,
+        11.489,
+        -156.127
+      ],
+      "gltfTargetMeters": [
+        -3.693,
+        5.944,
+        -136.018
+      ],
+      "ue5PositionCm": [
+        -1776.5,
+        -15612.7,
+        1148.9
+      ],
+      "ue5TargetCm": [
+        -369.3,
+        -13601.8,
+        594.4
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Monaco TV Sector 2",
+      "trackDistanceStart": 184.0,
+      "trackDistanceEnd": 368.0,
+      "gltfPositionMeters": [
+        119.459,
+        20.409,
+        -229.298
+      ],
+      "gltfTargetMeters": [
+        100.829,
+        13.939,
+        -242.901
+      ],
+      "ue5PositionCm": [
+        11945.9,
+        -22929.8,
+        2040.8999999999999
+      ],
+      "ue5TargetCm": [
+        10082.9,
+        -24290.100000000002,
+        1393.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Monaco TV Sector 3",
+      "trackDistanceStart": 368.0,
+      "trackDistanceEnd": 552.0,
+      "gltfPositionMeters": [
+        301.369,
+        36.954,
+        -270.967
+      ],
+      "gltfTargetMeters": [
+        280.273,
+        30.367,
+        -283.689
+      ],
+      "ue5PositionCm": [
+        30136.9,
+        -27096.699999999997,
+        3695.4
+      ],
+      "ue5TargetCm": [
+        28027.300000000003,
+        -28368.9,
+        3036.7000000000003
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Monaco TV Sector 4",
+      "trackDistanceStart": 552.0,
+      "trackDistanceEnd": 736.1,
+      "gltfPositionMeters": [
+        475.966,
+        46.821,
+        -327.208
+      ],
+      "gltfTargetMeters": [
+        455.598,
+        41.689,
+        -338.301
+      ],
+      "ue5PositionCm": [
+        47596.6,
+        -32720.800000000003,
+        4682.099999999999
+      ],
+      "ue5TargetCm": [
+        45559.8,
+        -33830.1,
+        4168.9
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-05",
+      "name": "Monaco TV Sector 5",
+      "trackDistanceStart": 736.1,
+      "trackDistanceEnd": 920.1,
+      "gltfPositionMeters": [
+        477.956,
+        49.259,
+        -471.662
+      ],
+      "gltfTargetMeters": [
+        499.876,
+        44.05,
+        -472.304
+      ],
+      "ue5PositionCm": [
+        47795.6,
+        -47166.2,
+        4925.9
+      ],
+      "ue5TargetCm": [
+        49987.6,
+        -47230.399999999994,
+        4405.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Monaco TV Sector 6",
+      "trackDistanceStart": 920.1,
+      "trackDistanceEnd": 1104.1,
+      "gltfPositionMeters": [
+        543.771,
+        41.216,
+        -646.103
+      ],
+      "gltfTargetMeters": [
+        547.417,
+        37.205,
+        -623.514
+      ],
+      "ue5PositionCm": [
+        54377.1,
+        -64610.299999999996,
+        4121.6
+      ],
+      "ue5TargetCm": [
+        54741.700000000004,
+        -62351.4,
+        3720.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Monaco TV Sector 7",
+      "trackDistanceStart": 1104.1,
+      "trackDistanceEnd": 1288.1,
+      "gltfPositionMeters": [
+        644.464,
+        27.827,
+        -599.099
+      ],
+      "gltfTargetMeters": [
+        649.57,
+        23.697,
+        -618.65
+      ],
+      "ue5PositionCm": [
+        64446.40000000001,
+        -59909.9,
+        2782.7000000000003
+      ],
+      "ue5TargetCm": [
+        64957.00000000001,
+        -61865.0,
+        2369.7
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Monaco TV Sector 8",
+      "trackDistanceStart": 1288.1,
+      "trackDistanceEnd": 1472.1,
+      "gltfPositionMeters": [
+        712.575,
+        15.656,
+        -706.144
+      ],
+      "gltfTargetMeters": [
+        698.147,
+        11.098,
+        -686.159
+      ],
+      "ue5PositionCm": [
+        71257.5,
+        -70614.4,
+        1565.6000000000001
+      ],
+      "ue5TargetCm": [
+        69814.70000000001,
+        -68615.9,
+        1109.8000000000002
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Monaco TV Sector 9",
+      "trackDistanceStart": 1472.1,
+      "trackDistanceEnd": 1656.1,
+      "gltfPositionMeters": [
+        527.012,
+        14.689,
+        -333.126
+      ],
+      "gltfTargetMeters": [
+        548.728,
+        9.501,
+        -327.738
+      ],
+      "ue5PositionCm": [
+        52701.2,
+        -33312.6,
+        1468.9
+      ],
+      "ue5TargetCm": [
+        54872.799999999996,
+        -32773.8,
+        950.0999999999999
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Monaco TV Sector 10",
+      "trackDistanceStart": 1656.1,
+      "trackDistanceEnd": 1840.1,
+      "gltfPositionMeters": [
+        527.012,
+        14.689,
+        -333.126
+      ],
+      "gltfTargetMeters": [
+        548.728,
+        9.501,
+        -327.738
+      ],
+      "ue5PositionCm": [
+        52701.2,
+        -33312.6,
+        1468.9
+      ],
+      "ue5TargetCm": [
+        54872.799999999996,
+        -32773.8,
+        950.0999999999999
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Monaco TV Sector 11",
+      "trackDistanceStart": 1840.1,
+      "trackDistanceEnd": 2024.2,
+      "gltfPositionMeters": [
+        451.363,
+        14.587,
+        -267.068
+      ],
+      "gltfTargetMeters": [
+        462.192,
+        9.589,
+        -287.186
+      ],
+      "ue5PositionCm": [
+        45136.3,
+        -26706.8,
+        1458.7
+      ],
+      "ue5TargetCm": [
+        46219.2,
+        -28718.6,
+        958.9000000000001
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Monaco TV Sector 12",
+      "trackDistanceStart": 2024.2,
+      "trackDistanceEnd": 2208.2,
+      "gltfPositionMeters": [
+        279.305,
+        9.585,
+        -255.876
+      ],
+      "gltfTargetMeters": [
+        297.161,
+        4.403,
+        -241.057
+      ],
+      "ue5PositionCm": [
+        27930.5,
+        -25587.600000000002,
+        958.5000000000001
+      ],
+      "ue5TargetCm": [
+        29716.1,
+        -24105.699999999997,
+        440.29999999999995
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Monaco TV Sector 13",
+      "trackDistanceStart": 2208.2,
+      "trackDistanceEnd": 2392.2,
+      "gltfPositionMeters": [
+        101.462,
+        9.597,
+        -200.423
+      ],
+      "gltfTargetMeters": [
+        115.081,
+        4.388,
+        -217.042
+      ],
+      "ue5PositionCm": [
+        10146.2,
+        -20042.3,
+        959.6999999999999
+      ],
+      "ue5TargetCm": [
+        11508.1,
+        -21704.2,
+        438.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Monaco TV Sector 14",
+      "trackDistanceStart": 2392.2,
+      "trackDistanceEnd": 2576.2,
+      "gltfPositionMeters": [
+        32.77,
+        8.818,
+        -48.727
+      ],
+      "gltfTargetMeters": [
+        40.803,
+        3.637,
+        -73.461
+      ],
+      "ue5PositionCm": [
+        3277.0000000000005,
+        -4872.7,
+        881.8
+      ],
+      "ue5TargetCm": [
+        4080.2999999999997,
+        -7346.099999999999,
+        363.7
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-15",
+      "name": "Monaco TV Sector 15",
+      "trackDistanceStart": 2576.2,
+      "trackDistanceEnd": 2760.2,
+      "gltfPositionMeters": [
+        68.317,
+        8.631,
+        88.07
+      ],
+      "gltfTargetMeters": [
+        90.753,
+        3.358,
+        94.179
+      ],
+      "ue5PositionCm": [
+        6831.699999999999,
+        8807.0,
+        863.1
+      ],
+      "ue5TargetCm": [
+        9075.3,
+        9417.9,
+        335.8
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-16",
+      "name": "Monaco TV Sector 16",
+      "trackDistanceStart": 2760.2,
+      "trackDistanceEnd": 2944.2,
+      "gltfPositionMeters": [
+        186.021,
+        9.048,
+        235.924
+      ],
+      "gltfTargetMeters": [
+        158.613,
+        3.625,
+        236.37
+      ],
+      "ue5PositionCm": [
+        18602.1,
+        23592.4,
+        904.8
+      ],
+      "ue5TargetCm": [
+        15861.3,
+        23637.0,
+        362.5
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-17",
+      "name": "Monaco TV Sector 17",
+      "trackDistanceStart": 2944.2,
+      "trackDistanceEnd": 3128.3,
+      "gltfPositionMeters": [
+        70.999,
+        11.315,
+        197.089
+      ],
+      "gltfTargetMeters": [
+        66.035,
+        6.19,
+        219.111
+      ],
+      "ue5PositionCm": [
+        7099.9,
+        19708.9,
+        1131.5
+      ],
+      "ue5TargetCm": [
+        6603.5,
+        21911.1,
+        619.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Monaco TV Sector 18",
+      "trackDistanceStart": 3128.3,
+      "trackDistanceEnd": 3312.3,
+      "gltfPositionMeters": [
+        -10.958,
+        10.937,
+        33.196
+      ],
+      "gltfTargetMeters": [
+        6.061,
+        5.709,
+        46.738
+      ],
+      "ue5PositionCm": [
+        -1095.8,
+        3319.6,
+        1093.7
+      ],
+      "ue5TargetCm": [
+        606.1,
+        4673.8,
+        570.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Monaco Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 3312.3,
+      "gltfPositionMeters": [
+        501.342,
+        149.01,
+        -393.407
+      ],
+      "gltfTargetMeters": [
+        321.342,
+        14.01,
+        -253.407
+      ],
+      "ue5PositionCm": [
+        50134.2,
+        -39340.7,
+        14901.0
+      ],
+      "ue5TargetCm": [
+        32134.2,
+        -25340.7,
+        1401.0
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 7.4212279,
+    "lat": 43.7353328,
+    "shiftM": 2449.628,
+    "declared": true,
+    "offsetM": 0.623,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 0.0,
+    "controlToStartM": 0.0,
+    "polePaintGapM": 9.177,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 3311.663,
+        "offsetFromStartM": -11.99,
+        "lateralM": 3.022,
+        "side": "right",
+        "eastM": -2.586,
+        "southM": -38.54,
+        "frontS": 3313.788
+      },
+      {
+        "number": 2,
+        "s": 3303.666,
+        "offsetFromStartM": -19.987,
+        "lateralM": -1.396,
+        "side": "left",
+        "eastM": -6.283,
+        "southM": -30.192,
+        "frontS": 3305.756
+      },
+      {
+        "number": 3,
+        "s": 3295.604,
+        "offsetFromStartM": -28.048,
+        "lateralM": 2.894,
+        "side": "right",
+        "eastM": -1.213,
+        "southM": -22.599,
+        "frontS": 3297.704
+      },
+      {
+        "number": 4,
+        "s": 3287.667,
+        "offsetFromStartM": -35.985,
+        "lateralM": -1.62,
+        "side": "left",
+        "eastM": -4.908,
+        "southM": -14.245,
+        "frontS": 3289.765
+      },
+      {
+        "number": 5,
+        "s": 3279.586,
+        "offsetFromStartM": -44.066,
+        "lateralM": 2.706,
+        "side": "right",
+        "eastM": 0.349,
+        "southM": -6.789,
+        "frontS": 3281.748
+      },
+      {
+        "number": 6,
+        "s": 3271.664,
+        "offsetFromStartM": -51.988,
+        "lateralM": -1.811,
+        "side": "left",
+        "eastM": -2.884,
+        "southM": 1.741,
+        "frontS": 3273.746
+      },
+      {
+        "number": 7,
+        "s": 3263.516,
+        "offsetFromStartM": -60.137,
+        "lateralM": 2.317,
+        "side": "right",
+        "eastM": 2.601,
+        "southM": 9.04,
+        "frontS": 3265.619
+      },
+      {
+        "number": 8,
+        "s": 3255.695,
+        "offsetFromStartM": -67.957,
+        "lateralM": -2.41,
+        "side": "left",
+        "eastM": -0.626,
+        "southM": 17.581,
+        "frontS": 3257.806
+      },
+      {
+        "number": 9,
+        "s": 3247.578,
+        "offsetFromStartM": -76.074,
+        "lateralM": 1.758,
+        "side": "right",
+        "eastM": 4.859,
+        "southM": 24.877,
+        "frontS": 3249.668
+      },
+      {
+        "number": 10,
+        "s": 3239.578,
+        "offsetFromStartM": -84.074,
+        "lateralM": -2.664,
+        "side": "left",
+        "eastM": 1.701,
+        "southM": 33.445,
+        "frontS": 3241.689
+      },
+      {
+        "number": 11,
+        "s": 3231.66,
+        "offsetFromStartM": -91.992,
+        "lateralM": 1.893,
+        "side": "right",
+        "eastM": 7.312,
+        "southM": 40.651,
+        "frontS": 3233.756
+      },
+      {
+        "number": 12,
+        "s": 3223.554,
+        "offsetFromStartM": -100.098,
+        "lateralM": -2.295,
+        "side": "left",
+        "eastM": 4.235,
+        "southM": 49.247,
+        "frontS": 3225.649
+      },
+      {
+        "number": 13,
+        "s": 3215.61,
+        "offsetFromStartM": -108.043,
+        "lateralM": 2.255,
+        "side": "right",
+        "eastM": 9.912,
+        "southM": 56.344,
+        "frontS": 3217.773
+      },
+      {
+        "number": 14,
+        "s": 3207.592,
+        "offsetFromStartM": -116.061,
+        "lateralM": -2.065,
+        "side": "left",
+        "eastM": 7.452,
+        "southM": 65.093,
+        "frontS": 3209.686
+      },
+      {
+        "number": 15,
+        "s": 3199.592,
+        "offsetFromStartM": -124.061,
+        "lateralM": 2.34,
+        "side": "right",
+        "eastM": 13.629,
+        "southM": 71.817,
+        "frontS": 3201.695
+      },
+      {
+        "number": 16,
+        "s": 3191.614,
+        "offsetFromStartM": -132.038,
+        "lateralM": -2.095,
+        "side": "left",
+        "eastM": 11.275,
+        "southM": 80.652,
+        "frontS": 3193.697
+      },
+      {
+        "number": 17,
+        "s": 3183.587,
+        "offsetFromStartM": -140.066,
+        "lateralM": 2.277,
+        "side": "right",
+        "eastM": 17.649,
+        "southM": 87.211,
+        "frontS": 3185.69
+      },
+      {
+        "number": 18,
+        "s": 3175.616,
+        "offsetFromStartM": -148.036,
+        "lateralM": -2.17,
+        "side": "left",
+        "eastM": 15.636,
+        "southM": 96.116,
+        "frontS": 3177.713
+      },
+      {
+        "number": 19,
+        "s": 3167.577,
+        "offsetFromStartM": -156.076,
+        "lateralM": 2.151,
+        "side": "right",
+        "eastM": 22.079,
+        "southM": 102.584,
+        "frontS": 3169.674
+      },
+      {
+        "number": 20,
+        "s": 3159.601,
+        "offsetFromStartM": -164.051,
+        "lateralM": -2.299,
+        "side": "left",
+        "eastM": 20.067,
+        "southM": 111.49,
+        "frontS": 3161.705
+      },
+      {
+        "number": 21,
+        "s": 3151.597,
+        "offsetFromStartM": -172.056,
+        "lateralM": 2.096,
+        "side": "right",
+        "eastM": 26.51,
+        "southM": 117.959,
+        "frontS": 3153.696
+      },
+      {
+        "number": 22,
+        "s": 3143.601,
+        "offsetFromStartM": -180.051,
+        "lateralM": -2.307,
+        "side": "left",
+        "eastM": 24.498,
+        "southM": 126.864,
+        "frontS": 3145.699
+      }
+    ],
+    "gridStripesS": [
+      0.0
+    ],
+    "lightsS": 0.0
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/monaco/route.geojson + 1 ref snap range(s)",
+  "widthSource": "monaco.surface.geojson (measured polygon boundary rays) + 1 override range(s)",
+  "tumRegistration": {},
+  "tunnelSpans": [
+    {
+      "s0": 1482.29,
+      "s1": 1844.77,
+      "lengthM": 362.48,
+      "stations": [
+        745,
+        926
+      ],
+      "name": "Tunnel Louis II",
+      "explicit": true,
+      "shell": true,
+      "shellHalfWidthM": 8.0
+    }
+  ],
+  "overpasses": [
+    {
+      "s": 13.47,
+      "station": 7,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 22.38,
+      "yawDeg": -0.785,
+      "trackYawDeg": -90.785,
+      "gltfMeters": [
+        -6.753,
+        4.765,
+        -64.162
+      ],
+      "label": "footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1374.32,
+      "station": 690,
+      "kind": "road",
+      "clearanceM": 5.5,
+      "deckDepthM": 1.4,
+      "widthM": 13.0,
+      "spanM": 34.0,
+      "yawDeg": 70.691,
+      "trackYawDeg": -19.309,
+      "gltfMeters": [
+        698.147,
+        10.098,
+        -686.159
+      ],
+      "label": "Portier viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2840.44,
+      "station": 1425,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 22.54,
+      "yawDeg": 115.046,
+      "trackYawDeg": 25.046,
+      "gltfMeters": [
+        153.175,
+        2.552,
+        233.833
+      ],
+      "label": "footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2915.45,
+      "station": 1462,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 22.54,
+      "yawDeg": 255.302,
+      "trackYawDeg": 165.302,
+      "gltfMeters": [
+        145.149,
+        4.499,
+        274.961
+      ],
+      "label": "footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3010.68,
+      "station": 1510,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 22.16,
+      "yawDeg": -39.155,
+      "trackYawDeg": -129.155,
+      "gltfMeters": [
+        78.131,
+        5.347,
+        235.006
+      ],
+      "label": "footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3154.6,
+      "station": 1582,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 21.76,
+      "yawDeg": -16.076,
+      "trackYawDeg": -106.076,
+      "gltfMeters": [
+        20.436,
+        4.686,
+        104.826
+      ],
+      "label": "footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 209.88,
+      "station": 105,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 34.92,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 366.71,
+      "station": 184,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 67.59,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 469.53,
+      "station": 236,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -174.55,
+      "level": -1,
+      "class": "primary"
+    },
+    {
+      "s": 1372.05,
+      "station": 689,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 89.76,
+      "level": 1,
+      "class": "primary"
+    },
+    {
+      "s": 1384.05,
+      "station": 695,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -84.95,
+      "level": -1,
+      "class": "primary"
+    },
+    {
+      "s": 1464.06,
+      "station": 735,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -174.98,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 1487.81,
+      "station": 747,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 179.59,
+      "level": null,
+      "class": "footway"
+    },
+    {
+      "s": 1838.7,
+      "station": 923,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -125.27,
+      "level": -2,
+      "class": "footway"
+    },
+    {
+      "s": 3012.64,
+      "station": 1511,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -43.99,
+      "level": 1,
+      "class": "path"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 356.9,
+    "source": "OSM ways [850261588] (pit.osm_way_ids)",
+    "widthM": 10.4,
+    "entryStation": 1467,
+    "exitStation": 1657,
+    "entryS": 2924.64,
+    "exitS": 3304.29,
+    "samples": 119,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MonacoBank.bin",
+  "overrideSHA256": "de872ea3d1eef9b24a9d21629262aab4b33917df4fe44a53e659bad16f70e53f",
+  "overrideInputsSHA256": "40b56086b97411d6dbdc7c728551cb3a9924502cc1ac2b718589c83bd14aab93",
+  "venueBoundsMeters": {
+    "min": [
+      -855.83,
+      -2.65,
+      -1150.7
+    ],
+    "max": [
+      1149.98,
+      272.33,
+      826.3
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm-ignlidarhd-1m-filled.tif (EPSG:4326, 1.00 m)",
+    "file": "dtm-ignlidarhd-1m-filled.tif",
+    "resolutionM": 0.998,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm-ignlidarhd-1m-filled.tif (EPSG:4326, 1.00 m)",
+        "resolutionM": 0.998,
+        "datumOffsetM": 0.0,
+        "file": "dtm-ignlidarhd-1m-filled.tif",
+        "crs": "EPSG:4326",
+        "gridCellM": 1.0,
+        "coveragePct": 58.4,
+        "license": null,
+        "source": null,
+        "retrieved": null
+      },
+      {
+        "kind": "lidar",
+        "name": "LiDAR 1m DTM (EPSG:2154 / IGN69 (metres))",
+        "resolutionM": 1.0,
+        "datumOffsetM": 0.0,
+        "tiles": 5,
+        "license": "Licence Ouverte / Open Licence 2.0 (IGN France)"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 1.223
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 2.8, \"bridgeShapes\": 80, \"buildingPct\": 53.8, \"buildings\": 1451, \"landcover\": true, \"maxRemovalM\": 56.19, \"outsideFilePct\": 68.5, \"pixels\": 10080, \"removedPct\": 61.0, \"treePct\": 16.5, \"waterPct\": 29.4}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +1.22 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm-ignlidarhd-1m-filled.tif (EPSG:4326, 1.00 m)",
+    "reverse": false,
+    "reference": "location-16-4.json",
+    "medianErrorM": 1.7,
+    "p95ErrorM": 5.92,
+    "maxGapM": 100,
+    "lapWeight": 0.0,
+    "referenceSpanM": 41.67,
+    "rawSpanM": 41.85,
+    "spanM": 41.85,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 1,
+    "meshes": [
+      "Permanent_Monaco_Tunnel",
+      "Permanent_Monaco_TunnelLights",
+      "Permanent_Monaco_TunnelCover",
+      "Permanent_Monaco_Landmarks",
+      "Permanent_Monaco_LandmarkRoofs",
+      "Permanent_Monaco_LandmarkSlate",
+      "Permanent_Monaco_LandmarkQuayStone",
+      "Permanent_Monaco_LandmarkQuayWindows",
+      "Permanent_Monaco_LandmarkQuayRails",
+      "Permanent_Monaco_SwimmingPool",
+      "Permanent_Monaco_SwimmingPoolDeck",
+      "Temporary_Monaco_Superyachts_Hull",
+      "Temporary_Monaco_Superyachts_Deck",
+      "Temporary_Monaco_Superyachts_Glass",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_Asphalt_Resurfaced",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_BelleEpoque",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Track_EscapeLanes",
+      "Permanent_Overpasses",
+      "Shoulder_Monaco",
+      "Land_Monaco",
+      "Detail_Monaco"
+    ],
+    "pitMerge": {
+      "stations": 13,
+      "taper": 14,
+      "maxHeightAdjustmentM": 0.1283,
+      "pitOverlapLoweredM": 0.05797
+    },
+    "bridges": 5,
+    "instances": 2140,
+    "hism": {
+      "count": 789,
+      "mode": "ground",
+      "seated": 705,
+      "maxAdjustmentM": 2.603,
+      "sourceSHA256": "83e5777702efd382670490ed4ab7ab4203ee5bff55075eb034c48a77d0454574"
+    },
+    "water": {
+      "bodies": 9,
+      "shifted": 6,
+      "kept": 3
+    },
+    "rigid": {
+      "building": {
+        "clusters": 1481,
+        "maxExtentM": 368.9
+      },
+      "structure": {
+        "clusters": 18,
+        "maxExtentM": 201.9
+      }
+    },
+    "detail": {
+      "pieces": 37865,
+      "attached": 29936
+    },
+    "bank": true
+  }
+}

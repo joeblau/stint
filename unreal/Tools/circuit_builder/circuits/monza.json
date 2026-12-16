@@ -1,0 +1,968 @@
+{
+  "circuit": "monza",
+  "schemaVersion": 1,
+  "notes": [
+    "Centreline follows OSM relation 284565. The AGEA 2021 ortho places station zero at the starting grid opposite Centrale. The FIA 2026 competition visa places the control line 309 m behind the start at the pit entry end.",
+    "All positions are lon/lat anchors projected on the centreline; no metre anchors, no station indices or lap fractions.",
+    "Pit = OSM way 38168747 'Pit Lane' (741 m) on the right, entry after Curva Alboreto, exit onto the main straight; garages = Overture 'Palazzina Box' footprint as pit_building.",
+    "Elevation: Regione Lombardia DTM 5 m (bare earth, CC BY 4.0) fetched from the regional ImageServer, with a race-road corridor clean-up (underpass voids filled, oval bridge deck removed from the road course, Serraglio cutting and a Parabolica seam taken from the OpenF1 2026 lap shape); see data/monza/dtm.json processing.",
+    "Bridges: the old high-speed oval crossing over the Serraglio (OSM way 34404729, kind road) and the two spectator footbridges between Ascari and the Parabolica (Overture/OSM bridge ways). bridges.fake_fractions removed. The podium is a cantilever from the pit side (venues/monza.py), not a full-span bridge.",
+    "Look: parkland biome, no Riviera facades (BelleEpoque/Paddock/Subtropical), kerbs red/white, sun from the race start (OpenF1 lap 1 date_start 13:03:30 UTC).",
+    "Oval and podium: venues/monza.py builds the old high-speed oval (data/monza/osm-oval.json, OSM ways, banked concrete ribbon + outer wall) joined to the declared oval bridge, and the round podium (Overture/OSM 'Podio') with its walkway over the pit lane to the pit building. It also drops the generic WorldCover 'Island' trees (MON-11, workaround for blocker MON-B1); the deciduous park forest comes from bake-ground (vegetation.species).",
+    "Third 'real footbridge' of the audit (old lap ~0.952, s ~5520): the podium and its footway (OSM 219396377/219396384) over the PIT LANE, not over the racing surface, so it is not a bridges.over_track entry.",
+    "Banking: the legacy 4.5 deg seed (lap-fraction window that landed on the exit of the Parabolica and the first 300 m of the main straight) is removed; no surveyed bank angle is declared.",
+    "Run-off/barrier segments (MON-09): T1 Variante del Rettifilo: escape road straight on (old track line) [asphalt, 24 m, barrier 27.0 m]; T2 exit outside: gravel trap [gravel, 13 m, barrier 15.5 m]; Curva Grande outside: trap opening [gravel, 9 m, barrier 11.5 m]; Curva Grande outside [gravel, 19 m, barrier 21.5 m]; Curva Grande outside: main trap [gravel, 30 m, barrier 33.0 m]; Curva Grande outside: trap tail [gravel, 15 m, barrier 17.5 m]; T4 Roggia straight-on: asphalt run-off [asphalt, 34 m, barrier 38.0 m]; T5 Roggia outside: gravel (partly asphalted 2026) [gravel, 9 m, barrier 11.5 m]; Lesmo 1 outside: trap entry [gravel, 14 m, barrier 16.5 m]; Lesmo 1 outside [gravel, 29 m, barrier 32.0 m]; Lesmo 2 outside: trap entry [gravel, 20 m, barrier 22.5 m]; Lesmo 2 outside [gravel, 31 m, barrier 34.0 m]; Ascari T8 straight-on: gravel trap [gravel, 44 m, barrier 48.0 m]; Ascari T9/T10 outside [gravel, 9 m, barrier 11.5 m]; Ascari exit right: asphalt run-off [asphalt, 18 m, barrier 22.0 m]; Parabolica (Curva Alboreto) entry straight-on: gravel [gravel, 34 m, barrier 38.0 m]; Parabolica outside: gravel (2024 rebuild) [gravel, 20 m, barrier 23.0 m]"
+  ],
+  "fixes": [
+    "MON-01",
+    "MON-02",
+    "MON-03",
+    "MON-04",
+    "MON-05",
+    "MON-06",
+    "MON-07",
+    "MON-08",
+    "MON-09",
+    "MON-11",
+    "MON-12",
+    "MON-13",
+    "MON-17"
+  ],
+  "sources": [
+    {"key": "fia-grid", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_final_starting_grid.pdf", "retrieved": "2026-12-15", "note": "Document 59. Pole is on the left in the direction of travel."},
+    {"key": "fia-start-offset", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_competition_visa.pdf", "retrieved": "2026-12-15", "note": "Appendix B3, page 4. Start line offset 309 m. Timing near the pit entry, before the garages."},
+    {"key": "race-stand-roofs", "kind": "url", "id": "https://www.monzanet.it/wp-content/uploads/2025/10/GP_F1_2026_LISTINO_PREZZI_10_9.pdf", "retrieved": "2026-12-15", "note": "2026 grandstand map and canopy symbols on page 2. Keep the roofs over Centrale, Laterale Destra and Sinistra, Vedano, Parabolica and Uscita Ascari A."},
+    {
+      "key": "osm-circuit",
+      "kind": "osm_relation",
+      "id": 284565,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "type=circuit highway=raceway 'Autodromo Nazionale di Monza': 20 race member ways stitched clockwise (centerline), node 1828499259 start/finish"
+    },
+    {
+      "key": "osm-pit",
+      "kind": "osm_way",
+      "id": 38168747,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "highway=raceway 'Pit Lane' (relation role pit_lane), 741 m"
+    },
+    {
+      "key": "osm-oval-bridge",
+      "kind": "osm_way",
+      "id": 34404729,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "raceway bridge=yes layer=1 'anello alta velocita' over the Serraglio (plus way 51791412 alongside)"
+    },
+    {
+      "key": "osm-footbridges",
+      "kind": "osm_way",
+      "id": 194458113,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "spectator footbridges over the Ascari-Parabolica straight: ways 194458113/1357168026/1357168027 and 194458112/1409145221/1409145222 (Overture infrastructure bridge)"
+    },
+    {
+      "key": "lombardia-dtm5",
+      "kind": "url",
+      "id": "https://www.cartografia.servizirl.it/arcgis2/rest/services/BaseMap/DTM5_RL_img/ImageServer",
+      "licence": "CC BY 4.0 (Regione Lombardia)",
+      "retrieved": "2026-12-14",
+      "note": "DTM 5x5 m float32; data/monza/dtm.tif (road corridor cleaned, see dtm.json)"
+    },
+    {
+      "key": "openf1-lap",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/local-reference/monza/location-12-53.json",
+      "note": "session 11361 driver 12 lap 53: z profile used for the Serraglio cutting and the Parabolica seam in the DTM clean-up"
+    },
+    {
+      "key": "overture-buildings",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/data/monza/building.parquet",
+      "licence": "ODbL-1.0 / CDLA-Permissive-2.0",
+      "note": "Palazzina Box cfab17cf-e36b-4859-8119-6539e92257c0, Hospitality 836ce7ff-..., 43 grandstand footprints"
+    },
+    {
+      "key": "fia-2026",
+      "kind": "url",
+      "id": "https://www.fia.com/system/files/decision-document/2026_italian_grand_prix_-_race_directors_competition_notes_v2.pdf",
+      "retrieved": "2026-12-14",
+      "note": "2026 changes: wall + debris fence LHS main straight, T1-T2 escape road with polystyrene blocks, T4-T5 gravel + asphalt run-off, T5 LHS gravel partly asphalt, new fences LHS T10-T11"
+    }
+  ],
+  "profile": {
+    "biome": "parkland",
+    "lighting": "day",
+    "street": false,
+    "night": false,
+    "kerb_a": "#D71920",
+    "kerb_b": "#F2F2F2",
+    "apron": "#3E6E35",
+    "water": false,
+    "facade_palette": {
+      "low_rise": {
+        "BelleEpoque": 0.5,
+        "Subtropical": 0.25,
+        "Paddock": 0.25
+      },
+      "high_rise": {
+        "Paddock": 1.0
+      },
+      "high_rise_min_m": 20.0,
+      "large_footprint": "Paddock",
+      "large_min_m2": 2000
+    }
+  },
+  "sun": {
+    "race_start_utc": "2026-09-06T13:03:00Z",
+    "offset_min": 30
+  },
+  "centerline": {
+    "source": "ref",
+    "expect": "cw",
+    "smoothing_sigma": 2.2
+  },
+  "start_line": {
+    "ll": [
+      9.2811729,
+      45.6189632
+    ]
+  },
+  "widths": {
+    "source": "tumftm",
+    "tum_registration": "spatial",
+    "default_half_m": 6.8
+  },
+  "pit": {
+    "side": "right",
+    "width_m": 10.4,
+    "osm_way_ids": [
+      38168747
+    ],
+    "garages": {
+      "side": "away",
+      "depth_m": 16.0,
+      "height_m": 15.0,
+      "from_building_ids": [
+        "cfab17cf-e36b-4859-8119-6539e92257c0"
+      ]
+    }
+  },
+  "tunnels": {
+    "mode": "none"
+  },
+  "bridges": {
+    "over_track": [
+      {
+        "ll": [
+          9.2892869,
+          45.6247922
+        ],
+        "kind": "road",
+        "clearance_m": 5.5,
+        "deck_depth_m": 1.6,
+        "width_m": 24.0,
+        "span_m": 40.0,
+        "yaw": "track",
+        "label": "old oval bridge"
+      },
+      {
+        "ll": [
+          9.2845916,
+          45.6185835
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.5,
+        "deck_depth_m": 1.0,
+        "width_m": 4.0,
+        "span_m": 44.0,
+        "yaw": "track",
+        "label": "covered spectator footbridge"
+      },
+      {
+        "ll": [
+          9.2842005,
+          45.6159617
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.5,
+        "deck_depth_m": 1.0,
+        "width_m": 4.0,
+        "span_m": 44.0,
+        "yaw": "track",
+        "label": "spectator footbridge"
+      }
+    ]
+  },
+  "elevation": {
+    "mode": "dtm",
+    "dtm": "telemetry/reports/season-2026/data/monza/dtm.tif",
+    "base": "p2",
+    "smoothing_sigma": 6.0,
+    "max_grade_pct": 6.0,
+    "camber_from": "none"
+  },
+  "barriers": {
+    "default_type": "armco",
+    "offset_left_m": 5.0,
+    "offset_right_m": 5.0,
+    "height_m": 1.0,
+    "catch_fence": "explicit",
+    "segments": [
+      {
+        "from": {
+          "ll": [
+            9.2811737,
+            45.6189677
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2811719,
+            45.6189564
+          ]
+        },
+        "side": "both",
+        "type": "armco",
+        "offset_m": 5.0,
+        "fence": false
+      },
+      {
+        "from": {
+          "ll": [
+            9.2807042,
+            45.6144423
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2818347,
+            45.6239805
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 6.0,
+        "height_m": 1.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2818664,
+            45.6242315
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2823092,
+            45.6251355
+          ]
+        },
+        "side": "left",
+        "type": "armco",
+        "offset_m": 27.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2824529,
+            45.6245932
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2821298,
+            45.6256603
+          ]
+        },
+        "side": "right",
+        "type": "armco",
+        "offset_m": 15.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2822427,
+            45.6275422
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2825484,
+            45.6282267
+          ]
+        },
+        "side": "left",
+        "type": "armco",
+        "offset_m": 11.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2825484,
+            45.6282267
+          ]
+        },
+        "to": {
+          "ll": [
+            9.283106,
+            45.628828
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 21.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.283106,
+            45.628828
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2862635,
+            45.6299104
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 33.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2862635,
+            45.6299104
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2877988,
+            45.6300047
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 17.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2914927,
+            45.6302949
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2929254,
+            45.6307717
+          ]
+        },
+        "side": "right",
+        "type": "armco",
+        "offset_m": 38.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2914414,
+            45.6302129
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2930473,
+            45.6308001
+          ]
+        },
+        "side": "left",
+        "type": "armco",
+        "offset_m": 11.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2953665,
+            45.6313322
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2962357,
+            45.6312084
+          ]
+        },
+        "side": "left",
+        "type": "armco",
+        "offset_m": 16.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2962357,
+            45.6312084
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2967094,
+            45.6297551
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 32.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2968464,
+            45.6287157
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2967764,
+            45.6284213
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 22.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2967764,
+            45.6284213
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2954764,
+            45.6278815
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 34.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.285867,
+            45.6225426
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2855318,
+            45.6214656
+          ]
+        },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 48.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.285816,
+            45.6217624
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2848918,
+            45.6203828
+          ]
+        },
+        "side": "left",
+        "type": "armco",
+        "offset_m": 11.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2850755,
+            45.6211792
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2848447,
+            45.6201149
+          ]
+        },
+        "side": "right",
+        "type": "armco",
+        "offset_m": 22.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2835021,
+            45.6121618
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2825108,
+            45.6118658
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 38.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2825108,
+            45.6118658
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2807118,
+            45.6141724
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 23.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            9.2848918,
+            45.6203828
+          ]
+        },
+        "to": {
+          "ll": [
+            9.2846067,
+            45.6186849
+          ]
+        },
+        "side": "left",
+        "type": "armco",
+        "offset_m": 5.0,
+        "fence": true
+      }
+    ]
+  },
+  "aprons": {
+    "left_m": 7.5,
+    "right_m": 7.5,
+    "surface": "classified",
+    "gravel_prior": true
+  },
+  "runoff": [
+    {
+      "from": {
+        "ll": [
+          9.2818664,
+          45.6242315
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2823092,
+          45.6251355
+        ]
+      },
+      "side": "left",
+      "kind": "asphalt",
+      "width_m": 24.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2824529,
+          45.6245932
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2821298,
+          45.6256603
+        ]
+      },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 13.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2822427,
+          45.6275422
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2825484,
+          45.6282267
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 9.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2825484,
+          45.6282267
+        ]
+      },
+      "to": {
+        "ll": [
+          9.283106,
+          45.628828
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 19.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.283106,
+          45.628828
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2862635,
+          45.6299104
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 30.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2862635,
+          45.6299104
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2877988,
+          45.6300047
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 15.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2914927,
+          45.6302949
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2929254,
+          45.6307717
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 34.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2914414,
+          45.6302129
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2930473,
+          45.6308001
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 9.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2953665,
+          45.6313322
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2962357,
+          45.6312084
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 14.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2962357,
+          45.6312084
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2967094,
+          45.6297551
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 29.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2968464,
+          45.6287157
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2967764,
+          45.6284213
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 20.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2967764,
+          45.6284213
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2954764,
+          45.6278815
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 31.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.285867,
+          45.6225426
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2855318,
+          45.6214656
+        ]
+      },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 44.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.285816,
+          45.6217624
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2848918,
+          45.6203828
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 9.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2850755,
+          45.6211792
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2848447,
+          45.6201149
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 18.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2835021,
+          45.6121618
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2825108,
+          45.6118658
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 34.0
+    },
+    {
+      "from": {
+        "ll": [
+          9.2825108,
+          45.6118658
+        ]
+      },
+      "to": {
+        "ll": [
+          9.2807118,
+          45.6141724
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 20.0
+    }
+  ],
+  "kerbs": {
+    "default": {
+      "pattern": "alternating",
+      "colors": [
+        "#D71920",
+        "#F2F2F2"
+      ],
+      "width_m": 1.4,
+      "block_m": 1.0,
+      "profile": "flat"
+    },
+    "auto": true,
+    "auto_min_curvature": 0.0085
+  },
+  "markings": {
+    "control_offset_m": 309.0,
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "pole_side": "left"
+  },
+  "buildings": {
+    "max_count": 900,
+    "exclude_ids": [
+      "52824e4c-127f-4e1e-9306-3b34132bcaff",
+      "196675c7-d38f-456b-a987-b981841f927a",
+      "9a64db5f-48c7-4628-a911-bb2dba82c167",
+      "7b551bf3-b6fd-4a8a-ae46-d6ba9f7c57a4",
+      "3c9e4957-1333-4e56-b21d-3de306694fbe",
+      "d7bb7508-2fb8-4adf-a653-ece2f07ece27",
+      "373bc5ca-f552-4891-8239-39b7b4e1c1b2"
+    ],
+    "archetypes": [
+      {
+        "id": "cfab17cf-e36b-4859-8119-6539e92257c0",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "836ce7ff-3ef5-47f5-b32a-e750f4b802ef",
+        "archetype": "office"
+      }
+    ],
+    "height_overrides": []
+  },
+  "grandstands": [
+    {"name": "Tribuna Piscina", "from": {"ll": [9.2813811, 45.6203771]}, "to": {"ll": [9.2814735, 45.6211301]}, "side": "left", "footprint_id": "ea16575c-3059-4ef4-846f-921ea41ff11e", "roof": false},
+    {"name": "Tribuna Alta Velocità", "from": {"ll": [9.2815916, 45.6220621]}, "to": {"ll": [9.2816964, 45.6228866]}, "side": "right", "footprint_id": "c3d5af22-b2c6-4bbd-9b0e-e12ffb2f6334", "roof": false},
+    {"name": "Tribuna Alta Velocità", "from": {"ll": [9.2817032, 45.6229404]}, "to": {"ll": [9.2818034, 45.623729]}, "side": "right", "footprint_id": "4e2a66aa-66a0-4548-9428-a282ed05fd57", "roof": false},
+    {"name": "Tribuna Alta Velocità", "from": {"ll": [9.281808, 45.6237649]}, "to": {"ll": [9.2818672, 45.6242309]}, "side": "right", "footprint_id": "48f11c8d-a47c-48c7-9030-702e1a981399", "roof": false},
+    {"name": "Tribuna Prima Variante Esterna", "from": {"ll": [9.2823873, 45.6249253]}, "to": {"ll": [9.2820722, 45.6261966]}, "side": "left", "footprint_id": "389d9561-6062-4d79-b034-cb3b9a7e1750", "roof": false},
+    {"name": "Tribuna Seconda Variante", "from": {"ll": [9.2923423, 45.6306493]}, "to": {"ll": [9.2926887, 45.6307155]}, "side": "right", "footprint_id": "574897d4-e590-403d-9ed7-a73f34dba2ae", "roof": false},
+    {"name": "Tribuna Roggia", "from": {"ll": [9.29264, 45.6307042]}, "to": {"ll": [9.2929807, 45.6307837]}, "side": "right", "footprint_id": "571c046e-a1eb-4154-b42d-77d2114453b4", "roof": false},
+    {"name": "Tribuna Ascari Tre", "from": {"ll": [9.2861282, 45.6228615]}, "to": {"ll": [9.285872, 45.6226428]}, "side": "right", "footprint_id": "b8b6a234-4195-4edf-a143-46fd1632cd0b", "roof": false},
+    {"name": "Tribuna Amici Autodromo", "from": {"ll": [9.2853296, 45.6213438]}, "to": {"ll": [9.2851288, 45.6212324]}, "side": "right", "footprint_id": "13ce84e0-ed46-4459-97ae-40e896dbfd3a", "roof": false},
+    {"name": "Tribuna Ascari Uno", "from": {"ll": [9.285225, 45.6212918]}, "to": {"ll": [9.2850594, 45.6211572]}, "side": "right", "footprint_id": "6f033ae5-5329-448f-8b3d-688fff472ce0", "roof": false},
+    {"name": "Tribuna Ascari", "from": {"ll": [9.2851846, 45.6212696]}, "to": {"ll": [9.284955, 45.6207695]}, "side": "right", "footprint_id": "3c140805-7b51-4154-8e02-280af2a16a62", "roof": false},
+    {"name": "Tribuna Uscita Ascari B", "from": {"ll": [9.2847274, 45.6194657]}, "to": {"ll": [9.2846778, 45.6191798]}, "side": "right", "footprint_id": "b972f031-79c3-4c6c-98b4-46cbd8407157", "roof": false},
+    {"name": "Tribuna Laterale Parabolica", "from": {"ll": [9.2840189, 45.614723]}, "to": {"ll": [9.2839244, 45.6140786]}, "side": "left", "footprint_id": "767f2c88-7a1b-4277-9c04-85189f40928c", "roof": false},
+    {"name": "Tribuna Laterale Parabolica", "from": {"ll": [9.2839166, 45.6140249]}, "to": {"ll": [9.2838483, 45.6135595]}, "side": "left", "footprint_id": "ef1a3596-1a31-4d32-926d-ef4f51e7f52d", "roof": false},
+    {"name": "Tribuna Laterale Parabolica", "from": {"ll": [9.2838457, 45.6135416]}, "to": {"ll": [9.2837984, 45.6132194]}, "side": "left", "footprint_id": "e99ef562-4a0b-4e67-b146-d3f92d857741", "roof": false},
+    {"name": "Tribuna Laterale Parabolica", "from": {"ll": [9.2837932, 45.6131836]}, "to": {"ll": [9.2837459, 45.6128614]}, "side": "left", "footprint_id": "9f0db05c-3d54-4dde-9b7a-2364fa7ebde1", "roof": false},
+    {"name": "Tribuna Laterale Parabolica", "from": {"ll": [9.283738, 45.6128077]}, "to": {"ll": [9.2836899, 45.6124855]}, "side": "left", "footprint_id": "8a72a980-3881-4e8f-84b6-06e414d95581", "roof": false},
+    {"name": "Tribuna Parabolica interna", "from": {"ll": [9.2807187, 45.6139953]}, "to": {"ll": [9.2807027, 45.6145351]}, "side": "right", "footprint_id": "d9cb7e36-b6d7-44c9-8850-c5309c8f4c54", "roof": false},
+    {"name": "Tribuna Parabolica interna", "from": {"ll": [9.2807021, 45.6145531]}, "to": {"ll": [9.2806926, 45.6149129]}, "side": "right", "footprint_id": "0514bfc6-b651-49a4-a39f-64da41568413", "roof": false}
+  ],
+  "grandstands_auto": true,
+  "vegetation": {
+    "palms": false,
+    "species": {
+      "broadleaf": 0.88,
+      "fir": 0.05,
+      "spruce": 0.07
+    },
+    "conifer_share": 0.12,
+    "forest": true,
+    "instance_trees": false
+  },
+  "lamps": {
+    "enabled": false
+  },
+  "film": {
+    "openf1_weight": 0.0,
+    "clip_m": 9.0,
+    "keep_baked": false
+  },
+  "qa": {
+    "thresholds": {
+      "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0,
+      "overpass_clearance_min_m": 5.5
+    },
+    "notes": "Permanent circuit: centreline/start-line deviations are measured against circuits/monza.ref.geojson (OSM relation 284565). Footbridge decks are declared at 6.5 m so the film signage trim (Season/bake.py bridge_trim, ~0.8 m below the deck) stays above the 5.5 m road envelope; overpass_clearance_min_m 5.5 is the clearance every overhead part (deck or trim) must keep."
+  }
+}

@@ -1,0 +1,647 @@
+{
+  "circuit": "lasvegas",
+  "schemaVersion": 1,
+  "notes": [
+    "The start at OSM node 13016217986 lies 92 m beyond timing node 13016217985, matching the 2026 FIA competition visa. The cantilever gantry stands 2 m before the stripe.",
+    "Centerline = ref.geojson (wave-1 surface-conditioned midline, verified on NAIP 2024; Sands Ave T9-T10 moved onto the south carriageway per OSM relation 16696508 + OpenF1 session 11420, the base line ran on the monorail median). Widths = ref road_edge pair (symmetric halves of the wave-1 measured width).",
+    "Pit lane = OSM way 1223479152 (left of the straight, along the permanent pit building, entry before T17, exit at T2). The pit building is the Overture footprint 25539e2f (pit.garages.from_building_ids).",
+    "Elevation = USGS 3DEP 1 m DTM (fetch_dtm.py 2026-12-14) with the Grand Prix Plaza fill patch (LV-14): the DTM predates the 2023 earthworks, OpenF1 runs 3-4.4 m above it from the control line to T3 and within 0.4 m everywhere else; telemetry/reports/season-2026/data/lasvegas/dtm-plaza2026.json documents the patch. film.keep_baked stays true (the baked road now matches the OpenF1 profile).",
+    "Over-track structures from Overture transportation (rail class monorail level 2; footway level 1 bridges) intersected with the ref: 4 monorail beams (2 over Sands Ave, 2 over Harmon Ave) and 7 permanent footbridges. Clearances are generic (no survey): footbridges 6.0 m, monorail 10.2 m over Sands (above the arena footbridge), 8.0 m over Harmon.",
+    "Landmarks: the arena sphere is built in venues/lasvegas.py at the Overture footprint centroid (157 m x 112 m, centre 33.5 m above grade); the half-scale lattice tower and the balloon sign too (Overture footprints excluded from the building extrusion); the observation wheel (158.5 m overall, 167.6 m top, 28 cabins) too, at the NAIP-measured hub (only a land_use polygon in Overture). landmarks[] is empty: the procedural kinds are too coarse at this scale (20-segment sphere with a 9 m gap under it, 0.35 m wheel tubes). The wave-1 mesh name Permanent_Lasvegas_Landmark_Accent (the misplaced dome, LV-01) now carries the wheel cabins. Generic forms, no logos or lettering.",
+    "Grandstands = ref.geojson role=grandstand runs (NAIP 2024 crops + the 2025 event layout), converted to ll anchors.",
+    "profile.fog/exposure/color_temperature carry the night-city look (warm sodium skyglow, low exposure); StintLook.cpp does not read them yet (shared W3-RENDER)."
+  ],
+  "fixes": [
+    "LV-01",
+    "LV-02",
+    "LV-03",
+    "LV-04",
+    "LV-05",
+    "LV-06",
+    "LV-07",
+    "LV-08",
+    "LV-09",
+    "LV-12",
+    "LV-13",
+    "LV-14"
+  ],
+  "sources": [
+    {"key": "sphere-2026", "kind": "url", "id": "https://www.sphereentertainmentco.com/sphere-and-formula-1-heineken-las-vegas-grand-prix-announce-five-year-partnership-extension-agreement/", "retrieved": "2026-12-15", "note": "Sphere Entertainment, 2026-07-09. Active Exosphere LED facade during race week. Display palette is illustrative."},
+    {"key": "fia-grid-2026", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_las_vegas_grand_prix_-_final_starting_grid.pdf", "retrieved": "2026-12-15", "note": "Final starting grid, pole on the right."},
+    {"key": "fia-2026-visa", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_las_vegas_grand_prix_-_competition_visa.pdf", "retrieved": "2026-12-15", "note": "Appendix B4 section 6, start line offset 92 m."},
+    {
+      "key": "osm-circuit",
+      "kind": "osm_relation",
+      "id": 16696508,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "'Las Vegas Strip Circuit' via api.openstreetmap.org/api/0.6/relation/16696508/full.json (Overpass unavailable); vendored in build/track-audit/lasvegas/w2/osm/"
+    },
+    {
+      "key": "osm-finish",
+      "kind": "osm_node",
+      "id": 13016217985,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "raceway=finish = control line"
+    },
+    {
+      "key": "osm-start",
+      "kind": "osm_node",
+      "id": 13016217986,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "raceway=start (grid start line)"
+    },
+    {
+      "key": "osm-pit",
+      "kind": "osm_way",
+      "id": 1223479152,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "overture-pit-building",
+      "kind": "overture_id",
+      "id": "25539e2f-6515-4739-826f-f52e664c7f89",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "overture-sphere",
+      "kind": "overture_id",
+      "id": "579c1e8d-d00f-4a63-bd24-db4e9adf6ce2",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12",
+      "note": "arena sphere footprint (excluded, rebuilt in venues/lasvegas.py)"
+    },
+    {
+      "key": "overture-lattice-tower",
+      "kind": "overture_id",
+      "id": "c10ba3b7-d94b-460e-a7c0-bf0ff38bb651",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "overture-balloon",
+      "kind": "overture_id",
+      "id": "be0bb166-684a-40b1-8998-2b8fca24f6b3",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "overture-monorail",
+      "kind": "overture_id",
+      "id": "0ee7e780-70fa-47c6-b5fd-b7a236433460",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12",
+      "note": "and b5a9d0ff-450d-4c96-95a6-c47cef4fcb31 (rail/monorail level 2)"
+    },
+    {
+      "key": "usgs-3dep",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/data/lasvegas/dtm.tif",
+      "licence": "Public Domain (USGS 3DEP)",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "dtm-plaza",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/data/lasvegas/dtm-plaza2026.tif",
+      "licence": "Public Domain (USGS 3DEP) + derived",
+      "retrieved": "2026-12-14",
+      "note": "build/track-audit/lasvegas/w2/scripts/dtm_patch.py"
+    },
+    {
+      "key": "openf1",
+      "kind": "url",
+      "id": "https://api.openf1.org/v1/location?session_key=11420",
+      "licence": "CC-BY-NC-SA-4.0 (OpenF1)",
+      "retrieved": "2026-12-14",
+      "note": "cars 1/16/63/81, 2026-11-22 04:20-04:30Z; lateral check (Sands Ave) and z (Plaza fill)"
+    },
+    {
+      "key": "naip",
+      "kind": "dataset",
+      "id": "USDA NAIP 2024-05-16 (nv_m_3611555_se, nv_m_3611563_ne)",
+      "licence": "Public Domain",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "fia-map",
+      "kind": "dataset",
+      "id": "2026 Las Vegas Grand Prix FIA circuit map",
+      "retrieved": "2026-12-14",
+      "note": "control line, pit lane, sectors (build/track-audit/lasvegas/w2/fia/)"
+    }
+  ],
+  "profile": {
+    "biome": "vegas_night",
+    "lighting": "night",
+    "street": true,
+    "night": true,
+    "kerb_a": "#D12429",
+    "kerb_b": "#F0F0F0",
+    "apron": "#38383D",
+    "water": true,
+    "facade_palette": {
+      "low_rise": {
+        "Subtropical": 0.55,
+        "Riviera": 0.45
+      },
+      "high_rise": {
+        "Tower": 1.0
+      },
+      "high_rise_min_m": 28.0,
+      "night_tower_min_m": 55.0
+    },
+    "exposure_min_ev": 1.0,
+    "exposure_max_ev": 6.0,
+    "fog": {
+      "density": 0.008,
+      "height_falloff": 0.12,
+      "max_opacity": 0.55,
+      "color": "#3A2C24"
+    },
+    "color_temperature_k": 4100
+  },
+  "sun": {
+    "pitch_deg": -18,
+    "yaw_deg": -88,
+    "race_start_utc": "2026-11-22T04:00:00Z"
+  },
+  "centerline": {
+    "source": "ref",
+    "expect": "ccw",
+    "smoothing_sigma": 1.0
+  },
+  "start_line": {
+    "ll": [
+      -115.1625601,
+      36.1086649
+    ]
+  },
+  "widths": {
+    "source": "ref",
+    "default_half_m": 6.8
+  },
+  "pit": {
+    "side": "left",
+    "width_m": 10.0,
+    "from_ref": true,
+    "entry": {
+      "ll": [
+        -115.1639015,
+        36.1079696
+      ]
+    },
+    "exit": {
+      "ll": [
+        -115.1607862,
+        36.1111515
+      ]
+    },
+    "garages": {
+      "side": "away",
+      "from_building_ids": [
+        "25539e2f-6515-4739-826f-f52e664c7f89"
+      ]
+    },
+    "race_control": {
+      "ll": [
+        -115.162342,
+        36.1098971
+      ],
+      "height_m": 9.0
+    }
+  },
+  "tunnels": {
+    "mode": "auto"
+  },
+  "bridges": {
+    "over_track": [
+      {
+        "ll": [
+          -115.1637915,
+          36.1222911
+        ],
+        "kind": "monorail",
+        "clearance_m": 10.2,
+        "deck_depth_m": 1.6,
+        "width_m": 1.4,
+        "yaw": -25.0,
+        "label": "Monorail guideway over Sands Ave (westbound beam)"
+      },
+      {
+        "ll": [
+          -115.1637948,
+          36.1222912
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": -94.1,
+        "label": "Sands Ave footbridge (arena to resort)"
+      },
+      {
+        "ll": [
+          -115.1638841,
+          36.1222936
+        ],
+        "kind": "monorail",
+        "clearance_m": 10.2,
+        "deck_depth_m": 1.6,
+        "width_m": 1.4,
+        "yaw": 146.0,
+        "label": "Monorail guideway over Sands Ave (eastbound beam)"
+      },
+      {
+        "ll": [
+          -115.1684532,
+          36.1253882
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": -53.6,
+        "label": "T11 footbridge"
+      },
+      {
+        "ll": [
+          -115.1710435,
+          36.123058
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": 23.9,
+        "label": "Boulevard footbridge north"
+      },
+      {
+        "ll": [
+          -115.1730216,
+          36.115385
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": -143.3,
+        "label": "Boulevard footbridge (diagonal)"
+      },
+      {
+        "ll": [
+          -115.1730412,
+          36.1142506
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": 0.2,
+        "label": "Boulevard footbridge centre"
+      },
+      {
+        "ll": [
+          -115.1731928,
+          36.1092632
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": 31.1,
+        "label": "Boulevard footbridge south"
+      },
+      {
+        "ll": [
+          -115.1722278,
+          36.1081395
+        ],
+        "kind": "footbridge",
+        "clearance_m": 6.0,
+        "deck_depth_m": 2.8,
+        "width_m": 6.5,
+        "yaw": -82.0,
+        "label": "Harmon Ave footbridge"
+      },
+      {
+        "ll": [
+          -115.167491,
+          36.1079829
+        ],
+        "kind": "monorail",
+        "clearance_m": 8.0,
+        "deck_depth_m": 1.6,
+        "width_m": 1.4,
+        "yaw": 90.0,
+        "label": "Monorail guideway over Harmon Ave (beam 1)"
+      },
+      {
+        "ll": [
+          -115.1674502,
+          36.1079823
+        ],
+        "kind": "monorail",
+        "clearance_m": 8.0,
+        "deck_depth_m": 1.6,
+        "width_m": 1.4,
+        "yaw": -90.1,
+        "label": "Monorail guideway over Harmon Ave (beam 2)"
+      }
+    ]
+  },
+  "elevation": {
+    "mode": "dtm",
+    "dtm": "telemetry/reports/season-2026/data/lasvegas/dtm-plaza2026.tif",
+    "smoothing_sigma": 9.0
+  },
+  "barriers": {
+    "default_type": "concrete",
+    "offset_left_m": 3.6,
+    "offset_right_m": 3.6,
+    "height_m": 1.05,
+    "catch_fence": "street"
+  },
+  "aprons": {
+    "left_m": 4.2,
+    "right_m": 4.2,
+    "surface": "paved"
+  },
+  "markings": {
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "pole_side": "right",
+    "first_slot_m": 6.0,
+    "gantry_setback_m": 3.75,
+    "start_line": {
+      "ll": [
+        -115.1618816,
+        36.1092838
+      ]
+    },
+    "gantry_at": {
+      "ll": [
+        -115.16189644,
+        36.10927038
+      ]
+    },
+    "control_offset_m": 92
+  },
+  "buildings": {
+    "max_count": 900,
+    "exclude_ids": [
+      "579c1e8d-d00f-4a63-bd24-db4e9adf6ce2",
+      "c10ba3b7-d94b-460e-a7c0-bf0ff38bb651",
+      "be0bb166-684a-40b1-8998-2b8fca24f6b3"
+    ],
+    "height_overrides": [
+      {
+        "id": "8c869b37-5f58-4433-a064-eeef7153cad8",
+        "height_m": 155.0
+      },
+      {
+        "id": "ccf87370-dfd1-401c-b08e-c2ecb23464d5",
+        "height_m": 192.0
+      },
+      {
+        "id": "5fb05de4-235e-4849-a53e-ba3dd2cd00af",
+        "height_m": 24.0
+      },
+      {
+        "id": "5edcd1bd-017d-48d1-877a-d1ac83160785",
+        "height_m": 26.0
+      },
+      {
+        "id": "29f4c55c-1018-421d-95ff-9440764fde78",
+        "height_m": 26.0
+      },
+      {
+        "id": "080cfc4c-0e66-4548-8d70-aa164c193457",
+        "height_m": 24.0
+      },
+      {
+        "id": "b2944a12-6c9d-4a14-bab3-c1fc48eedaee",
+        "height_m": 34.0
+      },
+      {
+        "id": "5ffdf798-9f7e-4204-ac96-5f37b2470330",
+        "height_m": 60.0
+      },
+      {
+        "id": "c2c92b08-3f79-4d5b-bdff-8790cd58ea06",
+        "height_m": 32.0
+      },
+      {
+        "id": "b5d5e425-a8b6-4032-8cf2-006f5d37f60e",
+        "height_m": 20.0
+      },
+      {
+        "id": "0a0ea620-96c5-47fa-863c-65371f046cfa",
+        "height_m": 18.0
+      },
+      {
+        "id": "2ca225ce-7e01-4100-9839-5e1123769b3a",
+        "height_m": 16.0
+      },
+      {
+        "id": "25539e2f-6515-4739-826f-f52e664c7f89",
+        "height_m": 19.5
+      }
+    ],
+    "archetypes": [
+      {
+        "id": "25539e2f-6515-4739-826f-f52e664c7f89",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "0a0ea620-96c5-47fa-863c-65371f046cfa",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "2ca225ce-7e01-4100-9839-5e1123769b3a",
+        "archetype": "exhibition_hall"
+      }
+    ]
+  },
+  "grandstands": [
+    {
+      "name": "Main straight stand (facing the pit building)",
+      "from": {
+        "ll": [
+          -115.1623289,
+          36.10886
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1605371,
+          36.1104611
+        ]
+      },
+      "side": "right",
+      "setback_m": 8.0,
+      "tiers": 14,
+      "roof": false
+    },
+    {
+      "name": "T2-T3 stand",
+      "from": {
+        "ll": [
+          -115.1613838,
+          36.1111283
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1625649,
+          36.1104829
+        ]
+      },
+      "side": "right",
+      "setback_m": 8.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "name": "Koval stand",
+      "from": {
+        "ll": [
+          -115.1639712,
+          36.1117031
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1640626,
+          36.1135035
+        ]
+      },
+      "side": "left",
+      "setback_m": 7.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "name": "Arena zone stand T7-T8",
+      "from": {
+        "ll": [
+          -115.1601071,
+          36.1206135
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1604554,
+          36.1216538
+        ]
+      },
+      "side": "right",
+      "setback_m": 8.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "name": "Boulevard stand",
+      "from": {
+        "ll": [
+          -115.1730101,
+          36.1173152
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1730086,
+          36.1165944
+        ]
+      },
+      "side": "right",
+      "setback_m": 7.0,
+      "tiers": 8,
+      "roof": false
+    },
+    {
+      "name": "West Harmon stand",
+      "from": {
+        "ll": [
+          -115.1715868,
+          36.1079895
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1705878,
+          36.1079728
+        ]
+      },
+      "side": "right",
+      "setback_m": 8.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "name": "East Harmon stand",
+      "from": {
+        "ll": [
+          -115.167145,
+          36.1079779
+        ]
+      },
+      "to": {
+        "ll": [
+          -115.1657014,
+          36.1079649
+        ]
+      },
+      "side": "left",
+      "setback_m": 22.0,
+      "tiers": 10,
+      "roof": false
+    }
+  ],
+  "grandstands_auto": false,
+  "landmarks": [],
+  "vegetation": {
+    "palms": true,
+    "species": {
+      "palm": 0.8,
+      "broadleaf": 0.2
+    },
+    "forest": false
+  },
+  "water": {
+    "per_body": [
+      {
+        "ll": [
+          -115.17409,
+          36.11283
+        ],
+        "name": "ornamental lake"
+      }
+    ]
+  },
+  "lamps": {
+    "enabled": true,
+    "type": "floodlight",
+    "spacing_m": 36.0,
+    "setback_m": 8.8
+  },
+  "film": {
+    "openf1_weight": 0.9,
+    "clip_m": 9.0,
+    "keep_baked": true
+  },
+  "qa": {
+    "thresholds": {
+      "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0,
+      "barrier_coverage_min": 0.95,
+      "overpass_clearance_min_m": 5.0
+    },
+    "notes": "Street circuit. Over-track clearance >= 5 m for every declared structure (monorail beams are declared above the arena footbridge)."
+  }
+}

@@ -1,0 +1,3104 @@
+{
+  "circuit": "lusail",
+  "schemaVersion": 1,
+  "notes": [
+    "W2-lusail 2026-12-14. Centreline = circuits/lusail.ref.geojson (source=ref): OSM relation 21297662 (ways 152483595 + 1553605580, 5419.96 m vs FIA 5.419 km) through a centripetal Catmull-Rom spline, re-centred on the OSM track-area multipolygon 18052714 (mean shift 0.50 m, max 1.40 m). The area polygon includes the pit lane along the main straight, so the right edge there is the painted edge line measured on Esri z19 imagery. Widths: source=ref (road_surface polygon of the same edges), symmetric about the re-centred line.",
+    "Control line (station 0) = the painted chequered line 270.75 m before OSM node 14134811030 (raceway=start-finish, the START line with the 22-box grid 1.5-201.5 m behind it and the start-light gantry). OpenF1 2026 lap-37 timing puts the control line 214-240 m before that node (1 Hz location) and its S1/S2 ends land within 46/52 m of the FIA 2.073/1.594 km sectors. The painted start and light gantry use markings.start_line independently of station zero.",
+    "Pit lane = OSM ways 1037707300 (F1 pit entry, diverging on the inside of T16) + 196193732 (pit lane), 1232 m, on the RIGHT. width 7 m puts the pit wall about 11.7 m right of the track centre (imagery: 10.1-12.9 m) and keeps it clear of the asphalt where the entry lane pinches in at the T16 exit (10.3 m centre-to-centre). Declared openings (barriers.gaps, right): the pit-entry split (60 m) and the pit-exit merge lane before T1. Garages: the Overture 2023 pit building ff872561-6bef-40fd-98c2-d1c83ad93f13 plus the team/paddock blocks east of it are styled pit_building.",
+    "Barriers: per-segment offsets from OSM barrier=wall/fence ways (ODbL) and Overture infrastructure walls/fences, first line hit by a perpendicular ray from the ref edge, clipped to 6-55 m, median-filtered over 41 m, limited on the inside of corners (0.7 R - hw - 2) and 4 m short of any other track branch; Geobrugg-style catch fence on every segment (catch_fence street). Tecpro on the outside of corners where the wall is <= 30 m away.",
+    "Run-off: Sadu-pattern painted areas measured on Esri z18 imagery (coloured fraction >= 0.3 in a 5 m x 3 m window, contiguous from within 10 m of the edge, median-filtered over 31 m; colour = dominant of a 6-colour palette) as kind=sadu, one flat colour per entry (no pattern texture yet, blockers.json); grey paved run-off (kind=asphalt) elsewhere up to the wall (max 24 m).",
+    "Elevation: masked_dsm smoothed 60 m, then 54 start-relative control points every 100 m from the OpenF1 2026 lap-37 car z (60 m Gaussian), max grade 2 %.",
+    "Lighting: desert_night with stadium-floodlight look values (LED ~5700 K, near-black clear sky, light haze); floodlight poles are placed by venues/lusail.py 3 m behind the per-segment barrier line on both sides (lamps.enabled false), trees from OSM natural=tree nodes and tree_row ways (ODbL) via venues/lusail.py.",
+    "Buildings: excluded db15d10e (Microsoft ML Buildings false positive lying on the T7/T8 run-off and track, checked on Esri z18), the T1 pavilion and the sports arena (replaced by landmarks). Landmarks are generic forms: a faceted lattice dome on the round pavilion footprint inside Turn 1 and a low dome on the domed sports-arena footprint south-east of the circuit. No logos or names.",
+    "Race-week seating follows the 2026 event map. North starts after the permanent main stand and stops clear of OSM building w1316027510. The straight T16 temporary stand faces the approach. Its surveyed image corners are stored in venues/lusail.py. Stand depth and row count are estimates."
+  ],
+  "fixes": [
+    "LUS-01",
+    "LUS-02",
+    "LUS-03",
+    "LUS-04",
+    "LUS-05",
+    "LUS-06",
+    "LUS-07",
+    "LUS-08",
+    "LUS-09",
+    "LUS-11",
+    "LUS-12",
+    "LUS-14",
+    "LUS-15",
+    "LUS-17"
+  ],
+  "sources": [
+    {"key": "fia-2026-visa", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_qatar_grand_prix_-_competition_visa.pdf", "retrieved": "2026-12-15", "note": "Competition visa Appendix B3 section 6, start offset 271.27 m."},
+    {
+      "key": "osm-circuit",
+      "kind": "osm_relation",
+      "id": 21297662,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "api.openstreetmap.org relation/21297662/full; ways 152483595 + 1553605580 = 5419.96 m"
+    },
+    {
+      "key": "osm-area",
+      "kind": "osm_relation",
+      "id": 18052714,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "area:highway=raceway multipolygon (track surface incl. pit lane)"
+    },
+    {
+      "key": "osm-start",
+      "kind": "osm_node",
+      "id": 14134811030,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "raceway=start-finish (start line / grid)"
+    },
+    {
+      "key": "osm-pit-entry",
+      "kind": "osm_way",
+      "id": 1037707300,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "osm-pit",
+      "kind": "osm_way",
+      "id": 196193732,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "osm-barriers-trees",
+      "kind": "dataset",
+      "id": "Overpass API: barrier=*, natural=tree|tree_row in bbox 25.476,51.438,25.502,51.466",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "overture",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/data/lusail/{building,infrastructure}.parquet (Overture Maps)",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "pit-building",
+      "kind": "overture_id",
+      "id": "ff872561-6bef-40fd-98c2-d1c83ad93f13",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "main-grandstand",
+      "kind": "overture_id",
+      "id": "646a9ee5-31c9-492a-9063-0d2870c609c7",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "openf1",
+      "kind": "dataset",
+      "id": "OpenF1 session 11428 (2026 Qatar GP race) driver 12 lap 37 location/laps",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "imagery",
+      "kind": "dataset",
+      "id": "Esri World Imagery z18/z19 (visual measurement only; build/track-audit/lusail/w2/imagery)",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "fia-map",
+      "kind": "url",
+      "id": "FIA 2026 Qatar GP Doc 7 circuit map (telemetry/reports/season-2026/local-reference/lusail/map.pdf)",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "event-seating",
+      "kind": "url",
+      "id": "https://www.lcsc.qa/formula12026",
+      "note": "2026 event seating inventory.",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "key": "event-seating-layout",
+      "kind": "url",
+      "id": "https://www.fia.com/sites/default/files/media_kit_-_2026_qatar_grand_prix_0.pdf",
+      "note": "2026 media kit, page 15. Main, North, T2 and T16 stands.",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "key": "event-north",
+      "kind": "url",
+      "id": "https://www.lcsc.qa/ticket/north-grandstand-3-day",
+      "note": "North lies immediately next to Main, towards turn 1.",
+      "retrieved": "2026-12-15"
+    },
+    {
+      "key": "event-t16",
+      "kind": "url",
+      "id": "https://oversteer48.com/t16-grandstand-qatar-lusail/",
+      "note": "Turn 16 overhead view. Position estimate from road registration using the approach, last corner and straight. Open-air rake.",
+      "retrieved": "2026-12-15"
+    }
+  ],
+  "profile": {
+    "biome": "desert_night",
+    "lighting": "desert_night",
+    "street": false,
+    "night": true,
+    "kerb_a": "#D71920",
+    "kerb_b": "#F4F4F4",
+    "apron": "#6E6E70",
+    "water": false,
+    "facade_palette": {
+      "low_rise": {
+        "Subtropical": 0.6,
+        "Riviera": 0.4
+      },
+      "high_rise": {
+        "Tower": 1.0
+      },
+      "high_rise_min_m": 30.0,
+      "night_tower_min_m": 60.0
+    },
+    "exposure_min_ev": 4.0,
+    "exposure_max_ev": 9.0,
+    "fog": {
+      "density": 0.006,
+      "height_falloff": 0.2,
+      "max_opacity": 0.4,
+      "color": "#3B2E22"
+    },
+    "color_temperature_k": 5700
+  },
+  "sun": {
+    "pitch_deg": -16,
+    "yaw_deg": -85,
+    "race_start_utc": "2026-11-29T16:03:00Z"
+  },
+  "centerline": {
+    "source": "ref",
+    "expect": "cw",
+    "smoothing_sigma": 2.0
+  },
+  "start_line": {
+    "ll": [
+      51.4510383,
+      25.4869028
+    ]
+  },
+  "widths": {
+    "source": "ref",
+    "default_half_m": 5.8
+  },
+  "pit": {
+    "side": "right",
+    "from_ref": true,
+    "width_m": 7.0,
+    "entry": {
+      "ll": [
+        51.4544241,
+        25.4852002
+      ]
+    },
+    "exit": {
+      "ll": [
+        51.4479695,
+        25.4919534
+      ]
+    },
+    "garages": {
+      "side": "away",
+      "depth_m": 14.0,
+      "height_m": 12.0,
+      "from_building_ids": [
+        "ff872561-6bef-40fd-98c2-d1c83ad93f13",
+        "08a2774c-a71d-4de7-9559-4e5c61ba12c1",
+        "63b64e9f-4f8d-4e27-9905-498654caa933",
+        "72ce6acf-f46a-4a80-a96f-fc9cc84040db",
+        "9b44c6bb-dda8-4ed0-b058-1061e1e714c4",
+        "a1387adf-c925-43a4-89af-dadea29a4172",
+        "a2269477-d607-49a0-846a-366833cdd677",
+        "a6981f4e-0ec9-4728-a470-225f23333db6",
+        "ecdad3af-e173-4363-80a6-52f73a76b23c",
+        "efdf6f62-0c77-48f3-9e8b-ac0d0abfe7aa",
+        "ff96d474-2e01-45a3-b3bb-6c643e528366"
+      ]
+    },
+    "race_control": {
+      "ll": [
+        51.4505539,
+        25.4885
+      ],
+      "height_m": 22.0
+    }
+  },
+  "tunnels": {
+    "mode": "none"
+  },
+  "bridges": {
+    "over_track": []
+  },
+  "elevation": {
+    "mode": "masked_dsm",
+    "base": "p2",
+    "smoothing_sigma": 60,
+    "max_grade_pct": 2.0,
+    "camber_from": "none",
+    "control_points": [
+      {
+        "at": {
+          "ll": [
+            51.4510383,
+            25.4869028
+          ]
+        },
+        "y_m": 0.0,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4505568,
+            25.4876927
+          ]
+        },
+        "y_m": -0.33,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4500754,
+            25.4884826
+          ]
+        },
+        "y_m": -0.64,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4495947,
+            25.4892729
+          ]
+        },
+        "y_m": -0.93,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4491161,
+            25.4900642
+          ]
+        },
+        "y_m": -1.22,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4486334,
+            25.4908534
+          ]
+        },
+        "y_m": -1.48,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.448155,
+            25.4916442
+          ]
+        },
+        "y_m": -1.6,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4476765,
+            25.4924356
+          ]
+        },
+        "y_m": -1.59,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4477402,
+            25.4932535
+          ]
+        },
+        "y_m": -1.57,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4486479,
+            25.4932022
+          ]
+        },
+        "y_m": -1.56,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4494933,
+            25.4927268
+          ]
+        },
+        "y_m": -1.82,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4504053,
+            25.4925145
+          ]
+        },
+        "y_m": -1.73,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.450745,
+            25.4932947
+          ]
+        },
+        "y_m": -1.44,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4507338,
+            25.4941974
+          ]
+        },
+        "y_m": -1.44,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4511813,
+            25.4949735
+          ]
+        },
+        "y_m": -1.67,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4518497,
+            25.4956419
+          ]
+        },
+        "y_m": -2.0,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4525194,
+            25.4963093
+          ]
+        },
+        "y_m": -2.15,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4531898,
+            25.496976
+          ]
+        },
+        "y_m": -2.11,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4540798,
+            25.4969267
+          ]
+        },
+        "y_m": -1.97,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4547376,
+            25.4962667
+          ]
+        },
+        "y_m": -1.61,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4543398,
+            25.4954928
+          ]
+        },
+        "y_m": -1.1,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4536702,
+            25.4948253
+          ]
+        },
+        "y_m": -0.85,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4531147,
+            25.49411
+          ]
+        },
+        "y_m": -0.75,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4539463,
+            25.4940503
+          ]
+        },
+        "y_m": -0.36,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4548715,
+            25.4943817
+          ]
+        },
+        "y_m": -0.13,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4557966,
+            25.4947132
+          ]
+        },
+        "y_m": -0.06,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4567326,
+            25.4947621
+          ]
+        },
+        "y_m": -0.17,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4568202,
+            25.4939625
+          ]
+        },
+        "y_m": -0.4,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4561418,
+            25.4933077
+          ]
+        },
+        "y_m": -0.73,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4557655,
+            25.492478
+          ]
+        },
+        "y_m": -0.8,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.455212,
+            25.4918201
+          ]
+        },
+        "y_m": -0.9,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4542442,
+            25.491612
+          ]
+        },
+        "y_m": -0.95,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4535567,
+            25.4910978
+          ]
+        },
+        "y_m": -0.8,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4541631,
+            25.4904087
+          ]
+        },
+        "y_m": -0.44,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4550258,
+            25.4899666
+          ]
+        },
+        "y_m": -0.11,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4559938,
+            25.4897806
+          ]
+        },
+        "y_m": 0.15,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4569844,
+            25.4898446
+          ]
+        },
+        "y_m": 0.33,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.457972,
+            25.489951
+          ]
+        },
+        "y_m": 0.31,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4589563,
+            25.4899697
+          ]
+        },
+        "y_m": 0.01,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4596095,
+            25.4893234
+          ]
+        },
+        "y_m": -0.19,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4600096,
+            25.4885085
+          ]
+        },
+        "y_m": 0.04,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.459562,
+            25.487715
+          ]
+        },
+        "y_m": 0.59,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4589909,
+            25.4869821
+          ]
+        },
+        "y_m": 1.03,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4580288,
+            25.4869851
+          ]
+        },
+        "y_m": 1.33,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4570537,
+            25.4871628
+          ]
+        },
+        "y_m": 1.19,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4560781,
+            25.487338
+          ]
+        },
+        "y_m": 0.78,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4553537,
+            25.486827
+          ]
+        },
+        "y_m": 0.46,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4548958,
+            25.4860256
+          ]
+        },
+        "y_m": 0.26,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4544379,
+            25.4852243
+          ]
+        },
+        "y_m": 0.36,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.45398,
+            25.4844229
+          ]
+        },
+        "y_m": 0.86,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.453306,
+            25.483834
+          ]
+        },
+        "y_m": 1.35,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4525931,
+            25.484372
+          ]
+        },
+        "y_m": 1.75,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4521062,
+            25.4851592
+          ]
+        },
+        "y_m": 1.55,
+        "ref": "start"
+      },
+      {
+        "at": {
+          "ll": [
+            51.4516209,
+            25.4859471
+          ]
+        },
+        "y_m": 0.71,
+        "ref": "start"
+      }
+    ]
+  },
+  "barriers": {
+    "default_type": "concrete",
+    "offset_left_m": 12.0,
+    "offset_right_m": 12.0,
+    "height_m": 1.05,
+    "catch_fence": "street",
+    "segments": [
+      {
+        "from": {
+          "ll": [
+            51.4510383,
+            25.4869028
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4475269,
+            25.4928316
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 12.1,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.447527,
+            25.4928406
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4484105,
+            25.4933341
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4484195,
+            25.4933302
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4488333,
+            25.4930967
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 46.3,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4488417,
+            25.4930919
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4492129,
+            25.4928816
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 38.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4492214,
+            25.4928769
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4495525,
+            25.4926935
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 30.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4495609,
+            25.4926887
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4502444,
+            25.4924688
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 21.6,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4502542,
+            25.4924704
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4506675,
+            25.4927291
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 15.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4506723,
+            25.492737
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4507406,
+            25.4937009
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 13.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4507405,
+            25.49371
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4508392,
+            25.4945882
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 25.1,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4508439,
+            25.4945962
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4531277,
+            25.4969176
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4531344,
+            25.4969242
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4535062,
+            25.4971175
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 40.8,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.453516,
+            25.4971189
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4540117,
+            25.4951657
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.454005,
+            25.4951591
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4537171,
+            25.494872
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 42.3,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4537104,
+            25.4948654
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4534225,
+            25.4945783
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 25.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4534158,
+            25.4945716
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4556393,
+            25.4946568
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 12.6,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4556486,
+            25.4946601
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4564808,
+            25.494865
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 24.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4564906,
+            25.4948632
+          ]
+        },
+        "to": {
+          "ll": [
+            51.45574,
+            25.4923354
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 52.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4557385,
+            25.4923265
+          ]
+        },
+        "to": {
+          "ll": [
+            51.455427,
+            25.4918888
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 49.9,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4554183,
+            25.4918845
+          ]
+        },
+        "to": {
+          "ll": [
+            51.454042,
+            25.4915646
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4540323,
+            25.4915624
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4535561,
+            25.4911068
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 24.9,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4535567,
+            25.4910978
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4581597,
+            25.4899713
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 12.3,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4581695,
+            25.4899723
+          ]
+        },
+        "to": {
+          "ll": [
+            51.45903,
+            25.4899424
+          ]
+        },
+        "side": "left",
+        "type": "tecpro",
+        "offset_m": 24.4,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.459039,
+            25.4899386
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4562346,
+            25.4873122
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4562249,
+            25.4873139
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4555744,
+            25.4871683
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 34.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4555677,
+            25.4871616
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4545249,
+            25.4853765
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 12.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4545203,
+            25.4853685
+          ]
+        },
+        "to": {
+          "ll": [
+            51.453654,
+            25.4839533
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 24.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4536461,
+            25.4839478
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4527897,
+            25.4840584
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4527839,
+            25.4840657
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4520471,
+            25.4852533
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 48.8,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4520422,
+            25.4852611
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4517562,
+            25.4857262
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 35.5,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4517514,
+            25.4857341
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4515101,
+            25.4861287
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 21.8,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4515053,
+            25.4861366
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4512742,
+            25.4865158
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 16.9,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4512694,
+            25.4865237
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4510431,
+            25.4868949
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 12.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4482467,
+            25.4914841
+          ]
+        },
+        "to": {
+          "ll": [
+            51.447643,
+            25.492491
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 7.1,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4476383,
+            25.4924989
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4491276,
+            25.492928
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 12.1,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4491361,
+            25.4929233
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4500268,
+            25.4924717
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 27.3,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4500366,
+            25.4924701
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4510538,
+            25.4948469
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 52.6,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4510605,
+            25.4948536
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4525796,
+            25.4963694
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 6.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4525863,
+            25.4963761
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4537171,
+            25.494872
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 12.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4537104,
+            25.4948654
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4531138,
+            25.4941999
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 24.6,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4531126,
+            25.4941909
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4534148,
+            25.4938778
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4534247,
+            25.4938779
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4539556,
+            25.4940536
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 38.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4539648,
+            25.4940569
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4543811,
+            25.494206
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 28.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4543904,
+            25.4942094
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4548067,
+            25.4943585
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 20.4,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4548159,
+            25.4943618
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4567404,
+            25.4947566
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 11.8,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4567482,
+            25.494751
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4567328,
+            25.4938888
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 34.4,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4567252,
+            25.493883
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4560246,
+            25.4931294
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 43.8,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4560199,
+            25.4931215
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4557487,
+            25.492389
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4557472,
+            25.4923801
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4552023,
+            25.4918179
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 34.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4551926,
+            25.4918158
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4547381,
+            25.4917169
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4547284,
+            25.4917148
+          ]
+        },
+        "to": {
+          "ll": [
+            51.453641,
+            25.49137
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 29.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4536353,
+            25.4913626
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4591843,
+            25.4898605
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4591923,
+            25.4898552
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4594693,
+            25.4895522
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 27.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4594742,
+            25.4895443
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4588681,
+            25.486923
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 12.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4588588,
+            25.4869198
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4584286,
+            25.4869123
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 12.1,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4584189,
+            25.486914
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4579606,
+            25.4869975
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 22.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4579508,
+            25.4869993
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4574925,
+            25.4870828
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 34.7,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4574827,
+            25.4870846
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4570244,
+            25.4871681
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 47.2,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4570147,
+            25.4871699
+          ]
+        },
+        "to": {
+          "ll": [
+            51.453861,
+            25.4842146
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 55.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            51.4543555,
+            25.48508
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4530254,
+            25.4838828
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 1.2,
+        "height_m": 1.0,
+        "fence": false
+      },
+      {
+        "from": {
+          "ll": [
+            51.4489776,
+            25.4902938
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4480654,
+            25.4917953
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 1.2,
+        "height_m": 1.0,
+        "fence": false
+      }
+    ],
+    "gaps": [
+      {
+        "from": {
+          "ll": [
+            51.454447,
+            25.4852403
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4541494,
+            25.4847194
+          ]
+        },
+        "side": "right"
+      },
+      {
+        "from": {
+          "ll": [
+            51.4489776,
+            25.4902938
+          ]
+        },
+        "to": {
+          "ll": [
+            51.4479455,
+            25.491993
+          ]
+        },
+        "side": "right"
+      }
+    ]
+  },
+  "aprons": {
+    "left_m": 2.5,
+    "right_m": 2.5,
+    "surface": "paved"
+  },
+  "runoff": [
+    {
+      "from": {
+        "ll": [
+          51.4510383,
+          25.4869028
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4475282,
+          25.4928676
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 6.5,
+      "color": "#3F9FC0"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4475289,
+          25.4928766
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4476188,
+          25.4931229
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 26.5,
+      "color": "#C8352E"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4476241,
+          25.4931305
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4478991,
+          25.4933451
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 7.5,
+      "color": "#C8352E"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4479082,
+          25.4933486
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4484105,
+          25.4933341
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 31.0,
+      "color": "#3E9A55"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4484195,
+          25.4933302
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4492556,
+          25.4928584
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 17.0,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4492641,
+          25.4928538
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4534575,
+          25.4971085
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 10.0,
+      "color": "#E0662E"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4534672,
+          25.4971106
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4540051,
+          25.4969863
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 26.0,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4540127,
+          25.4969804
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4544067,
+          25.4955596
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 7.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4544,
+          25.4955529
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4541858,
+          25.4953393
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 17.5,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4541791,
+          25.4953326
+        ]
+      },
+      "to": {
+        "ll": [
+          51.453308,
+          25.4938967
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 4.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4533173,
+          25.4938936
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4545477,
+          25.4942657
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 5.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4545569,
+          25.494269
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4564516,
+          25.4936599
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 7.5,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4564447,
+          25.4936534
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4557896,
+          25.4925748
+        ]
+      },
+      "side": "left",
+      "kind": "asphalt",
+      "width_m": 24.0,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4557873,
+          25.4925661
+        ]
+      },
+      "to": {
+        "ll": [
+          51.455671,
+          25.49212
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 13.6,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4556664,
+          25.492112
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4546994,
+          25.4917084
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 19.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4546897,
+          25.4917063
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4539938,
+          25.4915537
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 14.5,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4539841,
+          25.4915515
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4573794,
+          25.4898872
+        ]
+      },
+      "side": "left",
+      "kind": "asphalt",
+      "width_m": 11.4,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4573893,
+          25.4898882
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4588513,
+          25.4899974
+        ]
+      },
+      "side": "left",
+      "kind": "asphalt",
+      "width_m": 11.9,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.458861,
+          25.4899953
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4593175,
+          25.4897524
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 21.5,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4593242,
+          25.4897457
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4591999,
+          25.4871966
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 32.5,
+      "color": "#3F9FC0"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4591946,
+          25.487189
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4585654,
+          25.4868885
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 28.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4585555,
+          25.4868897
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4579508,
+          25.4869993
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 13.0,
+      "color": "#3F9FC0"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4579411,
+          25.4870011
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4569562,
+          25.4871805
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 4.5,
+      "color": "#3E9A55"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4569464,
+          25.4871823
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4559986,
+          25.4873407
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 11.0,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4559887,
+          25.4873405
+        ]
+      },
+      "to": {
+        "ll": [
+          51.45358,
+          25.4839077
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 7.5,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4535713,
+          25.4839033
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4528761,
+          25.4839713
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 26.5,
+      "color": "#3E9A55"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4528687,
+          25.4839774
+        ]
+      },
+      "to": {
+        "ll": [
+          51.45268,
+          25.48423
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 18.5,
+      "color": "#3E9A55"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4526752,
+          25.4842379
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4521798,
+          25.4850414
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 8.5,
+      "color": "#C8352E"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4521749,
+          25.4850492
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4510431,
+          25.4868949
+        ]
+      },
+      "side": "left",
+      "kind": "sadu",
+      "width_m": 6.5,
+      "color": "#3F9FC0"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4487041,
+          25.4907445
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4484105,
+          25.4933341
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 4.5,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4484195,
+          25.4933302
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4493493,
+          25.4928072
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 5.5,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4493578,
+          25.4928025
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4496032,
+          25.4926649
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 6.2,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4496116,
+          25.4926602
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4504494,
+          25.4925354
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 11.0,
+      "color": "#E0662E"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4504579,
+          25.4925399
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4513763,
+          25.4951664
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 5.6,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4513828,
+          25.4951732
+        ]
+      },
+      "to": {
+        "ll": [
+          51.454285,
+          25.4967558
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 5.6,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4542923,
+          25.4967496
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4547155,
+          25.4959212
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 4.5,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4547117,
+          25.4959129
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4544469,
+          25.4955996
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 12.7,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4544402,
+          25.4955929
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4531112,
+          25.4941368
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 8.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4531121,
+          25.4941278
+        ]
+      },
+      "to": {
+        "ll": [
+          51.453474,
+          25.4938831
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 20.5,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4534838,
+          25.493885
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4538076,
+          25.4940005
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 4.5,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4538168,
+          25.4940039
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4547049,
+          25.494322
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 6.0,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4547142,
+          25.4943254
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4538319,
+          25.4915104
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 11.3,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4538229,
+          25.4915067
+        ]
+      },
+      "to": {
+        "ll": [
+          51.453581,
+          25.490992
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 5.9,
+      "color": "#2E4F9A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4535843,
+          25.4909835
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4546368,
+          25.4901272
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 27.0,
+      "color": "#3E9A55"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4546455,
+          25.4901229
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4560733,
+          25.4897777
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 24.0,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4560833,
+          25.4897775
+        ]
+      },
+      "to": {
+        "ll": [
+          51.456431,
+          25.4897871
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 11.5,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4564409,
+          25.4897878
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4569449,
+          25.4898404
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 24.0,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4569547,
+          25.4898414
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4572905,
+          25.4898776
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 15.0,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4573004,
+          25.4898787
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4598817,
+          25.4881724
+        ]
+      },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 12.3,
+      "color": "#77777A"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4598763,
+          25.4881648
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4558041,
+          25.4873071
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 7.5,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4557948,
+          25.4873039
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4548637,
+          25.4859695
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 9.0,
+      "color": "#D46E82"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4548592,
+          25.4859615
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4544837,
+          25.4853044
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 16.0,
+      "color": "#E0662E"
+    },
+    {
+      "from": {
+        "ll": [
+          51.4544791,
+          25.4852964
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4528141,
+          25.4840298
+        ]
+      },
+      "side": "right",
+      "kind": "sadu",
+      "width_m": 11.5,
+      "color": "#C8352E"
+    }
+  ],
+  "kerbs": {
+    "default": {
+      "pattern": "alternating",
+      "colors": [
+        "#D71920",
+        "#F4F4F4"
+      ],
+      "width_m": 1.2,
+      "block_m": 1.0,
+      "profile": "flat"
+    },
+    "auto": true,
+    "auto_min_curvature": 0.006
+  },
+  "markings": {
+    "control_offset_m": 271.27,
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "pole_side": "left",
+    "first_slot_m": 1.5,
+    "gantry_setback_m": 3.75,
+    "start_line": {
+      "ll": [
+        51.4497373,
+        25.4890496
+      ]
+    }
+  },
+  "buildings": {
+    "max_count": 680,
+    "exclude_ids": [
+      "625dd467-e3a4-4e5e-ba93-70b813b93c8b",
+      "d4b06bfd-85c3-4a58-8f39-5dac1bdf30e6",
+      "db15d10e-09d6-476d-97a7-a47f7baa0dee"
+    ],
+    "height_overrides": [
+      {
+        "id": "ff872561-6bef-40fd-98c2-d1c83ad93f13",
+        "height_m": 14.0
+      },
+      {
+        "id": "08a2774c-a71d-4de7-9559-4e5c61ba12c1",
+        "height_m": 11.0
+      },
+      {
+        "id": "63b64e9f-4f8d-4e27-9905-498654caa933",
+        "height_m": 11.0
+      },
+      {
+        "id": "72ce6acf-f46a-4a80-a96f-fc9cc84040db",
+        "height_m": 11.0
+      },
+      {
+        "id": "9b44c6bb-dda8-4ed0-b058-1061e1e714c4",
+        "height_m": 11.0
+      },
+      {
+        "id": "a1387adf-c925-43a4-89af-dadea29a4172",
+        "height_m": 11.0
+      },
+      {
+        "id": "a2269477-d607-49a0-846a-366833cdd677",
+        "height_m": 11.0
+      },
+      {
+        "id": "a6981f4e-0ec9-4728-a470-225f23333db6",
+        "height_m": 11.0
+      },
+      {
+        "id": "ecdad3af-e173-4363-80a6-52f73a76b23c",
+        "height_m": 11.0
+      },
+      {
+        "id": "efdf6f62-0c77-48f3-9e8b-ac0d0abfe7aa",
+        "height_m": 11.0
+      },
+      {
+        "id": "ff96d474-2e01-45a3-b3bb-6c643e528366",
+        "height_m": 11.0
+      },
+      {
+        "id": "646a9ee5-31c9-492a-9063-0d2870c609c7",
+        "height_m": 18.0
+      }
+    ],
+    "archetypes": [
+      {
+        "id": "ff872561-6bef-40fd-98c2-d1c83ad93f13",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "08a2774c-a71d-4de7-9559-4e5c61ba12c1",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "63b64e9f-4f8d-4e27-9905-498654caa933",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "72ce6acf-f46a-4a80-a96f-fc9cc84040db",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "9b44c6bb-dda8-4ed0-b058-1061e1e714c4",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "a1387adf-c925-43a4-89af-dadea29a4172",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "a2269477-d607-49a0-846a-366833cdd677",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "a6981f4e-0ec9-4728-a470-225f23333db6",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "ecdad3af-e173-4363-80a6-52f73a76b23c",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "efdf6f62-0c77-48f3-9e8b-ac0d0abfe7aa",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "ff96d474-2e01-45a3-b3bb-6c643e528366",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "646a9ee5-31c9-492a-9063-0d2870c609c7",
+        "archetype": "grandstand"
+      }
+    ]
+  },
+  "grandstands": [
+    {
+      "name": "Turn 2 stand",
+      "from": {
+        "ll": [
+          51.4507199,
+          25.492846
+        ]
+      },
+      "to": {
+        "ll": [
+          51.4507338,
+          25.4941974
+        ]
+      },
+      "side": "left",
+      "setback_m": 21.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "name": "North stand",
+      "side": "left",
+      "setback_m": 21.0,
+      "tiers": 9,
+      "roof": false,
+      "base": "front",
+      "from": {
+        "ll": [
+          51.4490776,
+          25.490128
+        ]
+      },
+      "to": {
+        "ll": [
+          51.448595,
+          25.490917
+        ]
+      }
+    }
+  ],
+  "grandstands_auto": true,
+  "landmarks": [
+    {
+      "kind": "geodesic_sphere",
+      "name": "Turn 1 lattice pavilion",
+      "ll": [
+        51.4481248,
+        25.4928571
+      ],
+      "radius_m": 25.4,
+      "params": {
+        "center_height_m": -7.4,
+        "rings": 6
+      }
+    },
+    {
+      "kind": "geodesic_sphere",
+      "name": "Domed sports arena",
+      "ll": [
+        51.4634202,
+        25.481023
+      ],
+      "radius_m": 125.4,
+      "params": {
+        "center_height_m": -91.4,
+        "rings": 7
+      }
+    }
+  ],
+  "vegetation": {
+    "palms": false,
+    "tree_source": "auto",
+    "forest": false
+  },
+  "lamps": {
+    "enabled": false
+  },
+  "film": {
+    "openf1_weight": 0.9,
+    "clip_m": 9.0,
+    "keep_baked": false
+  },
+  "qa": {
+    "thresholds": {
+      "centerline_dev_mean_max_m": 1.5,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0
+    },
+    "notes": "Permanent circuit: centreline mean < 1.5 m / p95 < 3 m against circuits/lusail.ref.geojson; control line within 3 m."
+  }
+}

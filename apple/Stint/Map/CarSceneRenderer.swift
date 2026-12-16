@@ -13,6 +13,7 @@ final class CarSceneRenderer: NSObject, SCNSceneRendererDelegate {
         var selected = false
         var showLabel = false
         var articulation: CarArticulation?
+        var wheelRoll: Float = 0
         var animateArticulation = false
     }
     struct Frame {
@@ -49,6 +50,9 @@ final class CarSceneRenderer: NSObject, SCNSceneRendererDelegate {
             pose.rig.root.isHidden = pose.transform == nil
             pose.label.isHidden = pose.transform == nil || !pose.showLabel
             if let transform = pose.transform {
+                // The up vector carries the projected points per meter, independent of heading.
+                pose.rig.setDisplayScale(simd_length(transform.columns.1))
+                pose.rig.rollWheels(pose.wheelRoll)
                 pose.rig.root.simdTransform = transform
                 pose.label.simdPosition = pose.labelPosition
                 pose.ring.isHidden = !pose.selected

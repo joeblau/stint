@@ -1,3 +1,53 @@
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-<path d="M290.26 470.35 A20.16 20.16 0 0 1 307.17 461.18 L746.57 461.18 A36.96 36.96 0 0 1 777.56 518.28 L675.01 676.04 A52.08 52.08 0 0 1 631.35 699.74 L150.45 699.74 A5.04 5.04 0 0 1 146.22 691.95 L203.01 604.59 A5.04 5.04 0 0 1 207.23 602.30 L564.61 602.30 A11.76 11.76 0 0 0 574.47 596.95 L587.57 576.79 A11.76 11.76 0 0 0 577.71 558.62 L242.18 558.62 A5.04 5.04 0 0 1 237.95 550.83 Z" fill="#F5F5F5"/>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="130" y1="490" x2="779" y2="490">
+      <stop offset="0%" stop-color="#FF4537"/>
+      <stop offset="7%" stop-color="#92000A"/>
+      <stop offset="31%" stop-color="#5A000F"/>
+      <stop offset="59%" stop-color="#BF001F"/>
+      <stop offset="77%" stop-color="#8E0013"/>
+      <stop offset="86%" stop-color="#F70815"/>
+      <stop offset="97%" stop-color="#780006"/>
+      <stop offset="100%" stop-color="#F52F21"/>
+    </linearGradient>
+    <linearGradient id="color" gradientUnits="userSpaceOnUse" x1="476" y1="449" x2="493" y2="730">
+      <stop offset="0%" stop-color="#FF9781"/>
+      <stop offset="6%" stop-color="#FF5144"/>
+      <stop offset="21%" stop-color="#FF1611"/>
+      <stop offset="37%" stop-color="#E10600"/>
+      <stop offset="48%" stop-color="#AD001C"/>
+      <stop offset="61%" stop-color="#F51B1A"/>
+      <stop offset="77%" stop-color="#FF0016"/>
+      <stop offset="93%" stop-color="#E60019"/>
+      <stop offset="100%" stop-color="#FF3928"/>
+    </linearGradient>
+    <linearGradient id="reflection" gradientUnits="userSpaceOnUse" x1="227" y1="590" x2="712" y2="865">
+      <stop offset="0%" stop-color="#FF502B" stop-opacity="0.16"/>
+      <stop offset="33%" stop-color="#FFF9E8" stop-opacity="0.15"/>
+      <stop offset="52%" stop-color="#FF0010" stop-opacity="0.0"/>
+      <stop offset="75%" stop-color="#750010" stop-opacity="0.4"/>
+      <stop offset="92%" stop-color="#FE0007" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#FF7775" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="530" y1="449" x2="544" y2="730">
+      <stop offset="0%" stop-color="#FFF7DF" stop-opacity="0.88"/>
+      <stop offset="8%" stop-color="#FFAA89" stop-opacity="0.74"/>
+      <stop offset="33%" stop-color="#FF9143" stop-opacity="0.59"/>
+      <stop offset="46%" stop-color="#FA1852" stop-opacity="0.15"/>
+      <stop offset="61%" stop-color="#FFAD7F" stop-opacity="0.86"/>
+      <stop offset="91%" stop-color="#FF4C31" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF7744" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="gloss" gradientUnits="userSpaceOnUse" x1="251" y1="431" x2="683" y2="566">
+      <stop offset="0%" stop-color="#FFCFB8" stop-opacity="0.0"/>
+      <stop offset="38%" stop-color="#FFF3DA" stop-opacity="0.21"/>
+      <stop offset="100%" stop-color="#FFF0DD" stop-opacity="0.0"/>
+    </linearGradient>
+    <path id="face" d="M276.58 462.45 A27.00 27.00 0 0 1 299.93 449.00 L735.73 449.00 A43.00 43.00 0 0 1 772.93 513.57 L665.32 699.11 A62.00 62.00 0 0 1 611.69 730.00 L140.50 730.00 A11.00 11.00 0 0 1 130.98 713.48 L182.02 625.48 A11.00 11.00 0 0 1 191.54 620.00 L562.71 620.00 A13.00 13.00 0 0 0 573.96 613.52 L594.26 578.52 A13.00 13.00 0 0 0 583.01 559.00 L239.68 559.00 A11.00 11.00 0 0 1 230.16 542.48 Z"/>
+  </defs>
+  <path d="M276.58 462.45 A27.00 27.00 0 0 1 299.93 449.00 L735.73 449.00 A43.00 43.00 0 0 1 778.73 492.00 v10.00 A43.00 43.00 0 0 1 772.93 523.57 L665.32 709.11 A62.00 62.00 0 0 1 611.69 740.00 L140.50 740.00 A11.00 11.00 0 0 1 129.50 729.00 v-10.00 A11.00 11.00 0 0 1 130.98 713.48 L182.02 625.48 A11.00 11.00 0 0 1 191.54 620.00 L562.71 620.00 A13.00 13.00 0 0 0 573.96 613.52 L588.46 588.52 A13.00 13.00 0 0 0 577.21 569.00 L239.68 569.00 A11.00 11.00 0 0 1 228.68 558.00 v-10.00 A11.00 11.00 0 0 1 230.16 542.48 Z" fill="url(#edge)"/>
+  <use xlink:href="#face" fill="url(#color)"/>
+  <use xlink:href="#face" fill="url(#reflection)" stroke="url(#rim)" stroke-width="3"/>
+  <clipPath id="surface"><use xlink:href="#face"/></clipPath>
+  <path clip-path="url(#surface)" d="M135 424H888V432 Q596 489 185 527Z" fill="url(#gloss)"/>
 </svg>

@@ -1,44 +1,101 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.08000,0.08000,0.09000,1.00000"
+    "linear-gradient" : [
+      "extended-srgb:0.155,0.175,0.215,1",
+      "extended-srgb:0.02,0.02,0.038,1"
+    ]
   },
   "groups" : [
     {
       "layers" : [
         {
           "fill" : "none",
-          "glass" : true,
-          "image-name" : "s-top.svg",
-          "name" : "S Top",
-          "opacity" : 1
+          "glass" : false,
+          "image-name" : "reflection.svg",
+          "name" : "Reflected light",
+          "opacity-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : 0
+            }
+          ]
         }
       ],
+      "name" : "Reflected light",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0
       },
+      "specular" : false,
       "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
+        "enabled" : false,
+        "value" : 0.125
       }
     },
     {
       "layers" : [
         {
-          "fill" : "none",
+          "fill-specializations" : [
+            {
+              "value" : "none"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "linear-gradient" : [
+                  "extended-gray:1,1",
+                  "extended-gray:0.89,1"
+                ]
+              }
+            }
+          ],
           "glass" : true,
-          "image-name" : "s-body.svg",
-          "name" : "S Body",
-          "opacity" : 1
+          "image-name" : "s-top.svg",
+          "name" : "Silver bar"
         }
       ],
+      "name" : "Silver bar",
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0.22
       },
+      "specular" : true,
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.125
+      }
+    },
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : "none"
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "linear-gradient" : [
+                  "extended-gray:1,1",
+                  "extended-gray:0.89,1"
+                ]
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "s-body.svg",
+          "name" : "Stint red five"
+        }
+      ],
+      "name" : "Stint red five",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.22
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.125
       }
     }
   ],

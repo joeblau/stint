@@ -1,0 +1,165 @@
+{
+  "circuit": "monaco",
+  "schemaVersion": 1,
+  "notes": [
+    "December 2026 city review. Keep the tiled roofs at La Condamine and the stair terrace near Mirabeau. The three small masks reject LiDAR infill on a parking deck, an access strip and the casino's covered delivery area. The casino canopy is rebuilt without solid walls. Both Le Renzo wings use the completed 60 m architectural volume instead of the construction survey.",
+    "Port Hercule, IGN 2024 ortho. Exclude w432751363 at the Nouvelle Chicane (paved, no classified roof) and w952067351 at the piscine (open diving platform, built with the pool). The quayside apartment fronts and Yacht Club are built on their mapped outlines in venues/monaco.py.",
+    "W2-monaco (2026-12-14). Every position is a {ll:[lon,lat]} anchor (no station indices, lap fractions or metre anchors); ll values were measured on the wave-1 MonacoRoad.bin and on circuits/monaco.ref.geojson (OSM).",
+    "start_line: FIA control line on Boulevard Albert 1er where the pit lane (OSM 850261588) meets the start straight. Located from the 2026 race OpenF1 laps (lap start fix) and the FIA 2026 sector lengths (S1 1.051 km before intermediate 1, S3 0.867 km after intermediate 2): three estimates within +-4 m, ~60 m north of the legacy model origin (old station 1206), which is the grid area, not the timing line.",
+    "tunnels: one explicit span, Tunnel Louis II. Portals from IGN LiDAR HD: entry where ground returns stop under the hotel slab (roof 33-35 m), exit where the DTM drops from the garden terrace (13.4 m) to the roadbed (7.4 m); OSM tunnel ways 4230891+1230247123 agree within 3 m. Length ~365 m.",
+    "centerline.snap: inside the tunnel the bacinger route is a noisy free-hand line (5-55 deg/100 m); OSM 4230891 is a constant-radius arc (17.4 deg/100 m, R~330 m) between the LiDAR portals. The model follows the OSM arc there.",
+    "elevation: IGN LiDAR HD DTM, sea_level datum (+1.10 m lift so the harbour road is >= 2.2 m). Control points = DTM + lift at Mirabeau Bas / Portier (the DTM hole under the Portier viaduct was filled from the 30 m horizon DSM and produced a +1.4 m bump), at both portals, at the Nouvelle Chicane, and the linear portal-to-portal value mid-tunnel (no ground returns inside; OpenF1 z shows no rise).",
+    "pit: OSM 850261588 only. OSM 1388331347 ('Sortie des stands', inside of Sainte-Devote) is recorded in the ref file but not modelled: between the two ways the exit traffic shares the right side of the race carriageway, which the pit polyline contract cannot express (blocker logged). qa.thresholds.overpass_clearance_min_m 5.5 = the road envelope height, so the film trim panels (deck - 0.8 m = 5.7 m) are checked against the envelope, not against the 6.5 m deck clearance. The footbridge by the control line (2024 ortho: 4-8 m north of it) is anchored 13.5 m north so that QA does not match the 5.9 m start gantry to it (qa_geometry pairs a declared overpass with the lowest overhead row within width/2 + 10 m).",
+    "bridges.over_track: the Portier viaduct (permanent road deck over T7-T8, LiDAR deck 16-17 m) and the five temporary footbridges visible on the June 2024 IGN 5 cm ortho (two legs of the Rascasse walkway, Antony Noghes, start straight south, control line). Generic forms, no signage. Footbridge clearance 6.5 m (instead of the 5.2 m kind default) so the film bridge-trim panels, which hang ~1.3 m below the deck centre (Season/bake.py bridge_trim), stay above the 5.5 m road envelope (blocker logged). qa.thresholds.overpass_clearance_min_m 5.5 = the road envelope height, so the film trim panels (deck - 0.8 m = 5.7 m) are checked against the envelope, not against the 6.5 m deck clearance. The footbridge by the control line (2024 ortho: 4-8 m north of it) is anchored 13.5 m north so that QA does not match the 5.9 m start gantry to it (qa_geometry pairs a declared overpass with the lowest overhead row within width/2 + 10 m).",
+    "escape_openings: polygons traced on the IGN 5 cm ortho (Place Sainte-Devote plaza, the street straight on at Mirabeau Haute, the Boulevard Louis II lane straight on at T10, Quai Antoine 1er at Rascasse); all paved. T10 uses the graded Boulevard Louis II surface in venues/monaco.py in place of automatic terrain draping.",
+    "grandstands: the two temporary stands visible on the 2024 ortho next to the track (harbour side of the start straight north of the control line; Antony Noghes left side). Generic names. grandstands_legacy and bridges.fake_fractions removed."
+  ],
+  "fixes": ["MC-01", "MC-02", "MC-03", "MC-04", "MC-05", "MC-06", "MC-07", "MC-08", "MC-09", "MC-10", "MC-11", "MC-12"],
+  "sources": [
+    {"key": "fia-grid-2026", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_final_starting_grid.pdf", "retrieved": "2026-12-15", "note": "2026 Monaco Grand Prix, Doc 68. Pole on driver's right."},
+    {"key": "le-renzo", "kind": "url", "id": "https://www.rpbw.com/project/mareterra", "retrieved": "2026-12-15", "note": "2014–2024 completion, 60 m, up to 18 levels, light ceramic, glazing and sunshades. Dimensions only."},
+    {"key": "mareterra-completion", "kind": "url", "id": "https://mareterra.com/en/", "retrieved": "2026-12-15", "note": "4 December 2024 opening of the district at Portier."},
+    {"key": "osm-pbf", "kind": "dataset", "id": "telemetry/reports/season-2026/data/monaco/monaco.osm.pbf", "licence": "ODbL-1.0", "retrieved": "2026-12-12",
+     "note": "ref centerline (aligned highway/raceway ways), pit lane way 850261588, exit lane 1388331347, tunnel ways 4230891/1230247123"},
+    {"key": "osm-pit", "kind": "osm_way", "id": 850261588, "licence": "ODbL-1.0", "retrieved": "2026-12-12"},
+    {"key": "osm-pit-exit", "kind": "osm_way", "id": 1388331347, "licence": "ODbL-1.0", "retrieved": "2026-12-12", "note": "reference only"},
+    {"key": "osm-tunnel", "kind": "osm_way", "id": 4230891, "licence": "ODbL-1.0", "retrieved": "2026-12-12"},
+    {"key": "ign-lidar-hd", "kind": "dataset", "id": "LHD_FXX_1055..1057_6303..6304", "licence": "Licence Ouverte 2.0 (IGN)", "retrieved": "2026-12-12"},
+    {"key": "ign-ortho-thr-2024", "kind": "dataset", "id": "ORTHOTHR_RVB_0M05_COG_L93_D06_2024", "licence": "Licence Ouverte 2.0", "retrieved": "2026-12-12",
+     "note": "escape openings, footbridges, grandstands"},
+    {"key": "openf1-11299", "kind": "dataset", "id": "session 11299 (2026 Monaco GP race) laps + location", "retrieved": "2026-12-14",
+     "note": "control line location"},
+    {"key": "fia-2026-map", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_monaco_grand_prix_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf", "retrieved": "2026-12-14",
+     "note": "sector lengths, corner numbers, pit lane"}
+  ],
+  "profile": {
+    "biome": "monaco",
+    "lighting": "riviera",
+    "street": true,
+    "night": false,
+    "kerb_a": "#D11F24",
+    "kerb_b": "#F2F0E6",
+    "apron": "#3D4045",
+    "water": true,
+    "facade_palette": {"low_rise": {"BelleEpoque": 0.55, "Riviera": 0.45}, "high_rise": {"Tower": 1.0}, "high_rise_min_m": 28.0},
+    "signage": {"stripes": ["#D11F24", "#F2F0E6", "#D11F24"], "bar": "#D11F24", "background": "#F2F0E6", "ink": "#1A1A1A"}
+  },
+  "sun": {"race_start_utc": "2026-06-07T13:00:00Z", "offset_min": 30},
+  "centerline": {
+    "expect": "cw",
+    "snap": [{"from": {"ll": [7.4303406, 43.7406332]}, "to": {"ll": [7.4278312, 43.7377153]}}]
+  },
+  "start_line": {"ll": [7.4212202, 43.7353323]},
+  "markings": {"pole_side": "right"},
+  "widths": {
+    "default_half_m": 4.9,
+    "ranges": [{"from": {"ll": [7.4303244, 43.7403544]}, "to": {"ll": [7.4279629, 43.7377636]}, "left_m": 5.5, "right_m": 5.5}]
+  },
+  "pit": {
+    "side": "right",
+    "osm_way_ids": [850261588],
+    "width_m": 10.4,
+    "garages": {"side": "away", "depth_m": 12.0, "height_m": 6.5}
+  },
+  "tunnels": {
+    "mode": "explicit",
+    "spans": [
+      {
+        "from": {"ll": [7.4303244, 43.7403544]},
+        "to": {"ll": [7.4279629, 43.7377636]},
+        "name": "Tunnel Louis II",
+        "shell": true,
+        "shell_half_width_m": 8.0,
+        "max_grade_pct": 3
+      }
+    ]
+  },
+  "bridges": {
+    "over_track": [
+      {"ll": [7.4299724, 43.7410495], "kind": "road", "clearance_m": 5.5, "deck_depth_m": 1.4, "width_m": 13, "span_m": 34, "label": "Portier viaduct"},
+      {"ll": [7.4232001, 43.7327788], "kind": "footbridge", "clearance_m": 6.5, "label": "footbridge"},
+      {"ll": [7.4230906, 43.7324072], "kind": "footbridge", "clearance_m": 6.5, "label": "footbridge"},
+      {"ll": [7.4222807, 43.7327718], "kind": "footbridge", "clearance_m": 6.5, "label": "footbridge"},
+      {"ll": [7.4215543, 43.7339369], "kind": "footbridge", "clearance_m": 6.5, "label": "footbridge"},
+      {"ll": [7.4212104, 43.7354536], "kind": "footbridge", "clearance_m": 6.5, "label": "footbridge"}
+    ]
+  },
+  "elevation": {
+    "mode": "dtm",
+    "dtm": "telemetry/reports/season-2026/data/monaco/dtm-ignlidarhd-1m-filled.tif",
+    "base": "sea_level",
+    "max_grade_pct": 14,
+    "control_points": [
+      {"at": {"ll": [7.4303732, 43.7408956]}, "y_m": 8.86},
+      {"at": {"ll": [7.4303247, 43.7403406]}, "y_m": 8.65},
+      {"at": {"ll": [7.4296413, 43.7388211]}, "y_m": 8.57},
+      {"at": {"ll": [7.4279629, 43.7377636]}, "y_m": 8.49},
+      {"at": {"ll": [7.4254328, 43.7370642]}, "y_m": 3.46}
+    ]
+  },
+  "resurfaced_2026": [
+    {"from": {"ll": [7.4223762, 43.7326835]}, "to": {"ll": [7.4217748, 43.7370086]}},
+    {"from": {"ll": [7.4297291, 43.740987]}, "to": {"ll": [7.4303244, 43.7403544]}}
+  ],
+  "escape_openings": [
+    {"name": "Sainte Devote T1 escape", "side": "left", "pave": true,
+     "polygon_ll": [[7.4213497, 43.7370041], [7.4212503, 43.7370581], [7.4212255, 43.7371301], [7.4213, 43.7372021], [7.4214241, 43.7372381], [7.4215234, 43.7372021], [7.4215979, 43.7371301], [7.4216476, 43.7370671], [7.4215483, 43.7370401], [7.421449, 43.7370131]]},
+    {"name": "Mirabeau T5 escape", "side": "left", "pave": true,
+     "polygon_ll": [[7.4287104, 43.7411532], [7.4287725, 43.7413242], [7.4287973, 43.7414502], [7.4289711, 43.7414502], [7.4289711, 43.7413242], [7.4290704, 43.7411712], [7.4288966, 43.7411442]]},
+    {"name": "Nouvelle Chicane T10-11 escape", "side": "both", "pave": false,
+     "polygon_ll": [[7.4255576, 43.7372561], [7.4252348, 43.7372291], [7.4249742, 43.7372021], [7.4249742, 43.7371391], [7.4252224, 43.7371481], [7.425421, 43.7371751], [7.4254955, 43.7372201]]},
+    {"name": "Rascasse T17 escape", "side": "left", "pave": true,
+     "polygon_ll": [[7.4235219, 43.7327919], [7.4237825, 43.7327919], [7.423857, 43.7327199], [7.4238322, 43.7326299], [7.4236584, 43.7326209], [7.4235839, 43.7326299], [7.4235467, 43.7327019]]}
+  ],
+  "barriers": {
+    "default_type": "armco",
+    "offset_left_m": 2.4,
+    "offset_right_m": 2.4,
+    "height_m": 1.05,
+    "catch_fence": "street",
+    "segments": [
+      {"from": {"ll": [7.4303244, 43.7403544]}, "to": {"ll": [7.4279629, 43.7377636]}, "side": "both", "type": "armco", "offset_m": 1.6, "fence": false}
+    ]
+  },
+  "aprons": {"left_m": 2.6, "right_m": 2.6, "surface": "paved"},
+  "buildings": {
+    "max_count": 2600, "survey_infill": true, "over_tunnel_clearance_m": 7.6, "clip_corridor_m": 2.4,
+    "exclude_polygons_ll": [
+      [[7.41946,43.73629],[7.41951,43.73629],[7.41951,43.73633],[7.41946,43.73633]],
+      [[7.41975,43.73601],[7.41979,43.73601],[7.41979,43.73605],[7.41975,43.73605]],
+      [[7.42896,43.73924],[7.42901,43.73924],[7.42901,43.73928],[7.42896,43.73928]]
+    ],
+    "height_overrides": [
+      {"id": "4be648d7-f5e9-4f4e-b862-a1e00620d98c", "height_m": 60},
+      {"id": "478b02c3-44b9-4b0c-abe6-efddcbb4eacf", "height_m": 60},
+      {"id": "696d7838-6180-4ac4-aaad-c5d4d962ba5c", "height_m": 3.8}
+    ],
+    "exclude_ids": [
+      "410e2181-f8cb-4f42-8dd5-6e2434c5f3b7",
+      "c62d9c16-2f29-4caa-b5e7-d1c8b6652cfe",
+      "60201be5-d035-4a58-b1e8-77e98ac09257"
+    ]
+  },
+  "grandstands_auto": true,
+  "grandstands": [
+    {"name": "Start straight harbour stand", "from": {"ll": [7.4212105, 43.7354491]}, "to": {"ll": [7.4213056, 43.7363428]}, "side": "right", "setback_m": 7.0, "tiers": 9, "roof": false},
+    {"name": "Antony Noghes stand", "from": {"ll": [7.4222443, 43.7328027]}, "to": {"ll": [7.4218441, 43.7332553]}, "side": "left", "setback_m": 3.0, "tiers": 4, "roof": false}
+  ],
+  "vegetation": {
+    "palms": true,
+    "exclude_polygons_ll": [[[7.4217965, 43.73488], [7.4222682, 43.73488], [7.4222682, 43.734304], [7.4217965, 43.734304]]]
+  },
+  "water": {"datum_m": 0.05},
+  "lamps": {"enabled": true, "type": "lamp", "spacing_m": 55.8, "setback_m": 4.2},
+  "cameras": {"trackside_offset_m": 10.5, "height_m": 6.2},
+  "film": {"openf1_weight": 0.9, "clip_m": 9.0, "keep_baked": true},
+  "qa": {
+    "thresholds": {
+      "overpass_clearance_min_m": 5.5, "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0,
+      "tunnel_length_m": [300, 380]
+    },
+    "notes": "ref = circuits/monaco.ref.geojson (OSM ways aligned with the race direction; control line from OpenF1 + FIA sector lengths)."
+  }
+}

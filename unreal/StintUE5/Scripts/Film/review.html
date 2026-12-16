@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stint — Eau Rouge &amp; Raidillon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f6f3;background:#0d0f10;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(96vw,1770px,calc((100svh - 233px)*2.37));min-width:min(96vw,750px);margin:min(3vh,32px) auto}
+header,footer,nav,.stats,.buttons{display:flex;align-items:center;gap:16px}header,footer{justify-content:space-between}
+header{margin:0 0 16px}header div{display:flex;align-items:baseline;gap:15px}strong{font-style:italic;font-weight:900;letter-spacing:-1.3px;font-size:21px}
+small,footer,select,button,output{font:12px ui-monospace,monospace}small,footer{color:#9ba1a3}small{letter-spacing:.04em}
+strong:before{content:"";display:inline-block;transform:skew(-19deg);width:6px;height:15px;background:#ff7734;box-shadow:8px 0 #ff7734;margin-right:15px}
+h1{font-size:clamp(19px,2.1vw,33px);margin:0;font-weight:570;letter-spacing:-.04em}
+video{display:block;width:100%;aspect-ratio:2560/1080;background:black;cursor:pointer}
+#progress{position:relative;display:flex;align-items:center;height:33px}
+#marks{pointer-events:none;position:absolute;inset:11px 0;border-inline:1px solid #fff8}
+i{position:absolute;border-left:1px solid #fff9;height:100%}
+input{cursor:ew-resize;width:100%;margin:0;appearance:none;height:4px;background:linear-gradient(to right,#fc7034 var(--value,0%),#393d40 var(--value,0%))}
+input::-webkit-slider-thumb{appearance:none;background:white;width:10px;height:16px;border-radius:1px}
+nav{justify-content:space-between;flex-wrap:wrap;gap:12px}
+button,select{border:1px solid #373b3e;border-radius:5px;background:#181b1d;color:#fafafa;min-height:35px;padding:0 12px;cursor:pointer}
+button:hover,select:hover{background:#303336}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f97f47}
+.buttons{gap:6px}#toggle{background:#f6f6f3;color:#121416;min-width:68px;border:0}
+.stats{gap:20px}.stats b{font-weight:500;font-size:18px;letter-spacing:-.4px}.stats small{font-size:10px}#gear{color:#ff8345}
+#timecode{margin:0 6px}#shot{max-width:205px}
+footer{margin-top:18px;padding-top:14px;border-top:1px solid #2a3031;line-height:1.6;flex-wrap:wrap}a{color:#b0b5b7}
+@media(max-width:780px){main{width:94vw;margin:20px auto}header div{display:block}header small{display:block;margin-top:6px}header>small{display:none}.stats{order:-1;width:100%;justify-content:space-between}.buttons{flex-wrap:wrap}footer{gap:5px}}
+</style>
+<main>
+<header><div><strong>STINT</strong><h1>Eau Rouge &amp; Raidillon</h1><small>SPA-FRANCORCHAMPS</small></div><small>01 / BELGIUM &nbsp; 60 FPS</small></header>
+<video id="screening" playsinline preload="auto" poster="Spa.jpg" src="Raidillon.mp4" controls></video>
+<div id="progress"><div id="marks"></div><input id="seek" aria-label="Frame" type="range" min="0" max="1799" step="1" value="0"></div>
+<nav>
+<div class="buttons">
+<button id="toggle">Play</button>
+<button id="prev" title="Previous frame" aria-label="Previous frame">−1</button>
+<button id="next" title="Next frame" aria-label="Next frame">+1</button>
+<output id="timecode">00:00:00</output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="1.5">1½×</option></select>
+<select id="shot" aria-label="Jump to camera"></select>
+<button id="climb" title="Jump to the foot of the hill">Eau Rouge</button>
+</div>
+<div class="stats"><span><b id="km"></b> <small>KM/H</small></span><span><small>GEAR</small> <b id="gear"></b></span><span><b id="rpm"></b> <small>RPM</small></span></div>
+<div class="buttons"><button id="sound">Mute</button><button id="full">Fullscreen</button></div>
+</nav>
+<footer><span>Space to play · Arrow keys to step · Lap 1, replay seconds 14–44</span><span>Reconstructed field · Terrain from <a href="https://geoportail.wallonie.be/catalogue/a004e570-99d6-4fe5-b83d-49b774409278.html">SPW LiDAR</a> · <a href="Credits.txt">Credits</a></span></footer>
+</main>
+<script>
+const readings=/*DATA*/null, cuts=/*CUTS*/null;
+const get=id=>document.getElementById(id), v=get('screening'), bar=get('seek'), shot=get('shot');
+v.controls=false;
+const labels=['La Source exit','Downhill flyby','Eau Rouge onboard','Over Raidillon','Kemmel pursuit','Long lens','Les Combes braking','Corner exit'];
+labels.forEach((label,i)=>{
+  shot.add(new Option((i+1)+'   '+label,i));
+  if(i){const line=document.createElement('i');line.style.left=cuts[i]/18+'%';get('marks').append(line)}
+});
+const fmt=x=>String(x).padStart(2,'0');
+let current=0;
+function draw(n){
+  current=Math.max(0,Math.min(1799,n));
+  bar.value=current;bar.style.setProperty('--value',current*100/1799+'%');
+  const [speed,gear,rpm]=readings[current];
+  get('km').textContent=speed;get('gear').textContent=gear;get('rpm').textContent=rpm.toLocaleString('en-US');
+  get('timecode').textContent='00:'+fmt(Math.floor(current/60))+':'+fmt(current%60);
+  shot.value=cuts.findIndex(t=>t>current)-1;
+}
+function seek(n){v.pause();draw(n);v.currentTime=(current+.12)/60}
+function toggle(){if(v.paused){if(current===1799)v.currentTime=0;v.play()}else v.pause()}
+get('toggle').onclick=toggle;v.onclick=toggle;get('climb').onclick=()=>seek(440);
+get('prev').onclick=()=>seek(current-1);get('next').onclick=()=>seek(current+1);
+get('speed').onchange=e=>v.playbackRate=Number(e.target.value);
+get('sound').onclick=()=>{v.muted=!v.muted;get('sound').textContent=v.muted?'Unmute':'Mute'};
+get('full').onclick=()=>v.requestFullscreen?v.requestFullscreen():v.webkitEnterFullscreen();
+shot.onchange=()=>seek(cuts[Number(shot.value)]);
+bar.oninput=()=>seek(Number(bar.value));
+v.onplay=()=>get('toggle').textContent='Pause';v.onpause=()=>get('toggle').textContent='Play';
+v.onended=()=>draw(1799);
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();seek(current+(e.shiftKey?60:1)*(e.code==='ArrowLeft'?-1:1))}
+});
+function tick(_,info){
+ if(!v.paused&&!v.seeking)draw(Math.floor(60*(info?info.mediaTime:v.currentTime)+.0001));
+ if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(tick);else requestAnimationFrame(tick);
+}
+draw(0);tick();
+</script>
+</html>

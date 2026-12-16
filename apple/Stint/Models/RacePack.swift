@@ -312,6 +312,30 @@ struct RacePackExtras: Codable, Equatable, Sendable {
 
     static let empty = RacePackExtras()
 
+    /// Only the final hold before a recorded release can be recovered from
+    /// these feeds. Session starts, green pit signals and red flags also occur
+    /// during the race and cannot establish a standing start.
+    func startingReds(for replay: RaceReplay) -> Range<Double>? {
+        guard let release = raceControl.lazy.filter({ event in
+            guard event.time.isFinite, event.time >= 0, event.time <= 5,
+                  (event.lapNumber ?? 1) <= 1, event.driverNumber == nil else { return false }
+            let cue = event.message.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            return cue == "RACE START" || cue == "LIGHTS OUT"
+        }).map(\.time).min(), release > 0 else { return nil }
+
+        // OpenF1 may pad a missing opening sample with the first available
+        // location and nil speed. Require actual stopped telemetry from the
+        // majority of the field before permitting a red gantry.
+        var stopped = 0
+        for recording in replay.recordings {
+            let opening = recording.samples.prefix { $0.time <= min(release, 1) }
+            if let speed = opening.first(where: { $0.speedKPH != nil })?.speedKPH, speed <= 1 {
+                stopped += 1
+            }
+        }
+        return stopped > replay.recordings.count / 2 ? 0..<release : nil
+    }
+
     var isEmpty: Bool {
         raceControl.isEmpty
             && weather.isEmpty
@@ -663,8 +687,12 @@ struct RacePackManifest: Codable, Equatable, Sendable {
     let replaySHA256: String
     let extrasSHA256: String
     let audioChecksums: [String: String]
-    let includedStreams: [String]
+    var includedStreams: [String]
+    var motionSHA256: String?
+    var rawReplaySHA256: String?
     let rectificationSummary: String?
+    var trajectoryVersion: Int?
+    var optimizationSummary: String?
 
     init(
         version: Int = 1,
@@ -679,7 +707,11 @@ struct RacePackManifest: Codable, Equatable, Sendable {
         extrasSHA256: String,
         audioChecksums: [String: String] = [:],
         includedStreams: [String] = [],
-        rectificationSummary: String? = nil
+        motionSHA256: String? = nil,
+        rawReplaySHA256: String? = nil,
+        rectificationSummary: String? = nil,
+        trajectoryVersion: Int? = nil,
+        optimizationSummary: String? = nil
     ) {
         self.version = version
         self.circuitID = circuitID
@@ -693,7 +725,11 @@ struct RacePackManifest: Codable, Equatable, Sendable {
         self.extrasSHA256 = extrasSHA256
         self.audioChecksums = audioChecksums
         self.includedStreams = includedStreams
+        self.motionSHA256 = motionSHA256
+        self.rawReplaySHA256 = rawReplaySHA256
         self.rectificationSummary = rectificationSummary
+        self.trajectoryVersion = trajectoryVersion
+        self.optimizationSummary = optimizationSummary
     }
 }
 
@@ -742,8 +778,36 @@ struct RacePack: Sendable {
 enum RacePackLock {
     private static let manifestFilename = "manifest.json"
     private static let replayFilename = "replay.json"
+    private static let rawReplayFilename = "raw_replay.json"
     private static let extrasFilename = "extras.json"
     private static let audioDirectoryName = "audio"
+
+    private static let motionFilename = "motion.bin"
+
+    /// Independent of the race pack schema so a new fit can be generated
+    /// from the verified replay without downloading any streams again.
+    private struct MotionFile: Codable {
+        static let currentVersion = 5
+        let version: Int
+        let replaySHA256: String
+        let drivers: [ReplayMotion.Archive]
+
+        static func encode(_ replay: RaceReplay, hash: String) throws -> Data {
+            let drivers = replay.recordings.compactMap { $0.motion?.archive }
+            guard drivers.count == replay.recordings.count else {
+                throw ReplayError.invalid("Missing driver motion in race pack.")
+            }
+            let encoder = PropertyListEncoder()
+            encoder.outputFormat = .binary
+            return try encoder.encode(Self(version: currentVersion, replaySHA256: hash, drivers: drivers))
+        }
+
+        static func restore(_ replay: RaceReplay, data: Data, hash: String) -> RaceReplay? {
+            guard let file = try? PropertyListDecoder().decode(Self.self, from: data),
+                  file.version == currentVersion, file.replaySHA256 == hash else { return nil }
+            return replay.restoringMotion(file.drivers)
+        }
+    }
 
     static func sha256Hex(_ data: Data) -> String {
         hexString(SHA256.hash(data: data))
@@ -766,10 +830,12 @@ enum RacePackLock {
 
     static func write(
         savedReplay: SavedRaceReplay,
+        rawReplay: SavedRaceReplay? = nil,
         raceName: String,
         extras: RacePackExtras = .empty,
         audioFiles: [String: Data] = [:],
         rectificationSummary: String? = nil,
+        optimizationSummary: String? = nil,
         to bundleURL: URL
     ) throws -> RacePack {
         _ = try savedReplay.replay.validated()
@@ -786,14 +852,26 @@ enum RacePackLock {
         let manifestEncoder = JSONEncoder()
         manifestEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
 
+        try Task.checkCancellation()
+        var savedReplay = savedReplay
+        savedReplay.replay = savedReplay.replay.preparingMotion()
         let replayData = try compactEncoder.encode(savedReplay)
+        let replayHash = sha256Hex(replayData)
+        let rawReplayData = try rawReplay.map { try compactEncoder.encode($0) }
+        let rawReplayHash = rawReplayData.map(sha256Hex)
         let extrasData = try compactEncoder.encode(extras)
+        try Task.checkCancellation()
+        let motionData = try MotionFile.encode(savedReplay.replay, hash: replayHash)
 
         var audioChecksums: [String: String] = [:]
         audioChecksums.reserveCapacity(audioFiles.count)
         for (filename, data) in audioFiles {
             audioChecksums[filename] = sha256Hex(data)
         }
+
+        var streams = extras.includedStreams + ["motion"]
+        if rawReplayHash != nil { streams.append("raw_telemetry") }
+        if savedReplay.replay.trajectoryVersion != nil { streams.append("optimized_trajectory") }
 
         let manifest = RacePackManifest(
             version: 1,
@@ -804,11 +882,15 @@ enum RacePackLock {
             downloadedAt: savedReplay.downloadedAt,
             locked: true,
             circuitSHA256: circuitHash(savedReplay.replay.circuit),
-            replaySHA256: sha256Hex(replayData),
+            replaySHA256: replayHash,
             extrasSHA256: sha256Hex(extrasData),
             audioChecksums: audioChecksums,
-            includedStreams: extras.includedStreams,
-            rectificationSummary: rectificationSummary
+            includedStreams: streams,
+            motionSHA256: sha256Hex(motionData),
+            rawReplaySHA256: rawReplayHash,
+            rectificationSummary: rectificationSummary,
+            trajectoryVersion: savedReplay.replay.trajectoryVersion,
+            optimizationSummary: optimizationSummary
         )
         let manifestData = try manifestEncoder.encode(manifest)
 
@@ -829,6 +911,10 @@ enum RacePackLock {
         }
 
         try replayData.write(to: stagingURL.appendingPathComponent(replayFilename, isDirectory: false))
+        if let rawReplayData {
+            try rawReplayData.write(to: stagingURL.appendingPathComponent(rawReplayFilename, isDirectory: false))
+        }
+        try motionData.write(to: stagingURL.appendingPathComponent(motionFilename, isDirectory: false))
         try extrasData.write(to: stagingURL.appendingPathComponent(extrasFilename, isDirectory: false))
 
         if !audioFiles.isEmpty {
@@ -901,8 +987,8 @@ enum RacePackLock {
         return manifest
     }
 
-    static func read(from bundleURL: URL, verifyLock: Bool = true) throws -> RacePack {
-        let manifest = try readManifest(from: bundleURL)
+    static func read(from bundleURL: URL, verifyLock: Bool = true, refreshMotion: Bool = false) throws -> RacePack {
+        var manifest = try readManifest(from: bundleURL)
         if verifyLock && !manifest.locked {
             throw ReplayError.invalid("Race pack is unlocked and failed lock verification.")
         }
@@ -930,10 +1016,17 @@ enum RacePackLock {
             guard sha256Hex(extrasData) == manifest.extrasSHA256 else {
                 throw ReplayError.invalid("Race pack integrity check failed: \(extrasFilename) checksum mismatch.")
             }
+            if let expectedRawHash = manifest.rawReplaySHA256 {
+                let rawURL = bundleURL.appendingPathComponent(rawReplayFilename, isDirectory: false)
+                guard let rawData = try? Data(contentsOf: rawURL, options: .mappedIfSafe),
+                      sha256Hex(rawData) == expectedRawHash else {
+                    throw ReplayError.invalid("Race pack integrity check failed: \(rawReplayFilename) checksum mismatch.")
+                }
+            }
         }
 
         let decoder = JSONDecoder()
-        let savedReplay: SavedRaceReplay
+        var savedReplay: SavedRaceReplay
         do {
             savedReplay = try decoder.decode(SavedRaceReplay.self, from: replayData)
         } catch {
@@ -983,6 +1076,40 @@ enum RacePackLock {
             }
         }
 
+        // Only repair a derived file after verifying every original stream.
+        // Explicit lock checks stay read-only and report damaged motion files.
+        let motionURL = bundleURL.appendingPathComponent(motionFilename)
+        var restored: RaceReplay?
+        if verifyLock, let digest = manifest.motionSHA256 {
+            if let data = try? Data(contentsOf: motionURL, options: .mappedIfSafe), sha256Hex(data) == digest {
+                restored = MotionFile.restore(savedReplay.replay, data: data, hash: manifest.replaySHA256)
+            } else if !refreshMotion {
+                throw ReplayError.invalid("Race pack integrity check failed: motion.bin checksum mismatch.")
+            }
+        }
+        savedReplay.replay = restored ?? savedReplay.replay.preparingMotion()
+        if restored == nil, verifyLock, refreshMotion {
+            try Task.checkCancellation()
+            // Older bundles and read-only volumes can still play from memory.
+            // Replace only the derived file and its manifest entry.
+            do {
+                let data = try MotionFile.encode(savedReplay.replay, hash: manifest.replaySHA256)
+                var updated = manifest
+                updated.motionSHA256 = sha256Hex(data)
+                if !updated.includedStreams.contains("motion") { updated.includedStreams.append("motion") }
+                let encoder = JSONEncoder()
+                encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+                let metadata = try encoder.encode(updated)
+                if try readManifest(from: bundleURL) == manifest {
+                    try data.write(to: motionURL, options: .atomic)
+                    try metadata.write(to: bundleURL.appendingPathComponent(manifestFilename), options: .atomic)
+                    manifest = updated
+                }
+            } catch {
+                // A failed cache write never invalidates verified radio or timing.
+            }
+        }
+
         return RacePack(
             manifest: manifest,
             savedReplay: savedReplay,
@@ -998,6 +1125,15 @@ enum RacePackLock {
         } catch {
             return false
         }
+    }
+
+    /// Reads preserved raw unrectified telemetry from a race pack if present,
+    /// enabling offline reprocessing whenever circuit geometry or motion algorithms improve.
+    static func readRawReplay(from bundleURL: URL) throws -> SavedRaceReplay? {
+        let rawURL = bundleURL.appendingPathComponent(rawReplayFilename, isDirectory: false)
+        guard FileManager.default.fileExists(atPath: rawURL.path) else { return nil }
+        let data = try Data(contentsOf: rawURL, options: .mappedIfSafe)
+        return try JSONDecoder().decode(SavedRaceReplay.self, from: data)
     }
 
     // MARK: - Helpers

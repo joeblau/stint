@@ -5,7 +5,7 @@ import Observation
 final class OverlayVisibility {
     private(set) var isVisible = true
     @ObservationIgnored private var lastInteraction: TimeInterval
-    static let idleInterval: TimeInterval = 5
+    nonisolated static let idleInterval: TimeInterval = 5
 
     init(now: TimeInterval = ProcessInfo.processInfo.systemUptime) { lastInteraction = now }
 
@@ -14,8 +14,9 @@ final class OverlayVisibility {
         if !isVisible { isVisible = true }
     }
 
-    func update(at now: TimeInterval, isInteracting: Bool, autoHideEnabled: Bool = true) {
+    func update(at now: TimeInterval, isInteracting: Bool, autoHideEnabled: Bool = true,
+                idleAfter: TimeInterval = OverlayVisibility.idleInterval) {
         if isInteracting || !autoHideEnabled { reveal(at: now) }
-        else if isVisible && now - lastInteraction >= Self.idleInterval { isVisible = false }
+        else if isVisible && now - lastInteraction >= idleAfter { isVisible = false }
     }
 }

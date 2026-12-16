@@ -26,11 +26,22 @@ xcodebuild -quiet \
   build
 
 APP="build/Build/Products/$STINT_BUILD_CONFIGURATION/Stint.app"
+bash Scripts/embed-miami.sh "$APP"
 if pkill -x Stint 2>/dev/null; then
   sleep 0.3
 fi
 
 OPEN_ARGS=()
+if [[ "${STINT_MIAMI_VIEW:-}" = 1 ]]; then
+  OPEN_ARGS+=(--env STINT_MIAMI_VIEW=1)
+fi
+if [[ "${STINT_SPA_TAKE:-}" = 1 ]]; then
+  STINT_CIRCUIT=spafrancorchamps
+  OPEN_ARGS+=(--env STINT_SPA_TAKE=1 --env STINT_VENUE_VIEW=1)
+fi
+if [[ "${STINT_FILM:-}" = 1 ]]; then
+  OPEN_ARGS+=(--env STINT_FILM=1 --env STINT_VENUE_VIEW=1)
+fi
 if [[ -n "${STINT_CIRCUIT:-}" ]]; then
   OPEN_ARGS+=(--env "STINT_CIRCUIT=$STINT_CIRCUIT")
 fi
@@ -38,4 +49,4 @@ if [[ -n "${STINT_RENDER_STATS:-}" ]]; then
   OPEN_ARGS+=(--env "STINT_RENDER_STATS=$STINT_RENDER_STATS")
 fi
 
-open -n "${OPEN_ARGS[@]}" "$APP"
+open -n ${OPEN_ARGS[@]+"${OPEN_ARGS[@]}"} "$APP"

@@ -7,7 +7,7 @@ struct SavedRaceReplay: Codable {
     let year: Int
     let sessionKey: Int
     let downloadedAt: Date
-    let replay: RaceReplay
+    var replay: RaceReplay
 }
 
 struct ReplayStorage {
@@ -37,24 +37,38 @@ struct ReplayStorage {
     }
     func savePack(
         savedReplay: SavedRaceReplay,
+        rawReplay: SavedRaceReplay? = nil,
         raceName: String,
         extras: RacePackExtras = .empty,
         audioFiles: [String: Data] = [:],
-        rectificationSummary: String? = nil
+        rectificationSummary: String? = nil,
+        optimizationSummary: String? = nil
     ) throws -> RacePack {
         try RacePackLock.write(
             savedReplay: savedReplay,
+            rawReplay: rawReplay,
             raceName: raceName,
             extras: extras,
             audioFiles: audioFiles,
             rectificationSummary: rectificationSummary,
+            optimizationSummary: optimizationSummary,
             to: packURL(for: savedReplay.circuitID)
         )
+    }
+
+    /// Re-translates an already-downloaded race pack into an optimized racing-line +
+    /// zero-collision dataset (reading from preserved `raw_replay.json` when available).
+    func optimizePack(
+        for circuitID: String,
+        road: MiamiRoad? = nil,
+        options: RaceTrajectoryOptimizer.Options = .default
+    ) throws -> (pack: RacePack, report: RaceTrajectoryOptimizer.Report) {
+        try RaceTrajectoryOptimizer.optimizePack(at: packURL(for: circuitID), road: road, options: options)
     }
     func loadPack(_ race: SeasonRace) throws -> RacePack {
         let bundleURL = packURL(for: race.circuitID)
         if FileManager.default.fileExists(atPath: bundleURL.path) {
-            let pack = try RacePackLock.read(from: bundleURL, verifyLock: true)
+            let pack = try RacePackLock.read(from: bundleURL, verifyLock: true, refreshMotion: true)
             guard pack.savedReplay.version == 1,
                   pack.savedReplay.year == 2026,
                   pack.savedReplay.circuitID == race.circuitID,
@@ -65,7 +79,8 @@ struct ReplayStorage {
             }
             return pack
         }
-        let (saved, rawData) = try loadLegacyJSON(race)
+        var (saved, rawData) = try loadLegacyJSON(race)
+        saved.replay = saved.replay.preparingMotion()
         let manifest = RacePackManifest(
             version: 1,
             circuitID: saved.circuitID,
@@ -148,14 +163,14 @@ actor RaceReplayDownloader {
 
     func downloadPack(_ race: SeasonRace, now: Date = Date(),
                       progress: @Sendable (Double, String) async -> Void) async throws
-        -> (saved: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String)
+        -> (saved: SavedRaceReplay, raw: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String, optimizationSummary: String?)
     {
         try await fetchReplay(race, now: now, includePackExtras: true, progress: progress)
     }
 
     private func fetchReplay(_ race: SeasonRace, now: Date, includePackExtras: Bool,
                              progress: @Sendable (Double, String) async -> Void) async throws
-        -> (saved: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String)
+        -> (saved: SavedRaceReplay, raw: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String, optimizationSummary: String?)
     {
         await progress(0, "Finding race…")
         let sessions: [OpenF1.Session] = try await client.get("sessions", query: ["year": "2026", "session_name": "Race"])
@@ -307,22 +322,37 @@ actor RaceReplayDownloader {
             )
         }
 
-        await progress(0.95, "Rectifying replay data…")
+        await progress(0.94, "Rectifying replay data…")
         let rawReplay = RaceReplay(version: 1, title: "\(race.name) 2026", circuit: circuit,
                                    recordings: recordings.sorted { ($0.gridPosition ?? 99) < ($1.gridPosition ?? 99) },
                                    totalLaps: laps.map(\.lapNumber).max(), startDate: start)
-        let (replay, rectification) = try ReplayRectifier.rectify(rawReplay)
+        let (rectified, rectification) = try ReplayRectifier.rectify(rawReplay)
         let rectificationSummary = skipped.isEmpty
             ? rectification.summary
             : "\(rectification.summary) · \(skipped.count) skipped during download"
         if !skipped.isEmpty || !rectification.droppedDrivers.isEmpty {
             let totalRemoved = skipped.count + rectification.droppedDrivers.count
-            await progress(0.96, "Cleaned replay (\(totalRemoved) driver\(totalRemoved == 1 ? "" : "s") skipped/filtered)")
+            await progress(0.95, "Cleaned replay (\(totalRemoved) driver\(totalRemoved == 1 ? "" : "s") skipped/filtered)")
         }
+        try Task.checkCancellation()
+        await progress(0.96, "Optimizing racing line & collision-free trajectories…")
+        let surveyedRoad = VenueCircuit(rawValue: race.circuitID).flatMap { try? MiamiRoad(circuit: $0) }
+        var optOptions = RaceTrajectoryOptimizer.Options.default
+        optOptions.computeAuditMetrics = false
+        let (replay, optimization) = try RaceTrajectoryOptimizer.optimize(
+            rectified,
+            circuitID: race.circuitID,
+            road: surveyedRoad,
+            overtakes: extras.overtakes,
+            options: optOptions
+        )
         await progress(0.97, "Saving replay…")
         let saved = SavedRaceReplay(version: 1, circuitID: race.circuitID, year: 2026, sessionKey: session.sessionKey,
                                     downloadedAt: now, replay: replay)
-        return (saved: saved, extras: extras, audioFiles: audioFiles, rectificationSummary: rectificationSummary)
+        let rawSaved = SavedRaceReplay(version: 1, circuitID: race.circuitID, year: 2026, sessionKey: session.sessionKey,
+                                       downloadedAt: now, replay: rawReplay)
+        return (saved: saved, raw: rawSaved, extras: extras, audioFiles: audioFiles,
+                rectificationSummary: rectificationSummary, optimizationSummary: optimization.summary)
     }
 
     private func downloadTeamRadioAudio(
@@ -432,6 +462,16 @@ final class ReplayLibrary {
     }
     deinit { downloadTask?.cancel() }
 
+    /// A short recording is never a saved race. Keep the calendar download
+    /// action available and prefer a complete, validated pack whenever present.
+    func openingLaps(_ race: SeasonRace) async -> RacePack? {
+        guard !isSaved(race) else { return nil }
+        let folder = storage.directory.deletingLastPathComponent().appendingPathComponent("OpeningLaps")
+        return await Task.detached(priority: .userInitiated) {
+            try? ReplayStorage(directory: folder).loadPack(race)
+        }.value
+    }
+
     func isSaved(_ race: SeasonRace) -> Bool { savedCircuitIDs.contains(race.circuitID) }
     func cancelDownload() { downloadTask?.cancel() }
 
@@ -449,14 +489,16 @@ final class ReplayLibrary {
                 let result = try await downloader.downloadPack(race) { [weak self] fraction, label in
                     await self?.updateProgress(fraction, label: label)
                 }
-                self?.updateProgress(0.98, label: "Locking race pack…")
+                self?.updateProgress(0.98, label: "Fitting car motion and saving race pack…")
                 let writer = Task.detached(priority: .utility) {
                     try storage.savePack(
                         savedReplay: result.saved,
+                        rawReplay: result.raw,
                         raceName: race.name,
                         extras: result.extras,
                         audioFiles: result.audioFiles,
-                        rectificationSummary: result.rectificationSummary
+                        rectificationSummary: result.rectificationSummary,
+                        optimizationSummary: result.optimizationSummary
                     )
                 }
                 let pack = try await withTaskCancellationHandler { try await writer.value } onCancel: { writer.cancel() }

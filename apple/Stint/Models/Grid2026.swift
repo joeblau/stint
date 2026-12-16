@@ -57,4 +57,30 @@ enum Grid2026 {
         ]),
     ]
     static let drivers = teams.flatMap(\.drivers)
+
+    /// The venue has a fixed pair of meshes per team. Resolve substitutes
+    /// against the full entry list once, before a film or a pit stop hides cars.
+    /// Only the renderer uses these aliases. Driver IDs in the replay stay intact.
+    static func modelAliases(for entrants: [Driver]) -> [String: String] {
+        func team(_ value: String?) -> String {
+            (value ?? "").lowercased().replacingOccurrences(of: " f1 team", with: "")
+        }
+        var free = drivers
+        var aliases = [String: String]()
+        var waiting = [Driver]()
+        for entrant in entrants {
+            let recorded = team(entrant.team)
+            if let i = free.firstIndex(where: { $0.id == entrant.id &&
+                (recorded.isEmpty || recorded == team($0.team) || !teams.contains(where: { team($0.name) == recorded })) }) {
+                free.remove(at: i)
+            } else {
+                waiting.append(entrant)
+            }
+        }
+        for entrant in waiting.sorted(by: { $0.id < $1.id }) {
+            guard let i = free.firstIndex(where: { team($0.team) == team(entrant.team) }) else { continue }
+            aliases[entrant.id] = free.remove(at: i).id
+        }
+        return aliases
+    }
 }

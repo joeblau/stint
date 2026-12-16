@@ -1,0 +1,796 @@
+{
+  "circuit": "suzuka",
+  "schemaVersion": 1,
+  "notes": [
+    "Survey stations use the replay origin in the December 14 reference. Positions use lon/lat anchors and hint_s only near the figure-eight crossover.",
+    "Reference station zero comes from GSI z18 imagery and the OpenF1 session 11253 trace for car 12 at laps 49 and 50. It lies roughly 200 m past the previous origin.",
+    "Elevation: GSI DEM5A 5 m laser DTM (fetch_dtm.py, raw in data/suzuka/dtm.tif). DEM5A removes structures its filter classifies as bridges: (1) the figure-of-eight crossover is a real bridge and is declared in bridges.track_on_bridge (OSM raceway bridge way 175231434, 6.2 m top-to-top over the Degner-hairpin link, parapets); (2) at the three culvert/underpasses where the track runs on SOLID embankment (service tunnel under the main straight + pit lane, secondary road under the Dunlop exit and under the T16 approach) the filter cut a 4-8 m trench across the track. Those are filled in data/suzuka/dtm-embankment.tif (build/track-audit/suzuka/w2/patch_dtm.py: raise-only linear fill between the embankment either side, inside the racing-line/pit corridor), which is the elevation.dtm used here.",
+    "Overhead structures: none apart from the start gantry. The legacy fake footbridges (bridges.fake_fractions) and the legacy evenly spaced grandstands are removed.",
+    "Generic forms only: grandstand and landmark names are descriptive.",
+    "GSI z18 places the start at station 263.6 m, pole on the left approximately 3 m behind the stripe, and the gantry over track and pit at station 284.5 m. The 22 grid boxes and light gantry use those anchors. The physical control stripe uses the FIA offset below.",
+    "The default race-control cuboid at 48% of the pit lane falls inside the mapped pit building. Keep the surveyed structure without a second tower.",
+    "V2 and VIP retain roofs. Footprint seating around the turns and the V1 lower deck remain uncovered. The footprint ids place each stand. Endpoints describe its long axis.",
+    "The FIA 2026 Japanese GP competition visa V2 specifies a 300 m start offset. Keep the GSI start and gantry anchors and the replay origin. The timing stripe is placed 300 m before the start."
+  ],
+  "fixes": [
+    "SUZ-01",
+    "SUZ-02",
+    "SUZ-03",
+    "SUZ-04",
+    "SUZ-05",
+    "SUZ-06",
+    "SUZ-07",
+    "SUZ-10",
+    "SUZ-11",
+    "SUZ-12",
+    "SUZ-15"
+  ],
+  "sources": [
+    { "key": "legacy-constants", "kind": "dataset", "id": "build/_snapshot-2026-12-14-pre-trackfix", "retrieved": "2026-12-14", "note": "W1-HOOK seed (kerb colours, apron, vegetation)" },
+    {
+      "key": "centerline",
+      "kind": "dataset",
+      "id": "apple/Stint/Resources/suzuka.geojson",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "OSM relation (268 pts) densified to 1162 pts, audited on Esri World Imagery; same line as the role=centerline ref feature"
+    },
+    { "key": "osm-pit", "kind": "osm_way", "id": 120917578, "licence": "ODbL-1.0", "retrieved": "2026-12-14", "note": "highway=raceway name=Pit Lane, 888 m, oneway in driving direction" },
+    { "key": "osm-crossover", "kind": "osm_way", "id": 175231434, "licence": "ODbL-1.0", "retrieved": "2026-12-14", "note": "highway=raceway bridge=yes layer=1, 36.5 m" },
+    { "key": "osm-wheel", "kind": "osm_way", "id": 184107083, "licence": "ODbL-1.0", "retrieved": "2026-12-14", "note": "attraction=big_wheel footprint 47.3 x 16.2 m" },
+    {
+      "key": "osm-underpasses",
+      "kind": "osm_way",
+      "id": 34096664,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "secondary road (tunnel=yes, layer=-1) under the Dunlop exit and the T16 approach; service tunnel under the main straight"
+    },
+    {
+      "key": "gsi-dem5a",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/data/suzuka/dtm.tif",
+      "licence": "GSI Japan tile terms (CC BY 4.0 compatible)",
+      "retrieved": "2026-12-14",
+      "note": "GSI DEM5A 5 m laser DTM via fetch_dtm.py (raw: data/suzuka/dtm.tif); elevation.dtm = dtm-embankment.tif, the same raster with the three bridge-filtered culvert trenches filled (patch_dtm.py). Attribution Geospatial Information Authority of Japan"
+    },
+    { "key": "gsi-photo", "kind": "dataset", "id": "telemetry/reports/season-2026/data/suzuka/ortho.tif", "licence": "GSI Japan tile terms", "retrieved": "2026-12-14", "note": "GSI seamless aerial photo z18 (0.6 m)" },
+    {
+      "key": "openf1",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/local-reference/suzuka/location-12-49.json",
+      "retrieved": "2026-12-14",
+      "note": "OpenF1 2026 race session 11253, car #12 lap 49 + laps.json date_start (control line cross-check)"
+    },
+    {
+      "key": "fia-notes",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/local-reference/suzuka/notes.txt",
+      "retrieved": "2026-12-14",
+      "note": "FIA 2026 Race Director notes: track resurfaced T7-T17, new debris fence T13 RHS"
+    },
+    {
+      "key": "overture-buildings",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/data/suzuka/building.parquet",
+      "licence": "ODbL-1.0 / CDLA-Permissive-2.0",
+      "retrieved": "2026-12-14",
+      "note": "grandstand / pit building ids matched to OSM V2 bleachers, VIP stand, Pit Building and the GSI photo"
+    },
+    {
+      "key": "pit-polyline",
+      "kind": "osm_way",
+      "id": 120917578,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "pit.polyline_ll = OSM Pit Lane way resampled at 6 m and shifted 4.0 m away from the track between 70-170 m and 640-735 m along it (smoothstep tapers): the OSM way traces the fast lane next to the pit wall; the paved pit lane runs from the pit wall to the Pit Building face (about 21 m from the track centre). Script: build/track-audit/suzuka/w2/pit_shift.py"
+    }
+  ],
+  "profile": {
+    "biome": "japanese",
+    "lighting": "day",
+    "street": false,
+    "night": false,
+    "kerb_a": "#D12124",
+    "kerb_b": "#F0F0F0",
+    "apron": "#3D6B33",
+    "water": false,
+    "facade_palette": {
+      "low_rise": { "Paddock": 0.55, "Tower": 0.45 },
+      "high_rise": { "Tower": 1.0 },
+      "high_rise_min_m": 22.0,
+      "large_footprint": "Paddock",
+      "large_min_m2": 3000
+    }
+  },
+  "sun": { "race_start_utc": "2026-03-29T05:00:00Z", "offset_min": 30 },
+  "centerline": { "source": "resources", "expect": "cw", "snap": [ { "from": { "ll": [136.5379733, 34.8455487] }, "to": { "ll": [136.543219, 34.8403894] } }, { "from": { "ll": [136.5226707, 34.8468558] }, "to": { "ll": [136.5270179, 34.8450178] } } ] },
+  "start_line": { "ll": [136.5388589, 34.8447268] },
+  "markings": {"control_offset_m": 300,  "grid_slots": 22, "grid_pitch_m": 8.0, "pole_side": "left", "first_slot_m": 5.0, "start_line": { "ll": [136.540694, 34.8428965] }, "gantry_at": { "ll": [136.540843, 34.8427535] } },
+  "widths": { "default_half_m": 6.8 },
+  "elevation": { "mode": "dtm", "dtm": "telemetry/reports/season-2026/data/suzuka/dtm-embankment.tif", "base": "p2", "smoothing_sigma": 6.0 },
+  "ortho": { "source": "GSI seamless aerial photo z18 (0.6 m)", "path": "telemetry/reports/season-2026/data/suzuka/ortho.tif" },
+  "pit": {
+    "race_control": {"enabled": false},
+    "side": "right",
+    "polyline_ll": [[136.5360804, 34.8460198], [136.5361448, 34.8460302], [136.5362092, 34.8460406], [136.5362742, 34.8460469], [136.5363397, 34.8460504], [136.5364052, 34.8460491], [136.5364708, 34.8460471], [136.536536, 34.8460421], [136.5366013, 34.8460362], [136.5366654, 34.8460257], [136.5367285, 34.8460109], [136.5367915, 34.845996], [136.5368546, 34.8459812], [136.5369162, 34.8459626], [136.5369773, 34.8459428], [136.537038, 34.8459226], [136.5370964, 34.8458983], [136.5371546, 34.8458733], [136.5372128, 34.845848], [136.5372705, 34.8458227], [136.5373262, 34.8457958], [136.5373798, 34.8457656], [136.5374339, 34.8457353], [136.537487, 34.8457042], [136.5375402, 34.8456727], [136.5375934, 34.8456417], [136.5376451, 34.8456106], [136.5376952, 34.8455773], [136.5377465, 34.845544], [136.537797, 34.8455109], [136.5378461, 34.8454766], [136.5378931, 34.8454418], [136.5379375, 34.8454037], [136.5379828, 34.8453649], [136.5380275, 34.8453256], [136.5380721, 34.8452864], [136.5381158, 34.8452466], [136.5381597, 34.8452064], [136.5382036, 34.8451663], [136.5382474, 34.8451262], [136.5382901, 34.8450863], [136.5383311, 34.845045], [136.5383726, 34.8450031], [136.5384142, 34.8449613], [136.5384557, 34.8449194], [136.5384972, 34.8448775], [136.5385388, 34.8448357], [136.5385803, 34.8447938], [136.5386218, 34.8447519], [136.5386634, 34.8447101], [136.5387049, 34.8446682], [136.5387464, 34.8446263], [136.538788, 34.8445845], [136.5388295, 34.8445426], [136.538871, 34.8445007], [136.5389126, 34.8444589], [136.5389541, 34.844417], [136.5389956, 34.8443751], [136.5390373, 34.8443332], [136.5390793, 34.8442915], [136.5391211, 34.8442499], [136.539163, 34.8442082], [136.5392048, 34.8441666], [136.5392467, 34.8441249], [136.5392885, 34.8440833], [136.5393304, 34.8440416], [136.5393722, 34.844], [136.5394141, 34.8439583], [136.5394559, 34.8439167], [136.5394978, 34.843875], [136.5395396, 34.8438334], [136.5395815, 34.8437917], [136.5396233, 34.8437501], [136.5396652, 34.8437084], [136.539707, 34.8436668], [136.5397489, 34.8436251], [136.5397907, 34.8435835], [136.5398326, 34.8435418], [136.5398744, 34.8435002], [136.5399163, 34.8434585], [136.5399582, 34.8434169], [136.54, 34.8433752], [136.5400419, 34.8433336], [136.5400837, 34.8432919], [136.5401256, 34.8432503], [136.5401674, 34.8432087], [136.5402093, 34.843167], [136.5402511, 34.8431254], [136.540293, 34.8430837], [136.5403348, 34.8430421], [136.5403767, 34.8430004], [136.5404185, 34.8429588], [136.5404604, 34.8429171], [136.5405022, 34.8428755], [136.5405441, 34.8428338], [136.5405859, 34.8427922], [136.5406278, 34.8427505], [136.5406696, 34.8427089], [136.5407115, 34.8426672], [136.5407533, 34.8426256], [136.5407952, 34.8425839], [136.540837, 34.8425423], [136.5408789, 34.8425006], [136.5409213, 34.8424585], [136.5409656, 34.8424177], [136.5410093, 34.8423773], [136.541053, 34.842337], [136.5410967, 34.8422967], [136.5411411, 34.8422568], [136.541186, 34.8422174], [136.5412316, 34.8421784], [136.5412779, 34.8421395], [136.5413258, 34.8421018], [136.5413739, 34.8420647], [136.5414221, 34.8420279], [136.5414704, 34.8419911], [136.5415186, 34.8419543], [136.5415667, 34.8419174], [136.5416145, 34.8418803], [136.5416621, 34.8418429], [136.5417092, 34.8418053], [136.5417559, 34.8417672], [136.5418019, 34.8417286], [136.5418473, 34.8416896], [136.5418925, 34.8416504], [136.5419378, 34.8416113], [136.5419831, 34.8415722], [136.5420284, 34.8415331], [136.5420737, 34.8414939], [136.5421188, 34.8414547], [136.5421639, 34.8414154], [136.542209, 34.8413761], [136.542254, 34.8413368], [136.5422991, 34.8412975], [136.5423442, 34.8412582], [136.5423893, 34.8412189], [136.5424344, 34.8411797], [136.5424796, 34.8411404], [136.5425246, 34.8411011], [136.5425665, 34.8410594], [136.5426084, 34.8410178], [136.5426503, 34.8409762], [136.5426922, 34.8409346], [136.5427341, 34.840893], [136.5427761, 34.8408514], [136.542818, 34.8408098], [136.5428599, 34.8407682], [136.5429018, 34.8407266], [136.5429413, 34.8406874]],
+    "width_m": 11.0,
+    "garages": { "side": "away", "from_building_ids": [ "b61b7a6b-c38e-45aa-831c-033f5b269856" ] }
+  },
+  "tunnels": { "mode": "none" },
+  "bridges": {
+    "track_on_bridge": [
+      {
+        "from": { "ll": [136.5303881, 34.844039], "hint_s": 4868 },
+        "to": { "ll": [136.5308416, 34.8439066], "hint_s": 4913 },
+        "over": { "ll": [136.5306022, 34.8440355], "hint_s": 2521 },
+        "clearance_m": 6.2,
+        "deck_len_m": 36.0,
+        "parapet": true
+      }
+    ]
+  },
+  "resurfaced_2026": [
+    {
+      "from": { "ll": [136.5372941, 34.8437621] },
+      "to": { "ll": [136.5356537, 34.8457799] }
+    }
+  ],
+  "barriers": {
+    "default_type": "armco",
+    "offset_left_m": 7.0,
+    "offset_right_m": 7.0,
+    "height_m": 1.05,
+    "catch_fence": "corners",
+    "segments": [
+      {
+        "from": { "ll": [136.5430383, 34.8405646] },
+        "to": { "ll": [136.5419814, 34.839317] },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 22.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5411768, 34.8403368] },
+        "to": { "ll": [136.5404596, 34.8406927] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 12.0,
+        "fence": false
+      },
+      {
+        "from": { "ll": [136.5402086, 34.840704] },
+        "to": { "ll": [136.5393926, 34.841223] },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 12.0,
+        "fence": false
+      },
+      {
+        "from": { "ll": [136.5392325, 34.8417103] },
+        "to": { "ll": [136.5383553, 34.842299] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 12.0,
+        "fence": false
+      },
+      {
+        "from": { "ll": [136.5379401, 34.8423096] },
+        "to": { "ll": [136.5370922, 34.843324] },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 14.0,
+        "fence": false
+      },
+      {
+        "from": { "ll": [136.5372941, 34.8437621] },
+        "to": { "ll": [136.5367268, 34.8447965] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 16.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5327721, 34.8434316] },
+        "to": { "ll": [136.5320871, 34.8431927] },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 14.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.531193, 34.8431415] },
+        "to": { "ll": [136.5307304, 34.8435064] },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 12.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5305653, 34.8468042] },
+        "to": { "ll": [136.5300584, 34.8469077] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 15.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5238544, 34.8479734] },
+        "to": { "ll": [136.5229782, 34.8483786] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 22.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5225471, 34.8483222] },
+        "to": { "ll": [136.5222451, 34.847185] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 28.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5310506, 34.8438648] },
+        "to": { "ll": [136.531748, 34.8439796] },
+        "side": "right",
+        "type": "tyre",
+        "offset_m": 26.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.534635, 34.845798] },
+        "to": { "ll": [136.5351489, 34.8457653] },
+        "side": "left",
+        "type": "tecpro",
+        "offset_m": 10.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5351169, 34.8457899] },
+        "to": { "ll": [136.5356944, 34.8458099] },
+        "side": "right",
+        "type": "tecpro",
+        "offset_m": 10.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5357947, 34.8458797] },
+        "to": { "ll": [136.5365324, 34.846092] },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 14.0,
+        "fence": true
+      },
+      {
+        "from": { "ll": [136.5301756, 34.8441004], "hint_s": 4846 },
+        "to": { "ll": [136.5303921, 34.8440368], "hint_s": 4867 },
+        "side": "both",
+        "type": "armco",
+        "offset_m": 1.0,
+        "fence": false
+      },
+      {
+        "from": { "ll": [136.5308361, 34.8439083], "hint_s": 4910 },
+        "to": { "ll": [136.5310479, 34.8438647], "hint_s": 4930 },
+        "side": "both",
+        "type": "armco",
+        "offset_m": 1.0,
+        "fence": false
+      }
+    ]
+  },
+  "aprons": { "left_m": 7.5, "right_m": 7.5, "surface": "classified", "gravel_prior": true },
+  "runoff": [
+    {
+      "from": { "ll": [136.5430958, 34.8405103] },
+      "to": { "ll": [136.542024, 34.839254] },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 19.5
+    },
+    {
+      "from": { "ll": [136.5411275, 34.8403963] },
+      "to": { "ll": [136.5405468, 34.8406868] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 9.5
+    },
+    {
+      "from": { "ll": [136.5401212, 34.8407074] },
+      "to": { "ll": [136.5394188, 34.8411542] },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 9.5
+    },
+    {
+      "from": { "ll": [136.5392097, 34.8417799] },
+      "to": { "ll": [136.5384427, 34.8422959] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 9.5
+    },
+    {
+      "from": { "ll": [136.5378527, 34.8423123] },
+      "to": { "ll": [136.53706, 34.843257] },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 11.5
+    },
+    {
+      "from": { "ll": [136.5373227, 34.8438303] },
+      "to": { "ll": [136.5368049, 34.8447641] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 13.5
+    },
+    {
+      "from": { "ll": [136.5327175, 34.8433753] },
+      "to": { "ll": [136.532174, 34.843201] },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 11.5
+    },
+    {
+      "from": { "ll": [136.5311057, 34.843137] },
+      "to": { "ll": [136.5307478, 34.8434358] },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 9.5
+    },
+    {
+      "from": { "ll": [136.5305982, 34.846871] },
+      "to": { "ll": [136.5301017, 34.8469703] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 12.5
+    },
+    {
+      "from": { "ll": [136.5238177, 34.8480389] },
+      "to": { "ll": [136.5230655, 34.8483834] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 19.5
+    },
+    {
+      "from": { "ll": [136.5224626, 34.8483037] },
+      "to": { "ll": [136.5221864, 34.8472385] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 25.5
+    },
+    {
+      "from": { "ll": [136.5310506, 34.8438648] },
+      "to": { "ll": [136.531665, 34.843957] },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 23.5
+    },
+    {
+      "from": { "ll": [136.5347086, 34.845837] },
+      "to": { "ll": [136.5350848, 34.8458143] },
+      "side": "left",
+      "kind": "asphalt",
+      "width_m": 7.5
+    },
+    {
+      "from": { "ll": [136.535181, 34.8457408] },
+      "to": { "ll": [136.5356294, 34.8457617] },
+      "side": "right",
+      "kind": "asphalt",
+      "width_m": 7.5
+    },
+    {
+      "from": { "ll": [136.5358648, 34.8459227] },
+      "to": { "ll": [136.536445, 34.8460895] },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 11.5
+    },
+    {
+      "from": { "ll": [136.5432978, 34.8402764] },
+      "to": { "ll": [136.543194, 34.8392394] },
+      "side": "left",
+      "kind": "painted",
+      "width_m": 3.0,
+      "color": "#2E8B57"
+    }
+  ],
+  "kerbs": {
+    "default": { "pattern": "alternating", "colors": [], "width_m": 1.2, "block_m": 1.0, "profile": "flat" },
+    "auto": false,
+    "spans": [
+      {
+        "from": { "ll": [136.5431174, 34.8404899] },
+        "to": { "ll": [136.5433745, 34.8396733] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5434033, 34.8400099] },
+        "to": { "ll": [136.5433224, 34.8395169] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.543264, 34.8393714] },
+        "to": { "ll": [136.5420027, 34.8392855] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5427628, 34.8389638] },
+        "to": { "ll": [136.5419033, 34.8394255] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5411708, 34.8403443] },
+        "to": { "ll": [136.5404487, 34.8406934] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5406063, 34.8406796] },
+        "to": { "ll": [136.5402523, 34.8407028] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5402086, 34.840704] },
+        "to": { "ll": [136.5393926, 34.841223] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5394961, 34.8410153] },
+        "to": { "ll": [136.5393403, 34.8413795] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5392325, 34.8417103] },
+        "to": { "ll": [136.5383444, 34.8422993] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.539019, 34.8420499] },
+        "to": { "ll": [136.5381477, 34.8423044] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5379401, 34.8423096] },
+        "to": { "ll": [136.5370965, 34.8433323] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5374196, 34.8424524] },
+        "to": { "ll": [136.5371693, 34.843483] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5372977, 34.8437706] },
+        "to": { "ll": [136.5368145, 34.8447598] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5373083, 34.8443058] },
+        "to": { "ll": [136.5366372, 34.8448299] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.532738, 34.8433964] },
+        "to": { "ll": [136.532337, 34.8432159] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5325259, 34.8432394] },
+        "to": { "ll": [136.5321414, 34.8431979] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5311821, 34.843141] },
+        "to": { "ll": [136.5307543, 34.8434093] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5308229, 34.8432209] },
+        "to": { "ll": [136.5307151, 34.8435683] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5301813, 34.8457594] },
+        "to": { "ll": [136.530235, 34.8461857] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5301757, 34.8459662] },
+        "to": { "ll": [136.5303089, 34.8463359] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5305779, 34.8468292] },
+        "to": { "ll": [136.5300963, 34.8469625] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5304645, 34.8471903] },
+        "to": { "ll": [136.5299993, 34.8468214] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.529047, 34.8457268] },
+        "to": { "ll": [136.5282841, 34.8453989] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.528579, 34.8454637] },
+        "to": { "ll": [136.5280888, 34.845379] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5238499, 34.8479816] },
+        "to": { "ll": [136.5230109, 34.8483806] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5234414, 34.8483378] },
+        "to": { "ll": [136.5228148, 34.8483673] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5225365, 34.84832] },
+        "to": { "ll": [136.5221864, 34.8472385] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5219675, 34.8479551] },
+        "to": { "ll": [136.5223196, 34.8471191] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5308139, 34.8439146] },
+        "to": { "ll": [136.5313923, 34.8438908] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5311716, 34.8438603] },
+        "to": { "ll": [136.5315815, 34.8439354] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5346443, 34.8458028] },
+        "to": { "ll": [136.5351329, 34.8457776] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5349721, 34.8458851] },
+        "to": { "ll": [136.5352842, 34.8456744] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5351169, 34.8457899] },
+        "to": { "ll": [136.5356537, 34.8457799] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.5354717, 34.8456627] },
+        "to": { "ll": [136.5358033, 34.8458852] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      },
+      {
+        "from": { "ll": [136.5358033, 34.8458852] },
+        "to": { "ll": [136.5364232, 34.8460882] },
+        "side": "inside"
+      },
+      {
+        "from": { "ll": [136.536171, 34.8460509] },
+        "to": { "ll": [136.5366198, 34.8460902] },
+        "side": "outside",
+        "width_m": 1.6,
+        "profile": "flat"
+      }
+    ]
+  },
+  "buildings": {
+    "max_count": 680,
+    "exclude_ids": [
+      "31b300a9-05f9-4033-93ed-2c7e45eaa3bd",
+      "b7b1756c-fbe2-41ff-bd73-a9122aa55351",
+      "2345016a-71a2-4d22-8ba9-9e27c793a7f9"
+    ],
+    "height_overrides": [
+      {
+        "id": "b61b7a6b-c38e-45aa-831c-033f5b269856",
+        "height_m": 16.0
+      },
+      {
+        "id": "104cd426-1c89-40ff-8559-112e31253b31",
+        "height_m": 15.0
+      },
+      {
+        "id": "a8821645-857d-4227-b0fb-52e873295d6d",
+        "height_m": 9.0
+      },
+      {
+        "id": "0d27f13e-1fb7-4094-b2f6-b0166808e4c5",
+        "height_m": 9.0
+      },
+      {
+        "id": "dc7af648-c91d-43cf-b1f1-af67d47749ed",
+        "height_m": 9.0
+      },
+      {
+        "id": "bb971a07-5bfd-459d-851a-e93742ad00e9",
+        "height_m": 12.0
+      },
+      {
+        "id": "fe0e16e0-7cf0-4734-a0c1-6ec2a0641a52",
+        "height_m": 3.5
+      }
+    ],
+    "archetypes": [
+      {
+        "id": "b61b7a6b-c38e-45aa-831c-033f5b269856",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "a8821645-857d-4227-b0fb-52e873295d6d",
+        "archetype": "office"
+      },
+      {
+        "id": "0d27f13e-1fb7-4094-b2f6-b0166808e4c5",
+        "archetype": "office"
+      },
+      {
+        "id": "dc7af648-c91d-43cf-b1f1-af67d47749ed",
+        "archetype": "office"
+      },
+      {
+        "id": "bb971a07-5bfd-459d-851a-e93742ad00e9",
+        "archetype": "office"
+      },
+      {
+        "id": "98fb0363-1f87-418b-bb91-9fed3604a870",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "b330571b-7a9a-48cc-8ab5-ea9aa68ba927",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "a2055bf8-f1ab-4f10-ac22-73bddf995537",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "85b41fbe-785d-4f51-9a74-87ececbf3aa5",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "190fa4ae-84dd-4cb4-9c00-0c2103cbab9a",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "9af86c4d-ffa8-4c24-a569-a03fabfd3be4",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "b673e998-15ad-4faf-87bd-56fe3dbc2562",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "93edc741-ba68-47b2-9f88-92cabefd2928",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "3a2177d3-8ee9-4377-80c3-3263937546c3",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "5d7a94af-0373-4542-acf6-3abaf756eb49",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "2d2c0702-bda6-4293-8533-fe7b8e01e8d1",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "e1a8e23c-285d-4973-9b4f-a54f4d4d4145",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "d246360b-929c-4513-b883-e6133939a264",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "990f90d4-9c59-4550-87cd-031012c5932a",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "de6659fe-3c7b-4b1a-8a07-4c820f1d532c",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "c389b0fd-2168-4948-9503-92ae0210043c",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "1abdcd58-9f58-4ce5-bca7-b717cd1bf7ac",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "4f79697c-e9e2-4277-9113-cd67abb54293",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "3cfafea2-d073-485c-ac40-4621e11bb69c",
+        "archetype": "grandstand"
+      }
+    ]
+  },
+  "grandstands": [
+    {"footprint_id": "190fa4ae-84dd-4cb4-9c00-0c2103cbab9a", "from": {"ll": [136.5410912, 34.842714]}, "to": {"ll": [136.5429005, 34.8408663]}, "side": "left", "roof": false},
+    {"footprint_id": "85b41fbe-785d-4f51-9a74-87ececbf3aa5", "from": {"ll": [136.5422604, 34.8417705]}, "to": {"ll": [136.5414466, 34.8425903]}, "side": "left", "roof": false},
+    {"footprint_id": "e1a8e23c-285d-4973-9b4f-a54f4d4d4145", "from": {"ll": [136.5306033, 34.8452826]}, "to": {"ll": [136.5308988, 34.844323]}, "side": "right", "roof": false},
+    {"footprint_id": "b330571b-7a9a-48cc-8ab5-ea9aa68ba927", "from": {"ll": [136.5388881, 34.8451477]}, "to": {"ll": [136.5409651, 34.8431023]}, "side": "left", "roof": false},
+    {"footprint_id": "4f79697c-e9e2-4277-9113-cd67abb54293", "from": {"ll": [136.5366388, 34.8463746]}, "to": {"ll": [136.5358462, 34.8463483]}, "side": "left", "roof": false},
+    {"footprint_id": "d246360b-929c-4513-b883-e6133939a264", "from": {"ll": [136.5297388, 34.8470805]}, "to": {"ll": [136.5294646, 34.8466543]}, "side": "right", "roof": false},
+    {"footprint_id": "990f90d4-9c59-4550-87cd-031012c5932a", "from": {"ll": [136.5324852, 34.8446209]}, "to": {"ll": [136.5312519, 34.8442185]}, "side": "left", "roof": false},
+    {"footprint_id": "3a2177d3-8ee9-4377-80c3-3263937546c3", "from": {"ll": [136.5362792, 34.8430184]}, "to": {"ll": [136.5385111, 34.8415921]}, "side": "left", "roof": false},
+    {"footprint_id": "de6659fe-3c7b-4b1a-8a07-4c820f1d532c", "from": {"ll": [136.5348805, 34.846195]}, "to": {"ll": [136.5352821, 34.8463134]}, "side": "left", "roof": false},
+    {"footprint_id": "3cfafea2-d073-485c-ac40-4621e11bb69c", "from": {"ll": [136.5384396, 34.845692]}, "to": {"ll": [136.5379384, 34.8461371]}, "side": "left", "roof": false},
+    {"footprint_id": "5d7a94af-0373-4542-acf6-3abaf756eb49", "from": {"ll": [136.5386977, 34.8416518]}, "to": {"ll": [136.5389241, 34.8410756]}, "side": "left", "roof": false},
+    {"footprint_id": "1abdcd58-9f58-4ce5-bca7-b717cd1bf7ac", "from": {"ll": [136.5357774, 34.8464171]}, "to": {"ll": [136.5361963, 34.8464833]}, "side": "left", "roof": false},
+    {"footprint_id": "2d2c0702-bda6-4293-8533-fe7b8e01e8d1", "from": {"ll": [136.5367804, 34.8436226]}, "to": {"ll": [136.5362941, 34.8449029]}, "side": "left", "roof": false},
+    {"footprint_id": "c389b0fd-2168-4948-9503-92ae0210043c", "from": {"ll": [136.5353278, 34.8463287]}, "to": {"ll": [136.5357474, 34.8463916]}, "side": "left", "roof": false},
+    {"footprint_id": "93edc741-ba68-47b2-9f88-92cabefd2928", "from": {"ll": [136.5425827, 34.8383357]}, "to": {"ll": [136.5436715, 34.8387553]}, "side": "left", "roof": false},
+    {"footprint_id": "b673e998-15ad-4faf-87bd-56fe3dbc2562", "from": {"ll": [136.5427395, 34.8381618]}, "to": {"ll": [136.5440193, 34.8391414]}, "side": "left", "roof": false},
+    {"footprint_id": "9af86c4d-ffa8-4c24-a569-a03fabfd3be4", "from": {"ll": [136.5398888, 34.840278]}, "to": {"ll": [136.5425061, 34.8382929]}, "side": "left", "roof": false}
+  ],
+  "grandstands_auto": true,
+  "landmarks": [
+    {
+      "kind": "ferris_wheel",
+      "name": "Amusement park ferris wheel",
+      "ll": [136.5388667, 34.8459909],
+      "height_m": 50.0,
+      "radius_m": 23.5,
+      "yaw_deg": -49.8,
+      "params": { "hub_height_m": 26.5, "spokes": 32, "cabins": 32, "leg_spread_m": 8.0 }
+    }
+  ],
+  "vegetation": { "palms": false, "forest": true, "conifer_share": 0.6 },
+  "lamps": { "enabled": false },
+  "film": { "openf1_weight": 0.0, "clip_m": 9.0, "keep_baked": true },
+  "qa": {
+    "thresholds": { "centerline_dev_mean_max_m": 1.5, "centerline_dev_p95_max_m": 3.0, "start_line_dev_max_m": 3.0 },
+    "notes": "Permanent circuit: centreline mean deviation < 1.5 m against the ref line; control line within 3 m of the painted line."
+  }
+}

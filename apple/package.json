@@ -3,8 +3,10 @@
   "private": true,
   "scripts": {
     "mac:stint": "bash Scripts/run-mac.sh",
+    "mac:unreal": "bash ../unreal/StintUE5/Scripts/build-stint-miami.sh --run",
     "ipad:stint": "bun Scripts/run-ipad.ts",
     "ipad:stint:sim": "bun Scripts/run-ipad-simulator.ts",
+    "optimize:replay": "bash Scripts/optimize-replay.sh",
     "release:mac": "bash Scripts/release-mac.sh"
   }
 }

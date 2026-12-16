@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stint • Circuit films</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0e10;--dim:#a1a6ae;--line:#292d31;--accent:#ff593b;--mono:ui-monospace,"SF Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:#f6f6f3;background:var(--bg);font:14px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none;padding:0}
+a{text-decoration:none}button:hover,a:hover{color:white;background-color:#25282d}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+header,main,.row,.brand,.tools,.caption{display:flex;align-items:center}
+header,main{max-width:1820px;margin:auto}
+header{height:72px;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 3vw}
+.brand{gap:22px}.brand b{font-size:25px;letter-spacing:-1.3px;font-weight:900;font-style:italic}
+.brand b:before{content:"";display:inline-block;width:18px;height:17px;background:repeating-linear-gradient(to right,var(--accent) 0px 4px,transparent 4px 6px);margin-right:7px;transform:skew(-17deg)}
+.brand span{border-left:1px solid #383b40;padding:3px 0 3px 21px;font-weight:550}
+.meta,#count,.round,.driver,.time,.cut span{font:11px var(--mono);letter-spacing:.065em;color:var(--dim);text-transform:uppercase}
+main{align-items:stretch;gap:2.6vw;padding:28px 3vw 26px}
+article{min-width:0;flex:1}
+.row{justify-content:space-between;gap:14px}
+#round{color:var(--accent);font-weight:600}
+h1{font-weight:640;letter-spacing:-.045em;font-size:clamp(28px,2.65vw,49px);line-height:1.08;margin:6px 0}
+#event{color:var(--dim);line-height:1.45;font-size:13px}
+.tools{gap:6px;flex-shrink:0}.tools button,.tools a{border-radius:9px;display:grid;place-items:center;height:36px;width:36px;border:1px solid #3d4146}
+svg.icon{fill:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.stage{margin:19px 0 14px;background:#050608;overflow:hidden;position:relative;border-radius:10px}
+video{display:block;width:100%;height:min(51vw,calc(100svh - 355px));min-height:310px;object-fit:contain}
+#start{position:absolute;inset:0;display:grid;place-items:center}
+#start[hidden]{display:none}#start:hover{background:#0001}
+#start svg{width:64px;height:64px;border-radius:50%;background:rgba(10,10,10,.67);border:1px solid #fffa;backdrop-filter:blur(9px);padding:18px;fill:white}
+#start:hover svg{background:var(--accent);border-color:var(--accent)}
+.caption{gap:10px;color:#c8ccd1;font-size:13px}.caption strong{letter-spacing:.03em;color:white}
+#clock{color:#fcfcfc;font-variant-numeric:tabular-nums}
+#cuts{margin:16px 0 10px;display:flex;gap:4px}
+.cut{text-align:left;min-width:0;font-size:12px;border-top:3px solid #44484f;padding:9px 0;line-height:1.4;flex:1}
+.cut span{display:block;font-size:10px;margin-bottom:4px}
+.cut[aria-current="true"]{border-top-color:var(--accent);color:white}
+.cut[aria-current="true"] span{color:var(--accent)}
+#note{font-size:12px;color:var(--dim);line-height:1.6;margin:0}
+aside{width:clamp(242px,23vw,350px);display:flex;flex-direction:column;max-height:calc(100svh - 130px);min-height:510px}
+aside .row{padding:5px 7px 17px 10px;border-bottom:1px solid var(--line)}
+h2{font-size:16px;font-weight:600;letter-spacing:-.02em;margin:0}
+label{display:flex;align-items:center;gap:6px;color:#cdd1d4;font-size:12px;cursor:pointer}
+input{accent-color:var(--accent);margin:0}
+#list{overflow:auto;scrollbar-width:thin;scrollbar-color:#333 transparent;flex:1}
+.race{width:100%;text-align:left;display:grid;grid-template-columns:24px 55px 1fr auto;align-items:center;gap:9px;min-height:59px;padding:7px 12px 7px 10px;border-bottom:1px solid var(--line);border-left:2px solid transparent;line-height:1.25}
+.race svg{width:49px;fill:none;stroke:#a7afb7;stroke-width:4;stroke-linejoin:round}
+.race[aria-current="true"]{background:#1f2125;border-left-color:var(--accent)}
+.race[aria-current="true"] svg{stroke:var(--accent)}
+.race[aria-current="true"] .round,.race[aria-current="true"] .driver{color:var(--accent)}
+.race b{font-weight:550;letter-spacing:-.01em}.driver{font-size:10px}
+@media(max-width:960px){.race{grid-template-columns:21px 41px 1fr auto;gap:6px}.race svg{width:38px}#cuts{display:grid;grid-template-columns:repeat(4,1fr)}video{height:auto;min-height:0}.brand{gap:14px}aside{max-height:660px}main{gap:17px}}
+@media(max-width:745px){header{height:58px}main{display:block;padding:24px 4vw}header{padding:0 4vw}aside{width:100%;margin:22px 0;max-height:none}.brand span,.driver{display:none}#count{font-size:10px}.race{grid-template-columns:25px 55px 1fr}.race svg{width:46px}.tools{gap:3px}.tools button,.tools a{width:32px;height:32px}.caption{font-size:12px;gap:6px}.time{font-size:10px}#start svg{width:48px;height:48px;padding:12px}}
+</style>
+<header><div class="brand"><b>STINT</b><span>Circuit films</span></div><span id="count"></span></header>
+<main>
+<article>
+<div class="row">
+<div><div id="round" class="meta"></div><h1 id="name"></h1><div id="event"></div></div>
+<div class="tools">
+<button id="prev" title="Previous circuit" aria-label="Previous circuit"><svg viewBox="0 0 24 24" class="icon"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="next" title="Next circuit" aria-label="Next circuit"><svg viewBox="0 0 24 24" class="icon"><path d="M9 5l7 7-7 7"/></svg></button>
+<a id="save" download title="Download film" aria-label="Download film"><svg viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</div></div>
+<div class="stage">
+<video id="film" preload="metadata" playsinline controls></video>
+<button id="start" aria-label="Play film"><svg viewBox="0 0 24 24"><path d="M6 2v20l16-10z"/></svg></button>
+</div>
+<div class="row"><div class="caption"><strong id="hero"></strong><span id="field"></span></div><span class="time">Race clock &nbsp;<span id="clock"></span></span></div>
+<nav id="cuts" aria-label="Jump to shot"></nav>
+<p id="note"></p>
+</article>
+<aside><div class="row"><h2>Season order</h2><label><input type="checkbox" id="auto" checked> Play next</label></div><nav id="list" aria-label="Select circuit"></nav></aside>
+</main>
+<script>
+const films=__FILMS__
+const $=k=>document.getElementById(k)
+const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+const cuts=[0,2.5,4.5,12.5,15,18.4,21.2,24.9]
+const titles=['Chase','Trackside','Onboard','Reverse','Low chase','Long lens','Follow','Side mount']
+const v=$('film')
+let current=0
+$('count').textContent='2026   /   '+films.length+' circuits   /   '+clock(films.length*30)
+for(const [i,f] of films.entries()){
+ const el=document.createElement('button')
+ el.className='race'
+ el.innerHTML='<span class="round">'+String(f.round).padStart(2,'0')+'</span><svg aria-hidden="true" viewBox="0 0 108 68"><path d="'+f.outline+'"/></svg><b></b><span class="driver"></span>'
+ el.querySelector('b').textContent=f.label
+ el.querySelector('.driver').textContent=f.hero
+ el.onclick=()=>choose(i,!v.paused)
+ $('list').append(el)
+}
+for(const [i,t] of cuts.entries()){
+ const el=document.createElement('button')
+ el.className='cut'
+ el.innerHTML='<span>'+clock(t)+'.'+Math.round((t%1)*10)+'</span>'+titles[i]
+ el.onclick=()=>{v.currentTime=t+.09;$('start').hidden=true;update()}
+ $('cuts').append(el)
+}
+function update(){
+ const t=v.currentTime||0
+ $('clock').textContent=clock(films[current].start+t)
+ for(const [i,b] of Array.from($('cuts').children).entries()) b.setAttribute('aria-current',t>=cuts[i]&&t<(cuts[i+1]??31))
+}
+function play(){v.play().catch(()=>{$('start').hidden=false})}
+function choose(i,autoplay){
+ current=(i+films.length)%films.length
+ const f=films[current]
+ document.title=f.label+' • Stint 2026'
+ $('round').textContent='Round '+String(f.round).padStart(2,'0')+'   /   '+f.date
+ $('name').textContent=f.label
+ $('event').textContent=f.event+'  ·  '+(f.length/1000).toFixed(3)+' km'
+ $('hero').textContent=f.hero
+ $('field').textContent='·   '+f.field+' cars in opening shot  ·  30 s'
+ $('note').textContent=(f.preview?f.label+' uses the available opening laps. ':'')+'Recorded in Stint with Unreal Engine. The edit temporarily hides unreliable or overlapping car paths. Switch camera or driver in the app to leave the edit.'
+ $('save').href=f.circuit+'.mp4'
+ v.pause()
+ v.poster=f.circuit+'-poster.jpg'
+ v.src=f.circuit+'.mp4'
+ v.setAttribute('aria-label',f.label+' race replay')
+ $('start').hidden=false
+ for(const [n,b] of Array.from($('list').children).entries()) b.setAttribute('aria-current',n===current)
+ const list=$('list'),active=list.children[current]
+ if(list.scrollHeight>list.clientHeight){
+  const y=active.getBoundingClientRect().top-list.getBoundingClientRect().top
+  if(y<0||y+active.offsetHeight>list.clientHeight)list.scrollTop+=y-list.clientHeight/2+active.offsetHeight/2
+ }
+ location.replace('#'+f.circuit)
+ update()
+ if(autoplay)play()
+}
+$('start').onclick=play
+$('next').onclick=()=>choose(current+1,!v.paused)
+$('prev').onclick=()=>choose(current-1,!v.paused)
+v.onplay=()=>{$('start').hidden=true}
+v.ontimeupdate=update
+v.onended=()=>{if($('auto').checked&&current+1<films.length)choose(current+1,true);else $('start').hidden=false}
+const requested=films.findIndex(f=>f.circuit===location.hash.slice(1))
+choose(Math.max(0,requested),false)
+</script>
+</html>

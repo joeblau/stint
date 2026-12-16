@@ -1,0 +1,469 @@
+id,file,bytes,sha256,records,crs,grid,source
+melbourne,data/melbourne/building.parquet,403332,2e12ec2d0c85e7971c3eed46aa1108b6ad6354a06339a7a5794e86a589298d60,3251,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+melbourne,data/melbourne/building_part.parquet,22099,57a22068f420cc2ca47bef1dcb7c988e0bfe1ff779e27006cf8042e3c55a6ad5,29,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+melbourne,data/melbourne/connector.parquet,130930,db029aa8053651db90cb459b34e6b7ae5062532ea92e6f91b62cf42bd69bd435,2335,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+melbourne,data/melbourne/dsm.json,265,1eafd3c8d15aa6db798db4f8e089fa458164791dc598bef7857992f2bc4f1391,,,,
+melbourne,data/melbourne/dsm.tif,21209,b68a183c974e2955a4e09aa773e67fc0d3f6cbac2668a42e0814bd091102694e,6545,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S38_00_E144_00_DEM/Copernicus_DSM_COG_10_S38_00_E144_00_DEM.tif
+melbourne,data/melbourne/fia.json,322,0458451d4f0211c676f262075849c69dad3387f0bda66cc41a1668074e87cded,,,,
+melbourne,data/melbourne/infrastructure.parquet,116463,aae2e3d7a6c963c9abe913dcd6cbf5641115b3cdbd560f4c088b566ff3911475,1213,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+melbourne,data/melbourne/land.parquet,217806,2d90c97f98f684cb544fc13ca09c72e6c38dbb758e2e266ebb64141ab5d1c18b,3244,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+melbourne,data/melbourne/land_use.parquet,95782,2bc070a36c7c76297df06f8eacd3cf2b9f83adbcd21ce9f17c9d9f2142acd8a4,336,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+melbourne,data/melbourne/landcover.json,220,dda3be2243d4786bdb152a2bad5d6819ce232a2efb7d13762297ee79518fd3e4,,,,
+melbourne,data/melbourne/landcover.tif,7435,d940188d0dfafbf5592b6c5a7b383447795d2ebfaf32ca74605dd0ffdc1bfac0,71960,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S39E144_Map.tif
+melbourne,data/melbourne/roads.osm.json.gz,158095,0585fa7b0792fbfcad7a6ea993ed7edb1a3e1e143b52f755a2a8a509a65cb547,,,,https://www.openstreetmap.org/copyright
+melbourne,data/melbourne/route.geojson,4556,a686ec41ebbc1ca6f9c8e24c2c4bd0a2e1743d0cff730aaa26479059abd99ee5,146,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/au-1953.geojson
+melbourne,data/melbourne/satellite.json,494,5fbcc8d9985cfe9a0bd3c4924a9edc65fdae0a4dc4d7aa34d119d9dabf7d3271,,,,
+melbourne,data/melbourne/segment.parquet,480158,aeafdde79b3d2ab6821f672f88ad1aed744a98c48583c861e2901a0868f9ba9e,1456,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+melbourne,data/melbourne/sentinel-scl.tif,2489,c6086851d3133466843ae0ae490175ab12c4745bf231f086bcb12bb94fc4606e,12705,EPSG:32755,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/55/H/CU/2026/3/S2B_55HCU_20260307_0_L2A/SCL.tif
+melbourne,data/melbourne/sentinel-visual.tif,137996,fc259ab33a3ec08823e5be5f3b2ae015e78943f6c2a193cc78443b599c444816,50610,EPSG:32755,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/55/H/CU/2026/3/S2B_55HCU_20260307_0_L2A/TCI.tif
+melbourne,data/melbourne/tumftm-Melbourne.csv,36768,f9ea4395a25dc4189d8b8c692ce9656682de62ad7b784dfd7c024ac8d4f245e9,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+melbourne,data/melbourne/water.parquet,1739385,f5639a6496e2f814bf5778ce4c66c3b118d2101d79b70d551be873da495dc0f3,12,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+shanghai,data/shanghai/building.parquet,49482,4b909115fc972de79f1a36b40b35dedd39b2a38d44d3ea4dfaeaa66e1141dde5,208,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+shanghai,data/shanghai/building_part.parquet,39307,8f84c3348ada8159fd047071d831c615dc034df1b82c1df89cd3d4de0c127fa8,133,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+shanghai,data/shanghai/connector.parquet,39446,1d35b0eccf0a5ae9e1ce3a02bd38fcf709660acb36c21e67ea3aa614eaf7a9d1,597,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+shanghai,data/shanghai/dsm.json,249,aa866ce9244bd8fa689847ff6936ae2b9539bef158012d995e49a8678cc5463d,,,,
+shanghai,data/shanghai/dsm.tif,13748,d4507218ce5c08d26f9692c473746660f56a185e2ea7bf4d12528cf398975a7c,3850,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N31_00_E121_00_DEM/Copernicus_DSM_COG_10_N31_00_E121_00_DEM.tif
+shanghai,data/shanghai/fia.json,334,ec16b76f7238937780c3f0e01cdd29040e0a9fa1aff05af41c44362a631da9e0,,,,
+shanghai,data/shanghai/infrastructure.parquet,39710,7a7bd574e54894adb29f4ed94c849574b15fc3544681e8c85fee52b671617163,125,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+shanghai,data/shanghai/land.parquet,101874,6ceee66bb46d549c475c27533253f56b831e759fd0faeb9b0f5db0ae92e24532,41,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+shanghai,data/shanghai/land_use.parquet,64968,ec01a0bf2cdba9813a1fef758a5cf3a25ed5fcba98a376eb0cce3526b6bcfbb3,23,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+shanghai,data/shanghai/landcover.json,220,f63568277cb5f1fcacb8984c71bc429ac604fbe10fd93dcf0e5ed0e58edb8ea1,,,,
+shanghai,data/shanghai/landcover.tif,5312,97b5a9be2c361c7bd487342d688005feadd67c3dbf2efd365f5d4243f40cb6b1,42224,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N30E120_Map.tif
+shanghai,data/shanghai/roads.osm.json.gz,10195,cc3bf90f9ed84463a0bc6c6eba88fe54927a6f7afd8dbde16c5d2393b337f0bd,,,,https://www.openstreetmap.org/copyright
+shanghai,data/shanghai/route.geojson,4284,5cbf74478ccf3422dcc8085adde5582d9a393b572b5a038ecb5c9d80d0f8baa7,141,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/cn-2004.geojson
+shanghai,data/shanghai/satellite.json,494,0498c59b5ea5f2a72d6ec9541547036775976bc1f1a2889bde8be13776a12462,,,,
+shanghai,data/shanghai/segment.parquet,176286,248f7d6363f62e93f806d00eee9c285e76414e58e34e11079542a86d5184c024,398,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+shanghai,data/shanghai/sentinel-scl.tif,1181,035b3709d8428ebc2dab847742dd45acae4e1afeae0a78a7f1c885b1137c7e44,7905,EPSG:32651,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UQ/2026/3/S2B_51RUQ_20260328_0_L2A/SCL.tif
+shanghai,data/shanghai/sentinel-visual.tif,87286,daa277ab63bd834c640113b2bbf5bd1bb2431a13530da3131d419694869e908d,31450,EPSG:32651,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/51/R/UQ/2026/3/S2B_51RUQ_20260328_0_L2A/TCI.tif
+shanghai,data/shanghai/tumftm-Shanghai.csv,37507,3bef7580e6ec9f8e2daac23445c4c81ae23e13aa6b92e4204281e143eabee277,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+shanghai,data/shanghai/water.parquet,219825,5869b44724c5a4b8932f3a7808edbab089763b79b3147261fb21486b9da9e76d,99,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+suzuka,data/suzuka/building.parquet,81378,70dc913c8d6c75ccc5ab321de92ffb3687e7461daf3075b5b86c4e50cbcf47cb,468,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+suzuka,data/suzuka/connector.parquet,34497,9d2f4e3b16ddece246fa913fb14b9f0c7ceb53b94466edc47d55b4ad5d8ce90c,504,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+suzuka,data/suzuka/dsm.json,263,0874d9566937daba59d2c03025aa6ba229b074ef297911831f459bc823e4118b,,,,
+suzuka,data/suzuka/dsm.tif,19637,73ee59e30c4a8d3d25e76834bfdab2a0ec8eecbb0a61c9ed3e2baced71df4486,5508,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N34_00_E136_00_DEM/Copernicus_DSM_COG_10_N34_00_E136_00_DEM.tif
+suzuka,data/suzuka/fia.json,336,f11e0eb4350fd42eb68774aa2c7dc67e14674efee90b37c367cbfa4b4ac2a0b4,,,,
+suzuka,data/suzuka/infrastructure.parquet,75476,d72a36cfb7f70af9ce639e26ca68d224cb5bcf86f7ec417d83e017373ac4ff25,337,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+suzuka,data/suzuka/land.parquet,8584131,7aca14a3e3b21a178e6e87d6838d94ae57d1f8bdd923522b91e2067f08a2d7d7,221,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+suzuka,data/suzuka/land_use.parquet,64119,6129cadfd230af5b0bc6bf7ce1a955a64f7030c411b488f3548501cfe64fd196,78,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+suzuka,data/suzuka/landcover.json,220,1eb1d42ae58918c2b72c4224a4f8b54adc28e055732c85fcd4264ae994361dcd,,,,
+suzuka,data/suzuka/landcover.tif,6983,800807d0634aa9acacc464d7fe92e393142de605137e97723e02725fb3364775,60164,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N33E135_Map.tif
+suzuka,data/suzuka/roads.osm.json.gz,16575,a561aa33d63d83d53fa133a1b2023fcd1e1c7b9aecd6938f5fabeef8bba966c3,,,,https://www.openstreetmap.org/copyright
+suzuka,data/suzuka/route.geojson,5114,14419e615c3805ac74547de107ddb46872be0697bf279e2254130d495f086eee,172,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/jp-1962.geojson
+suzuka,data/suzuka/satellite.json,492,cba821eb8e9e4c49e4be3d1d1f15c5a99f61c8bf5b994db660a43cf370420dcc,,,,
+suzuka,data/suzuka/segment.parquet,168177,559c3004c372ab3423d65b35774868d193674a7e6cadcff511bd248f6d40a379,370,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+suzuka,data/suzuka/sentinel-scl.tif,1408,29b0ede7577df9504c062f0b5ccb4c8e1c3f354133d0cd4ce36ea2089bc7e28e,10920,EPSG:32653,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/53/S/PU/2026/3/S2B_53SPU_20260330_0_L2A/SCL.tif
+suzuka,data/suzuka/sentinel-visual.tif,117956,ffc76391031d65de6f8581a93ec6b9c69bdc2d3ea61fb7a420f550acb0db4377,43512,EPSG:32653,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/53/S/PU/2026/3/S2B_53SPU_20260330_0_L2A/TCI.tif
+suzuka,data/suzuka/tumftm-Suzuka.csv,40662,b4d3e325edd1e85e4e73765a80f7203b741e6dff5cceec4260390716c10eee67,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+suzuka,data/suzuka/water.parquet,7472379,a10003df30cb46b1a6d7a2da0c5a9463cca2770f50668ab84d8962b10ccd0b10,60,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+miami,data/miami/area.osm.json.gz,1224755,fb17c01e09ce4c453b75d470fefdd85a48d5c3e367897db4000bccee7a66d909,,,,https://www.openstreetmap.org/copyright
+miami,data/miami/building.parquet,133661,500a4c71263d3ea78b598575ff452672dddf102b75b6bc2ddcc7b22c3635908c,631,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+miami,data/miami/building_part.parquet,14484,b1567f2f26cd4fa8ff6e8cd4f368f3f258783c20cfbbf3917cedb74c334ff650,1,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+miami,data/miami/connector.parquet,53178,87593f6ddabe2f1f3590f7be7cb6ff4c743f0fb047b46a681131d3b57135a1d2,874,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+miami,data/miami/dsm.json,264,0d673e3fef6e085ff116be870c29bb8d902ed1e5912db49d560775aa0d037eee,,,,
+miami,data/miami/dsm.tif,10756,44957fc6d8cf40b8d11dc9c7ab659b8482c6cd7e282dd7e0d57591b28fb9b097,3003,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_W081_00_DEM/Copernicus_DSM_COG_10_N25_00_W081_00_DEM.tif
+miami,data/miami/fia.json,305,f20bd99fdaec327931bb3eb4253e5a84d9b45e25ce5e933be942fa44ca093e4b,,,,
+miami,data/miami/infrastructure.parquet,63487,b3c044f62564d0d6945572fbe89a642b1b24a0b643798da981590c2f267baad8,457,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+miami,data/miami/land.parquet,7592751,424f37d049a1e5838158408fcbbbb35ae9ed403ed8aa81fd83970d45948f2b16,373,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+miami,data/miami/land_use.parquet,77801,e747fc50b3dc342946d58f85db9c83892ea427aa78c954b068ff18ee5d2d2406,117,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+miami,data/miami/landcover.json,220,03072d2007a131ceddf49a210961e817121cb3ae75ba7a10ff770cc703563758,,,,
+miami,data/miami/landcover.tif,4547,d69f1658e0b2ae5974840f101b962a88b69820b68fae75ca6ad8ae81edb43265,32890,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N24W081_Map.tif
+miami,data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.laz,163499588,534846015fe12a5c4e64290d751f3129ee43d12ebcdd72a084d16cfde68afe28,33310320,EPSG:6438 / NAVD88 (US ft),,https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.laz
+miami,data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.laz,139739057,8efc0a3e3b6703fd44212a146a9ef22dbe33b2a8442284bd2b2909777d8092b7,28674613,EPSG:6438 / NAVD88 (US ft),,https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.laz
+miami,data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.laz,174712988,a54c1a78fd4697ef2aedc27a96051f3342c0c11c444c3b4ff84c386c1d2894ba,36072690,EPSG:6438 / NAVD88 (US ft),,https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.laz
+miami,data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.laz,174011054,49d2689b2fc29686597b90d3e14473b25ec1a2b7ddc28b0529b1656efb3af41a,34822143,EPSG:6438 / NAVD88 (US ft),,https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.laz
+miami,data/miami/radar/2026-05-02-vh.tif,115620,f64aa4f8a6a4957714b3be8c09bc5148edb126751b1bbaae7f073254512e43e3,31970,EPSG:32617,"(10.0, 10.0)",https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2026/5/2/IW/DV/S1A_IW_GRDH_1SDV_20260502T232804_20260502T232829_064345_081A1E_FF99/measurement/iw-vh.rtc.tiff
+miami,data/miami/radar/2026-05-02-vv.tif,116022,706af03814c0740d476db57c5fb31ca546359a98e9027fc57db0a363580ecc95,31970,EPSG:32617,"(10.0, 10.0)",https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2026/5/2/IW/DV/S1A_IW_GRDH_1SDV_20260502T232804_20260502T232829_064345_081A1E_FF99/measurement/iw-vv.rtc.tiff
+miami,data/miami/radar/2026-05-02.json,5833,eaa16b6e22f1e28a12bcbe5ed4c7c36fd63b1887bcc3a29e4c92487f7e79999e,,,,
+miami,data/miami/roads.osm.json.gz,39588,3c88775857d477e516e354c28060c39957c52eb233745458e6ab4701d286656d,,,,https://www.openstreetmap.org/copyright
+miami,data/miami/route.geojson,3258,6081f7e67221df77a20e3c9e1ed226b008ec06c1ce7501fc10bcaf9e3a11d0c7,103,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/us-2022.geojson
+miami,data/miami/satellite.json,493,f3277ae19ead766423fb1a4b8be759f8b032a9332c2dbdcb0a1cfa0af737fcc7,,,,
+miami,data/miami/segment.parquet,168220,686357bbf7edd7895420ff15fc6b549c75a407631aa74548ccdae2f3617a9b5d,623,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+miami,data/miami/sentinel-scl.tif,1148,0eca2c5012a28564f41021e666fb62c1dd54eec3e60f5c22d041ae8bbd5e4576,6360,EPSG:32617,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NJ/2026/5/S2C_17RNJ_20260509_0_L2A/SCL.tif
+miami,data/miami/sentinel-visual.tif,68869,abd41dbf8f653f0cf87a4f8d9200c8fe73c9f1f0cb32903914e61163ecadeb6a,25531,EPSG:32617,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NJ/2026/5/S2C_17RNJ_20260509_0_L2A/TCI.tif
+miami,data/miami/survey/naip-20251117.json,3280,703061bd01c5df0342851e3c70b8bc41ae805a454687edd5ae6fb0c11d65896c,,,,
+miami,data/miami/survey/naip-20251117.tif,76855237,b93a93fc577c7d1d8ca38ef7a99ed86a62bae5938d9c3d431932c4935412b952,22750000,EPSG:26917,"(0.3, 0.3)",https://naipeuwest.blob.core.windows.net/naip/v002/fl/2025/fl_030cm_2025/25080/m_2508007_nw_17_030_20251117.tif
+miami,data/miami/water.parquet,1094694,474941b8e1798ea1808ce639568456d045e56b3311a31326753fffabba2f542a,20,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+montreal,data/montreal/building.parquet,39321,2378eb4ad0c419796011a18513e627aab44379c23df4292b88192943055c3e0f,104,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+montreal,data/montreal/connector.parquet,51590,2ea92d342caeab0f4aa72447383425a4fdb247df8564946b5589979002241767,826,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+montreal,data/montreal/dsm.json,263,4fde0a9d5da5fd44c4ad17f4d7ce71a271d8fc944be2365769de78ec4e8761b0,,,,
+montreal,data/montreal/dsm.tif,9000,e09345c5a973382d2bfdf6559975fd75634d9fc0fc5c42e2f2b5221af1c4a66c,4731,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_W074_00_DEM/Copernicus_DSM_COG_10_N45_00_W074_00_DEM.tif
+montreal,data/montreal/fia.json,262,bf76ffc686b6b133b2e471ae15726f3c4fb68a4fba26111ca907a4b22ae98604,,,,
+montreal,data/montreal/infrastructure.parquet,104930,76aedcce405e4bcce68e0039a1407fa9128aa3a95e54a894aa2a3020fa180a63,740,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+montreal,data/montreal/land.parquet,261193,be1f1c822921cce9fce7923947e8e8f7000b02d64d8f9a1d2ad3141410520193,508,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+montreal,data/montreal/land_use.parquet,57474,8148fbf16ec85988a3ff6b5d72fc851fd621061275442393a85d242e7613a79e,121,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+montreal,data/montreal/landcover.json,220,1a2a0e2e4faf2f5f33c3756b85f01f581b460446d1f2ca13265a60147ace9df5,,,,
+montreal,data/montreal/landcover.tif,5174,18e15881d47d7f337aab0f171213f0421c1873800759e2a0551c222b2eb5f9c6,51408,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45W075_Map.tif
+montreal,data/montreal/roads.osm.json.gz,22953,8a1d563a64ed1dccf060b2c666ec39feb051c9393769cc7955a5e804768cdfaa,,,,https://www.openstreetmap.org/copyright
+montreal,data/montreal/route.geojson,3228,8ae58f4f6c32dc1b5f0df475bc3f6ef6441c63838e3ead4fd38299e2dc6cb5e6,102,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/ca-1978.geojson
+montreal,data/montreal/satellite.json,493,96cc1c173a4a47ebb68766d85ad806a42370ef960a6794fd7765f7932c9672da,,,,
+montreal,data/montreal/segment.parquet,243662,ee2d012b190f4860ac8f1872d900a8c8121b626f63dc806d06044bb1823d8bd0,632,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+montreal,data/montreal/sentinel-scl.tif,1437,8a0b9b518053e9bae71ea133af6bfedcf58b647d11a4c06d1e04268fc7a9962a,8128,EPSG:32618,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/XR/2026/6/S2B_18TXR_20260603_0_L2A/SCL.tif
+montreal,data/montreal/sentinel-visual.tif,81699,f55fc76d696baf6a301313a186f0acd510e853587eeccfe2168cae206425392c,32258,EPSG:32618,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/18/T/XR/2026/6/S2B_18TXR_20260603_0_L2A/TCI.tif
+montreal,data/montreal/tumftm-Montreal.csv,30521,0b27cf74193ea20ebab058a300cd935d2c07bb6003a898e108febcd63a3c42be,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+montreal,data/montreal/water.parquet,251253,c022346ded219a2581d06b8d1526156a667f30cbd0afafd046b4e4a1fdea90cc,25,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+monaco,data/monaco/building.parquet,241388,935660e059f254f688272c790e733d23fd9dfabc45647d8ea18b4ae11cbe0cd8,1451,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+monaco,data/monaco/building_part.parquet,21281,9ced7e27a9ac7c80b3d036869ef0fe27b2afc179875981a2e1068bc1a5de04d7,39,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+monaco,data/monaco/connector.parquet,148600,3f54884718076e772eb1abda0e79a71f9288ff5f6805746472c5d6eb3d295aca,2497,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+monaco,data/monaco/dsm.json,265,2aee46ac54e4687d9ca49a900b72725bcc78c5a59702f6fc2eac1220df250579,,,,
+monaco,data/monaco/dsm.tif,7743,6cefbeb9603eeed92a63eaee80f5a8873cce73b3ccc580e1e42e06539a7e1317,3172,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N43_00_E007_00_DEM/Copernicus_DSM_COG_10_N43_00_E007_00_DEM.tif
+monaco,data/monaco/fia.json,307,22ea9a3f47aa9cb79daad65abdfe1bd56dc4445f9f3b0366d6ea02a0364a3625,,,,
+monaco,data/monaco/infrastructure.parquet,179376,d2101d93601ca235f45779643227ad282b1ed4ed00bb1875410254b0a8c1be86,1531,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+monaco,data/monaco/land.parquet,3658635,826d95e6e679187db01faf1950d8317bf4c6bd16dfbf806a06eae286c844f132,289,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+monaco,data/monaco/land_use.parquet,68548,4ccf303465178166b56b1077c518db6b0c50b8223cda23fc9f0de07fb522cbf8,138,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+monaco,data/monaco/landcover.json,220,e7c30b44758299dc9b3f17d16b41833d54c2c4c742ef7ecb2fce2f6c5ff00e9d,,,,
+monaco,data/monaco/landcover.tif,2624,98f67e5de38406ab09a959dc0ab1c5c450fdf1171a7325224e52b3b9066c10b5,34371,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E006_Map.tif
+monaco,data/monaco/lidar/LHD_FXX_1055_6303_PTS_LAMB93_IGN69.copc.laz,145221333,c2ea60036fe1d6f0eb52d820a82bb8dae309f1a7a453875e4b298010876b4334,28113800,EPSG:2154 / IGN69 (m),,https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1055_6303_PTS_LAMB93_IGN69.copc.laz
+monaco,data/monaco/lidar/LHD_FXX_1055_6304_PTS_LAMB93_IGN69.copc.laz,214379665,090197c6315df4d18b5ea83f017689f79082952a6a8ff3c77e94c58f8da7f5d2,38606929,EPSG:2154 / IGN69 (m),,https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1055_6304_PTS_LAMB93_IGN69.copc.laz
+monaco,data/monaco/lidar/LHD_FXX_1056_6303_PTS_LAMB93_IGN69.copc.laz,62001418,a4523e928aef4cca1a3b21ab1c6fbdba4ca4996ac70daeb2806b0d85f225ca24,12222803,EPSG:2154 / IGN69 (m),,https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1056_6303_PTS_LAMB93_IGN69.copc.laz
+monaco,data/monaco/lidar/LHD_FXX_1056_6304_PTS_LAMB93_IGN69.copc.laz,180961587,65169d1bc0093598907a7095fcedd50feba71569613e2ba427d6b2f59424ceb5,33897798,EPSG:2154 / IGN69 (m),,https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1056_6304_PTS_LAMB93_IGN69.copc.laz
+monaco,data/monaco/lidar/LHD_FXX_1057_6304_PTS_LAMB93_IGN69.copc.laz,14006826,9ad0b2a796e0613a1af5a31354acc9083d7f456beb1eb59ab93b02fa94d6dc39,2884805,EPSG:2154 / IGN69 (m),,https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1057_6304_PTS_LAMB93_IGN69.copc.laz
+monaco,data/monaco/monaco.osm.pbf,708578,98d0c8f10eb87d8269d5366a615b08ae1c616eb8d60e05e76ef02cad03053de3,,,,https://download.geofabrik.de/europe/monaco.html
+monaco,data/monaco/photos/54782635742.jpg,282121,063aa52b24d90d7d37e9718bf1eb3a94e4a7c0f702ba375c4256229cc1580e53,,,,https://www.flickr.com/photos/152930510@N02/54782635742/
+monaco,data/monaco/photos/54783471791.jpg,298894,1cc921010122808296c9a090b5626c4366fa9cfa8fedaa2d9a14703e03fd5a8f,,,,https://www.flickr.com/photos/152930510@N02/54783471791/
+monaco,data/monaco/photos/54783471796.jpg,283732,b926efce529201539e6243f7c816e3934d52f141ecfe6b43050137f680246b69,,,,https://www.flickr.com/photos/152930510@N02/54783471796/
+monaco,data/monaco/photos/54783706199.jpg,295885,e9b04855b1eaf57ebb7f964580a668de43cc10220f542b9c7c7ee6ccaf815de6,,,,https://www.flickr.com/photos/152930510@N02/54783706199/
+monaco,data/monaco/photos/54783709344.jpg,240159,8fdc4969804ec51066062fc8ef5d72fa751ddf45bd61c86558d023e665a0f3eb,,,,https://www.flickr.com/photos/152930510@N02/54783709344/
+monaco,data/monaco/photos/54783713474.jpg,234089,a55f8bbb5617fee2c2b33b5978fd02a165f174d091f31707c5ab68930f2a7535,,,,https://www.flickr.com/photos/152930510@N02/54783713474/
+monaco,data/monaco/photos/54783716204.jpg,264803,e325e2e37742d414e969fd3c6d1707daf3f8e3ee7673b4d5616a8cc7125f8bae,,,,https://www.flickr.com/photos/152930510@N02/54783716204/
+monaco,data/monaco/photos/54783719078.jpg,315926,62abcafcfdbe401709b1c3add355994eab89138fb49cb4f06d454c5fe8ca43d0,,,,https://www.flickr.com/photos/152930510@N02/54783719078/
+monaco,data/monaco/photos/54783723003.jpg,223421,e7d4d48ad5095fc4446b4992fb02469ecb6d7465dbb339267d93853a4df74651,,,,https://www.flickr.com/photos/152930510@N02/54783723003/
+monaco,data/monaco/photos/index.json,4688,26ec6e769c903ee9db17b40607940e0e865e296715b54a9c55c431710558d909,,,,
+monaco,data/monaco/radar/2026-06-05-vh.tif,100374,f9317c6863475fec0a5dc659537c3fb0970708dff55c791f8aa590040651b0b1,27280,EPSG:32632,"(10.0, 10.0)",https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2026/6/5/IW/DV/S1D_IW_GRDH_1SDV_20260605T172212_20260605T172237_003104_005606_E3B8/measurement/iw-vh.rtc.tiff
+monaco,data/monaco/radar/2026-06-05-vv.tif,100545,d1ea58d3cd8c469f0ae0f80c01715dfb58c4085e9e056d71ff3cc8e29f91453d,27280,EPSG:32632,"(10.0, 10.0)",https://sentinel1euwestrtc.blob.core.windows.net/sentinel1-grd-rtc/GRD/2026/6/5/IW/DV/S1D_IW_GRDH_1SDV_20260605T172212_20260605T172237_003104_005606_E3B8/measurement/iw-vv.rtc.tiff
+monaco,data/monaco/radar/2026-06-05.json,6049,fc44a49cbf52fdcce7685ef0a58a1d3cacf4b6c11885550b63280ff400b03dc9,,,,
+monaco,data/monaco/roads.osm.json.gz,50594,e555d5eb86b9849970648bddcc48e121aaa614256152763e773ba8e0f77e58ad,,,,https://www.openstreetmap.org/copyright
+monaco,data/monaco/route.geojson,4441,daf184fc7d0948cadd10ce9428ba87b5462d9df6e33daec7b6f9aad235dc879e,160,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/mc-1929.geojson
+monaco,data/monaco/satellite.json,492,1002791d0b42c332b7454158dbb85ab1cdd31d3adc9c5ca77ac97da05b842549,,,,
+monaco,data/monaco/segment.parquet,387095,2edc6d4a10ba2682b835e858330bef8a5b134a7dc019b8c8e94d4aee7a84c3ec,1757,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+monaco,data/monaco/sentinel-scl.tif,850,bbc65b2d2197d0fa266f83ac0b043cd2b9961b05a05cf83b036e9cb09bed686d,5440,EPSG:32632,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LP/2026/6/S2B_32TLP_20260607_0_L2A/SCL.tif
+monaco,data/monaco/sentinel-visual.tif,60968,7316ea0aea29148bbfcd73ebf6d8660da21fe013a3f40356b260270709e54243,21920,EPSG:32632,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/LP/2026/6/S2B_32TLP_20260607_0_L2A/TCI.tif
+monaco,data/monaco/survey/ortho-thr-06-2024.json,253,fae06c3444b322ec7ead52506190f4d99af2a0b1a7c0f0f446553fd558636eeb,,,,
+monaco,data/monaco/survey/ortho-thr-06-2024.tif,1241924603,86e688b4227b6a740ef35625d0980f8c71925721782e1cdc1ee1d919c852fd72,672000000,EPSG:2154,"(0.0500000000000047, 0.0500000000000047)",https://imageries.datasud.fr/cog/orthothr/ORTHOTHR_RVB_0M05_COG_L93_D06_2024.tif
+monaco,data/monaco/water.parquet,355053,562bffb66d23c967af6ae720d0175a781ea2e0b7b2dfd1e2b265e30cbfec99f6,63,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+barcelona,data/barcelona/building.parquet,55451,4ea7299a850006e8f18126073438530fb7cbbd9628374a8bfc821a64419e6a26,271,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+barcelona,data/barcelona/building_part.parquet,14733,b7309c5fff89579884716ba2eddd52f9bf3ec3f2394c02e451183f5b5641d8a3,1,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+barcelona,data/barcelona/connector.parquet,47235,543ed152829d978db5da4866504dd8cf0882e1191f3a059920a7ca81f7e0f5bd,709,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+barcelona,data/barcelona/dsm.json,262,c93be3d637992c021cb7304f4a31593ec5f94727d371a35d007bc011aca3cfcf,,,,
+barcelona,data/barcelona/dsm.tif,14211,2fbb2aecc49becd60196b88b2a6157a016fda3ee458e5e175bd067fee8c78378,4002,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E002_00_DEM/Copernicus_DSM_COG_10_N41_00_E002_00_DEM.tif
+barcelona,data/barcelona/fia.json,324,4077de9c03544a5fd8bae22ffc662a782a8bb5877e4ed3b0ef7cd3bb9f71f291,,,,
+barcelona,data/barcelona/infrastructure.parquet,65798,a3d8eee313dbce3026753007ddb4cc0bc7dd9edff2107f3660ff73389aa68184,234,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+barcelona,data/barcelona/land.parquet,6653150,1d9f776cffdd5141281c6025dfcf4ec0fd1b1cd2221443e5558154461c8f0b61,93,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+barcelona,data/barcelona/land_use.parquet,154318,deaac0c7bf149a5f2d376f0e20cf373a36676721f65dbb7864e6374f3f31122f,79,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+barcelona,data/barcelona/landcover.json,220,48273f6037baea471e2cfe11ef9b899af9d4c9e02fc615c5dbea6308ded8ecf2,,,,
+barcelona,data/barcelona/landcover.tif,4859,44c0ef7c96c9a053b2931bac01ee8ed0b3f5bdc66614137b8c3d39511691ca8e,43618,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E000_Map.tif
+barcelona,data/barcelona/pnoa.json,1132,bc1d8b4db947a1e13a8b2ab3a568f81698230c162b341e567c26f7f102ab1698,,,,
+barcelona,data/barcelona/pnoa.tif,109480548,1aea01056cddd01fc4353582abac43c231dcd6e22acd8b1d0739a8c161ed42e8,45118176,EPSG:25831,"(0.25, 0.25)","https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&FORMAT=image/jpeg&CRS=EPSG:25831&BBOX=437339.0,4602186.0,438289.0,4603136.0&WIDTH=3800&HEIGHT=3800"
+barcelona,data/barcelona/roads.osm.json.gz,19974,0e2c7404cbe18013dcc5d275d6390210869a7a145b3ef9b555b71dd5c61cf509,,,,https://www.openstreetmap.org/copyright
+barcelona,data/barcelona/route.geojson,4213,739784fa7fe51e38040b7a30a21fe5288564f8901a87fbb27c8cc22462a05c29,150,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/es-1991.geojson
+barcelona,data/barcelona/satellite.json,492,c4cbad7acc0c566c84fed251be1323f10b5c5272ee3842ecf4589b4a10109239,,,,
+barcelona,data/barcelona/segment.parquet,184878,a92ca2d12bb6ab3fd776486085c7d1e62f712ca0e61cd3492234ed2487cc9707,552,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+barcelona,data/barcelona/sentinel-scl.tif,1020,a18794dba179e267bf1b702d97dc87746b99890ef7d362c3bf269f1550517667,7031,EPSG:32631,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/T/DG/2026/6/S2C_31TDG_20260615_0_L2A/SCL.tif
+barcelona,data/barcelona/sentinel-visual.tif,80386,b65e3938011bfc099c2d28ee76ca4f87b618248af141718d7a968d7434a2977e,28282,EPSG:32631,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/T/DG/2026/6/S2C_31TDG_20260615_0_L2A/TCI.tif
+barcelona,data/barcelona/tumftm-Catalunya.csv,32801,8d6dc9d50e98bdecd818cb880a4b12bb5cec25d699a6b774e0b593c0f8a9da5e,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+barcelona,data/barcelona/water.parquet,2791193,86c1a1d8e7cbe32f7c95ae848df93e576f026ad1f179823e7d2060f1e42068a3,6,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+spielberg,data/spielberg/building.parquet,50683,f09d5ef27e0dd634b639e3e32cf4cea697737f4186c6946405c52290caca4dbe,288,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+spielberg,data/spielberg/connector.parquet,29776,aba18f2ca7e0c418f6c93794f9fe6043deb6df4722b237f3751f0203c2a37c0c,399,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+spielberg,data/spielberg/dsm.json,261,91b87a4d1933ec79ba9c7768698036752e837dda8a445a44e4509f089782c423,,,,
+spielberg,data/spielberg/dsm.tif,13606,dc96e1c04ce8711b5397cc2a1c05facea6467ce34c4719d237eaf574ff287586,4094,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E014_00_DEM/Copernicus_DSM_COG_10_N47_00_E014_00_DEM.tif
+spielberg,data/spielberg/fia.json,308,8f75efe016a2e86c529ce789bcf536b15945a880aa25d37794e62af080e3cfd2,,,,
+spielberg,data/spielberg/infrastructure.parquet,69499,f1ef0b701d76da33e3ae2d29110552cf13439399b3e1b58ffe15a39a9e2bf883,165,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+spielberg,data/spielberg/land.parquet,1064384,0a906bb667528bd3acf1ade83bfc88958188c4fee19c0032d9efcda6312bbe90,45,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+spielberg,data/spielberg/land_use.parquet,80294,0bb2bddd5ffa6cb69054b52d54906c1be6acd12c30ccd8b1c7643a59ad0ab892,101,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+spielberg,data/spielberg/landcover.json,220,58e200a56cd1de44e74d1a3dda76178f4509aaefa19c7cc94d891330d49ef4d8,,,,
+spielberg,data/spielberg/landcover.tif,3920,0958bfd9056814c8e18b5ffd9217fb4a89d045b1e3776d798035656a583602de,44545,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E012_Map.tif
+spielberg,data/spielberg/roads.osm.json.gz,14876,80ff0a9babf42ee0d5fbd625a29fb26771a107f2553fa3984eac485d3cf0e242,,,,https://www.openstreetmap.org/copyright
+spielberg,data/spielberg/route.geojson,2586,6d84ffac3a212aed8bedd6513535b1cffb1ff2586e055f4921b7f8cd4c334ec3,81,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/at-1969.geojson
+spielberg,data/spielberg/satellite.json,492,94a474500864e733f6bb3f29391277acd17b037eba922c9bcfb3ff97b31b1b77,,,,
+spielberg,data/spielberg/segment.parquet,103511,e935a7d9eb1c3738cdd709c941d4e84c5d3c79d8a4c06c0e174718584360a26d,250,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+spielberg,data/spielberg/sentinel-scl.tif,1004,c178b11d540c09252d5f11e6605622311664286b8b1080481b436c63883b2340,6510,EPSG:32633,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/T/VN/2026/6/S2B_33TVN_20260628_0_L2A/SCL.tif
+spielberg,data/spielberg/sentinel-visual.tif,71785,587f6e3c6aed8cab222cf495c4eb97df3d7fec471fc1819bf4c06b9eb04557a7,25854,EPSG:32633,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/T/VN/2026/6/S2B_33TVN_20260628_0_L2A/TCI.tif
+spielberg,data/spielberg/tumftm-Spielberg.csv,29945,277b2854c4323021b10b6b63ebfe6a6cc971f494c0728202e910d67d7d65dc8c,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+spielberg,data/spielberg/water.parquet,29783,28a448945e25c2f25ff5e359fbfb59f72235e14158642546c426a72ae5e16902,46,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+silverstone,data/silverstone/building.parquet,55693,dacb7d095766e9403335bbd7987b52c0e7803f2bc74a07fa9bc4233aaedf3f9a,282,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+silverstone,data/silverstone/building_part.parquet,19074,658ebbb03a5dfb32120632d6972251e58df755c2dc24d2a7d8cd3284d06fb0b6,33,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+silverstone,data/silverstone/connector.parquet,84319,6913a78b167907ecdf83c8486587a8f0f9c4add25b47626c0c928fcc6dacb9fd,1348,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+silverstone,data/silverstone/dsm.json,264,6f898d2057921a0213f1995798c1ae49ce4509a48e003e795e176c8c65376429,,,,
+silverstone,data/silverstone/dsm.tif,14743,e10a81c71dfa4301a87d31b56282e57e33041bdecb6195fdb05208ac19828ec6,4408,EPSG:4326,"(0.00041666666666666664, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_W002_00_DEM/Copernicus_DSM_COG_10_N52_00_W002_00_DEM.tif
+silverstone,data/silverstone/fia.json,306,d21bfc29aadf5b38dfd544a78a5a7388f29677661e770427dac2e8aa8b841e1a,,,,
+silverstone,data/silverstone/infrastructure.parquet,224892,9769cafb5459851794a54c417518f853399d62dabdae4261d125f0de1229ec3f,2173,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+silverstone,data/silverstone/land.parquet,16091526,03bf70b63bf23674e1e9a430fd06d721dd100582fcd43acd1c41fe0902182553,102,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+silverstone,data/silverstone/land_use.parquet,5078851,641d22308922d2ce87feff62d6a5494e1ff8934eb572c4f4d1e67739ae09ae12,283,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+silverstone,data/silverstone/landcover.json,220,d7a991ba790c04188f5a32305fc12c3634bba0abcd6330b493bb7d70d0dba67c,,,,
+silverstone,data/silverstone/landcover.tif,6012,69203c30143f927f9a8e1d344bbc411d191a5a4e62b45675ace181957fe7fa0e,71786,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51W003_Map.tif
+silverstone,data/silverstone/roads.osm.json.gz,25148,8ff1456587b86177e417a8be048e6f71cecb643969ed9a25c349e44b7279f914,,,,https://www.openstreetmap.org/copyright
+silverstone,data/silverstone/route.geojson,3962,1e526462a785f15acb6bf9af2fefa7a1b4521e665bfbe663d58539516ba9ea68,135,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/gb-1948.geojson
+silverstone,data/silverstone/satellite.json,493,0d283514f5194ded89ec00cda16b709b8990272d2db9047ba40c80c83953fdae,,,,
+silverstone,data/silverstone/segment.parquet,256505,12a9ed563ed457af1f81eae676dc6c1a3915b2b7319e623f3ca04c6797f7506d,764,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+silverstone,data/silverstone/sentinel-scl.tif,1405,19faf32c01e034f05fd7460735abd425611c53637d0c5e43cd6bd52b9154ab34,10030,EPSG:32630,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/30/U/XC/2026/7/S2B_30UXC_20260702_1_L2A/SCL.tif
+silverstone,data/silverstone/sentinel-visual.tif,108311,34d195d2114f50214511619e2d2f6a73c782ef73ce0a559683463fde0884bd1a,39884,EPSG:32630,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/30/U/XC/2026/7/S2B_30UXC_20260702_1_L2A/TCI.tif
+silverstone,data/silverstone/tumftm-Silverstone.csv,40381,27c51454e81780a75c353d3e6c9f73dbbcd1e82139782e95bd722ade19736e39,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+silverstone,data/silverstone/water.parquet,296739,cde98386dbc1eea55a56761d2109ca0a00bce486b01c68722e0d39427449b938,26,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+spafrancorchamps,data/spafrancorchamps/building.parquet,50609,4ecc5ee489a9bb637d3bd1859e35c46b5978cbfe6645bf16cdb31c9221a68bab,222,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+spafrancorchamps,data/spafrancorchamps/connector.parquet,32542,3bbd3f534034b81a017ea49f873125b5190aea06765861bbde27e1bc0fde643f,445,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+spafrancorchamps,data/spafrancorchamps/dsm.json,262,44e43e899803eb33af2a42bee7ce9bcec5e811b11ec15f891783a9a22dc168b7,,,,
+spafrancorchamps,data/spafrancorchamps/dsm.tif,19771,38b79b33dd0f874c1b6b6785f7faaa0a198b5407c5a4216e9b59223f4fca1550,5720,EPSG:4326,"(0.00041666666666666664, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N50_00_E005_00_DEM/Copernicus_DSM_COG_10_N50_00_E005_00_DEM.tif
+spafrancorchamps,data/spafrancorchamps/fia.json,306,39ddf0854ad4b8eb23298b616a67430ba00fcc678fc2377b4b96c2ed89690a12,,,,
+spafrancorchamps,data/spafrancorchamps/infrastructure.parquet,80500,cf7395dffc1d44da33b6136c5a555cc09d883b30682cceceb5924c4b9a4fcca7,349,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+spafrancorchamps,data/spafrancorchamps/land.parquet,92812,62ed46c3e59bdce0daf87e9e3d06d5048e20463f2f3536a7cf9c255390d1241c,173,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+spafrancorchamps,data/spafrancorchamps/land_use.parquet,158898,ea9a3dd65b6ad4a9b19b2fe432016d6c4f8a4caad254d23aeedd42086a8020d0,103,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+spafrancorchamps,data/spafrancorchamps/landcover.json,220,8916277ba8ae7f0428a20f90b585c726d10d4fcef8e172662c9868ad029771ec,,,,
+spafrancorchamps,data/spafrancorchamps/landcover.tif,5493,7c497b015cbfcfc19e1a3c1f939905ebfa0b5e3537bedc87e0a1866a99975ecf,91584,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N48E003_Map.tif
+spafrancorchamps,data/spafrancorchamps/roads.osm.json.gz,9559,71634b58cd43d805ba4f3e110d4fb7f38f42b0caee39de8a43f75018860a5214,,,,https://www.openstreetmap.org/copyright
+spafrancorchamps,data/spafrancorchamps/route.geojson,4296,b867de9cc8364cc9b545a044377a56a697b8db77823c849c1a1c03760a943381,153,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/be-1925.geojson
+spafrancorchamps,data/spafrancorchamps/satellite.json,493,0c1f10dfac8a5cb17690e05a1ea1b49164a01ed2593225e395a92b79f0c220f3,,,,
+spafrancorchamps,data/spafrancorchamps/segment.parquet,135556,849a1689b185ef97dd0f21f6e349160ad9efbc1834ae9cccd3a3d56e8a8a7de4,311,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+spafrancorchamps,data/spafrancorchamps/sentinel-scl.tif,1243,4749dd733f65e9f969939fb0d7af16db0a6e4d329bc7372f1981ad88fc48b55a,13563,EPSG:32631,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/U/GR/2026/7/S2C_31UGR_20260715_0_L2A/SCL.tif
+spafrancorchamps,data/spafrancorchamps/sentinel-visual.tif,135543,e577b31aae2b6a6369d7b9202be783c6e23c2a4edad3cadf0e60a87a22ea87f8,54252,EPSG:32631,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/U/GR/2026/7/S2C_31UGR_20260715_0_L2A/TCI.tif
+spafrancorchamps,data/spafrancorchamps/tumftm-Spa.csv,49499,952673dfa772427be8a9013b8c1cb5ff5935f85c0c21d2a223adb04c6d640c8a,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+spafrancorchamps,data/spafrancorchamps/water.parquet,28303,dc091c73316cee0b4a6d5570c99e484d898cbc371324355035c7b715ffc8190e,36,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+budapest,data/budapest/building.parquet,37348,0732956c4dc3e40ff0068dd497cad55fd1a96142aae86cfb632b75967ce4f0ed,189,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+budapest,data/budapest/connector.parquet,30051,f6c4e4a5fbe6c320f3f5aeb31e3d0fed14709900e114beaae2de1047bbce2f79,417,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+budapest,data/budapest/dsm.json,263,36a237bf8ae7b2fea3ef69bfec349174314f584b54cbffd689552f556e3171f7,,,,
+budapest,data/budapest/dsm.tif,16711,cbd8fadf1fc95b89eebc132349fc5921afc2c1d3222725a185b53636f8f5633f,4860,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E019_00_DEM/Copernicus_DSM_COG_10_N47_00_E019_00_DEM.tif
+budapest,data/budapest/fia.json,313,7db2304d3e97e83b4fd5c255df8dc12caaa2e48d1583db2ae710f01f089e666b,,,,
+budapest,data/budapest/infrastructure.parquet,59740,2506d89cdfaa42c46f8102f4cc519bb27cbe5a7f357415d228574fed336a86fc,211,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+budapest,data/budapest/land.parquet,339444,e4516a1ddc7eff4fce219b50076643dab4c5e5726edcf5b121a1cb4a9ec5bd8e,164,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+budapest,data/budapest/land_use.parquet,47634,c5269c090a40852fcda735e7507e3dcb2914636ed8fa3e5ad2e7510ef23db7b8,32,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+budapest,data/budapest/landcover.json,220,bd09d40ecc512a99832aa72d70cd8f1b0fc5b5caa19cdd1f449259552f920f52,,,,
+budapest,data/budapest/landcover.tif,4325,411b0607b5fdc14dcf1ad9afc3c210e67cee291346d6038fc8e3ce24ae7ffee1,52796,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E018_Map.tif
+budapest,data/budapest/roads.osm.json.gz,14552,cce5c1ca24af15442eb82f9eabf3d749f8bd4cebfd1da1cc021fdfa369e6f810,,,,https://www.openstreetmap.org/copyright
+budapest,data/budapest/route.geojson,4113,f822ff317874776d37d15970723f6007b463ab04c25ef5ce8ecb651c5478ee0d,141,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/hu-1986.geojson
+budapest,data/budapest/satellite.json,493,58a3993d7ae12d5ef9d61a2fb56b40d77d68197935be06e437710f64bf6c9927,,,,
+budapest,data/budapest/segment.parquet,107301,35b35467b17cbd9bf4abe61b5e1e4c53b6a50a7da3334606eaf7d3b6605060e0,298,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+budapest,data/budapest/sentinel-scl.tif,1129,6bb34cad956907a430df02b80608b075c390bdc093560d284ede77e2423fc360,7912,EPSG:32634,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/CT/2026/7/S2B_34TCT_20260725_0_L2A/SCL.tif
+budapest,data/budapest/sentinel-visual.tif,88168,0e75c6eed49d2c3ab20f3f24e9ddde78e013a500fc25ea409c55505278b141a1,31635,EPSG:32634,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/34/T/CT/2026/7/S2B_34TCT_20260725_0_L2A/TCI.tif
+budapest,data/budapest/tumftm-Budapest.csv,29870,3c25a55841af6de1e78a366593108835738d78e75cedfb7acd11c9b36da53d5a,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+budapest,data/budapest/water.parquet,20354,1ea92718a3862599a2a0332a9d578f5ab99f86f4f061b06bb4cd5693541bbb0c,17,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+zandvoort,data/zandvoort/building.parquet,152507,3b3c8026d7993b74bbf58b20733d1b31b3886cfd8e4b7001fcb98f546b1978b0,1091,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+zandvoort,data/zandvoort/connector.parquet,47160,14cd2b7a8c95e656a75d4a01cad3719a484619f806b9344aa350a36e07a01419,728,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+zandvoort,data/zandvoort/dsm.json,249,c8a762a7f8fad794990ab30a068d86e671b6378feade8964caf0d98f10ed7c44,,,,
+zandvoort,data/zandvoort/dsm.tif,9549,7933147014e8f133703f381a855a3c8b842e4bfad94489778bf046a4a8a977d7,2688,EPSG:4326,"(0.00041666666666666664, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N52_00_E004_00_DEM/Copernicus_DSM_COG_10_N52_00_E004_00_DEM.tif
+zandvoort,data/zandvoort/fia.json,293,7e22d8ceb1a86e02f302a59d510843ff0f9e906a7ab286574f61b7f71a376063,,,,
+zandvoort,data/zandvoort/infrastructure.parquet,75269,279f430ac3b2e00ae15c5bd645153c2ee99d0bf2dcc860a88051ea8182a6dd93,230,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+zandvoort,data/zandvoort/land.parquet,3125562,70dedfbe23569e00aaff59c6763caa03d02fd6e7673e565811f3172cda2c75db,113,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+zandvoort,data/zandvoort/land_use.parquet,5084951,8291c9bdbf523bfa9d5b4d5897ce951cd7ce8663d672ea760b36e95fcce934f9,113,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+zandvoort,data/zandvoort/landcover.json,220,275ec27ed873b26441b4500168b0d7aacd210597225c6b6b5028a1890eafdd5b,,,,
+zandvoort,data/zandvoort/landcover.tif,4744,ab9037b0f9a9a7747b6deb0f9fe8a9c6b2371202df1207347afeb4cc2cfd5650,43368,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N51E003_Map.tif
+zandvoort,data/zandvoort/roads.osm.json.gz,10523,a0dd2c72f7d7be47473fc3c584e86ebd9c11d413ab169520ca36307293416bd3,,,,https://www.openstreetmap.org/copyright
+zandvoort,data/zandvoort/route.geojson,3433,4f639dad939d1fd87514695a91f3d0926feb0a72ec90af557a3b1209023c0215,119,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/nl-1948.geojson
+zandvoort,data/zandvoort/satellite.json,493,a7e03f1f00bfec942dbca1f9b6fa0e44965a053809afb9d08933dd37647f0651,,,,
+zandvoort,data/zandvoort/segment.parquet,182624,83454a39a9dd91cda72d28d04201baf14a0a2e8d30e1375378dc9e39774cf74a,437,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+zandvoort,data/zandvoort/sentinel-scl.tif,1292,de44f78a4d07379f80e73985848d5cb1ba6968d8335c36af0aee03c7e0f8e5e6,5840,EPSG:32631,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/U/FU/2026/8/S2A_31UFU_20260829_1_L2A/SCL.tif
+zandvoort,data/zandvoort/sentinel-visual.tif,62931,093c37e5db09ebb58f8e5acfb2fbad1f9212a784b2229d8f53b9da70ee0e080e,23360,EPSG:32631,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/31/U/FU/2026/8/S2A_31UFU_20260829_1_L2A/TCI.tif
+zandvoort,data/zandvoort/tumftm-Zandvoort.csv,29551,f3f2a82c9f41bcee8d7161a6ad6c0b8e6d4b902dd772459918c9fe7f7451bc59,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+zandvoort,data/zandvoort/water.parquet,349874,0ae4b606d347e72eb6196544f402515a8ea633605d25b29d85a8ab188759ab19,27,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+monza,data/monza/building.parquet,130333,e437e1ff09cc70ff6963569967b285b51fb7f7013f310bd96b5f95730b6343e6,872,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+monza,data/monza/connector.parquet,40360,af3c577ae208d82ac0091be739db2a292ac3314457e8fcb5c7aec35a412e7f8e,569,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+monza,data/monza/dsm.json,263,672f7d3c760a4fb212fd3efc0936d6226a240b09af62749ffad95904d56ee5d4,,,,
+monza,data/monza/dsm.tif,26187,963fc881d5bbd4b66c1fe86d5b873ef8b57064314ca23061ef3d0e1e33a7c8dc,7917,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E009_00_DEM/Copernicus_DSM_COG_10_N45_00_E009_00_DEM.tif
+monza,data/monza/fia.json,309,31f7598911cd81058f276f79bf96f7e501244b43a3e47c18bdc90e21751a2f01,,,,
+monza,data/monza/infrastructure.parquet,64367,d38014e32d7e86c4486f14d3d7c1ae0a1ea31957172543712eca4769c27f784c,341,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+monza,data/monza/land.parquet,3434731,5389ed7306c0dc48b97ad362472bb8a6d336b9af62b5b18eb169679c1791d79b,489,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+monza,data/monza/land_use.parquet,290192,21a6665599a5991c99d5d0c4b4c5e3ed737824bf4eca5a1f632f2276d09e078a,282,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+monza,data/monza/landcover.json,220,c572c9d27c995a33b85181763f380d7c085ce394ce33e8400fba75ba3518d8db,,,,
+monza,data/monza/landcover.tif,7300,2ac5a1346261b5a5ab583cb987f9ddabb498bbd14e81a5c97fedae9c8cc01cfd,86100,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N45E009_Map.tif
+monza,data/monza/roads.osm.json.gz,12883,2331f09eeb2106a21864481500406cc9389988d0dad0379c8f49f911bde2b87f,,,,https://www.openstreetmap.org/copyright
+monza,data/monza/route.geojson,3580,8b0758ef5a52bb9360c7673d45e0fbea6f29f7349486c5acbb2fe9aa340cb495,125,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/it-1922.geojson
+monza,data/monza/satellite.json,493,6b4991845f3f82f13fd9c1a15599f6e35b24bcaa2fe769233e71c0fa34f0e9f5,,,,
+monza,data/monza/segment.parquet,151795,fd8a60a011cc1281ea8e17e388af851475a94ce6e6b077ca1b85a0635ac03c27,450,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+monza,data/monza/sentinel-scl.tif,1746,58fe3c8b9b5ca1be742c4c8fb1e47230f7bc79bfd507e358e4452344e8a91c0e,12927,EPSG:32632,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/NR/2026/9/S2B_32TNR_20260912_0_L2A/SCL.tif
+monza,data/monza/sentinel-visual.tif,133706,aec55eb6d89aa201b655d6c2c9a1b1c820b694a9fcbc58c2b85ae0e30883412d,51799,EPSG:32632,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/32/T/NR/2026/9/S2B_32TNR_20260912_0_L2A/TCI.tif
+monza,data/monza/tumftm-Monza.csv,39894,4b5993986e67950df1b89efa03a4df02127f07b7213985917f0bad27ad3d48b6,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+monza,data/monza/water.parquet,66398,50472613cc69ffba7d04ddeb78333ed66afbfebd32436530cc31b943f89ce838,22,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+madrid,data/madrid/building.parquet,112333,e5b64e473d009f85e17aa21425e10866ea79d9ea6bbf1fcaa1fc5efe690bc22e,513,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+madrid,data/madrid/connector.parquet,144980,b796ebd6ea8c910b807eee31566e3135b4df91f803c6901baa7810ccb071e088,2440,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+madrid,data/madrid/dsm.json,259,7021aa780be09f57873da74b5c4445c3a888e2b1106e84058b6f9dc43e7c9d53,,,,
+madrid,data/madrid/dsm.tif,19006,42f29a87d4866ffc1e89cdf4cf452f219825d77a5fe99831f0d585401fc9c04a,5920,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N40_00_W004_00_DEM/Copernicus_DSM_COG_10_N40_00_W004_00_DEM.tif
+madrid,data/madrid/fia.json,300,e4ad5439fd1fe7911953ff67715101c20a2d203abfc6f738cba26f91d28510de,,,,
+madrid,data/madrid/infrastructure.parquet,146058,e25b92ec2201bb5217a5147574b3d885224b4a6411a0041550c6380938aaa30a,1239,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+madrid,data/madrid/land.parquet,6291333,a14ec1a92f7aa91dd1d6aabc3c3580bfc37623c7a56259e548148b4ee11380ce,699,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+madrid,data/madrid/land_use.parquet,134938,35224a880cef0862fe03003802391feeb80f962c48f60dc5120f0554e5a7e694,299,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+madrid,data/madrid/landcover.json,220,c9b0bd107c36174434a460386824fb902b7252df0774767cb1497c3bf45a145b,,,,
+madrid,data/madrid/landcover.tif,6955,4805e34913873c14711fe14b1b9ee0a3f5a087c090e39bae4ac110e96c7b884c,64698,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39W006_Map.tif
+madrid,data/madrid/pnoa.json,1578,8a118edae218a33bf57a4e8121a3008df4bf7cb8505d1d05f24ff4b31fa5ce2e,,,,
+madrid,data/madrid/pnoa.tif,142188513,72df87bba72c54dad83b6bed981912a6559a01fdf62d23a77508e2a2fb4ebdab,67973136,EPSG:25830,"(0.25, 0.25)","https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&FORMAT=image/jpeg&CRS=EPSG:25830&BBOX=446682.0,4480646.0,447632.0,4481596.0&WIDTH=3800&HEIGHT=3800"
+madrid,data/madrid/roads.osm.json.gz,82923,8df6dbe394623c7264509a783b31decfa40a00cdc5fb075a698269bf3f3e8a5d,,,,https://www.openstreetmap.org/copyright
+madrid,data/madrid/route.geojson,3473,b362021622d76cd4600dd8d1e825224689ee7d9a98b0d07e39726b65c3b4def1,116,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/es-2026.geojson
+madrid,data/madrid/satellite.json,494,0bc3ea47b36975437f317135beb7e1fdf94d716e5b65d4b4c34324b0c177a19d,,,,
+madrid,data/madrid/segment.parquet,432758,7eae716f8b0add05424d593e1585d7cff3404d10be2d93debe8a6b133b650133,1498,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+madrid,data/madrid/sentinel-scl.tif,1088,a47ecf867443ec88baed8d2df789ddd68091a8377b7c66e97c75aa8239d67ac7,10527,EPSG:32630,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/30/T/VK/2026/9/S2C_30TVK_20260912_0_L2A/SCL.tif
+madrid,data/madrid/sentinel-visual.tif,117636,b10f917b74b16b5187a95b03e0da84a64c4274d6743ab50544dc142c3afc808c,42525,EPSG:32630,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/30/T/VK/2026/9/S2C_30TVK_20260912_0_L2A/TCI.tif
+madrid,data/madrid/water.parquet,29689,b2864c76f850e6c4517555dba85b15915fe0adce466d8d05407d2ee0fec474eb,54,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+baku,data/baku/building.parquet,378922,59be430fbbb83225fca766871f62da861124c2ba82938c31e10de841b1a537e2,2763,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+baku,data/baku/building_part.parquet,18443,0485041c6ddfd160b54a78a25d93e0bf3f612db16a4e9d328616f071444194ee,15,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+baku,data/baku/connector.parquet,188688,f754c03935cdaf352a6c8424b06c9e527f6fed39ddc2d75755251e7e7f474e86,3280,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+baku,data/baku/dsm.json,226,7168ac58bfbdfc5927fc8f2ce779343fe5c8ce0cac3d5ab616f378ee53581e81,,,,
+baku,data/baku/dsm.tif,4503,789bce33cf532a498cdfd62e0e4c5d3b83306701f7105ee9edacc1aae2f52f12,7684,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://s3.amazonaws.com/elevation-tiles-prod/skadi/N40/N40E049.hgt.gz
+baku,data/baku/fia.json,315,53aeacd47088f3020fbe4c18227f907aee444b2e0041951769267696e01f9057,,,,
+baku,data/baku/infrastructure.parquet,98827,187aa7ec0d02bae44e408dbd699b5cdd3c1132cbc6e62a18348210401275b8c6,1069,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+baku,data/baku/land.parquet,85210,39864a284291edf66edfaad41e0eb72dfd83d7aba8c73b171b00e28389e7a8e3,516,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+baku,data/baku/land_use.parquet,92355,fb059c2435cd95916f9d895c7317b2924576f6ec3b7ee8457431a1fa83b6ed4a,435,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+baku,data/baku/landcover.json,220,92d64ae2f74a09d7c4bc19faafa1aaaf6053147f7887fc8e50a97380d8bab24b,,,,
+baku,data/baku/landcover.tif,4005,c8aeaf5e2ac78e8d39b80777b359bfed1dcb64b92a5f98c7c1fd254eab28b0f0,85956,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N39E048_Map.tif
+baku,data/baku/roads.osm.json.gz,85647,bb00be5e9c9334bf304646015f4e3043aeaca2275341fd2458d525620718768b,,,,https://www.openstreetmap.org/copyright
+baku,data/baku/route.geojson,2704,778230a47bee57c5eebb9d5b48143eadceff92603fd6035551e57f165862fd4b,86,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/az-2016.geojson
+baku,data/baku/satellite.json,492,1245956bb4b32c50877c5450aceb116c02de4ea7651b860a576d02d345ee90d6,,,,
+baku,data/baku/segment.parquet,432386,579735fd47aa46d87153c5efdeb8f79bbd233d109f4de36ea25248aca95087d8,2148,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+baku,data/baku/sentinel-scl.tif,1737,368be01dd3c2aaff239811407ec56732255fe8d019a2852640e4bc1160d1d10b,14338,EPSG:32639,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/T/UE/2026/9/S2C_39TUE_20260926_0_L2A/SCL.tif
+baku,data/baku/sentinel-visual.tif,145628,89859c4d368d596c48d6d70222c019c840245052eb5012045497f6c7c4a9c8cb,57297,EPSG:32639,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/T/UE/2026/9/S2C_39TUE_20260926_0_L2A/TCI.tif
+baku,data/baku/water.parquet,985149,9fb0a33d390f75495f955c6b01c37dc2dd841cfbfee9648880a0597708388250,60,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+sepang,data/sepang/building.parquet,54458,8599939bdcdbba6a0d81b6bd2d6e085885c55d63d254e02da9799f38baffa6f2,270,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+sepang,data/sepang/building_part.parquet,18880,dd55dea02a5c3d72a5b679cb2e2412e2d030cf0c12a754049bcbd49b37ef488b,2,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+sepang,data/sepang/connector.parquet,28636,f8d91d17f691cd471b749e2ee8d94bfe2a1b6b8dece2cc1018a8c6a4680f1918,382,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+sepang,data/sepang/dsm.json,260,23adfeee245891a047bbb600bfc6a7439317936ae0f2e0afcf2201b626864881,,,,
+sepang,data/sepang/dsm.tif,10768,360d4ed994a108d5cbbd6ff3abe267d0b84a19a873bf4f71d349ea820ce6ca02,2958,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N02_00_E101_00_DEM/Copernicus_DSM_COG_10_N02_00_E101_00_DEM.tif
+sepang,data/sepang/fia.json,333,cf49d447172a97bab850fcd30d8f8882a65d884f250fee40bcc64ae29c324f87,,,,
+sepang,data/sepang/infrastructure.parquet,59321,1e64fd398cfefc3637862ae03461bd858f12cb2060e84fe3367570403e04c618,182,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+sepang,data/sepang/land.parquet,1232662,5f3d81a9ea30d7b9cb44b5f3c13335a409c5b57069ecb96ffbea54907a0dff3d,1735,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+sepang,data/sepang/land_use.parquet,189728,42efed5b0f9c36c18d20113a58366e3786777ea0de6f2c50a4c5112502ed74db,119,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+sepang,data/sepang/landcover.json,220,9abd6dac09bd320cddbcd4c84dcf99845af8a15f89226a8a80bdd8db96c570dc,,,,
+sepang,data/sepang/landcover.tif,3379,1c511bd063d6a79f17ca32575411a5eb8efdbefe8f012c2cdf9ca975c6e47630,32279,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N00E099_Map.tif
+sepang,data/sepang/roads.osm.json.gz,22454,0420ce8a87ad5bbc734172c0e41551ec2fa4fc5367bb02f85047b5625d19a283,,,,https://www.openstreetmap.org/copyright
+sepang,data/sepang/route.geojson,3174,79b46ccbc5f668f042f8b82f9cf4450a85a3c711c5e52e3b0a031ea5a64a4fef,104,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/my-1999.geojson
+sepang,data/sepang/satellite.json,493,25bb2003e1843167e32dc1bf8c411980de63fb3bbdf3429b8214d9177b4d5d64,,,,
+sepang,data/sepang/segment.parquet,118709,3e29d6fecaded137c51b89a711322b61f80c97a36961409137dfd4d919482a8b,242,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+sepang,data/sepang/sentinel-scl.tif,414,7f641e6ea2bce5e799865c99222cba2fb32b91fa17c2edd5b8ee613954b59248,6776,EPSG:32647,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/47/N/QD/2026/9/S2B_47NQD_20260929_0_L2A/SCL.tif
+sepang,data/sepang/sentinel-visual.tif,60907,3b779def9de00b397c0d6232b75f1641fa0f5685d9a4d848c56b7b6e307b7665,27435,EPSG:32647,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/47/N/QD/2026/9/S2B_47NQD_20260929_0_L2A/TCI.tif
+sepang,data/sepang/water.parquet,951444,8fc1437a6d6bed4617c4c1433d745a28032b3f9f6b43d1fa481d68067f6bb9b4,6,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+singapore,data/singapore/building.parquet,183190,06495f388da12b720c7b259822f23e4de19fbf0fc5ff01907b46312da0a01ba1,910,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+singapore,data/singapore/building_part.parquet,91834,44dcc40e7f458cd6f69b240e31d92f42b0290a849db794d86fe60d7f2f2da62f,456,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+singapore,data/singapore/connector.parquet,134867,8e5d1aa4604a5512eeb180b483a3b8c33d6c3856864279d498cd1e68935b207a,2202,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+singapore,data/singapore/dsm.json,263,d6635a448e52b3a7062bb2b6d33c53ea34375cdd6cbb3a7b430699ca45cbd481,,,,
+singapore,data/singapore/dsm.tif,9713,b3e2531a0ca5c86749e4af53c8464e77272911aed2af43485215c760c14e6b5c,3417,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N01_00_E103_00_DEM/Copernicus_DSM_COG_10_N01_00_E103_00_DEM.tif
+singapore,data/singapore/fia.json,304,88c5ac2fb633ebd7224554d5feb8ddf4e2baadf030e0ecb662510faf5f5b50fe,,,,
+singapore,data/singapore/infrastructure.parquet,139902,6d1a8c47c793cce4541679bd9ee737c212247f7674d9919c20c6c8435c96f919,1096,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+singapore,data/singapore/land.parquet,1239461,4fa70da8d2c1436940e580e9e4945d49d618861d027865fd3ffbc6b3d9ae31a7,452,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+singapore,data/singapore/land_use.parquet,136836,dc52b56d3a84ec5e0b99660c3836e4d4146e25dbb84624142fa8893816e0a317,192,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+singapore,data/singapore/landcover.json,220,0dcfc11e0702d0130976106c5dae37693608473abddf005c31c737a69698a3d8,,,,
+singapore,data/singapore/landcover.tif,3995,2d9e863b4e333dd97bfe4caf936192032a2d6d4f0d8726a0da16b01e4d291595,36520,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N00E102_Map.tif
+singapore,data/singapore/roads.osm.json.gz,146649,58c0a7f3a279deaf468beb508354b85e661a2c04e596b3536e6a225ad37c2624,,,,https://www.openstreetmap.org/copyright
+singapore,data/singapore/route.geojson,3484,aa9584b50acffaabed7a06b5c0baa37fab38f0c70ad3c5ebba27706f3371bf9c,116,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/sg-2008.geojson
+singapore,data/singapore/satellite.json,495,19732569013cfd943bc9ac2256a4d549b3fc2a071a27cd39be6784a19884379c,,,,
+singapore,data/singapore/segment.parquet,481513,c17e62777510b5e82be75f9684ef6eb53a5ef0fb091fdd4b630306d64d9d069c,1709,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+singapore,data/singapore/sentinel-scl.tif,659,c35861542fff5a53d5c33e537fb3d6e8a697a0f44ce15eff01468510acb50411,7752,EPSG:32648,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/48/N/UG/2026/10/S2B_48NUG_20261006_0_L2A/SCL.tif
+singapore,data/singapore/sentinel-visual.tif,71440,7127e51d27618692655541c1176fd8d1d904454a9f64de7cc87e28c794774d13,30856,EPSG:32648,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/48/N/UG/2026/10/S2B_48NUG_20261006_0_L2A/TCI.tif
+singapore,data/singapore/water.parquet,598641,412e1f7e080628d9e018a4191eac93e472472e0dd7769047db3a5648b080a748,40,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+austin,data/austin/USGS_one_meter_x63y334_TX_Central_B1_2017.json,296,5aaaae51656fdeb7bd3a3e817bdedfb3e02d25f6a1bfe039ce06a300d5f39de6,,,,
+austin,data/austin/USGS_one_meter_x63y334_TX_Central_B1_2017.tif,11732524,d7bf33ff1c7ba3aca903f185984701f841d51e39f81f778a8bd09951e8d70dc5,4098850,EPSG:26914,"(1.0, 1.0)",https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_Central_B1_2017/TIFF/USGS_one_meter_x63y334_TX_Central_B1_2017.tif
+austin,data/austin/building.parquet,57999,7d91a8bbdbebb1e840818be0815d7526e6d5b440959348b794e0dab462a6aeeb,317,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+austin,data/austin/connector.parquet,42856,bc083820bf0f170c919507fda037a24dda438360f8c18f574cb706be6b8e4eda,659,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+austin,data/austin/dsm.json,260,470d07c05935eec345048b008f02854e79c157bf323bf76fe920b818ca69884c,,,,
+austin,data/austin/dsm.tif,16722,84e82c4128c8c966170a211fae16681fd002b3b19175919b26229cd82f736ed6,4968,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_W098_00_DEM/Copernicus_DSM_COG_10_N30_00_W098_00_DEM.tif
+austin,data/austin/fia.json,312,62ce0dd93d975831dcbd9187e789eef8f4ef6c87e5c782140f8a5d073c000b29,,,,
+austin,data/austin/infrastructure.parquet,66009,dd5713446afa3b901cddf041acd86a6942980f15d80556bc3982869e97681ba8,217,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+austin,data/austin/land.parquet,23445,ddf1f7529e61c0c9972f35c07c56b7c28ede5c56336273fdb37d06714208eea9,20,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+austin,data/austin/land_use.parquet,67551,26190d15cafd4db04b25ba00a266e3850fddef243853838b9a0ddd8f4d2f4102,36,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+austin,data/austin/landcover.json,220,eaab05ca55978be3997c34d90419e6fa469430f36ba6fd8f693782bf7dc4d4d8,,,,
+austin,data/austin/landcover.tif,6311,c83ed6418c80a4b906c33bfd073c78d2d05d584fa487c06e58ae9d791b29c1cb,54237,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N30W099_Map.tif
+austin,data/austin/roads.osm.json.gz,28384,9f5a0d68ab5bcdb3efba5dff7fcd03df0637ac39520b105b39a76b58cec90619,,,,https://www.openstreetmap.org/copyright
+austin,data/austin/route.geojson,5068,199621d61cf0b50429fc9fcf1a8dabf016df453e33bf64299a651e1acad7e158,171,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/us-2012.geojson
+austin,data/austin/satellite.json,495,a3c50d104a6e4983cc57b2065c59381675ca2efa7ec8948a0a68b6a1aa1b8901,,,,
+austin,data/austin/segment.parquet,139199,932881101a85ba8e093fc6714cc5e34b16de60acd471969e50a7d8b70a4212a0,401,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+austin,data/austin/sentinel-scl.tif,1069,8e927146a91a3457982c482d8813c626231bb11e1ce5965e776c7fd9ba38f059,10332,EPSG:32614,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/R/PU/2026/10/S2B_14RPU_20261022_0_L2A/SCL.tif
+austin,data/austin/sentinel-visual.tif,114657,893ca7f16643ec0303e97e7405b3a137dcd569e3cecde281363cc2f89fdd92b3,40915,EPSG:32614,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/R/PU/2026/10/S2B_14RPU_20261022_0_L2A/TCI.tif
+austin,data/austin/tumftm-Austin.csv,37879,60d46180320177ba49bec61bad390872039222dbab225fe12781ca662becda55,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+austin,data/austin/tx_m_3009751_se_14_060_20240821.json,3280,b8ac35ffc0d64021646e408aec7bd0c406d604aff5fb9b0d3b8dd26fa1690ba7,,,,
+austin,data/austin/tx_m_3009751_se_14_060_20240821.tif,33884664,14e8214e621e023797a0960e3152b833eccc6510cc228507b0fa783062308b2b,10705920,EPSG:26914,"(0.6, 0.6)",https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/30097/m_3009751_se_14_060_20240821.tif
+austin,data/austin/tx_m_3009752_sw_14_060_20240821.json,3280,7e7ce0a75f05967a6222a028587f27c98a48e90e4e9625ad9e68cf689e9463f7,,,,
+austin,data/austin/tx_m_3009752_sw_14_060_20240821.tif,9940575,49d3d0856cf85dbc83db6bbb4694550b718e89c823f87fe84be9b92bb71db24e,2938552,EPSG:26914,"(0.6, 0.6)",https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/30097/m_3009752_sw_14_060_20240821.tif
+austin,data/austin/tx_m_3009760_nw_14_060_20240821.json,3278,22e53598589a3e71c51a502aef244f82263bcc8ed71dce8114d5dd8b5b0411cb,,,,
+austin,data/austin/tx_m_3009760_nw_14_060_20240821.tif,226535,88b18bd3a399699355525983149fcccaaaef3f9de72419d2e6995797e5ef8c1d,62152,EPSG:26914,"(0.6, 0.6)",https://naipeuwest.blob.core.windows.net/naip/v002/tx/2024/tx_060cm_2024/30097/m_3009760_nw_14_060_20240821.tif
+austin,data/austin/water.parquet,465801,9deb7cbe5a0ebf98f2bc3373c869ea9387e0b843bb816c2a06f1beb90a2003ed,48,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+mexicocity,data/mexicocity/building.parquet,319789,8542806e059ce4afc05744ccbcc8f215e0b6b6605e413bdf67c52242c5c812d1,2869,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+mexicocity,data/mexicocity/building_part.parquet,15637,219d0876a3b538f287f100b376a12b49495518def04d13e7d19d757ef94c42f8,3,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+mexicocity,data/mexicocity/connector.parquet,75451,c54fd35a609aeae229377b562d390a461134ee8a63ffa4216583ddc8a3fe56eb,1260,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+mexicocity,data/mexicocity/dsm.json,259,360ee832db652f1cb572c574eff3684b1dc099104ab2e2d74f22651338714a34,,,,
+mexicocity,data/mexicocity/dsm.tif,10444,25821289f39427233f73d3755d0212d973e789fe50ae5a5bb2129e35ed2148ed,3834,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N19_00_W100_00_DEM/Copernicus_DSM_COG_10_N19_00_W100_00_DEM.tif
+mexicocity,data/mexicocity/fia.json,308,0bc014033218cc915d2fecf5ae97908460ec3eeb2c5aa34b7328a7abb05b53e6,,,,
+mexicocity,data/mexicocity/infrastructure.parquet,72013,4c820343259206fc22fc11cbfbea735cc1cee8165c64cf5997749b7795d42ff1,632,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+mexicocity,data/mexicocity/land.parquet,94455,00c4da9f9c58e54941cc37ddc1bb1cb248506f6d211501fa34ceaba4260af7c9,1372,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+mexicocity,data/mexicocity/land_use.parquet,170313,531622fac5b2c1d6ab8ed5490974a6d0156eeaee59451cb98058d45f0e5e7dc9,267,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+mexicocity,data/mexicocity/landcover.json,220,1ab31947e6f246cd614eea585e841f4e8cd4c158ed3bd3c54be910bf53bfa501,,,,
+mexicocity,data/mexicocity/landcover.tif,5099,cc7532adda8728c4627c8868154be453976a09b3d5eadd7ea343abaaa6867b38,41830,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18W102_Map.tif
+mexicocity,data/mexicocity/roads.osm.json.gz,13208,9e59d6ad8c437ce64ddf45fd6ac19c3f6253a44a965af44ebc94abb59b991614,,,,https://www.openstreetmap.org/copyright
+mexicocity,data/mexicocity/route.geojson,3208,c552fb24debdb6f8381b70da1eec02c6595d870a4abf9f87b582dbd3bac2eb06,101,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/mx-1962.geojson
+mexicocity,data/mexicocity/satellite.json,495,6fd9250d7f0e4c76a1210e26e4259a7ea6ac5b110440085807fafdd47f167931,,,,
+mexicocity,data/mexicocity/segment.parquet,215611,a0f1b843245e7c4a857d169f3615bc09009d008e7f039a4be4c975320a194038,1071,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+mexicocity,data/mexicocity/sentinel-scl.tif,1005,826a13d5fa7d1f3f90d932d86793945a00a1cc60a957b4126d84c77337f937db,8364,EPSG:32614,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/Q/MG/2026/11/S2B_14QMG_20261101_0_L2A/SCL.tif
+mexicocity,data/mexicocity/sentinel-visual.tif,92581,6cd5e39356d7d22ccfeeb0ba773d0bbb800ef301fd64f34e3dd1bc5361b20b57,33620,EPSG:32614,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/14/Q/MG/2026/11/S2B_14QMG_20261101_0_L2A/TCI.tif
+mexicocity,data/mexicocity/tumftm-MexicoCity.csv,29880,fc16f83e3e81308a47b8726439f0ff3bb7ce7593f0fdcea053d61e47a14c89f3,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+mexicocity,data/mexicocity/water.parquet,18858,932f32c205668ed8bcb2c9f13a87d0454dada6458079ca6b7efd57fe6569c875,6,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+interlagos,data/interlagos/building.parquet,567813,e4ffb4f93a2d325caf6fc4353bb1f729fdcc0c13c7c937eb4b7a2b79377c2ba2,3875,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+interlagos,data/interlagos/connector.parquet,50044,40f8a52cef0aadad8f30d2bff6f7fe867efa7224be5500a5b75fe14551315a33,763,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+interlagos,data/interlagos/dsm.json,250,484cdcf3820b3e795eb32503c1fda61dff8de11d57fd4b645a3692ff8acf8e0f,,,,
+interlagos,data/interlagos/dsm.tif,8094,c538f893cd9a8a43caef40afad0e24014769beddf86e5d8fdecc50037c645324,2484,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S24_00_W047_00_DEM/Copernicus_DSM_COG_10_S24_00_W047_00_DEM.tif
+interlagos,data/interlagos/fia.json,313,0809364885bb6ba57e2537d7f084d885b27471d81b5c985d2d6dcdf0370b8eea,,,,
+interlagos,data/interlagos/infrastructure.parquet,80241,3c4f99a090188642a5082ee4b7cb3de1dbd124d9f751b95a3f7943cf0422f807,450,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+interlagos,data/interlagos/land.parquet,72655,5fb1681dd953a19bf809605dfd37980c08a8ec503876c6e601dd30b76f5d299f,189,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+interlagos,data/interlagos/land_use.parquet,61649,8332b5197b6aae6fc2212dc17cbc9aec977f187da5877a052ab75d524871807f,63,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+interlagos,data/interlagos/landcover.json,220,0a91f173dcfe2663e14303ad18bafb38fdd98ff2d2e8444e38ec834fd5d044da,,,,
+interlagos,data/interlagos/landcover.tif,2409,35a34ea77f18fdbc2f52b5d85d227bbfee436fadebf75677fadb278967d3b72f,26671,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S24W048_Map.tif
+interlagos,data/interlagos/roads.osm.json.gz,22178,9a64e4c1db2b53d4a246f6759364929a1acbb4186f717c665bd7f4e2683efd7d,,,,https://www.openstreetmap.org/copyright
+interlagos,data/interlagos/route.geojson,5259,e650e59b876af7c455ec3222e0801b5aab008ed858c71bf6bc84e7af6d6f2bba,171,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/br-1940.geojson
+interlagos,data/interlagos/satellite.json,495,8c861db097d534840ae6ea29bb7f6a7ae58e76f1f0d94f6025a7b0c5e2c8d127,,,,
+interlagos,data/interlagos/segment.parquet,179407,5a40da512fbb374d1d0f3ead7d9731dbb79d78ef0e1024d1c2694d80f13021ed,639,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+interlagos,data/interlagos/sentinel-scl.tif,976,f9b0e96ae07b1dd8ff461a705291ca22fa69aeeed0cbcb9cd8ad30d5948001ce,5312,EPSG:32723,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/23/K/LP/2026/11/S2A_23KLP_20261103_0_L2A/SCL.tif
+interlagos,data/interlagos/sentinel-visual.tif,59115,6329d3d768f719f8e1b4737210ae9bc21fa9e1d13def09fd807c11fc804b740e,21248,EPSG:32723,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/23/K/LP/2026/11/S2A_23KLP_20261103_0_L2A/TCI.tif
+interlagos,data/interlagos/tumftm-SaoPaulo.csv,29189,7383caa2b7af9af6c321aa5442cc5b47b6cfe1a56f70b56f3216ba1a3c015a04,,,,https://github.com/TUMFTM/racetrack-database/tree/master/tracks
+interlagos,data/interlagos/water.parquet,32891,5f6193fd3defa4f9622dc17c3c191dc023ca58885b3fd9cfd0bc20c108b7a69b,85,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+lasvegas,data/lasvegas/USGS_1M_11_x66y400_NV_ClarkCounty_B22.json,293,cabb9f6189fd3acd19238fae4810df57d931925603777530f297627e34f22e4a,,,,
+lasvegas,data/lasvegas/USGS_1M_11_x66y400_NV_ClarkCounty_B22.tif,11971852,56088acbfb6f865f9be351208ce6c892775128f313df0e08f60b80566378e848,4721275,EPSG:26911,"(1.0, 1.0)",https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/NV_ClarkCounty_B22/TIFF/USGS_1M_11_x66y400_NV_ClarkCounty_B22.tif
+lasvegas,data/lasvegas/USGS_1M_11_x66y400_NV_Las_Vegas_Region_2016_A16.json,323,373d988b53d0031af6fb13d1aebc65954600712bcc99b13c1067b51c5499f051,,,,
+lasvegas,data/lasvegas/USGS_1M_11_x66y400_NV_Las_Vegas_Region_2016_A16.tif,11924236,409c9eb7181ee0b0c536b7c5167589b021322cfeb85fb5ec5f0432852f679f0c,4721275,EPSG:26911,"(1.0, 1.0)",https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/NV_Las_Vegas_Region_2016_A16/TIFF/USGS_1M_11_x66y400_NV_Las_Vegas_Region_2016_A16.tif
+lasvegas,data/lasvegas/building.parquet,178469,0e7aca7af27697c64b9f464e36a0a6bc9d2d35ebb3da46e6c3c3c67d36ca8b2b,672,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+lasvegas,data/lasvegas/building_part.parquet,29019,71dbbcab40b08474fb57e277e30573898dbdacf7f47d80ccb52b159247cf1a92,59,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+lasvegas,data/lasvegas/connector.parquet,198809,7b28f84836ea160c86c14e9f09724f6309f3a1cf0b97f877e141b5f2c0030462,3637,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+lasvegas,data/lasvegas/dsm.json,262,ecc51dbd9f2321008d8286a887dbb2d075d9634c07a74ebd0f0aa4e7a734a448,,,,
+lasvegas,data/lasvegas/dsm.tif,19283,c7c03e47d3167491b00774fda652995d375b7454b049f35bd446126b9eff40c0,6048,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N36_00_W116_00_DEM/Copernicus_DSM_COG_10_N36_00_W116_00_DEM.tif
+lasvegas,data/lasvegas/fia.json,313,c731b8cf56ccf43be48cd46c3b2ce5735067ac159d5096cbcd643062cb034894,,,,
+lasvegas,data/lasvegas/infrastructure.parquet,195346,459f97d2b13f912aa2a6fed31ca53897c017216e462f97216eabdecac495cbad,1733,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+lasvegas,data/lasvegas/land.parquet,491159,2228517628ec0da5ff5610599ec725ed9ff39b1e73a9a2b15c9b97cd43c99447,176,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+lasvegas,data/lasvegas/land_use.parquet,440532,a2fb5e267d120217c81056720e8c81174fc5641708b6f5c60a664083cdbaa3f1,224,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+lasvegas,data/lasvegas/landcover.json,220,d7eb2e01c9575125284fd5bf179039fa86cf232cf2bb693a96c153a67b09ba22,,,,
+lasvegas,data/lasvegas/landcover.tif,6386,432390d92eeca04c28e28f812fac608949de3928f7adb65d6a9db5fac75b36f3,65926,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N36W117_Map.tif
+lasvegas,data/lasvegas/nv_m_3611555_se_11_060_20240516.json,3288,0e3b4f4955a4683a89d90d3f829ee85662818b1ba7d0155c125c79717d883eb8,,,,
+lasvegas,data/lasvegas/nv_m_3611555_se_11_060_20240516.tif,10606017,0c666e7b8162469dc12de1ac37175ff949d5d105e810620dde79cd5ed271a47e,3113984,EPSG:26911,"(0.6, 0.6)",https://naipeuwest.blob.core.windows.net/naip/v002/nv/2024/nv_060cm_2024/36115/m_3611555_se_11_060_20240516.tif
+lasvegas,data/lasvegas/nv_m_3611563_ne_11_060_20240516.json,3288,3acd7fe69750ab0c43d359bbc019893dee0dfee9e58156312c8ed21d10a28c1f,,,,
+lasvegas,data/lasvegas/nv_m_3611563_ne_11_060_20240516.tif,42586843,6a547a1ba9bcc7d8e694ffd9e3ea226de51c5e195b041aef2cb263f9edde3327,12583658,EPSG:26911,"(0.6, 0.6)",https://naipeuwest.blob.core.windows.net/naip/v002/nv/2024/nv_060cm_2024/36115/m_3611563_ne_11_060_20240516.tif
+lasvegas,data/lasvegas/roads.osm.json.gz,114097,96a03a54f019ba7c24900abd7af51b89e9dd1b3aa1f8e1074a8a01d18e8e8d38,,,,https://www.openstreetmap.org/copyright
+lasvegas,data/lasvegas/route.geojson,3283,bebd86828c5016ede9d6b1133f3f8fbb8301e357018bb551d2514a621803d29d,100,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/us-2023.geojson
+lasvegas,data/lasvegas/satellite.json,495,f5ec6a576fb988c7eab5f7c938d9342db4c3412f6ba91394f0bb2c73729fdb60,,,,
+lasvegas,data/lasvegas/segment.parquet,569826,a8ac8cf7ee30e1ca19d2ef8a3204b474062018f8214793ea307fe80689433179,2489,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+lasvegas,data/lasvegas/sentinel-scl.tif,1217,1c38d0949b3c0126c556e4d4ef46245df2f909c0baf284b96267a58f13ca382d,11739,EPSG:32611,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/PV/2026/11/S2C_11SPV_20261120_0_L2A/SCL.tif
+lasvegas,data/lasvegas/sentinel-visual.tif,126771,d833277bef5c2b92a8c7c8a8dbad0d479808209b9156bc13b999eb66c846446e,47138,EPSG:32611,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/11/S/PV/2026/11/S2C_11SPV_20261120_0_L2A/TCI.tif
+lasvegas,data/lasvegas/water.parquet,74306,7de7cae40c435481a86cdc6d6146770702414800deed326aa082e7f7aeabff17,106,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+lusail,data/lusail/building.parquet,47246,4ea941f756de4ef22b867a9e915da66cca89a6069986ee4982ecbbec3b8348a9,218,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+lusail,data/lusail/connector.parquet,66076,936d0eb8c2d142284a07342ff98f45bcd6a2fff207d653ffae59a1461432e1f8,1088,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+lusail,data/lusail/dsm.json,263,2d303bc077b7abac1b14d14a4986c8d462d05c9ef45e9256534162641bb14809,,,,
+lusail,data/lusail/dsm.tif,16106,72ade32e63d0b7ea047ee8cc67f3f1a493e59874983c698a9a2eceefba33c809,4556,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N25_00_E051_00_DEM/Copernicus_DSM_COG_10_N25_00_E051_00_DEM.tif
+lusail,data/lusail/fia.json,305,9b6de06749283e5d4aa68c46b76cb8b03c52f1ebb47ee120f49beb683cb66651,,,,
+lusail,data/lusail/infrastructure.parquet,106657,d48c929d520d1e00654c7b98817ee7a37110fff567e0cfd600352ac49fe71abd,434,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+lusail,data/lusail/land.parquet,5628441,ec6f7a34e9f8aee521d4c03f71f31acf1d5e80dfdd8e6d8d7c7db8c8587e8822,1676,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+lusail,data/lusail/land_use.parquet,95247,92ea2b7c6364ca6de0e30411fb20d476f3fda14ca95314e54e08f85534beec36,101,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+lusail,data/lusail/landcover.json,220,662dcd8288dfde0a9c6395097cdb1bb17b375de6163047894a071c1011c91c0b,,,,
+lusail,data/lusail/landcover.tif,3267,c1512d38cf4ee47327c17b06a15cc8deaa8f7ebbf31c823d3ccd3eee0a1cb2b9,49950,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N24E051_Map.tif
+lusail,data/lusail/roads.osm.json.gz,22225,7992f94c8371a294d85ec7d449bf8f1556c2333d108757be8e1c6c15fef087e6,,,,https://www.openstreetmap.org/copyright
+lusail,data/lusail/route.geojson,3261,961a8c50ce500ed83446ce32e5947ce594706a7d8d7ae4fcffc60b78a38f822b,107,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/qa-2004.geojson
+lusail,data/lusail/satellite.json,495,51fb72f3aa82fb4397f02c2128da49ba933b2b3253bfdcd49af4d91574be7be3,,,,
+lusail,data/lusail/segment.parquet,212124,e940a48ddbfcff62a920e5b771f7b76ae72b84493a1b1724033753ec1bc20ef2,568,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+lusail,data/lusail/sentinel-scl.tif,527,8f638ffd4a580fedcf30fe4577218e7c78b23ba0650507a9b920ccd953646253,9672,EPSG:32639,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/WJ/2026/11/S2B_39RWJ_20261124_0_L2A/SCL.tif
+lusail,data/lusail/sentinel-visual.tif,74273,1fa03fce32a828426976684b738255e05b88d8c4ef3b99c9ed83eab73c7672a9,38688,EPSG:32639,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/WJ/2026/11/S2B_39RWJ_20261124_0_L2A/TCI.tif
+lusail,data/lusail/water.parquet,5096847,2778c851dfca01e53ff3b5464885cc14478696dab7053e5f248083c9f7cb501e,2,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/
+yasmarina,data/yasmarina/building.parquet,64853,d250c2ffd6aa073dc2b187ac19138333cfdedd8f2396d6cb3f582fe237e82dbf,292,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/
+yasmarina,data/yasmarina/building_part.parquet,34206,af49af695d520bd362c51b2032ce69ce4b727798ee15a82498b5f1dba4cb80b6,51,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building_part/
+yasmarina,data/yasmarina/connector.parquet,107563,0e7fd239e18577bd09a4f1efad99030cf4158a4dc7a32df242fbcc5e1e95daf8,1847,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=connector/
+yasmarina,data/yasmarina/dsm.json,248,42a787b3a01b061de99bea35b40185dd79b603baa371dfc0a99196315b1eabdd,,,,
+yasmarina,data/yasmarina/dsm.tif,12320,971872f7ea41393654723d91419535b05c57c84846b42dc3a444c23e87f48aad,3876,EPSG:4326,"(0.0002777777777777778, 0.0002777777777777778)",https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N24_00_E054_00_DEM/Copernicus_DSM_COG_10_N24_00_E054_00_DEM.tif
+yasmarina,data/yasmarina/fia.json,313,e5ae68773b101e24942136e3d8dd79e8ff8aa97d2e3ac9919fdad21bd5a6089e,,,,
+yasmarina,data/yasmarina/infrastructure.parquet,117037,86964db80f8cb2a033af45e4956ce721efababf2d4b10edce7589d76a6baae17,849,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=infrastructure/
+yasmarina,data/yasmarina/land.parquet,5581600,f01c29c91036524f795039971aa62bc08a950182373ef264f44799b6995b666a,646,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/
+yasmarina,data/yasmarina/land_use.parquet,417415,d82cb8b3cb68da7ad302c08abeb80ce7d2708d1745514cce2c24251328443b8f,735,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land_use/
+yasmarina,data/yasmarina/landcover.json,220,4b6e5cff2a29630102e80a2fdf015f648cccc81b0b2e5258e61d1ad7a673cfbe,,,,
+yasmarina,data/yasmarina/landcover.tif,5420,e4c64fab49f89f8400e2ce5ea1abcf5d3a00ec8842fded6495114e09dc3e7208,42336,EPSG:4326,"(8.333333333333333e-05, 8.333333333333333e-05)",https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N24E054_Map.tif
+yasmarina,data/yasmarina/roads.osm.json.gz,40456,90125c9148e7b337751c9317fa81adb80d47aa44a0ba7b039fd4533dddabc942,,,,https://www.openstreetmap.org/copyright
+yasmarina,data/yasmarina/route.geojson,3918,91ea23fc8bdcdbc1e23b007f99910c84fc0ff595663b3bf5c9954f54f882caa3,133,EPSG:4326,,https://github.com/bacinger/f1-circuits/blob/master/circuits/ae-2009.geojson
+yasmarina,data/yasmarina/satellite.json,494,d106b74e50217a484ef893abcf2c244be72996247537f241204377b051f799fa,,,,
+yasmarina,data/yasmarina/segment.parquet,327753,5bcad094eea8584fcdbdcf194a72602a992fd46a76c182bbc035e5af11843bcd,1105,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=transportation/type=segment/
+yasmarina,data/yasmarina/sentinel-scl.tif,1166,27e9da89afb1ede90adf8900276662a1b638ceb6decdcb31aef30e7671c4af59,8732,EPSG:32639,"(20.0, 20.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/ZH/2026/12/S2C_39RZH_20261206_0_L2A/SCL.tif
+yasmarina,data/yasmarina/sentinel-visual.tif,93892,ad4efbc31195af9b8a275d5c7914a4c28f166e17f28073d068c01df01c488fde,34545,EPSG:32639,"(10.0, 10.0)",https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/39/R/ZH/2026/12/S2C_39RZH_20261206_0_L2A/TCI.tif
+yasmarina,data/yasmarina/water.parquet,5696545,9b57f6c02bd35b5d079d403f99880c48934760f75b09d76d17627cffbba06a91,13,EPSG:4326,,s3://overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=water/

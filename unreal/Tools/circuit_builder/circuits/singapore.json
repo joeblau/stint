@@ -1,0 +1,1402 @@
+{
+ "circuit": "singapore",
+ "schemaVersion": 1,
+ "notes": [
+  "W2-singapore 2026-12-14. Centreline = circuits/singapore.ref.geojson (source=ref, CCW, 4903 m): the FIA 2026 circuit map (black track band skeleton) similarity-registered at the FIA length (2.6299 m/pt), then elastically pulled onto OSM relation 421263 carriageways on street sections and onto the OpenF1-audited apple/Stint/Resources/singapore.geojson line from T17 through the pit straight to T3 and from T5 to the ECP underpass (T3-T5: mean of both). build_ref.py / make_json.py under build/track-audit/singapore/w2/scripts regenerate both files.",
+  "Control line at OSM node 13826310653. The painted start and its gantry use OSM node 4281759834 about 136 m downstream. Both are distinct in the 8 October 2026 FIA map.",
+  "All lap positions are ll anchors from the ref at metres-from-control-line: T1 429, T3 558-601, ECP underpasses 346-400 / 659-836 / 1047-1163 / 4403-4449, Raffles Blvd right 971-1026, Nicoll Hwy left 1810, Stamford right 2024, St Andrew's 2216-2259, Anderson Bridge 2900-2985 (water 2915-2969), hairpin 3057, Esplanade Bridge 3095-3340 (water 3111-3323), right 3588, Bayfront 4340-4426, last corner 4696.",
+  "Pit lane = ref role=pit: imagery-measured lane centre 15.5 m left of the track on the pit straight (OSM way 100484287 lies on the pit wall and starts on the racing surface, so only its exit shape after T1 is used).",
+  "Over-track decks are the Overture is_bridge motorway/trunk segments (ECP / Benjamin Sheares Bridge approaches, ramps, Ophir Road) crossing the ref, with their own bearing (yaw) and generic clearances (no LiDAR; the 30 m Copernicus DSM cannot resolve viaduct decks).",
+  "Elevation: masked Copernicus DSM smoothed over 200 m, shaped by 49 control points (every 100 m) taken from the registered OpenF1 2026 race lap z (car 16, gaussian 20 m): local road Y = z - 18.47 + 2.5, span 5.1 m with the Esplanade Bridge as the high point. Marina Bay / Kallang Basin water.per_body level 0.6 m (road >= 1.8 m). The river-bridge decks (track_on_bridge) carry parapets; venues/singapore.py adds the concrete blocks + debris fence on the decks.",
+  "Landmarks are generic forms at Overture/OSM positions: observation wheel (Overture footprint 11c8bbfb, 147 m wheel line), two theatre domes (Overture e4834e0e / 89fa5d79), the three-tower hotel with its roof park (venues/singapore.py; Overture 16fbc88a / 72e4fc04 / 719402a8, the third tower mirrored on the 103 m tower pitch). No names, logos or signage text.",
+  "Sun: race start 2026-10-11 20:00 SGT = 12:00Z (night race; the sun is below the horizon, lighting is the night profile).",
+  "The default race-control cuboid at 48% of the pit lane falls inside the mapped pit building. Keep the surveyed structure without a second tower.",
+  "Pit and Padang seating are exposed. The two raceway-intersecting polygons and one pit-lane polygon in the December review remain clear to keep the street venue driveable.",
+  "The FIA 2026 Singapore GP competition visa specifies a 137 m start offset. Retain the OSM start node and use the stated separation for the timing stripe."
+ ],
+ "fixes": [
+  "SGP-01",
+  "SGP-02",
+  "SGP-03",
+  "SGP-04",
+  "SGP-05",
+  "SGP-06",
+  "SGP-07",
+  "SGP-08",
+  "SGP-09",
+  "SGP-10",
+  "SGP-13",
+  "SGP-15",
+  "SGP-16",
+  "SGP-17"
+ ],
+ "sources": [
+  {
+   "key": "osm-raceway",
+   "kind": "osm_relation",
+   "id": 421263,
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "api.openstreetmap.org/api/0.6/relation/421263/full; chained carriageways 4954.7 m (CW as drawn, reversed for the race)"
+  },
+  {
+   "key": "osm-finish",
+   "kind": "osm_node",
+   "id": 13826310653,
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "'Finish Line' = control line"
+  },
+  {
+   "key": "osm-start",
+   "kind": "osm_node",
+   "id": 4281759834,
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "'Start Line' (~136 m after the control line)"
+  },
+  {
+   "key": "osm-pit",
+   "kind": "osm_way",
+   "id": 100484287,
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "raceway=pitlane; exit shape only"
+  },
+  {
+   "key": "resources",
+   "kind": "dataset",
+   "id": "apple/Stint/Resources/singapore.geojson",
+   "note": "OpenF1-audited centreline (971 pts, 4846 m)"
+  },
+  {
+   "key": "fia-map",
+   "kind": "dataset",
+   "id": "telemetry/reports/season-2026/local-reference/singapore/map.pdf",
+   "retrieved": "2026-12-12",
+   "note": "FIA 2026 Singapore GP circuit map (track shape, sector ticks)"
+  },
+  {
+   "key": "openf1",
+   "kind": "url",
+   "id": "https://api.openf1.org/v1/location (2026 Singapore race laps)",
+   "note": "direction check + film re-height"
+  },
+  {
+   "key": "copernicus-dsm",
+   "kind": "dataset",
+   "id": "telemetry/reports/season-2026/data/singapore/dsm.tif (Copernicus GLO-30)",
+   "licence": "Copernicus DEM licence"
+  },
+  {
+   "key": "overture",
+   "kind": "dataset",
+   "id": "s3://overturemaps-us-west-2/release (buildings, segments, water in data/singapore)",
+   "licence": "ODbL-1.0"
+  },
+  {
+   "key": "pit-building",
+   "kind": "overture_id",
+   "id": "464d73b9-fe25-46fd-924b-5b727062165e",
+   "licence": "ODbL-1.0",
+   "note": "F1 pit building 329 x 32 m"
+  },
+  {
+   "key": "imagery",
+   "kind": "dataset",
+   "id": "Esri World Imagery z19 (visual check only, build/track-audit/singapore/w2/imagery)",
+   "retrieved": "2026-12-14"
+  }
+ ],
+ "profile": {
+  "biome": "asian_night",
+  "lighting": "night",
+  "street": true,
+  "night": true,
+  "kerb_a": "#D62429",
+  "kerb_b": "#F0F0F0",
+  "apron": "#33383D",
+  "water": true,
+  "facade_palette": {
+   "low_rise": {
+    "Subtropical": 0.45,
+    "BelleEpoque": 0.3,
+    "Riviera": 0.25
+   },
+   "high_rise": {
+    "Tower": 0.65,
+    "NightTower": 0.35
+   },
+   "high_rise_min_m": 24.0,
+   "night_tower_min_m": 70.0
+  }
+ },
+ "sun": {
+  "race_start_utc": "2026-10-11T12:00:00Z",
+  "offset_min": 30
+ },
+ "centerline": {
+  "source": "ref",
+  "expect": "ccw",
+  "smoothing_sigma": 0.5
+ },
+ "start_line": {
+  "ll": [
+   103.8643543,
+   1.290463
+  ]
+ },
+ "widths": {
+  "source": "default",
+  "default_half_m": 6.2,
+  "ranges": [
+   {
+    "from": {
+     "ll": [
+      103.8641149,
+      1.2889301
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8641871,
+      1.2890447
+     ]
+    },
+    "left_m": 6.8,
+    "right_m": 6.8
+   },
+   {
+    "from": {
+     "ll": [
+      103.8639095,
+      1.2935459
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8638909,
+      1.2936803
+     ]
+    },
+    "left_m": 6.8,
+    "right_m": 6.8
+   },
+   {
+    "from": {
+     "ll": [
+      103.8641871,
+      1.2890447
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8642575,
+      1.2891603
+     ]
+    },
+    "left_m": 7.4,
+    "right_m": 7.4
+   },
+   {
+    "from": {
+     "ll": [
+      103.8639255,
+      1.2934112
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8639095,
+      1.2935459
+     ]
+    },
+    "left_m": 7.4,
+    "right_m": 7.4
+   },
+   {
+    "from": {
+     "ll": [
+      103.8642575,
+      1.2891603
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8643275,
+      1.2892762
+     ]
+    },
+    "left_m": 8.0,
+    "right_m": 8.0
+   },
+   {
+    "from": {
+     "ll": [
+      103.8639382,
+      1.2932762
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8639255,
+      1.2934112
+     ]
+    },
+    "left_m": 8.0,
+    "right_m": 8.0
+   },
+   {
+    "from": {
+     "ll": [
+      103.8643275,
+      1.2892762
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8643987,
+      1.2893913
+     ]
+    },
+    "left_m": 8.6,
+    "right_m": 8.6
+   },
+   {
+    "from": {
+     "ll": [
+      103.8639524,
+      1.2931413
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8639382,
+      1.2932762
+     ]
+    },
+    "left_m": 8.6,
+    "right_m": 8.6
+   },
+   {
+    "from": {
+     "ll": [
+      103.8643987,
+      1.2893913
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8639524,
+      1.2931413
+     ]
+    },
+    "left_m": 9.3,
+    "right_m": 9.3
+   }
+  ]
+ },
+ "pit": {
+  "side": "left",
+  "from_ref": true,
+  "width_m": 9.0,
+  "entry": {
+   "ll": [
+    103.8640733,
+    1.2888603
+   ]
+  },
+  "exit": {
+   "ll": [
+    103.8630423,
+    1.2945172
+   ]
+  },
+  "garages": {
+   "side": "away",
+   "depth_m": 30.0,
+   "height_m": 15.0,
+   "from_building_ids": [
+    "464d73b9-fe25-46fd-924b-5b727062165e"
+   ]
+  },
+  "race_control": {
+   "enabled": false
+  }
+ },
+ "tunnels": {
+  "mode": "none"
+ },
+ "bridges": {
+  "over_track": [
+   {
+    "ll": [
+     103.8639086,
+     1.2935528
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 9.0,
+    "yaw": 158.6,
+    "span_m": 48.0,
+    "label": "expressway ramp"
+   },
+   {
+    "ll": [
+     103.8638739,
+     1.2938072
+    ],
+    "kind": "road",
+    "clearance_m": 9.0,
+    "deck_depth_m": 2.0,
+    "width_m": 24.0,
+    "yaw": 166.9,
+    "span_m": 48.0,
+    "label": "expressway viaduct"
+   },
+   {
+    "ll": [
+     103.8638413,
+     1.2940371
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 9.0,
+    "yaw": -3.9,
+    "span_m": 48.0,
+    "label": "expressway ramp"
+   },
+   {
+    "ll": [
+     103.8623442,
+     1.2942235
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 9.0,
+    "yaw": "track",
+    "label": "expressway ramp"
+   },
+   {
+    "ll": [
+     103.8625976,
+     1.2931886
+    ],
+    "kind": "road",
+    "clearance_m": 9.0,
+    "deck_depth_m": 2.0,
+    "width_m": 26.0,
+    "yaw": -41.3,
+    "span_m": 40.0,
+    "label": "expressway viaduct"
+   },
+   {
+    "ll": [
+     103.8627818,
+     1.2927075
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 9.0,
+    "yaw": 143.4,
+    "label": "expressway ramp"
+   },
+   {
+    "ll": [
+     103.8623469,
+     1.2912542
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 14.0,
+    "yaw": "track",
+    "label": "road viaduct"
+   },
+   {
+    "ll": [
+     103.8617079,
+     1.291294
+    ],
+    "kind": "road",
+    "clearance_m": 9.0,
+    "deck_depth_m": 2.0,
+    "width_m": 22.0,
+    "yaw": 95.6,
+    "label": "expressway viaduct"
+   },
+   {
+    "ll": [
+     103.8613118,
+     1.2913081
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 9.0,
+    "yaw": -91.8,
+    "label": "road viaduct"
+   },
+   {
+    "ll": [
+     103.8613953,
+     1.2889426
+    ],
+    "kind": "road",
+    "clearance_m": 6.5,
+    "deck_depth_m": 1.6,
+    "width_m": 8.0,
+    "yaw": "track",
+    "label": "road viaduct"
+   },
+   {
+    "ll": [
+     103.8616297,
+     1.288808
+    ],
+    "kind": "road",
+    "clearance_m": 9.0,
+    "deck_depth_m": 2.0,
+    "width_m": 32.0,
+    "yaw": "track",
+    "label": "expressway viaduct"
+   }
+  ],
+  "track_on_bridge": [
+   {
+    "from": {
+     "ll": [
+      103.8527249,
+      1.2875503
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8533125,
+      1.2870595
+     ]
+    },
+    "deck_len_m": 60.0,
+    "parapet": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8538252,
+      1.2869375
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8542386,
+      1.2891137
+     ]
+    },
+    "deck_len_m": 220.0,
+    "parapet": true
+   }
+  ]
+ },
+ "elevation": {
+  "mode": "masked_dsm",
+  "base": "p2",
+  "max_grade_pct": 4.0,
+  "smoothing_sigma": 200,
+  "camber_from": "none",
+  "control_points": [
+   {
+    "at": {
+     "ll": [
+      103.8643729,
+      1.2904623
+     ]
+    },
+    "y_m": 2.84
+   },
+   {
+    "at": {
+     "ll": [
+      103.864208,
+      1.2913513
+     ]
+    },
+    "y_m": 2.83
+   },
+   {
+    "at": {
+     "ll": [
+      103.8640726,
+      1.2922453
+     ]
+    },
+    "y_m": 2.83
+   },
+   {
+    "at": {
+     "ll": [
+      103.8639524,
+      1.2931413
+     ]
+    },
+    "y_m": 2.82
+   },
+   {
+    "at": {
+     "ll": [
+      103.8638411,
+      1.2940385
+     ]
+    },
+    "y_m": 2.71
+   },
+   {
+    "at": {
+     "ll": [
+      103.8631984,
+      1.2944298
+     ]
+    },
+    "y_m": 2.61
+   },
+   {
+    "at": {
+     "ll": [
+      103.8624719,
+      1.2947342
+     ]
+    },
+    "y_m": 2.35
+   },
+   {
+    "at": {
+     "ll": [
+      103.86236,
+      1.2938576
+     ]
+    },
+    "y_m": 1.84
+   },
+   {
+    "at": {
+     "ll": [
+      103.8626681,
+      1.2930097
+     ]
+    },
+    "y_m": 2.49
+   },
+   {
+    "at": {
+     "ll": [
+      103.8629095,
+      1.2921419
+     ]
+    },
+    "y_m": 2.97
+   },
+   {
+    "at": {
+     "ll": [
+      103.8627587,
+      1.2913196
+     ]
+    },
+    "y_m": 2.73
+   },
+   {
+    "at": {
+     "ll": [
+      103.8618731,
+      1.2912844
+     ]
+    },
+    "y_m": 2.83
+   },
+   {
+    "at": {
+     "ll": [
+      103.8609754,
+      1.291322
+     ]
+    },
+    "y_m": 2.97
+   },
+   {
+    "at": {
+     "ll": [
+      103.8600785,
+      1.2913749
+     ]
+    },
+    "y_m": 2.84
+   },
+   {
+    "at": {
+     "ll": [
+      103.8591839,
+      1.291459
+     ]
+    },
+    "y_m": 2.81
+   },
+   {
+    "at": {
+     "ll": [
+      103.8583355,
+      1.2917239
+     ]
+    },
+    "y_m": 3.1
+   },
+   {
+    "at": {
+     "ll": [
+      103.8575555,
+      1.2921729
+     ]
+    },
+    "y_m": 3.05
+   },
+   {
+    "at": {
+     "ll": [
+      103.8567779,
+      1.2926258
+     ]
+    },
+    "y_m": 3.06
+   },
+   {
+    "at": {
+     "ll": [
+      103.8560012,
+      1.2930798
+     ]
+    },
+    "y_m": 3.27
+   },
+   {
+    "at": {
+     "ll": [
+      103.855405,
+      1.2924875
+     ]
+    },
+    "y_m": 3.36
+   },
+   {
+    "at": {
+     "ll": [
+      103.8549815,
+      1.2916902
+     ]
+    },
+    "y_m": 3.53
+   },
+   {
+    "at": {
+     "ll": [
+      103.854351,
+      1.291975
+     ]
+    },
+    "y_m": 3.73
+   },
+   {
+    "at": {
+     "ll": [
+      103.8536761,
+      1.2925686
+     ]
+    },
+    "y_m": 4.34
+   },
+   {
+    "at": {
+     "ll": [
+      103.8530587,
+      1.2920359
+     ]
+    },
+    "y_m": 4.25
+   },
+   {
+    "at": {
+     "ll": [
+      103.8526175,
+      1.2912481
+     ]
+    },
+    "y_m": 4.36
+   },
+   {
+    "at": {
+     "ll": [
+      103.8521786,
+      1.290459
+     ]
+    },
+    "y_m": 4.43
+   },
+   {
+    "at": {
+     "ll": [
+      103.8517418,
+      1.2896688
+     ]
+    },
+    "y_m": 4.35
+   },
+   {
+    "at": {
+     "ll": [
+      103.8517338,
+      1.2888741
+     ]
+    },
+    "y_m": 4.06
+   },
+   {
+    "at": {
+     "ll": [
+      103.8523882,
+      1.2883432
+     ]
+    },
+    "y_m": 3.74
+   },
+   {
+    "at": {
+     "ll": [
+      103.8527249,
+      1.2875503
+     ]
+    },
+    "y_m": 4.8
+   },
+   {
+    "at": {
+     "ll": [
+      103.8533913,
+      1.2869501
+     ]
+    },
+    "y_m": 5.16
+   },
+   {
+    "at": {
+     "ll": [
+      103.853834,
+      1.2869818
+     ]
+    },
+    "y_m": 6.91
+   },
+   {
+    "at": {
+     "ll": [
+      103.8540024,
+      1.2878702
+     ]
+    },
+    "y_m": 6.89
+   },
+   {
+    "at": {
+     "ll": [
+      103.8541703,
+      1.2887586
+     ]
+    },
+    "y_m": 6.72
+   },
+   {
+    "at": {
+     "ll": [
+      103.8544002,
+      1.289631
+     ]
+    },
+    "y_m": 5.98
+   },
+   {
+    "at": {
+     "ll": [
+      103.8547115,
+      1.2904793
+     ]
+    },
+    "y_m": 3.93
+   },
+   {
+    "at": {
+     "ll": [
+      103.8551005,
+      1.2912104
+     ]
+    },
+    "y_m": 3.37
+   },
+   {
+    "at": {
+     "ll": [
+      103.8558,
+      1.2906456
+     ]
+    },
+    "y_m": 2.9
+   },
+   {
+    "at": {
+     "ll": [
+      103.8564837,
+      1.2900588
+     ]
+    },
+    "y_m": 3.32
+   },
+   {
+    "at": {
+     "ll": [
+      103.857309,
+      1.2897559
+     ]
+    },
+    "y_m": 3.91
+   },
+   {
+    "at": {
+     "ll": [
+      103.8582061,
+      1.2897065
+     ]
+    },
+    "y_m": 3.5
+   },
+   {
+    "at": {
+     "ll": [
+      103.8591035,
+      1.2896596
+     ]
+    },
+    "y_m": 3.21
+   },
+   {
+    "at": {
+     "ll": [
+      103.8600007,
+      1.2896118
+     ]
+    },
+    "y_m": 3.23
+   },
+   {
+    "at": {
+     "ll": [
+      103.860898,
+      1.2895641
+     ]
+    },
+    "y_m": 2.97
+   },
+   {
+    "at": {
+     "ll": [
+      103.8613771,
+      1.288966
+     ]
+    },
+    "y_m": 2.78
+   },
+   {
+    "at": {
+     "ll": [
+      103.8622106,
+      1.2887618
+     ]
+    },
+    "y_m": 2.5
+   },
+   {
+    "at": {
+     "ll": [
+      103.8631087,
+      1.2887381
+     ]
+    },
+    "y_m": 2.53
+   },
+   {
+    "at": {
+     "ll": [
+      103.8639969,
+      1.2887489
+     ]
+    },
+    "y_m": 2.79
+   },
+   {
+    "at": {
+     "ll": [
+      103.8644481,
+      1.2895266
+     ]
+    },
+    "y_m": 2.89
+   }
+  ]
+ },
+ "water": {
+  "per_body": [
+   {
+    "ll": [
+     103.8565,
+     1.2872
+    ],
+    "name": "Marina Bay",
+    "level_m": 0.6
+   },
+   {
+    "ll": [
+     103.8655,
+     1.2955
+    ],
+    "name": "Kallang Basin",
+    "level_m": 0.6
+   }
+  ],
+  "keep_pools": false
+ },
+ "barriers": {
+  "default_type": "concrete",
+  "offset_left_m": 1.8,
+  "offset_right_m": 1.8,
+  "height_m": 1.05,
+  "catch_fence": "street",
+  "segments": [
+   {
+    "from": {
+     "ll": [
+      103.8638345,
+      1.2940832
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8636414,
+      1.2943811
+     ]
+    },
+    "side": "right",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8629177,
+      1.2946462
+     ]
+    },
+    "to": {
+     "ll": [
+      103.862419,
+      1.2946618
+     ]
+    },
+    "side": "right",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8629565,
+      1.2916015
+     ]
+    },
+    "to": {
+     "ll": [
+      103.862501,
+      1.2912498
+     ]
+    },
+    "side": "left",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8560416,
+      1.2930601
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8557601,
+      1.2930084
+     ]
+    },
+    "side": "right",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8549603,
+      1.2916503
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8547235,
+      1.2915827
+     ]
+    },
+    "side": "left",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8536761,
+      1.2925686
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8533735,
+      1.2924696
+     ]
+    },
+    "side": "right",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8535977,
+      1.2866548
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8537956,
+      1.2867591
+     ]
+    },
+    "side": "right",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8549139,
+      1.2910786
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8551407,
+      1.2911903
+     ]
+    },
+    "side": "left",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8611217,
+      1.2895481
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8612714,
+      1.2893502
+     ]
+    },
+    "side": "left",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      103.8638717,
+      1.2887119
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8640505,
+      1.2888213
+     ]
+    },
+    "side": "right",
+    "type": "tecpro",
+    "offset_m": 2.4,
+    "fence": true
+   }
+  ],
+  "gaps": [
+   {
+    "from": {
+     "ll": [
+      103.8642345,
+      1.2891214
+     ]
+    },
+    "to": {
+     "ll": [
+      103.8644464,
+      1.2897884
+     ]
+    },
+    "side": "left"
+   },
+   {
+    "from": {
+     "ll": [
+      103.8637284,
+      1.2943631
+     ]
+    },
+    "to": {
+     "ll": [
+      103.863417,
+      1.2943813
+     ]
+    },
+    "side": "left"
+   }
+  ]
+ },
+ "aprons": {
+  "left_m": 1.6,
+  "right_m": 1.6,
+  "surface": "paved"
+ },
+ "kerbs": {
+  "default": {
+   "pattern": "alternating",
+   "width_m": 1.0,
+   "block_m": 1.0,
+   "profile": "flat"
+  }
+ },
+ "markings": {
+  "grid_slots": 22,
+  "grid_pitch_m": 8.0,
+  "pole_side": "right",
+  "start_line": {
+   "ll": [
+    103.8642117,
+    1.2916929
+   ]
+  },
+  "control_offset_m": 137
+ },
+ "buildings": {
+  "max_count": 900,
+  "exclude_ids": [
+   "16fbc88a-46cb-4d17-bc08-b2f59f156c62",
+   "72e4fc04-b68f-4e00-9244-740c26e939f8",
+   "719402a8-c136-451d-82ed-31d54990e199",
+   "11c8bbfb-a5b1-4c6d-b053-1b54e0046dc0",
+   "021d58cf-a381-45f9-98b3-8fba744bb2d3",
+   "2cbce31d-52f3-43c8-bac5-b9b474a2b34b",
+   "e4834e0e-0724-4a58-bfea-d7b6595ed1c1",
+   "89fa5d79-1bf4-49c1-b620-bb3897fdabb5"
+  ],
+  "height_overrides": [
+   {
+    "id": "464d73b9-fe25-46fd-924b-5b727062165e",
+    "height_m": 15.0
+   },
+   {
+    "id": "0d5501ed-70e8-4833-9978-00eb8de2fb1e",
+    "height_m": 12.0
+   }
+  ],
+  "archetypes": [
+   {
+    "id": "464d73b9-fe25-46fd-924b-5b727062165e",
+    "archetype": "pit_building"
+   },
+   {
+    "id": "5ac3ea45-f20c-4e06-8bca-cb8cd41f91eb",
+    "archetype": "hotel"
+   }
+  ]
+ },
+ "grandstands": [
+  {
+   "from": {
+    "ll": [
+     103.8643097,
+     1.2908184
+    ]
+   },
+   "to": {
+    "ll": [
+     103.8639524,
+     1.2931413
+    ]
+   },
+   "name": "Main straight stand",
+   "side": "right",
+   "setback_m": 5.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "from": {
+    "ll": [
+     103.855729,
+     1.2929757
+    ]
+   },
+   "to": {
+    "ll": [
+     103.855337,
+     1.2923704
+    ]
+   },
+   "name": "Stamford stand",
+   "side": "right",
+   "setback_m": 8.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "from": {
+    "ll": [
+     103.8529272,
+     1.2917991
+    ]
+   },
+   "to": {
+    "ll": [
+     103.8517418,
+     1.2896688
+    ]
+   },
+   "name": "Padang stand",
+   "side": "left",
+   "setback_m": 12.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "from": {
+    "ll": [
+     103.8558,
+     1.2906456
+    ]
+   },
+   "to": {
+    "ll": [
+     103.8571299,
+     1.2897704
+    ]
+   },
+   "name": "Waterfront stand",
+   "side": "right",
+   "setback_m": 8.0,
+   "tiers": 8,
+   "roof": false
+  }
+ ],
+ "grandstands_auto": false,
+ "landmarks": [
+  {
+   "kind": "ferris_wheel",
+   "name": "Observation wheel",
+   "ll": [
+    103.863125,
+    1.28941
+   ],
+   "radius_m": 75.0,
+   "height_m": 165.0,
+   "yaw_deg": 38.0,
+   "params": {
+    "hub_height_m": 90.0,
+    "spokes": 28,
+    "cabins": 28,
+    "leg_spread_m": 28.0
+   }
+  },
+  {
+   "kind": "geodesic_sphere",
+   "name": "Theatre dome (north)",
+   "ll": [
+    103.855543,
+    1.290211
+   ],
+   "radius_m": 40.4,
+   "params": {
+    "center_height_m": -5.4,
+    "rings": 10
+   }
+  },
+  {
+   "kind": "geodesic_sphere",
+   "name": "Theatre dome (south)",
+   "ll": [
+    103.855176,
+    1.289376
+   ],
+   "radius_m": 39.0,
+   "params": {
+    "center_height_m": -4.6,
+    "rings": 10
+   }
+  }
+ ],
+ "vegetation": {
+  "palms": true
+ },
+ "lamps": {
+  "enabled": true,
+  "type": "floodlight",
+  "spacing_m": 30.0,
+  "setback_m": 6.0
+ },
+ "film": {
+  "openf1_weight": 1.0,
+  "clip_m": 9.0,
+  "keep_baked": false,
+  "expect_reverse": false
+ },
+ "qa": {
+  "thresholds": {
+   "centerline_dev_mean_max_m": 1.0,
+   "centerline_dev_p95_max_m": 3.0,
+   "start_line_dev_max_m": 3.0,
+   "overpass_clearance_min_m": 6.0
+  },
+  "notes": "Street profile (barrier coverage >= 0.95). Centreline thresholds per the W2 acceptance. Over-track decks are generic (9.0 m ECP / 6.5 m ramps, no LiDAR): the film pass re-heights the road to the OpenF1 lap (max 0.6 m), which moves the measured clearance by ~0.1 m, so every deck is checked against a 6.0 m minimum instead of its declared build value. max_grade 4 %: the OpenF1 lap has 3.5 % (10 m) on the river-bridge approaches."
+ }
+}

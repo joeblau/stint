@@ -10,6 +10,9 @@ final class RaceSession {
     let overlays = OverlayVisibility()
     var replay: RaceReplay?
     var racePack: RacePack?
+    private(set) var startingReds: Range<Double>?
+    private(set) var earliestPlaybackTime = 0.0
+    private(set) var delayedStarters: [String: Double] = [:]
     var weatherOverride: WeatherOverride = .auto
     var revision = UUID()
     var sourceName = "SIMULATED"
@@ -33,6 +36,9 @@ final class RaceSession {
     private(set) var timing: RaceTiming?
     /// Side-by-side placement, derived with `timing` off the main actor.
     private(set) var formation: RaceFormation?
+    private(set) var film: CircuitFilm?
+    private(set) var modelAliases = [String: String]()
+    @ObservationIgnored private(set) var unitsByDriver = [String: PowerUnit]()
     @ObservationIgnored private var timingTask: Task<Void, Never>?
     var followsHeading = true
     var tilted = true
@@ -145,12 +151,19 @@ final class RaceSession {
     func install(_ replay: RaceReplay, source: String, circuit: DemoCircuit? = nil, pack: RacePack? = nil) {
         // Build once when opening downloaded data, including previously saved replays.
         // Telemetry and timing still use the original samples and timestamps.
-        self.replay = source == "OPENF1"
-            ? RaceReplay(version: replay.version, title: replay.title, circuit: replay.circuit,
-                         recordings: replay.recordings.map { $0.preparingMotion() },
-                         totalLaps: replay.totalLaps, startDate: replay.startDate)
-            : replay
+        let prepared = source != "SIMULATED" ? replay.preparingMotion() : replay
+        modelAliases = Grid2026.modelAliases(for: prepared.recordings.map(\.driver))
+        unitsByDriver = Dictionary(uniqueKeysWithValues: prepared.recordings.map { recording in
+            (recording.driver.id, PowerUnit.supplier(for: recording.driver) ?? .mercedes)
+        })
+        self.replay = prepared
         self.racePack = pack
+        startingReds = pack?.extras.startingReds(for: prepared)
+        earliestPlaybackTime = prepared.firstPlaybackTime
+        delayedStarters = Dictionary(uniqueKeysWithValues: prepared.recordings.compactMap { recording in
+            let delay = recording.movingStartDelay
+            return delay > earliestPlaybackTime ? (recording.driver.id, delay) : nil
+        })
         radioPlayer.resetSession()
         lighting = .raceTime
         sourceName = source
@@ -163,21 +176,31 @@ final class RaceSession {
         revision = UUID()
         cameraRequest = UUID()
         hudElapsed = 0
-        prepareTiming(replay: replay)
+        prepareTiming(replay: prepared)
     }
 
     private func prepareTiming(replay: RaceReplay) {
         timingTask?.cancel()
         timing = nil
         formation = nil
+        film = nil
         rowsCache = nil
         positionsCache = nil
         standingsCache = nil
         let expectedRevision = revision
+        let venue = demoCircuit.flatMap { VenueCircuit(rawValue: $0.id) }
+        let simulated = sourceName == "SIMULATED"
         timingTask = Task { [weak self] in
-            let worker = Task.detached(priority: .utility) { () -> (RaceTiming, RaceFormation) in
+            let worker = Task.detached(priority: .utility) { () -> (RaceTiming, RaceFormation, CircuitFilm?) in
                 let timing = RaceTiming(replay: replay)
-                return (timing, RaceFormation(replay: replay, timing: timing))
+                let road = venue.flatMap { try? MiamiRoad(circuit: $0) }
+                let guide = replay.trajectoryVersion == nil ? road.map { RacingLine(road: $0, simulated: simulated) } : nil
+                let formation = RaceFormation(replay: replay, timing: timing, guide: guide)
+                let film = road.flatMap { road -> CircuitFilm? in
+                    guard !simulated, road.circuit.filmSurvey(in: .main) != nil else { return nil }
+                    return CircuitFilm.plan(road: road, replay: replay, formation: formation)
+                }
+                return (timing, formation, film)
             }
             let result = await withTaskCancellationHandler {
                 await worker.value
@@ -188,13 +211,15 @@ final class RaceSession {
             self.standingsCache = nil
             self.timing = result.0
             self.formation = result.1
+            self.film = result.2
         }
     }
 
     func seek(to position: Double) {
         engineAudio.reset()
         radioPlayer.stop()
-        time = position
+        // Keep the original race clock even if the first seconds are absent.
+        time = max(earliestPlaybackTime, position)
     }
 
     func advance(by elapsed: Double) {
@@ -212,6 +237,15 @@ final class RaceSession {
         renderTime = min(duration, renderTime + delta * playbackRate)
         if engineAudio.isEnabled {
             engineAudio.update(recording: selectedRecording, at: renderTime)
+            if engineAudio.shouldUpdateMapEnvironment(at: renderTime) {
+                let all = positions(at: renderTime)
+                let selected = all.first { $0.id == selectedDriverID }
+                let rain = Float(effectiveWeather?.rainfall ?? 0)
+                engineAudio.updateMapEnvironment(selected: selected, allPositions: all,
+                                                 followsDriver: followsDriver,
+                                                 cameraHeadingDegrees: displayedCamera?.heading ?? 0,
+                                                 rain: rain, at: renderTime)
+            }
         }
         hudElapsed += delta
         if hudElapsed >= 0.1 || renderTime >= duration {

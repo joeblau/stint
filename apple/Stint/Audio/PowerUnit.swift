@@ -39,6 +39,31 @@ enum PowerUnit: UInt8, CaseIterable {
         }
     }
 
+    /// 2026 350 kW MGU-K electric whine, turbocharger wastegate character, and
+    /// off-throttle engine-braking overrun crackle per manufacturer.
+    var hybridCharacter: (mgukWhine: Float, turboWhistle: Float, overrunCrackle: Float) {
+        switch self {
+        case .mercedes:    (0.056, 0.044, 0.18)
+        case .ferrari:     (0.048, 0.056, 0.32)
+        case .redBullFord: (0.054, 0.062, 0.38)
+        case .honda:       (0.046, 0.042, 0.34)
+        case .audi:        (0.064, 0.050, 0.24)
+        }
+    }
+
+    /// Exhaust collector formant frequency (Hz), resonance Q, airbox induction resonance (Hz),
+    /// wastegate flutter intensity (2026 power units run without MGU-H), and recorded-loop tonal bias
+    /// (positive favors screaming upper orders, negative favors deep low-end growl).
+    var exhaustCharacter: (collectorHz: Float, collectorQ: Float, airboxHz: Float, wastegateFlutter: Float, tonalBias: Float) {
+        switch self {
+        case .mercedes:    (680, 1.55, 440, 0.42,  0.00)
+        case .ferrari:     (860, 1.85, 510, 0.58,  0.14)
+        case .redBullFord: (780, 1.75, 470, 0.72,  0.07)
+        case .honda:       (720, 1.65, 460, 0.54,  0.02)
+        case .audi:        (540, 1.50, 390, 0.48, -0.15)
+        }
+    }
+
     /// Relative harmonic amplitudes per four-stroke cycle. Shaped from low and high
     /// RPM regions of the onboard references in README, including microphone coloration.
     var harmonics: (low: [Double], high: [Double]) {

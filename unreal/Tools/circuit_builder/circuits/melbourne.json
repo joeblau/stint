@@ -1,0 +1,2255 @@
+{
+  "circuit": "melbourne",
+  "schemaVersion": 1,
+  "notes": [
+    "W2-melbourne 2026-12-14. Centreline = circuits/melbourne.ref.geojson (source=ref): centripetal Catmull-Rom through the Bacinger au-1953 vertices (removes the 36 m chord facets, MEL-10) with the post-2022 alignment spliced in on Lakeside Drive (OSM way 15856988; old T9/T10 chicane removed, MEL-02) and at T11-T12 (imagery-measured Lakeside Drive carriageway centre + R=11 m fillet into OSM way 987030985, MEL-03). The ref also carries the control line (OSM node 9123374386) and the pit lane (OSM way 28119448). build_ref.py / make_json.py under build/track-audit/melbourne/w2/scripts regenerate both files.",
+    "All lap positions are ll anchors taken from the ref at metres-from-control-line (corner apexes: T1 383, T3 1117, T6 1908, T9 3300, T10 3470, T11 4155, T12 4420, T13 4672, T14 4810; S2 intermediate check: FIA 'S2 140 m before T9' = 3160 vs sector sum 3166).",
+    "Elevation = Geoscience Australia DEM 5 m Grid derived from LiDAR (bare earth, CC BY 4.0) fetched by WCS into data/melbourne/dtm.tif (ELVIS 1 m needs a manual order).",
+    "Sun from the 2026 race start (2026-03-08 15:00 AEDT = 04:00Z) + 30 min: NOAA azimuth ~317 deg / elevation ~47 deg -> UE yaw +43.1, pitch -47.3 (sun in the NW, shadows to the SE).",
+    "Grandstands are generic forms at the usual spectator locations (no stand names). Real GP footbridges are temporary and their positions are not in OSM/Overture: none declared (legacy fake footbridges removed).",
+    "Skyline: 'skyline_cluster' towers are Overture 2026-11-18.0 buildings >= 80 m in the CBD/Southbank box north of lat -37.8285 (height = max(building.height, building_part.height)), boxes aligned to the Hoddle grid.",
+    "The outer Turn 1 seating is open to the sky. Small hospitality roofs are separate from the public seating.",
+    "The FIA 2026 Australian GP competition visa confirms the start and timing lines coincide."
+  ],
+  "fixes": [
+    "MEL-01",
+    "MEL-02",
+    "MEL-03",
+    "MEL-04",
+    "MEL-05",
+    "MEL-06",
+    "MEL-07",
+    "MEL-09",
+    "MEL-10",
+    "MEL-11",
+    "MEL-12",
+    "MEL-13",
+    "MEL-14",
+    "MEL-15"
+  ],
+  "sources": [
+    {
+      "key": "osm-raceway",
+      "kind": "osm_relation",
+      "id": 280443,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "api.openstreetmap.org/api/0.6/relation/280443/full; forward ways chained = 5304 m"
+    },
+    {
+      "key": "osm-pit",
+      "kind": "osm_way",
+      "id": 28119448,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "pit_lane member, 711 m, driving direction"
+    },
+    {
+      "key": "osm-start",
+      "kind": "osm_node",
+      "id": 9123374386,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "raceway=start-finish"
+    },
+    {
+      "key": "osm-lakeside",
+      "kind": "osm_way",
+      "id": 15856988,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "Lakeside Drive (post-2022 straight)"
+    },
+    {
+      "key": "osm-t12",
+      "kind": "osm_way",
+      "id": 987030985,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "route",
+      "kind": "url",
+      "id": "https://github.com/bacinger/f1-circuits/blob/master/circuits/au-1953.geojson",
+      "licence": "MIT",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "ga-dem5m",
+      "kind": "dataset",
+      "id": "Geoscience Australia DEM_LiDAR_5m_2025 (WCS Coverage1)",
+      "licence": "CC-BY-4.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "overture-buildings",
+      "kind": "dataset",
+      "id": "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "imagery",
+      "kind": "dataset",
+      "id": "Esri World Imagery z18 (visual check only, build/track-audit/melbourne/imagery)",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "fia-map",
+      "kind": "url",
+      "id": "https://www.fia.com/system/files/decision-document/2026_australian_grand_prix_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_quarantine_zone.pdf",
+      "retrieved": "2026-12-12"
+    }
+  ],
+  "profile": {
+    "biome": "parkland",
+    "lighting": "day",
+    "street": true,
+    "night": false,
+    "kerb_a": "#D12424",
+    "kerb_b": "#F0F0F0",
+    "apron": "#3D7038",
+    "water": true,
+    "cinema_sun_scale": 1.0,
+    "facade_palette": {
+      "low_rise": {
+        "BelleEpoque": 0.55,
+        "Subtropical": 0.45
+      },
+      "high_rise": {
+        "Tower": 1.0
+      },
+      "high_rise_min_m": 24.0
+    }
+  },
+  "sun": {
+    "race_start_utc": "2026-03-08T04:00:00Z",
+    "offset_min": 30
+  },
+  "centerline": {
+    "source": "ref",
+    "expect": "cw",
+    "smoothing_sigma": 2.0
+  },
+  "start_line": {
+    "ll": [
+      144.9689843,
+      -37.8500562
+    ]
+  },
+  "widths": {
+    "default_half_m": 6.4
+  },
+  "pit": {
+    "side": "right",
+    "from_ref": true,
+    "width_m": 10.4,
+    "entry": {
+      "ll": [
+        144.9736519,
+        -37.8523986
+      ]
+    },
+    "exit": {
+      "ll": [
+        144.9676309,
+        -37.8489709
+      ]
+    },
+    "garages": {
+      "side": "away",
+      "depth_m": 16.0,
+      "height_m": 10.5,
+      "from_building_ids": [
+        "da7c2fa3-ec72-4a71-a116-25fcbfee8447",
+        "312e8374-802f-4aee-840a-763ca4778fa5",
+        "c320308a-1df5-4ab5-a040-f3c6d41b45c7",
+        "de4c49eb-ffb2-4a02-97ba-5dc819c405d4",
+        "b7c5378d-476b-42f5-bf2b-d7f8d7aa1ed8",
+        "90ce0286-ebcb-4c9e-bff3-ca8123d53a30"
+      ]
+    },
+    "race_control": {
+      "ll": [
+        144.969,
+        -37.8496
+      ],
+      "height_m": 15.0
+    }
+  },
+  "tunnels": {
+    "mode": "none"
+  },
+  "bridges": {
+    "over_track": []
+  },
+  "elevation": {
+    "mode": "dtm",
+    "dtm": "telemetry/reports/season-2026/data/melbourne/dtm.tif",
+    "base": "p2",
+    "max_grade_pct": 2.5,
+    "smoothing_sigma": 25,
+    "camber_from": "none"
+  },
+  "barriers": {
+    "default_type": "concrete",
+    "offset_left_m": 3.6,
+    "offset_right_m": 3.6,
+    "height_m": 1.05,
+    "catch_fence": "street",
+    "segments": [
+      {
+        "from": {
+          "ll": [
+            144.966354,
+            -37.8479394
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9662539,
+            -37.8468261
+          ]
+        },
+        "side": "left",
+        "type": "tecpro",
+        "offset_m": 18.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9662259,
+            -37.8470952
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9660047,
+            -37.8462378
+          ]
+        },
+        "side": "right",
+        "type": "concrete",
+        "offset_m": 6.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.96227,
+            -37.8425299
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9628718,
+            -37.8420012
+          ]
+        },
+        "side": "left",
+        "type": "tecpro",
+        "offset_m": 20.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9676727,
+            -37.8380448
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9687095,
+            -37.838455
+          ]
+        },
+        "side": "left",
+        "type": "tyre",
+        "offset_m": 12.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9726671,
+            -37.847669
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9738703,
+            -37.8481
+          ]
+        },
+        "side": "right",
+        "type": "tecpro",
+        "offset_m": 10.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9748836,
+            -37.8481383
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9758623,
+            -37.8487482
+          ]
+        },
+        "side": "left",
+        "type": "concrete",
+        "offset_m": 10.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9784938,
+            -37.8528683
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9777706,
+            -37.8535325
+          ]
+        },
+        "side": "left",
+        "type": "tecpro",
+        "offset_m": 22.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9761253,
+            -37.8538844
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9752238,
+            -37.8534575
+          ]
+        },
+        "side": "left",
+        "type": "tecpro",
+        "offset_m": 12.0,
+        "fence": true
+      },
+      {
+        "from": {
+          "ll": [
+            144.9743232,
+            -37.8522059
+          ]
+        },
+        "to": {
+          "ll": [
+            144.9738164,
+            -37.852239
+          ]
+        },
+        "side": "right",
+        "type": "tecpro",
+        "offset_m": 10.0,
+        "fence": true
+      }
+    ]
+  },
+  "runoff": [
+    {
+      "from": {
+        "ll": [
+          144.966354,
+          -37.8479394
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9662539,
+          -37.8468261
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 17.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.96227,
+          -37.8425299
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9628718,
+          -37.8420012
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 19.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.9676727,
+          -37.8380448
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9687095,
+          -37.838455
+        ]
+      },
+      "side": "left",
+      "kind": "grass",
+      "width_m": 11.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.9726671,
+          -37.847669
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9738703,
+          -37.8481
+        ]
+      },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 9.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.9748836,
+          -37.8481383
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9758623,
+          -37.8487482
+        ]
+      },
+      "side": "left",
+      "kind": "grass",
+      "width_m": 9.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.9784938,
+          -37.8528683
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9777706,
+          -37.8535325
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 21.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.9761253,
+          -37.8538844
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9752238,
+          -37.8534575
+        ]
+      },
+      "side": "left",
+      "kind": "gravel",
+      "width_m": 11.0
+    },
+    {
+      "from": {
+        "ll": [
+          144.9743232,
+          -37.8522059
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9738164,
+          -37.852239
+        ]
+      },
+      "side": "right",
+      "kind": "gravel",
+      "width_m": 9.0
+    }
+  ],
+  "aprons": {
+    "left_m": 4.2,
+    "right_m": 4.2,
+    "surface": "classified",
+    "gravel_prior": true
+  },
+  "kerbs": {
+    "default": {
+      "pattern": "alternating",
+      "width_m": 1.1,
+      "block_m": 1.0,
+      "profile": "flat"
+    }
+  },
+  "markings": {
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "control_offset_m": 0
+  },
+  "buildings": {
+    "max_count": 2600,
+    "keep_ids": [
+      "da7c2fa3-ec72-4a71-a116-25fcbfee8447",
+      "312e8374-802f-4aee-840a-763ca4778fa5",
+      "c320308a-1df5-4ab5-a040-f3c6d41b45c7",
+      "de4c49eb-ffb2-4a02-97ba-5dc819c405d4",
+      "b7c5378d-476b-42f5-bf2b-d7f8d7aa1ed8",
+      "90ce0286-ebcb-4c9e-bff3-ca8123d53a30",
+      "dba873fd-da50-46cb-92b1-34ea41f0688e"
+    ],
+    "height_overrides": [
+      {
+        "id": "da7c2fa3-ec72-4a71-a116-25fcbfee8447",
+        "height_m": 10.5
+      },
+      {
+        "id": "312e8374-802f-4aee-840a-763ca4778fa5",
+        "height_m": 10.5
+      },
+      {
+        "id": "c320308a-1df5-4ab5-a040-f3c6d41b45c7",
+        "height_m": 10.5
+      },
+      {
+        "id": "de4c49eb-ffb2-4a02-97ba-5dc819c405d4",
+        "height_m": 10.5
+      },
+      {
+        "id": "b7c5378d-476b-42f5-bf2b-d7f8d7aa1ed8",
+        "height_m": 10.5
+      },
+      {
+        "id": "90ce0286-ebcb-4c9e-bff3-ca8123d53a30",
+        "height_m": 10.5
+      },
+      {
+        "id": "8215f05b-5ebd-4f60-b42b-d83e4deba3b9",
+        "height_m": 8.0
+      },
+      {
+        "id": "dba873fd-da50-46cb-92b1-34ea41f0688e",
+        "height_m": 15.0
+      },
+      {
+        "id": "949510cb-0f3a-48ba-ac80-7002703a0308",
+        "height_m": 6.0
+      },
+      {
+        "id": "1f09d9e8-96ab-46a2-a008-3473fff54e12",
+        "height_m": 4.6
+      },
+      {
+        "id": "27542242-1a81-492a-a246-9b26300d918a",
+        "height_m": 4.6
+      },
+      {
+        "id": "08895fc4-c8ac-4279-b54d-b27a0023083e",
+        "height_m": 4.6
+      },
+      {
+        "id": "00fd2c82-6f81-479c-9891-21008effe2bf",
+        "height_m": 4.6
+      },
+      {
+        "id": "871bd424-7912-4df3-b834-074fbf5f4326",
+        "height_m": 4.6
+      },
+      {
+        "id": "d78c56ad-df5d-4ee3-969c-46c68003cea5",
+        "height_m": 4.6
+      },
+      {
+        "id": "cbe193b4-2472-47e4-8d6c-83c068fe76f1",
+        "height_m": 4.6
+      },
+      {
+        "id": "4563c76d-e117-4004-9ca1-5d55f3b9d83a",
+        "height_m": 4.6
+      },
+      {
+        "id": "7b991e11-1b77-4849-8e1f-f0f8debb752a",
+        "height_m": 4.6
+      },
+      {
+        "id": "f8550d83-1c99-4f37-aada-5a0948915c10",
+        "height_m": 12.0
+      },
+      {
+        "id": "f1fbe6c5-650f-4bc7-8230-9ef8c15119c2",
+        "height_m": 4.6
+      },
+      {
+        "id": "9cb47d15-4c58-43cb-9040-f9ddffe72b25",
+        "height_m": 4.6
+      },
+      {
+        "id": "a1109ac9-5c87-4d92-804a-c2d8cbc1e25a",
+        "height_m": 4.6
+      },
+      {
+        "id": "0925ff7d-b0c7-4bd7-8bf3-4ffda78c8cb3",
+        "height_m": 4.6
+      },
+      {
+        "id": "960836d6-c07e-4302-9157-8a75eba1c00d",
+        "height_m": 4.6
+      },
+      {
+        "id": "b6e5d3c7-c09a-402c-97d5-9a699f41a99b",
+        "height_m": 3.5
+      },
+      {
+        "id": "4bbf08fa-d785-4259-88f5-215a86947662",
+        "height_m": 5.0
+      },
+      {
+        "id": "c39d5064-8194-4a11-bd96-851893a8e866",
+        "height_m": 3.5
+      },
+      {
+        "id": "27c34ff9-05ec-4758-ae23-e755ddd47f97",
+        "height_m": 3.5
+      },
+      {
+        "id": "dcab974e-2619-4803-9ca9-73470a23eb3f",
+        "height_m": 3.5
+      },
+      {
+        "id": "3763edae-28c5-4fb8-8f6c-caab898f5b60",
+        "height_m": 3.5
+      },
+      {
+        "id": "132cebf3-9814-4104-a365-ea64d76f1c85",
+        "height_m": 3.5
+      },
+      {
+        "id": "95311738-174f-4cfc-a45a-8a0b1efb0e62",
+        "height_m": 3.5
+      },
+      {
+        "id": "e8f0c2b6-5538-4487-a7a6-a559b4a5b6b6",
+        "height_m": 3.5
+      },
+      {
+        "id": "919d425b-6773-4c03-8017-7e0a15ac92c9",
+        "height_m": 3.5
+      }
+    ],
+    "archetypes": [
+      {
+        "id": "da7c2fa3-ec72-4a71-a116-25fcbfee8447",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "312e8374-802f-4aee-840a-763ca4778fa5",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "c320308a-1df5-4ab5-a040-f3c6d41b45c7",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "de4c49eb-ffb2-4a02-97ba-5dc819c405d4",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "b7c5378d-476b-42f5-bf2b-d7f8d7aa1ed8",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "90ce0286-ebcb-4c9e-bff3-ca8123d53a30",
+        "archetype": "pit_building"
+      },
+      {
+        "id": "dba873fd-da50-46cb-92b1-34ea41f0688e",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "8afc4e26-77db-499c-9e0d-8a3030c57ebe",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "ae014028-3ef5-430d-bb9e-26e2669efb5c",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "7ba42fb8-7de3-4929-af08-2135e531b730",
+        "archetype": "grandstand"
+      },
+      {
+        "id": "41c98db8-8389-4754-b3d2-fabcb8aeaee7",
+        "archetype": "stadium"
+      },
+      {
+        "id": "f8550d83-1c99-4f37-aada-5a0948915c10",
+        "archetype": "stadium"
+      }
+    ]
+  },
+  "grandstands": [
+    {
+      "from": {
+        "ll": [
+          144.9708757,
+          -37.8515538
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9693627,
+          -37.8503323
+        ]
+      },
+      "name": "Main straight stand A",
+      "side": "left",
+      "setback_m": 9.0,
+      "tiers": 14,
+      "roof": true
+    },
+    {
+      "from": {
+        "ll": [
+          144.9688033,
+          -37.8498838
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9672697,
+          -37.8486787
+        ]
+      },
+      "name": "Main straight stand B",
+      "side": "left",
+      "setback_m": 9.0,
+      "tiers": 14,
+      "roof": true
+    },
+    {
+      "from": {
+        "ll": [
+          144.9661949,
+          -37.8478107
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9662404,
+          -37.8470058
+        ]
+      },
+      "name": "Turn 1 stand",
+      "side": "left",
+      "setback_m": 21.0,
+      "tiers": 12,
+      "roof": false
+    },
+    {
+      "from": {
+        "ll": [
+          144.9622214,
+          -37.8424484
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9626482,
+          -37.8420334
+        ]
+      },
+      "name": "Turn 3 stand",
+      "side": "left",
+      "setback_m": 23.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "from": {
+        "ll": [
+          144.9677787,
+          -37.8380134
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9684166,
+          -37.838319
+        ]
+      },
+      "name": "Turn 6 stand",
+      "side": "left",
+      "setback_m": 15.0,
+      "tiers": 8,
+      "roof": false
+    },
+    {
+      "from": {
+        "ll": [
+          144.9722399,
+          -37.8473719
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9731116,
+          -37.8479486
+        ]
+      },
+      "name": "Turn 9 stand",
+      "side": "left",
+      "setback_m": 12.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "from": {
+        "ll": [
+          144.9785166,
+          -37.8529566
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9781026,
+          -37.853471
+        ]
+      },
+      "name": "Turn 11 stand",
+      "side": "left",
+      "setback_m": 25.0,
+      "tiers": 10,
+      "roof": false
+    },
+    {
+      "from": {
+        "ll": [
+          144.9738164,
+          -37.852239
+        ]
+      },
+      "to": {
+        "ll": [
+          144.9731153,
+          -37.8528229
+        ]
+      },
+      "name": "Turn 13-14 stand",
+      "side": "right",
+      "setback_m": 9.0,
+      "tiers": 10,
+      "roof": true
+    }
+  ],
+  "grandstands_auto": false,
+  "landmarks": [
+    {
+      "kind": "skyline_cluster",
+      "name": "City skyline (north)",
+      "ll": [
+        144.9625,
+        -37.8175
+      ],
+      "yaw_deg": 20,
+      "params": {
+        "towers": [
+          {
+            "ll": [
+              144.963931,
+              -37.823194
+            ],
+            "height_m": 317.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.96465,
+              -37.821699
+            ],
+            "height_m": 298.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.952671,
+              -37.814654
+            ],
+            "height_m": 269.0,
+            "width_m": 48.0,
+            "depth_m": 38.5
+          },
+          {
+            "ll": [
+              144.97064,
+              -37.814896
+            ],
+            "height_m": 260.0,
+            "width_m": 41.2,
+            "depth_m": 38.8
+          },
+          {
+            "ll": [
+              144.959196,
+              -37.810072
+            ],
+            "height_m": 253.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.960629,
+              -37.807867
+            ],
+            "height_m": 246.8,
+            "width_m": 35.1,
+            "depth_m": 20.7
+          },
+          {
+            "ll": [
+              144.95377,
+              -37.817406
+            ],
+            "height_m": 246.0,
+            "width_m": 31.8,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.961383,
+              -37.822933
+            ],
+            "height_m": 244.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.953441,
+              -37.814427
+            ],
+            "height_m": 240.0,
+            "width_m": 48.0,
+            "depth_m": 26.4
+          },
+          {
+            "ll": [
+              144.961946,
+              -37.806125
+            ],
+            "height_m": 237.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.963651,
+              -37.82592
+            ],
+            "height_m": 231.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.953325,
+              -37.81404
+            ],
+            "height_m": 230.0,
+            "width_m": 41.2,
+            "depth_m": 35.0
+          },
+          {
+            "ll": [
+              144.960361,
+              -37.807275
+            ],
+            "height_m": 229.0,
+            "width_m": 35.9,
+            "depth_m": 41.1
+          },
+          {
+            "ll": [
+              144.955429,
+              -37.818356
+            ],
+            "height_m": 224.0,
+            "width_m": 28.8,
+            "depth_m": 40.3
+          },
+          {
+            "ll": [
+              144.960852,
+              -37.80831
+            ],
+            "height_m": 218.0,
+            "width_m": 39.2,
+            "depth_m": 26.0
+          },
+          {
+            "ll": [
+              144.961145,
+              -37.812014
+            ],
+            "height_m": 217.5,
+            "width_m": 46.6,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.952504,
+              -37.814235
+            ],
+            "height_m": 211.0,
+            "width_m": 48.0,
+            "depth_m": 29.3
+          },
+          {
+            "ll": [
+              144.962121,
+              -37.810825
+            ],
+            "height_m": 211.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.962168,
+              -37.821664
+            ],
+            "height_m": 205.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.959486,
+              -37.825899
+            ],
+            "height_m": 198.0,
+            "width_m": 43.7,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.96131,
+              -37.809339
+            ],
+            "height_m": 198.0,
+            "width_m": 35.9,
+            "depth_m": 24.9
+          },
+          {
+            "ll": [
+              144.969758,
+              -37.808213
+            ],
+            "height_m": 194.7,
+            "width_m": 30.1,
+            "depth_m": 32.1
+          },
+          {
+            "ll": [
+              144.9586,
+              -37.817451
+            ],
+            "height_m": 190.0,
+            "width_m": 14.0,
+            "depth_m": 39.7
+          },
+          {
+            "ll": [
+              144.970891,
+              -37.813784
+            ],
+            "height_m": 188.0,
+            "width_m": 46.4,
+            "depth_m": 24.6
+          },
+          {
+            "ll": [
+              144.97206,
+              -37.814244
+            ],
+            "height_m": 188.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.972791,
+              -37.814032
+            ],
+            "height_m": 188.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.970734,
+              -37.813453
+            ],
+            "height_m": 182.0,
+            "width_m": 46.6,
+            "depth_m": 47.1
+          },
+          {
+            "ll": [
+              144.9634,
+              -37.825988
+            ],
+            "height_m": 179.0,
+            "width_m": 24.5,
+            "depth_m": 42.0
+          },
+          {
+            "ll": [
+              144.959537,
+              -37.826858
+            ],
+            "height_m": 173.0,
+            "width_m": 39.1,
+            "depth_m": 45.2
+          },
+          {
+            "ll": [
+              144.961139,
+              -37.808952
+            ],
+            "height_m": 173.0,
+            "width_m": 37.1,
+            "depth_m": 26.7
+          },
+          {
+            "ll": [
+              144.962209,
+              -37.815115
+            ],
+            "height_m": 173.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.96051,
+              -37.810819
+            ],
+            "height_m": 172.0,
+            "width_m": 23.0,
+            "depth_m": 21.6
+          },
+          {
+            "ll": [
+              144.951199,
+              -37.8143
+            ],
+            "height_m": 170.0,
+            "width_m": 48.0,
+            "depth_m": 46.0
+          },
+          {
+            "ll": [
+              144.965444,
+              -37.822404
+            ],
+            "height_m": 166.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.963738,
+              -37.824089
+            ],
+            "height_m": 166.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.958314,
+              -37.818173
+            ],
+            "height_m": 165.0,
+            "width_m": 48.0,
+            "depth_m": 35.0
+          },
+          {
+            "ll": [
+              144.960547,
+              -37.807695
+            ],
+            "height_m": 165.0,
+            "width_m": 35.1,
+            "depth_m": 19.2
+          },
+          {
+            "ll": [
+              144.973959,
+              -37.814194
+            ],
+            "height_m": 163.0,
+            "width_m": 36.2,
+            "depth_m": 36.4
+          },
+          {
+            "ll": [
+              144.968426,
+              -37.821496
+            ],
+            "height_m": 162.0,
+            "width_m": 14.0,
+            "depth_m": 14.0
+          },
+          {
+            "ll": [
+              144.96162,
+              -37.816069
+            ],
+            "height_m": 162.0,
+            "width_m": 41.3,
+            "depth_m": 41.8
+          },
+          {
+            "ll": [
+              144.968433,
+              -37.821468
+            ],
+            "height_m": 162.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.958843,
+              -37.815124
+            ],
+            "height_m": 161.0,
+            "width_m": 40.7,
+            "depth_m": 41.7
+          },
+          {
+            "ll": [
+              144.959832,
+              -37.826714
+            ],
+            "height_m": 159.0,
+            "width_m": 32.9,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.954239,
+              -37.814988
+            ],
+            "height_m": 157.0,
+            "width_m": 24.9,
+            "depth_m": 47.4
+          },
+          {
+            "ll": [
+              144.967453,
+              -37.808162
+            ],
+            "height_m": 155.1,
+            "width_m": 14.0,
+            "depth_m": 46.4
+          },
+          {
+            "ll": [
+              144.961644,
+              -37.825166
+            ],
+            "height_m": 153.0,
+            "width_m": 48.0,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.95823,
+              -37.827111
+            ],
+            "height_m": 152.0,
+            "width_m": 38.5,
+            "depth_m": 48.0
+          },
+          {
+            "ll": [
+              144.958885,
+              -37.815828
+            ],
+            "height_m": 152.0,
+            "width_m": 48.0,
+            "depth_m": 42.0
+          },
+          {
+            "ll": [
+              144.961015,
+              -37.807069
+            ],
+            "height_m": 151.8,
+            "width_m": 40.8,
+            "depth_m": 38.7
+          },
+          {
+            "ll": [
+              144.953925,
+              -37.814285
+            ],
+            "height_m": 149.0,
+            "width_m": 29.5,
+            "depth_m": 51.2
+          },
+          {
+            "ll": [
+              144.95987,
+              -37.818017
+            ],
+            "height_m": 146.0,
+            "width_m": 68.1,
+            "depth_m": 80.7
+          },
+          {
+            "ll": [
+              144.95386,
+              -37.813853
+            ],
+            "height_m": 146.0,
+            "width_m": 48.1,
+            "depth_m": 48.5
+          },
+          {
+            "ll": [
+              144.953032,
+              -37.815711
+            ],
+            "height_m": 145.0,
+            "width_m": 43.0,
+            "depth_m": 51.6
+          },
+          {
+            "ll": [
+              144.950429,
+              -37.821073
+            ],
+            "height_m": 142.4,
+            "width_m": 65.5,
+            "depth_m": 64.7
+          },
+          {
+            "ll": [
+              144.949341,
+              -37.82798
+            ],
+            "height_m": 140.0,
+            "width_m": 41.1,
+            "depth_m": 55.3
+          },
+          {
+            "ll": [
+              144.953532,
+              -37.821184
+            ],
+            "height_m": 138.0,
+            "width_m": 65.5,
+            "depth_m": 37.8
+          },
+          {
+            "ll": [
+              144.966179,
+              -37.810196
+            ],
+            "height_m": 137.0,
+            "width_m": 90.0,
+            "depth_m": 24.8
+          },
+          {
+            "ll": [
+              144.962828,
+              -37.822242
+            ],
+            "height_m": 137.0,
+            "width_m": 83.1,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.959055,
+              -37.827298
+            ],
+            "height_m": 136.0,
+            "width_m": 39.1,
+            "depth_m": 52.0
+          },
+          {
+            "ll": [
+              144.966084,
+              -37.821187
+            ],
+            "height_m": 132.0,
+            "width_m": 46.2,
+            "depth_m": 45.6
+          },
+          {
+            "ll": [
+              144.967581,
+              -37.808127
+            ],
+            "height_m": 132.0,
+            "width_m": 14.0,
+            "depth_m": 46.5
+          },
+          {
+            "ll": [
+              144.961008,
+              -37.811257
+            ],
+            "height_m": 132.0,
+            "width_m": 16.7,
+            "depth_m": 48.3
+          },
+          {
+            "ll": [
+              144.96255,
+              -37.826659
+            ],
+            "height_m": 131.0,
+            "width_m": 74.3,
+            "depth_m": 35.5
+          },
+          {
+            "ll": [
+              144.95844,
+              -37.812057
+            ],
+            "height_m": 130.0,
+            "width_m": 36.7,
+            "depth_m": 33.9
+          },
+          {
+            "ll": [
+              144.960529,
+              -37.813627
+            ],
+            "height_m": 130.0,
+            "width_m": 20.7,
+            "depth_m": 21.8
+          },
+          {
+            "ll": [
+              144.963258,
+              -37.823754
+            ],
+            "height_m": 130.0,
+            "width_m": 70.7,
+            "depth_m": 66.0
+          },
+          {
+            "ll": [
+              144.947041,
+              -37.81825
+            ],
+            "height_m": 128.0,
+            "width_m": 66.5,
+            "depth_m": 57.5
+          },
+          {
+            "ll": [
+              144.960025,
+              -37.826494
+            ],
+            "height_m": 127.0,
+            "width_m": 39.5,
+            "depth_m": 45.6
+          },
+          {
+            "ll": [
+              144.960202,
+              -37.82675
+            ],
+            "height_m": 125.0,
+            "width_m": 22.8,
+            "depth_m": 20.1
+          },
+          {
+            "ll": [
+              144.951689,
+              -37.820743
+            ],
+            "height_m": 123.0,
+            "width_m": 46.2,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.956793,
+              -37.827741
+            ],
+            "height_m": 122.0,
+            "width_m": 37.5,
+            "depth_m": 44.8
+          },
+          {
+            "ll": [
+              144.956592,
+              -37.811231
+            ],
+            "height_m": 122.0,
+            "width_m": 36.5,
+            "depth_m": 33.4
+          },
+          {
+            "ll": [
+              144.974095,
+              -37.815152
+            ],
+            "height_m": 122.0,
+            "width_m": 65.2,
+            "depth_m": 32.2
+          },
+          {
+            "ll": [
+              144.962061,
+              -37.825475
+            ],
+            "height_m": 120.0,
+            "width_m": 63.6,
+            "depth_m": 64.9
+          },
+          {
+            "ll": [
+              144.968892,
+              -37.809654
+            ],
+            "height_m": 118.8,
+            "width_m": 57.9,
+            "depth_m": 39.2
+          },
+          {
+            "ll": [
+              144.961892,
+              -37.823816
+            ],
+            "height_m": 118.0,
+            "width_m": 61.7,
+            "depth_m": 76.9
+          },
+          {
+            "ll": [
+              144.962184,
+              -37.824758
+            ],
+            "height_m": 116.0,
+            "width_m": 90.0,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.952097,
+              -37.813807
+            ],
+            "height_m": 115.5,
+            "width_m": 29.9,
+            "depth_m": 25.9
+          },
+          {
+            "ll": [
+              144.962338,
+              -37.805634
+            ],
+            "height_m": 115.0,
+            "width_m": 45.7,
+            "depth_m": 63.8
+          },
+          {
+            "ll": [
+              144.958093,
+              -37.812127
+            ],
+            "height_m": 115.0,
+            "width_m": 14.0,
+            "depth_m": 41.9
+          },
+          {
+            "ll": [
+              144.957864,
+              -37.816147
+            ],
+            "height_m": 113.0,
+            "width_m": 34.5,
+            "depth_m": 47.6
+          },
+          {
+            "ll": [
+              144.96245,
+              -37.81728
+            ],
+            "height_m": 112.2,
+            "width_m": 38.0,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.962611,
+              -37.808935
+            ],
+            "height_m": 112.2,
+            "width_m": 39.3,
+            "depth_m": 19.5
+          },
+          {
+            "ll": [
+              144.96041,
+              -37.810164
+            ],
+            "height_m": 112.2,
+            "width_m": 40.0,
+            "depth_m": 58.1
+          },
+          {
+            "ll": [
+              144.96674,
+              -37.821011
+            ],
+            "height_m": 111.0,
+            "width_m": 47.9,
+            "depth_m": 45.2
+          },
+          {
+            "ll": [
+              144.965947,
+              -37.822175
+            ],
+            "height_m": 110.0,
+            "width_m": 36.9,
+            "depth_m": 49.6
+          },
+          {
+            "ll": [
+              144.959339,
+              -37.827849
+            ],
+            "height_m": 110.0,
+            "width_m": 25.3,
+            "depth_m": 22.8
+          },
+          {
+            "ll": [
+              144.949035,
+              -37.818004
+            ],
+            "height_m": 109.0,
+            "width_m": 90.0,
+            "depth_m": 41.6
+          },
+          {
+            "ll": [
+              144.959659,
+              -37.825702
+            ],
+            "height_m": 109.0,
+            "width_m": 33.6,
+            "depth_m": 44.5
+          },
+          {
+            "ll": [
+              144.954333,
+              -37.818196
+            ],
+            "height_m": 108.0,
+            "width_m": 63.8,
+            "depth_m": 40.5
+          },
+          {
+            "ll": [
+              144.96048,
+              -37.813692
+            ],
+            "height_m": 107.0,
+            "width_m": 35.1,
+            "depth_m": 36.4
+          },
+          {
+            "ll": [
+              144.956933,
+              -37.826825
+            ],
+            "height_m": 105.0,
+            "width_m": 50.4,
+            "depth_m": 49.8
+          },
+          {
+            "ll": [
+              144.958472,
+              -37.827734
+            ],
+            "height_m": 105.0,
+            "width_m": 24.8,
+            "depth_m": 36.8
+          },
+          {
+            "ll": [
+              144.941409,
+              -37.820068
+            ],
+            "height_m": 104.0,
+            "width_m": 70.7,
+            "depth_m": 67.4
+          },
+          {
+            "ll": [
+              144.955991,
+              -37.82697
+            ],
+            "height_m": 104.0,
+            "width_m": 70.8,
+            "depth_m": 76.1
+          },
+          {
+            "ll": [
+              144.963038,
+              -37.82468
+            ],
+            "height_m": 103.0,
+            "width_m": 73.4,
+            "depth_m": 68.5
+          },
+          {
+            "ll": [
+              144.943332,
+              -37.813434
+            ],
+            "height_m": 103.0,
+            "width_m": 34.3,
+            "depth_m": 30.7
+          },
+          {
+            "ll": [
+              144.961138,
+              -37.818483
+            ],
+            "height_m": 102.3,
+            "width_m": 41.7,
+            "depth_m": 50.6
+          },
+          {
+            "ll": [
+              144.942193,
+              -37.819822
+            ],
+            "height_m": 102.0,
+            "width_m": 58.4,
+            "depth_m": 71.9
+          },
+          {
+            "ll": [
+              144.950105,
+              -37.821764
+            ],
+            "height_m": 102.0,
+            "width_m": 59.4,
+            "depth_m": 47.2
+          },
+          {
+            "ll": [
+              144.96658,
+              -37.82189
+            ],
+            "height_m": 102.0,
+            "width_m": 43.9,
+            "depth_m": 49.8
+          },
+          {
+            "ll": [
+              144.96221,
+              -37.82268
+            ],
+            "height_m": 101.0,
+            "width_m": 57.5,
+            "depth_m": 72.0
+          },
+          {
+            "ll": [
+              144.960851,
+              -37.817794
+            ],
+            "height_m": 100.0,
+            "width_m": 40.6,
+            "depth_m": 27.3
+          },
+          {
+            "ll": [
+              144.970385,
+              -37.810639
+            ],
+            "height_m": 100.0,
+            "width_m": 47.6,
+            "depth_m": 64.4
+          },
+          {
+            "ll": [
+              144.958831,
+              -37.827979
+            ],
+            "height_m": 99.0,
+            "width_m": 56.0,
+            "depth_m": 18.6
+          },
+          {
+            "ll": [
+              144.97034,
+              -37.813532
+            ],
+            "height_m": 97.0,
+            "width_m": 16.1,
+            "depth_m": 38.7
+          },
+          {
+            "ll": [
+              144.942981,
+              -37.819388
+            ],
+            "height_m": 96.0,
+            "width_m": 71.1,
+            "depth_m": 59.2
+          },
+          {
+            "ll": [
+              144.954077,
+              -37.816361
+            ],
+            "height_m": 96.0,
+            "width_m": 42.1,
+            "depth_m": 34.7
+          },
+          {
+            "ll": [
+              144.942989,
+              -37.821489
+            ],
+            "height_m": 95.0,
+            "width_m": 57.1,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.94188,
+              -37.821209
+            ],
+            "height_m": 95.0,
+            "width_m": 59.3,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.96583,
+              -37.822797
+            ],
+            "height_m": 95.0,
+            "width_m": 30.8,
+            "depth_m": 47.9
+          },
+          {
+            "ll": [
+              144.955954,
+              -37.820296
+            ],
+            "height_m": 94.0,
+            "width_m": 25.8,
+            "depth_m": 29.2
+          },
+          {
+            "ll": [
+              144.954349,
+              -37.818672
+            ],
+            "height_m": 94.0,
+            "width_m": 31.9,
+            "depth_m": 42.7
+          },
+          {
+            "ll": [
+              144.95723,
+              -37.815513
+            ],
+            "height_m": 94.0,
+            "width_m": 30.6,
+            "depth_m": 67.8
+          },
+          {
+            "ll": [
+              144.950075,
+              -37.820639
+            ],
+            "height_m": 93.0,
+            "width_m": 63.5,
+            "depth_m": 55.4
+          },
+          {
+            "ll": [
+              144.962541,
+              -37.825119
+            ],
+            "height_m": 93.0,
+            "width_m": 81.0,
+            "depth_m": 68.9
+          },
+          {
+            "ll": [
+              144.94617,
+              -37.814308
+            ],
+            "height_m": 93.0,
+            "width_m": 85.9,
+            "depth_m": 56.7
+          },
+          {
+            "ll": [
+              144.95812,
+              -37.810894
+            ],
+            "height_m": 93.0,
+            "width_m": 34.2,
+            "depth_m": 48.2
+          },
+          {
+            "ll": [
+              144.958596,
+              -37.819579
+            ],
+            "height_m": 91.0,
+            "width_m": 40.3,
+            "depth_m": 62.7
+          },
+          {
+            "ll": [
+              144.959203,
+              -37.819111
+            ],
+            "height_m": 91.0,
+            "width_m": 68.3,
+            "depth_m": 48.1
+          },
+          {
+            "ll": [
+              144.956908,
+              -37.810778
+            ],
+            "height_m": 90.0,
+            "width_m": 38.3,
+            "depth_m": 23.3
+          },
+          {
+            "ll": [
+              144.958214,
+              -37.810195
+            ],
+            "height_m": 89.1,
+            "width_m": 19.2,
+            "depth_m": 16.5
+          },
+          {
+            "ll": [
+              144.957478,
+              -37.810736
+            ],
+            "height_m": 89.1,
+            "width_m": 20.1,
+            "depth_m": 29.5
+          },
+          {
+            "ll": [
+              144.974115,
+              -37.814549
+            ],
+            "height_m": 89.1,
+            "width_m": 39.8,
+            "depth_m": 20.6
+          },
+          {
+            "ll": [
+              144.943913,
+              -37.821622
+            ],
+            "height_m": 89.0,
+            "width_m": 71.8,
+            "depth_m": 85.1
+          },
+          {
+            "ll": [
+              144.958435,
+              -37.819221
+            ],
+            "height_m": 89.0,
+            "width_m": 39.7,
+            "depth_m": 22.7
+          },
+          {
+            "ll": [
+              144.961065,
+              -37.823695
+            ],
+            "height_m": 88.0,
+            "width_m": 83.1,
+            "depth_m": 69.5
+          },
+          {
+            "ll": [
+              144.966661,
+              -37.82235
+            ],
+            "height_m": 87.0,
+            "width_m": 54.0,
+            "depth_m": 48.8
+          },
+          {
+            "ll": [
+              144.942956,
+              -37.813231
+            ],
+            "height_m": 87.0,
+            "width_m": 29.3,
+            "depth_m": 38.0
+          },
+          {
+            "ll": [
+              144.955213,
+              -37.819314
+            ],
+            "height_m": 86.0,
+            "width_m": 40.0,
+            "depth_m": 85.9
+          },
+          {
+            "ll": [
+              144.952174,
+              -37.813972
+            ],
+            "height_m": 85.8,
+            "width_m": 29.5,
+            "depth_m": 14.0
+          },
+          {
+            "ll": [
+              144.966464,
+              -37.81066
+            ],
+            "height_m": 85.8,
+            "width_m": 78.6,
+            "depth_m": 29.4
+          },
+          {
+            "ll": [
+              144.958906,
+              -37.818185
+            ],
+            "height_m": 85.0,
+            "width_m": 38.8,
+            "depth_m": 69.4
+          },
+          {
+            "ll": [
+              144.966261,
+              -37.822602
+            ],
+            "height_m": 85.0,
+            "width_m": 37.7,
+            "depth_m": 49.4
+          },
+          {
+            "ll": [
+              144.951204,
+              -37.82474
+            ],
+            "height_m": 85.0,
+            "width_m": 61.4,
+            "depth_m": 85.2
+          },
+          {
+            "ll": [
+              144.949804,
+              -37.825677
+            ],
+            "height_m": 82.5,
+            "width_m": 90.0,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.967667,
+              -37.810321
+            ],
+            "height_m": 82.5,
+            "width_m": 36.2,
+            "depth_m": 40.7
+          },
+          {
+            "ll": [
+              144.95709,
+              -37.81006
+            ],
+            "height_m": 82.5,
+            "width_m": 29.2,
+            "depth_m": 35.2
+          },
+          {
+            "ll": [
+              144.956609,
+              -37.810141
+            ],
+            "height_m": 82.5,
+            "width_m": 55.2,
+            "depth_m": 52.3
+          },
+          {
+            "ll": [
+              144.95889,
+              -37.816349
+            ],
+            "height_m": 82.5,
+            "width_m": 30.4,
+            "depth_m": 37.0
+          },
+          {
+            "ll": [
+              144.963334,
+              -37.821333
+            ],
+            "height_m": 82.0,
+            "width_m": 73.9,
+            "depth_m": 35.7
+          },
+          {
+            "ll": [
+              144.965681,
+              -37.820582
+            ],
+            "height_m": 81.0,
+            "width_m": 57.9,
+            "depth_m": 54.8
+          },
+          {
+            "ll": [
+              144.96607,
+              -37.825411
+            ],
+            "height_m": 81.0,
+            "width_m": 86.7,
+            "depth_m": 71.4
+          },
+          {
+            "ll": [
+              144.962683,
+              -37.824246
+            ],
+            "height_m": 81.0,
+            "width_m": 48.7,
+            "depth_m": 54.2
+          },
+          {
+            "ll": [
+              144.973577,
+              -37.809021
+            ],
+            "height_m": 81.0,
+            "width_m": 69.1,
+            "depth_m": 43.1
+          },
+          {
+            "ll": [
+              144.969475,
+              -37.812991
+            ],
+            "height_m": 80.0,
+            "width_m": 21.2,
+            "depth_m": 90.0
+          },
+          {
+            "ll": [
+              144.962762,
+              -37.812509
+            ],
+            "height_m": 80.0,
+            "width_m": 31.1,
+            "depth_m": 42.2
+          }
+        ]
+      }
+    }
+  ],
+  "vegetation": {
+    "palms": false,
+    "species": {
+      "broadleaf": 1.0
+    },
+    "conifer_share": 0.0,
+    "forest": true,
+    "forest_step_m": 9.0
+  },
+  "water": {
+    "per_body": [
+      {
+        "ll": [
+          144.97,
+          -37.844
+        ],
+        "name": "Park lake"
+      }
+    ],
+    "keep_pools": false
+  },
+  "lamps": {
+    "enabled": true,
+    "type": "lamp",
+    "spacing_m": 112.0,
+    "setback_m": 9.5
+  },
+  "film": {
+    "openf1_weight": 0.9,
+    "clip_m": 9.0,
+    "keep_baked": false
+  },
+  "qa": {
+    "thresholds": {
+      "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0
+    },
+    "notes": "Street profile (barrier coverage >= 0.95). Centreline thresholds per the W2 acceptance; grade limit = flat parkland."
+  }
+}

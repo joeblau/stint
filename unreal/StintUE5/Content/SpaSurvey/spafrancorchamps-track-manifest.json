@@ -1,0 +1,1102 @@
+{
+  "version": 2,
+  "circuitID": "spafrancorchamps",
+  "displayName": "Spa-Francorchamps",
+  "eventName": "Belgian Grand Prix",
+  "circuitName": "Circuit de Spa-Francorchamps",
+  "round": 10,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 50.43545780254552,
+    "longitude": 5.969024269473124,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111237.4089358979,
+    "lonMetersPerDeg": 71046.0958624203
+  },
+  "lapLengthMeters": 6995.7,
+  "fiaLengthMeters": 7004.0,
+  "stationCount": 3501,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + SPW MNT LiDAR 2021-2022 (full lap)",
+  "elevationRangeMeters": {
+    "min": -1.464,
+    "max": 100.886,
+    "span": 102.35
+  },
+  "maxBankingDegrees": 3.8,
+  "lighting": {
+    "mode": "overcast_day",
+    "night": false,
+    "sunPitchDeg": -53.59,
+    "sunYawDeg": -44.61
+  },
+  "glbFile": "SpafrancorchampsVenue.glb",
+  "glbSHA256": "1be6c2931ed7b0ea8399a2643bf7176d68281c78193f9d1843ae0751377fdbad",
+  "glbBytes": 44072472,
+  "provenanceFile": "spafrancorchamps-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1089.3,
+      -13.4,
+      -1621.2
+    ],
+    "max": [
+      1026.2,
+      257.5,
+      1285.3
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -108930.0,
+      -162120.0,
+      -1340.0
+    ],
+    "max": [
+      102620.0,
+      128530.0,
+      25750.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 28016,
+      "triangles": 28008
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 14008,
+      "triangles": 14004
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1815,
+      "triangles": 605
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 480,
+      "triangles": 478
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 1944,
+      "triangles": 972
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4508,
+      "triangles": 2254
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 4320,
+      "triangles": 2160
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 8828,
+      "triangles": 4414
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 14008,
+      "triangles": 14004
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 42,
+      "triangles": 14
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 1669,
+      "triangles": 563
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 75132,
+      "triangles": 37566
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 5436,
+      "triangles": 2718
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 6272,
+      "triangles": 3136
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 15068,
+      "triangles": 7534
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 5964,
+      "triangles": 2982
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 856,
+      "triangles": 428
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 140,
+      "triangles": 70
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 3004,
+      "triangles": 1502
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Spafrancorchamps TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 388.7,
+      "gltfPositionMeters": [
+        -412.698,
+        63.379462090018734,
+        -1152.56
+      ],
+      "gltfTargetMeters": [
+        -384.349,
+        55.3678783298965,
+        -1150.448
+      ],
+      "ue5PositionCm": [
+        -41269.799999999996,
+        -115256.0,
+        6337.946209001873
+      ],
+      "ue5TargetCm": [
+        -38434.9,
+        -115044.8,
+        5536.78783298965
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Spafrancorchamps TV Sector 2",
+      "trackDistanceStart": 388.7,
+      "trackDistanceEnd": 777.3,
+      "gltfPositionMeters": [
+        -87.019,
+        44.09137319652988,
+        -1039.216
+      ],
+      "gltfTargetMeters": [
+        -113.65,
+        37.45043129343984,
+        -1036.457
+      ],
+      "ue5PositionCm": [
+        -8701.900000000001,
+        -103921.59999999999,
+        4409.137319652988
+      ],
+      "ue5TargetCm": [
+        -11365.0,
+        -103645.70000000001,
+        3745.043129343984
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Spafrancorchamps TV Sector 3",
+      "trackDistanceStart": 777.3,
+      "trackDistanceEnd": 1166.0,
+      "gltfPositionMeters": [
+        179.19,
+        34.33615786416695,
+        -759.917
+      ],
+      "gltfTargetMeters": [
+        151.655,
+        25.046025508828304,
+        -753.576
+      ],
+      "ue5PositionCm": [
+        17919.0,
+        -75991.7,
+        3433.615786416695
+      ],
+      "ue5TargetCm": [
+        15165.5,
+        -75357.6,
+        2504.60255088283
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Spafrancorchamps TV Sector 4",
+      "trackDistanceStart": 1166.0,
+      "trackDistanceEnd": 1554.6,
+      "gltfPositionMeters": [
+        321.746,
+        64.31981122994094,
+        -393.228
+      ],
+      "gltfTargetMeters": [
+        330.916,
+        56.199213038871726,
+        -417.883
+      ],
+      "ue5PositionCm": [
+        32174.6,
+        -39322.8,
+        6431.981122994094
+      ],
+      "ue5TargetCm": [
+        33091.6,
+        -41788.299999999996,
+        5619.921303887172
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Spafrancorchamps TV Sector 5",
+      "trackDistanceStart": 1554.6,
+      "trackDistanceEnd": 1943.3,
+      "gltfPositionMeters": [
+        449.126,
+        81.91917557347723,
+        -35.132
+      ],
+      "gltfTargetMeters": [
+        465.219,
+        73.79400429132028,
+        -56.404
+      ],
+      "ue5PositionCm": [
+        44912.6,
+        -3513.2,
+        8191.917557347723
+      ],
+      "ue5TargetCm": [
+        46521.9,
+        -5640.400000000001,
+        7379.400429132028
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Spafrancorchamps TV Sector 6",
+      "trackDistanceStart": 1943.3,
+      "trackDistanceEnd": 2331.9,
+      "gltfPositionMeters": [
+        598.788,
+        99.81302850845546,
+        327.61
+      ],
+      "gltfTargetMeters": [
+        573.831,
+        91.6674369364237,
+        318.192
+      ],
+      "ue5PositionCm": [
+        59878.8,
+        32761.0,
+        9981.302850845546
+      ],
+      "ue5TargetCm": [
+        57383.1,
+        31819.2,
+        9166.74369364237
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Spafrancorchamps TV Sector 7",
+      "trackDistanceStart": 2331.9,
+      "trackDistanceEnd": 2720.6,
+      "gltfPositionMeters": [
+        563.349,
+        108.87693535169045,
+        701.921
+      ],
+      "gltfTargetMeters": [
+        560.106,
+        101.64624056364458,
+        673.49
+      ],
+      "ue5PositionCm": [
+        56334.9,
+        70192.1,
+        10887.693535169044
+      ],
+      "ue5TargetCm": [
+        56010.6,
+        67349.0,
+        10164.624056364459
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Spafrancorchamps TV Sector 8",
+      "trackDistanceStart": 2720.6,
+      "trackDistanceEnd": 3109.2,
+      "gltfPositionMeters": [
+        210.308,
+        90.28434370232404,
+        837.574
+      ],
+      "gltfTargetMeters": [
+        237.795,
+        84.08229891114449,
+        845.986
+      ],
+      "ue5PositionCm": [
+        21030.8,
+        83757.4,
+        9028.434370232404
+      ],
+      "ue5TargetCm": [
+        23779.5,
+        84598.6,
+        8408.22989111445
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Spafrancorchamps TV Sector 9",
+      "trackDistanceStart": 3109.2,
+      "trackDistanceEnd": 3497.9,
+      "gltfPositionMeters": [
+        311.228,
+        63.135654339947614,
+        531.253
+      ],
+      "gltfTargetMeters": [
+        337.719,
+        56.90162018748304,
+        540.377
+      ],
+      "ue5PositionCm": [
+        31122.8,
+        53125.3,
+        6313.565433994761
+      ],
+      "ue5TargetCm": [
+        33771.9,
+        54037.7,
+        5690.162018748304
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Spafrancorchamps TV Sector 10",
+      "trackDistanceStart": 3497.9,
+      "trackDistanceEnd": 3886.5,
+      "gltfPositionMeters": [
+        242.754,
+        35.991386375759966,
+        140.565
+      ],
+      "gltfTargetMeters": [
+        243.664,
+        29.71784340670864,
+        168.128
+      ],
+      "ue5PositionCm": [
+        24275.399999999998,
+        14056.5,
+        3599.1386375759967
+      ],
+      "ue5TargetCm": [
+        24366.399999999998,
+        16812.8,
+        2971.784340670864
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-11",
+      "name": "Spafrancorchamps TV Sector 11",
+      "trackDistanceStart": 3886.5,
+      "trackDistanceEnd": 4275.2,
+      "gltfPositionMeters": [
+        -32.414,
+        16.35976063466874,
+        333.105
+      ],
+      "gltfTargetMeters": [
+        -45.907,
+        9.18386807611197,
+        310.454
+      ],
+      "ue5PositionCm": [
+        -3241.4,
+        33310.5,
+        1635.976063466874
+      ],
+      "ue5TargetCm": [
+        -4590.7,
+        31045.4,
+        918.386807611197
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Spafrancorchamps TV Sector 12",
+      "trackDistanceStart": 4275.2,
+      "trackDistanceEnd": 4663.8,
+      "gltfPositionMeters": [
+        -279.958,
+        17.952187978931473,
+        509.403
+      ],
+      "gltfTargetMeters": [
+        -268.451,
+        10.612575674785354,
+        535.31
+      ],
+      "ue5PositionCm": [
+        -27995.800000000003,
+        50940.3,
+        1795.2187978931472
+      ],
+      "ue5TargetCm": [
+        -26845.100000000002,
+        53530.99999999999,
+        1061.2575674785355
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-13",
+      "name": "Spafrancorchamps TV Sector 13",
+      "trackDistanceStart": 4663.8,
+      "trackDistanceEnd": 5052.5,
+      "gltfPositionMeters": [
+        -571.361,
+        9.142537231510188,
+        736.35
+      ],
+      "gltfTargetMeters": [
+        -546.188,
+        2.2906959399226627,
+        728.933
+      ],
+      "ue5PositionCm": [
+        -57136.1,
+        73635.0,
+        914.2537231510188
+      ],
+      "ue5TargetCm": [
+        -54618.799999999996,
+        72893.3,
+        229.06959399226628
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Spafrancorchamps TV Sector 14",
+      "trackDistanceStart": 5052.5,
+      "trackDistanceEnd": 5441.1,
+      "gltfPositionMeters": [
+        -599.261,
+        13.504215194163809,
+        387.664
+      ],
+      "gltfTargetMeters": [
+        -593.721,
+        5.590218639195992,
+        413.999
+      ],
+      "ue5PositionCm": [
+        -59926.1,
+        38766.4,
+        1350.421519416381
+      ],
+      "ue5TargetCm": [
+        -59372.1,
+        41399.9,
+        559.0218639195992
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Spafrancorchamps TV Sector 15",
+      "trackDistanceStart": 5441.1,
+      "trackDistanceEnd": 5829.8,
+      "gltfPositionMeters": [
+        -258.525,
+        23.60190478592995,
+        197.8
+      ],
+      "gltfTargetMeters": [
+        -282.535,
+        15.852002627977528,
+        186.313
+      ],
+      "ue5PositionCm": [
+        -25852.499999999996,
+        19780.0,
+        2360.190478592995
+      ],
+      "ue5TargetCm": [
+        -28253.500000000004,
+        18631.3,
+        1585.2002627977529
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Spafrancorchamps TV Sector 16",
+      "trackDistanceStart": 5829.8,
+      "trackDistanceEnd": 6218.4,
+      "gltfPositionMeters": [
+        -45.503,
+        33.467584862248955,
+        -138.083
+      ],
+      "gltfTargetMeters": [
+        -68.204,
+        25.668604660304307,
+        -122.849
+      ],
+      "ue5PositionCm": [
+        -4550.3,
+        -13808.3,
+        3346.7584862248955
+      ],
+      "ue5TargetCm": [
+        -6820.4,
+        -12284.9,
+        2566.860466030431
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Spafrancorchamps TV Sector 17",
+      "trackDistanceStart": 6218.4,
+      "trackDistanceEnd": 6607.1,
+      "gltfPositionMeters": [
+        -195.176,
+        41.94645565677895,
+        -506.961
+      ],
+      "gltfTargetMeters": [
+        -171.551,
+        33.968019118540035,
+        -493.28
+      ],
+      "ue5PositionCm": [
+        -19517.6,
+        -50696.1,
+        4194.645565677895
+      ],
+      "ue5TargetCm": [
+        -17155.1,
+        -49328.0,
+        3396.8019118540033
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Spafrancorchamps TV Sector 18",
+      "trackDistanceStart": 6607.1,
+      "trackDistanceEnd": 6995.7,
+      "gltfPositionMeters": [
+        -178.141,
+        54.11467376893704,
+        -838.479
+      ],
+      "gltfTargetMeters": [
+        -190.254,
+        46.395020379533825,
+        -813.135
+      ],
+      "ue5PositionCm": [
+        -17814.1,
+        -83847.90000000001,
+        5411.467376893704
+      ],
+      "ue5TargetCm": [
+        -19025.399999999998,
+        -81313.5,
+        4639.502037953383
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Spafrancorchamps Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 6995.7,
+      "gltfPositionMeters": [
+        192.435,
+        176.493,
+        -147.731
+      ],
+      "gltfTargetMeters": [
+        12.435,
+        41.493,
+        -7.731
+      ],
+      "ue5PositionCm": [
+        19243.5,
+        -14773.1,
+        17649.3
+      ],
+      "ue5TargetCm": [
+        1243.5,
+        -773.1,
+        4149.3
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 5.96502,
+    "lat": 50.444251,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.035,
+    "gridS": 6976.42,
+    "gantryS": 0.0,
+    "timingS": 6854.416,
+    "controlToStartM": 122.0,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 6972.417,
+        "offsetFromStartM": -3.999,
+        "lateralM": 2.164,
+        "side": "right",
+        "eastM": -269.187,
+        "southM": -955.778,
+        "frontS": 6974.516
+      },
+      {
+        "number": 2,
+        "s": 6964.414,
+        "offsetFromStartM": -12.003,
+        "lateralM": -2.229,
+        "side": "left",
+        "eastM": -269.04,
+        "southM": -946.649,
+        "frontS": 6966.513
+      },
+      {
+        "number": 3,
+        "s": 6956.418,
+        "offsetFromStartM": -19.998,
+        "lateralM": 2.179,
+        "side": "right",
+        "eastM": -261.252,
+        "southM": -941.884,
+        "frontS": 6958.517
+      },
+      {
+        "number": 4,
+        "s": 6948.413,
+        "offsetFromStartM": -28.003,
+        "lateralM": -2.213,
+        "side": "left",
+        "eastM": -261.105,
+        "southM": -932.755,
+        "frontS": 6950.513
+      },
+      {
+        "number": 5,
+        "s": 6940.418,
+        "offsetFromStartM": -35.998,
+        "lateralM": 2.195,
+        "side": "right",
+        "eastM": -253.317,
+        "southM": -927.99,
+        "frontS": 6942.518
+      },
+      {
+        "number": 6,
+        "s": 6932.414,
+        "offsetFromStartM": -44.003,
+        "lateralM": -2.197,
+        "side": "left",
+        "eastM": -253.17,
+        "southM": -918.861,
+        "frontS": 6934.513
+      },
+      {
+        "number": 7,
+        "s": 6924.418,
+        "offsetFromStartM": -51.998,
+        "lateralM": 2.211,
+        "side": "right",
+        "eastM": -245.382,
+        "southM": -914.097,
+        "frontS": 6926.518
+      },
+      {
+        "number": 8,
+        "s": 6916.413,
+        "offsetFromStartM": -60.003,
+        "lateralM": -2.181,
+        "side": "left",
+        "eastM": -245.235,
+        "southM": -904.968,
+        "frontS": 6918.513
+      },
+      {
+        "number": 9,
+        "s": 6908.418,
+        "offsetFromStartM": -67.998,
+        "lateralM": 2.227,
+        "side": "right",
+        "eastM": -237.447,
+        "southM": -900.203,
+        "frontS": 6910.517
+      },
+      {
+        "number": 10,
+        "s": 6900.413,
+        "offsetFromStartM": -76.003,
+        "lateralM": -2.165,
+        "side": "left",
+        "eastM": -237.3,
+        "southM": -891.074,
+        "frontS": 6902.513
+      },
+      {
+        "number": 11,
+        "s": 6892.418,
+        "offsetFromStartM": -83.998,
+        "lateralM": 2.243,
+        "side": "right",
+        "eastM": -229.512,
+        "southM": -886.309,
+        "frontS": 6894.518
+      },
+      {
+        "number": 12,
+        "s": 6884.414,
+        "offsetFromStartM": -92.003,
+        "lateralM": -2.149,
+        "side": "left",
+        "eastM": -229.365,
+        "southM": -877.18,
+        "frontS": 6886.513
+      },
+      {
+        "number": 13,
+        "s": 6876.418,
+        "offsetFromStartM": -99.998,
+        "lateralM": 2.259,
+        "side": "right",
+        "eastM": -221.577,
+        "southM": -872.415,
+        "frontS": 6878.518
+      },
+      {
+        "number": 14,
+        "s": 6868.414,
+        "offsetFromStartM": -108.003,
+        "lateralM": -2.133,
+        "side": "left",
+        "eastM": -221.43,
+        "southM": -863.286,
+        "frontS": 6870.513
+      },
+      {
+        "number": 15,
+        "s": 6860.418,
+        "offsetFromStartM": -115.998,
+        "lateralM": 2.275,
+        "side": "right",
+        "eastM": -213.642,
+        "southM": -858.522,
+        "frontS": 6862.518
+      },
+      {
+        "number": 16,
+        "s": 6852.414,
+        "offsetFromStartM": -124.002,
+        "lateralM": -2.118,
+        "side": "left",
+        "eastM": -213.495,
+        "southM": -849.393,
+        "frontS": 6854.514
+      },
+      {
+        "number": 17,
+        "s": 6844.417,
+        "offsetFromStartM": -132.0,
+        "lateralM": 2.287,
+        "side": "right",
+        "eastM": -205.707,
+        "southM": -844.628,
+        "frontS": 6846.516
+      },
+      {
+        "number": 18,
+        "s": 6836.415,
+        "offsetFromStartM": -140.001,
+        "lateralM": -2.11,
+        "side": "left",
+        "eastM": -205.56,
+        "southM": -835.499,
+        "frontS": 6838.514
+      },
+      {
+        "number": 19,
+        "s": 6828.416,
+        "offsetFromStartM": -148.0,
+        "lateralM": 2.293,
+        "side": "right",
+        "eastM": -197.772,
+        "southM": -830.734,
+        "frontS": 6830.516
+      },
+      {
+        "number": 20,
+        "s": 6820.415,
+        "offsetFromStartM": -156.001,
+        "lateralM": -2.104,
+        "side": "left",
+        "eastM": -197.625,
+        "southM": -821.605,
+        "frontS": 6822.514
+      },
+      {
+        "number": 21,
+        "s": 6812.417,
+        "offsetFromStartM": -164.0,
+        "lateralM": 2.299,
+        "side": "right",
+        "eastM": -189.837,
+        "southM": -816.841,
+        "frontS": 6814.516
+      },
+      {
+        "number": 22,
+        "s": 6804.415,
+        "offsetFromStartM": -172.001,
+        "lateralM": -2.098,
+        "side": "left",
+        "eastM": -189.69,
+        "southM": -807.712,
+        "frontS": 6806.514
+      }
+    ],
+    "gridStripesS": [
+      6976.416,
+      6854.416
+    ],
+    "lightsS": 6998.372,
+    "polePaintGapM": 1.337
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/spafrancorchamps/route.geojson + 1 ref snap range(s)",
+  "widthSource": "tumftm-Spa.csv (TUMFTM widths, spatial ICP RMS 1.15 m)",
+  "tumRegistration": {
+    "file": "tumftm-Spa.csv",
+    "method": "spatial",
+    "rmsM": 1.155,
+    "rmsInlierM": 1.155,
+    "inlierFraction": 1.0,
+    "p95M": 2.048,
+    "mirror": true,
+    "rotationDeg": 2.292,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 174.01,
+      "station": 87,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -11.47,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 693.07,
+      "station": 348,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 151.12,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 697.07,
+      "station": 350,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -28.6,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 929.06,
+      "station": 466,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -69.51,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 2646.45,
+      "station": 1325,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -125.37,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4996.9,
+      "station": 2501,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -26.65,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 5608.8,
+      "station": 2807,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 79.47,
+      "level": null,
+      "class": "service"
+    },
+    {
+      "s": 6797.71,
+      "station": 3402,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 142.8,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 6803.71,
+      "station": 3405,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -37.04,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 720.6,
+    "source": "circuits/spafrancorchamps.ref.geojson role=pit",
+    "widthM": 10.4,
+    "entryStation": 3313,
+    "exitStation": 207,
+    "entryS": 6620.3,
+    "exitS": 411.07,
+    "samples": 240,
+    "tunnelSamples": 0
+  },
+  "bankFile": "SpafrancorchampsBank.bin",
+  "overrideSHA256": "4d1d2aec76728e9ca2b576e06f2b8c58ed63410e90193ca343078b2fd488110f",
+  "overrideInputsSHA256": "4e75d8aa3d0bbcfdeac4157b6796fa67e5efb0ef8eb6eb4ab35888a377fc7a3c",
+  "venueBoundsMeters": {
+    "min": [
+      -1089.27,
+      -11.42,
+      -1621.23
+    ],
+    "max": [
+      1026.21,
+      147.52,
+      1285.28
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.3, \"bridgeShapes\": 23, \"buildingPct\": 6.2, \"buildings\": 222, \"landcover\": true, \"maxRemovalM\": 56.93, \"outsideFilePct\": 55.2, \"pixels\": 12772, \"removedPct\": 79.5, \"treePct\": 76.0, \"waterPct\": 0.0}"
+    ]
+  },
+  "pitMerge": {
+    "stations": 44,
+    "taper": 38,
+    "maxHeightAdjustmentM": 6.7561
+  }
+}

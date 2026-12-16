@@ -10,10 +10,10 @@ struct StintApp: App {
         WindowGroup {
             ZStack {
                 #if os(macOS)
-                RaceView()
+                RaceView(showingWelcome: showWelcome)
                     .frame(minWidth: 760, minHeight: 540)
                 #else
-                RaceView()
+                RaceView(showingWelcome: showWelcome)
                 #endif
                 if showWelcome {
                     WelcomeHeroView(onLogin: dismissWelcome, onSkip: dismissWelcome)

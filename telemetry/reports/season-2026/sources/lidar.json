@@ -1,0 +1,364 @@
+[
+  {
+    "file": "data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.laz",
+    "min": [
+      900000.0,
+      590000.0,
+      -1.09
+    ],
+    "max": [
+      904999.99,
+      594999.99,
+      109.28
+    ],
+    "points": 33310320,
+    "source": {
+      "title": "USGS Lidar Point Cloud FL_MiamiDade_D23 LID2024_314547_0901",
+      "moreInfo": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing [...]",
+      "sourceId": "68b8e5a6d4be0247d9626fc8",
+      "sourceName": "ScienceBase",
+      "sourceOriginId": null,
+      "sourceOriginName": "gda",
+      "metaUrl": "https://www.sciencebase.gov/catalog/item/68b8e5a6d4be0247d9626fc8",
+      "vendorMetaUrl": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/lidar_point_cloud/laz/FL_MiamiDade_1_D23/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.xml",
+      "publicationDate": "2025-09-02",
+      "lastUpdated": "2025-09-03T19:45:50.590-06:00",
+      "dateCreated": "2025-09-03T19:04:38.197-06:00",
+      "sizeInBytes": 163499588,
+      "extent": "Varies",
+      "format": "LAZ",
+      "downloadURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.laz",
+      "downloadURLRaster": null,
+      "previewGraphicURL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/browse/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.jpg",
+      "downloadLazURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.laz",
+      "urls": {
+        "LAZ": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314547_0901.laz"
+      },
+      "datasets": [],
+      "boundingBox": {
+        "minX": -80.2579205232,
+        "maxX": -80.2426166056,
+        "minY": 25.9548491205,
+        "maxY": 25.9686836249
+      },
+      "bestFitIndex": 0.0,
+      "body": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing lidar point cloud data. Compression to an LAZ file was done with the LAStools 'laszip' program and can be unzipped with the same free program (laszip.org).",
+      "processingUrl": "processingUrl",
+      "modificationInfo": "2025-09-03"
+    }
+  },
+  {
+    "file": "data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.laz",
+    "min": [
+      905000.0,
+      590000.0,
+      -10.48
+    ],
+    "max": [
+      909999.99,
+      594999.99,
+      365.54
+    ],
+    "points": 28674613,
+    "source": {
+      "title": "USGS Lidar Point Cloud FL_MiamiDade_D23 LID2024_314548_0901",
+      "moreInfo": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing [...]",
+      "sourceId": "68b8e5ecd4be0247d962722e",
+      "sourceName": "ScienceBase",
+      "sourceOriginId": null,
+      "sourceOriginName": "gda",
+      "metaUrl": "https://www.sciencebase.gov/catalog/item/68b8e5ecd4be0247d962722e",
+      "vendorMetaUrl": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/lidar_point_cloud/laz/FL_MiamiDade_1_D23/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.xml",
+      "publicationDate": "2025-09-02",
+      "lastUpdated": "2025-09-03T19:58:07.066-06:00",
+      "dateCreated": "2025-09-03T19:05:48.135-06:00",
+      "sizeInBytes": 139739057,
+      "extent": "Varies",
+      "format": "LAZ",
+      "downloadURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.laz",
+      "downloadURLRaster": null,
+      "previewGraphicURL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/browse/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.jpg",
+      "downloadLazURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.laz",
+      "urls": {
+        "LAZ": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314548_0901.laz"
+      },
+      "datasets": [],
+      "boundingBox": {
+        "minX": -80.2427046316,
+        "maxX": -80.227399009,
+        "minY": 25.9547687436,
+        "maxY": 25.9686047987
+      },
+      "bestFitIndex": 0.0,
+      "body": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing lidar point cloud data. Compression to an LAZ file was done with the LAStools 'laszip' program and can be unzipped with the same free program (laszip.org).",
+      "processingUrl": "processingUrl",
+      "modificationInfo": "2025-09-03"
+    }
+  },
+  {
+    "file": "data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.laz",
+    "min": [
+      900000.0,
+      585000.0,
+      -0.9400000000000001
+    ],
+    "max": [
+      904999.99,
+      590000.0,
+      129.52
+    ],
+    "points": 36072690,
+    "source": {
+      "title": "USGS Lidar Point Cloud FL_MiamiDade_D23 LID2024_314847_0901",
+      "moreInfo": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing [...]",
+      "sourceId": "68b8e4abd4be0247d962677c",
+      "sourceName": "ScienceBase",
+      "sourceOriginId": null,
+      "sourceOriginName": "gda",
+      "metaUrl": "https://www.sciencebase.gov/catalog/item/68b8e4abd4be0247d962677c",
+      "vendorMetaUrl": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/lidar_point_cloud/laz/FL_MiamiDade_1_D23/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.xml",
+      "publicationDate": "2025-09-02",
+      "lastUpdated": "2025-09-03T19:03:09.368-06:00",
+      "dateCreated": "2025-09-03T19:00:27.533-06:00",
+      "sizeInBytes": 174712988,
+      "extent": "Varies",
+      "format": "LAZ",
+      "downloadURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.laz",
+      "downloadURLRaster": null,
+      "previewGraphicURL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/browse/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.jpg",
+      "downloadLazURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.laz",
+      "urls": {
+        "LAZ": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314847_0901.laz"
+      },
+      "datasets": [],
+      "boundingBox": {
+        "minX": -80.2580067483,
+        "maxX": -80.242704662,
+        "minY": 25.9410933883,
+        "maxY": 25.9549278987
+      },
+      "bestFitIndex": 0.0,
+      "body": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing lidar point cloud data. Compression to an LAZ file was done with the LAStools 'laszip' program and can be unzipped with the same free program (laszip.org).",
+      "processingUrl": "processingUrl",
+      "modificationInfo": "2025-09-03"
+    }
+  },
+  {
+    "file": "data/miami/lidar/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.laz",
+    "min": [
+      905000.0,
+      585000.0,
+      -6.140000000000001
+    ],
+    "max": [
+      909999.99,
+      590000.0,
+      90.54
+    ],
+    "points": 34822143,
+    "source": {
+      "title": "USGS Lidar Point Cloud FL_MiamiDade_D23 LID2024_314848_0901",
+      "moreInfo": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing [...]",
+      "sourceId": "68b8e515d4be0247d9626af0",
+      "sourceName": "ScienceBase",
+      "sourceOriginId": null,
+      "sourceOriginName": "gda",
+      "metaUrl": "https://www.sciencebase.gov/catalog/item/68b8e515d4be0247d9626af0",
+      "vendorMetaUrl": "https://thor-f5.er.usgs.gov/ngtoc/metadata/waf/elevation/lidar_point_cloud/laz/FL_MiamiDade_1_D23/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.xml",
+      "publicationDate": "2025-09-02",
+      "lastUpdated": "2025-09-03T19:20:59.516-06:00",
+      "dateCreated": "2025-09-03T19:02:13.976-06:00",
+      "sizeInBytes": 174011054,
+      "extent": "Varies",
+      "format": "LAZ",
+      "downloadURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.laz",
+      "downloadURLRaster": null,
+      "previewGraphicURL": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/browse/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.jpg",
+      "downloadLazURL": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.laz",
+      "urls": {
+        "LAZ": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_MiamiDade_D23/FL_MiamiDade_1_D23/LAZ/USGS_LPC_FL_MiamiDade_D23_LID2024_314848_0901.laz"
+      },
+      "datasets": [],
+      "boundingBox": {
+        "minX": -80.2427926243,
+        "maxX": -80.2274888342,
+        "minY": 25.9410130602,
+        "maxY": 25.9548491203
+      },
+      "bestFitIndex": 0.0,
+      "body": "Lidar (Light detection and ranging) discrete-return point cloud data are available in the American Society for Photogrammetry and Remote Sensing (ASPRS) LAS format. The LAS format is a standardized binary format for storing 3-dimensional point cloud data and point attributes along with header information and variable length records specific to the data. Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points. A few older projects in this collection are in ASCII format. Please refer to http://www.asprs.org/Committee-General/LASer-LAS-File-Format-Exchange-Activities.html for additional information. This data set is a LAZ (compressed LAS) format file containing lidar point cloud data. Compression to an LAZ file was done with the LAStools 'laszip' program and can be unzipped with the same free program (laszip.org).",
+      "processingUrl": "processingUrl",
+      "modificationInfo": "2025-09-03"
+    }
+  },
+  {
+    "file": "data/monaco/lidar/LHD_FXX_1055_6303_PTS_LAMB93_IGN69.copc.laz",
+    "min": [
+      1055000.0,
+      6302000.0,
+      -1.11
+    ],
+    "max": [
+      1055999.99,
+      6302999.99,
+      337.36
+    ],
+    "points": 28113800,
+    "source": {
+      "capteur": "[\"RIEGL VQ-780 II-S:H2227189\"]",
+      "url_mnh": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1054999.75,6302000.25,1055999.75,6303000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1055_6303_MNH_O_0M50_LAMB93_IGN69.tif",
+      "url_mns": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1054999.75,6302000.25,1055999.75,6303000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1055_6303_MNS_O_0M50_LAMB93_IGN69.tif",
+      "url_mnt": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1054999.75,6302000.25,1055999.75,6303000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1055_6303_MNT_O_0M50_LAMB93_IGN69.tif",
+      "url_npl": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1055_6303_PTS_LAMB93_IGN69.copc.laz",
+      "code_mission": "21LHD8SP",
+      "date_edition": "2025-06-20Z",
+      "nombre_points": 28153217,
+      "coordonnees_nw": "1055-6303",
+      "moa_acquisition": "IGN",
+      "moe_acquisition": "Sintegra",
+      "procede_classement": "IGN_AUTO_V5",
+      "date_fin_acquisition": "2021-05-13Z",
+      "systeme_altimetrique": "IGN69",
+      "moe_classement_manuel": "NR",
+      "systeme_planimetrique": "LAMB93",
+      "date_debut_acquisition": "2021-05-13Z",
+      "moe_classement_automatique": "IGN"
+    }
+  },
+  {
+    "file": "data/monaco/lidar/LHD_FXX_1055_6304_PTS_LAMB93_IGN69.copc.laz",
+    "min": [
+      1055000.0,
+      6303000.0,
+      9.53
+    ],
+    "max": [
+      1055999.99,
+      6303999.99,
+      333.59000000000003
+    ],
+    "points": 38606929,
+    "source": {
+      "capteur": "[\"RIEGL VQ-780 II-S:H2225035\",\"RIEGL VQ-780 II-S:H2227189\"]",
+      "url_mnh": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1054999.75,6303000.25,1055999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1055_6304_MNH_O_0M50_LAMB93_IGN69.tif",
+      "url_mns": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1054999.75,6303000.25,1055999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1055_6304_MNS_O_0M50_LAMB93_IGN69.tif",
+      "url_mnt": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1054999.75,6303000.25,1055999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1055_6304_MNT_O_0M50_LAMB93_IGN69.tif",
+      "url_npl": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1055_6304_PTS_LAMB93_IGN69.copc.laz",
+      "code_mission": "21LHD8SP",
+      "date_edition": "2025-06-20Z",
+      "nombre_points": 38626317,
+      "coordonnees_nw": "1055-6304",
+      "moa_acquisition": "IGN",
+      "moe_acquisition": "Sintegra",
+      "procede_classement": "IGN_AUTO_V5",
+      "date_fin_acquisition": "2021-06-27Z",
+      "systeme_altimetrique": "IGN69",
+      "moe_classement_manuel": "NR",
+      "systeme_planimetrique": "LAMB93",
+      "date_debut_acquisition": "2021-05-13Z",
+      "moe_classement_automatique": "IGN"
+    }
+  },
+  {
+    "file": "data/monaco/lidar/LHD_FXX_1056_6303_PTS_LAMB93_IGN69.copc.laz",
+    "min": [
+      1056000.0,
+      6302000.0,
+      -4.36
+    ],
+    "max": [
+      1056999.99,
+      6302999.99,
+      104.59
+    ],
+    "points": 12222803,
+    "source": {
+      "capteur": "[\"RIEGL VQ-780 II-S:H2227189\"]",
+      "url_mnh": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1055999.75,6302000.25,1056999.75,6303000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1056_6303_MNH_O_0M50_LAMB93_IGN69.tif",
+      "url_mns": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1055999.75,6302000.25,1056999.75,6303000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1056_6303_MNS_O_0M50_LAMB93_IGN69.tif",
+      "url_mnt": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1055999.75,6302000.25,1056999.75,6303000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1056_6303_MNT_O_0M50_LAMB93_IGN69.tif",
+      "url_npl": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1056_6303_PTS_LAMB93_IGN69.copc.laz",
+      "code_mission": "21LHD8SP",
+      "date_edition": "2025-06-20Z",
+      "nombre_points": 12229943,
+      "coordonnees_nw": "1056-6303",
+      "moa_acquisition": "IGN",
+      "moe_acquisition": "Sintegra",
+      "procede_classement": "IGN_AUTO_V5",
+      "date_fin_acquisition": "2021-05-13Z",
+      "systeme_altimetrique": "IGN69",
+      "moe_classement_manuel": "NR",
+      "systeme_planimetrique": "LAMB93",
+      "date_debut_acquisition": "2021-05-13Z",
+      "moe_classement_automatique": "IGN"
+    }
+  },
+  {
+    "file": "data/monaco/lidar/LHD_FXX_1056_6304_PTS_LAMB93_IGN69.copc.laz",
+    "min": [
+      1056000.0,
+      6303000.0,
+      -7.0
+    ],
+    "max": [
+      1056999.99,
+      6303999.99,
+      248.09
+    ],
+    "points": 33897798,
+    "source": {
+      "capteur": "[\"RIEGL VQ-780 II-S:H2225035\",\"RIEGL VQ-780 II-S:H2227189\"]",
+      "url_mnh": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1055999.75,6303000.25,1056999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1056_6304_MNH_O_0M50_LAMB93_IGN69.tif",
+      "url_mns": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1055999.75,6303000.25,1056999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1056_6304_MNS_O_0M50_LAMB93_IGN69.tif",
+      "url_mnt": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1055999.75,6303000.25,1056999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1056_6304_MNT_O_0M50_LAMB93_IGN69.tif",
+      "url_npl": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1056_6304_PTS_LAMB93_IGN69.copc.laz",
+      "code_mission": "21LHD8SP",
+      "date_edition": "2025-06-20Z",
+      "nombre_points": 33945461,
+      "coordonnees_nw": "1056-6304",
+      "moa_acquisition": "IGN",
+      "moe_acquisition": "Sintegra",
+      "procede_classement": "IGN_AUTO_V5",
+      "date_fin_acquisition": "2021-06-27Z",
+      "systeme_altimetrique": "IGN69",
+      "moe_classement_manuel": "NR",
+      "systeme_planimetrique": "LAMB93",
+      "date_debut_acquisition": "2021-05-13Z",
+      "moe_classement_automatique": "IGN"
+    }
+  },
+  {
+    "file": "data/monaco/lidar/LHD_FXX_1057_6304_PTS_LAMB93_IGN69.copc.laz",
+    "min": [
+      1057000.0,
+      6303000.0200000005,
+      -0.58
+    ],
+    "max": [
+      1057915.73,
+      6303999.99,
+      25.900000000000002
+    ],
+    "points": 2884805,
+    "source": {
+      "capteur": "[\"RIEGL VQ-780 II-S:H2225035\",\"RIEGL VQ-780 II-S:H2227189\"]",
+      "url_mnh": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1056999.75,6303000.25,1057999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1057_6304_MNH_O_0M50_LAMB93_IGN69.tif",
+      "url_mns": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1056999.75,6303000.25,1057999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1057_6304_MNS_O_0M50_LAMB93_IGN69.tif",
+      "url_mnt": "https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&EXCEPTIONS=text/xml&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93&FORMAT=image/geotiff&STYLES=&CRS=EPSG:2154&BBOX=1056999.75,6303000.25,1057999.75,6304000.25&WIDTH=2000&HEIGHT=2000&FILENAME=LHD_FXX_1057_6304_MNT_O_0M50_LAMB93_IGN69.tif",
+      "url_npl": "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_SP_2025-06-20/LHD_FXX_1057_6304_PTS_LAMB93_IGN69.copc.laz",
+      "code_mission": "21LHD8SP",
+      "date_edition": "2025-06-20Z",
+      "nombre_points": 2887864,
+      "coordonnees_nw": "1057-6304",
+      "moa_acquisition": "IGN",
+      "moe_acquisition": "Sintegra",
+      "procede_classement": "IGN_AUTO_V5",
+      "date_fin_acquisition": "2021-06-04Z",
+      "systeme_altimetrique": "IGN69",
+      "moe_classement_manuel": "NR",
+      "systeme_planimetrique": "LAMB93",
+      "date_debut_acquisition": "2021-05-13Z",
+      "moe_classement_automatique": "IGN"
+    }
+  }
+]

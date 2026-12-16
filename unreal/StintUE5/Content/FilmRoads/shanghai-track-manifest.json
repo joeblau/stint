@@ -1,0 +1,1223 @@
+{
+  "version": 2,
+  "circuitID": "shanghai",
+  "displayName": "Shanghai",
+  "eventName": "Chinese Grand Prix",
+  "circuitName": "Shanghai International Circuit",
+  "round": 2,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 31.3399768402222,
+    "longitude": 121.22078921142362,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110875.30478666542,
+    "lonMetersPerDeg": 95163.8311999594
+  },
+  "lapLengthMeters": 5450.6,
+  "fiaLengthMeters": 5451.0,
+  "stationCount": 2727,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": 0.779,
+    "max": 7.896,
+    "span": 7.116
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "overcast_day",
+    "night": false,
+    "sunPitchDeg": -30.86,
+    "sunYawDeg": -24.41
+  },
+  "glbFile": "ShanghaiVenue.glb",
+  "glbSHA256": "590be7d43e1183835d9cc532699c09554b63047fe2508d66c11dcce3a06b8128",
+  "glbBytes": 49869892,
+  "provenanceFile": "shanghai-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -974.2,
+      -4.5,
+      -1033.9
+    ],
+    "max": [
+      1095.6,
+      118.8,
+      877.9
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -97420.0,
+      -103390.0,
+      -450.0
+    ],
+    "max": [
+      109560.0,
+      87790.0,
+      11880.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Shanghai_Overpass_Glass",
+      "material": "M_GlassDark",
+      "vertices": 352,
+      "triangles": 176
+    },
+    {
+      "name": "Permanent_Shanghai_Overpass_Steel",
+      "material": "M_Steel",
+      "vertices": 4880,
+      "triangles": 2440
+    },
+    {
+      "name": "Permanent_Shanghai_Overpass_Roof",
+      "material": "M_StadiumRoof",
+      "vertices": 496,
+      "triangles": 248
+    },
+    {
+      "name": "Permanent_Shanghai_Grandstand_Roof",
+      "material": "M_StadiumRoof",
+      "vertices": 288,
+      "triangles": 144
+    },
+    {
+      "name": "Permanent_Shanghai_Grandstand_RoofSteel",
+      "material": "M_Steel",
+      "vertices": 360,
+      "triangles": 180
+    },
+    {
+      "name": "Permanent_Shanghai_Grandstand_Leaves",
+      "material": "M_StadiumRoof",
+      "vertices": 23296,
+      "triangles": 11648
+    },
+    {
+      "name": "Permanent_Shanghai_Grandstand_Masts",
+      "material": "M_Steel",
+      "vertices": 3328,
+      "triangles": 1664
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 21824,
+      "triangles": 21816
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 10912,
+      "triangles": 10908
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2004,
+      "triangles": 668
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 560,
+      "triangles": 558
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2280,
+      "triangles": 1140
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 5188,
+      "triangles": 2594
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 6592,
+      "triangles": 3296
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 11780,
+      "triangles": 5890
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 10912,
+      "triangles": 10908
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1851,
+      "triangles": 617
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 2158,
+      "triangles": 766
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 54228,
+      "triangles": 27114
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 7608,
+      "triangles": 3804
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 7828,
+      "triangles": 3914
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 10860,
+      "triangles": 5430
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 28752,
+      "triangles": 14376
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 5548,
+      "triangles": 2774
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 1700,
+      "triangles": 850
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 2116,
+      "triangles": 1058
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 800,
+      "triangles": 400
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 52480,
+      "triangles": 26240
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 1480,
+      "triangles": 740
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Shanghai TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 302.8,
+      "gltfPositionMeters": [
+        -6.773,
+        9.207883962071456,
+        316.48
+      ],
+      "gltfTargetMeters": [
+        3.514,
+        1.7966144826135393,
+        290.095
+      ],
+      "ue5PositionCm": [
+        -677.3,
+        31648.0,
+        920.7883962071456
+      ],
+      "ue5TargetCm": [
+        351.4,
+        29009.500000000004,
+        179.66144826135394
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Shanghai TV Sector 2",
+      "trackDistanceStart": 302.8,
+      "trackDistanceEnd": 605.6,
+      "gltfPositionMeters": [
+        -301.004,
+        9.227317982343848,
+        384.699
+      ],
+      "gltfTargetMeters": [
+        -290.555,
+        1.8629455852073953,
+        358.857
+      ],
+      "ue5PositionCm": [
+        -30100.4,
+        38469.9,
+        922.7317982343848
+      ],
+      "ue5TargetCm": [
+        -29055.5,
+        35885.700000000004,
+        186.29455852073954
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Shanghai TV Sector 3",
+      "trackDistanceStart": 605.6,
+      "trackDistanceEnd": 908.4,
+      "gltfPositionMeters": [
+        -359.533,
+        15.75158201483246,
+        189.897
+      ],
+      "gltfTargetMeters": [
+        -382.62,
+        8.729779073074106,
+        208.948
+      ],
+      "ue5PositionCm": [
+        -35953.3,
+        18989.7,
+        1575.1582014832459
+      ],
+      "ue5TargetCm": [
+        -38262.0,
+        20894.8,
+        872.9779073074105
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Shanghai TV Sector 4",
+      "trackDistanceStart": 908.4,
+      "trackDistanceEnd": 1211.2,
+      "gltfPositionMeters": [
+        -290.059,
+        9.302792949388115,
+        167.52
+      ],
+      "gltfTargetMeters": [
+        -296.703,
+        1.9319507259477278,
+        194.528
+      ],
+      "ue5PositionCm": [
+        -29005.9,
+        16752.0,
+        930.2792949388115
+      ],
+      "ue5TargetCm": [
+        -29670.299999999996,
+        19452.8,
+        193.19507259477277
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Shanghai TV Sector 5",
+      "trackDistanceStart": 1211.2,
+      "trackDistanceEnd": 1514.1,
+      "gltfPositionMeters": [
+        -472.858,
+        11.454885217837765,
+        -61.451
+      ],
+      "gltfTargetMeters": [
+        -488.857,
+        4.068577447646758,
+        -38.828
+      ],
+      "ue5PositionCm": [
+        -47285.8,
+        -6145.1,
+        1145.4885217837764
+      ],
+      "ue5TargetCm": [
+        -48885.700000000004,
+        -3882.8,
+        406.85774476467583
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Shanghai TV Sector 6",
+      "trackDistanceStart": 1514.1,
+      "trackDistanceEnd": 1816.9,
+      "gltfPositionMeters": [
+        -453.231,
+        9.65408154492416,
+        -222.991
+      ],
+      "gltfTargetMeters": [
+        -481.602,
+        2.1818555712369228,
+        -218.311
+      ],
+      "ue5PositionCm": [
+        -45323.1,
+        -22299.100000000002,
+        965.4081544924161
+      ],
+      "ue5TargetCm": [
+        -48160.2,
+        -21831.100000000002,
+        218.18555712369226
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Shanghai TV Sector 7",
+      "trackDistanceStart": 1816.9,
+      "trackDistanceEnd": 2119.7,
+      "gltfPositionMeters": [
+        -306.189,
+        9.396058202505774,
+        57.857
+      ],
+      "gltfTargetMeters": [
+        -309.291,
+        1.996519641236201,
+        29.215
+      ],
+      "ue5PositionCm": [
+        -30618.9,
+        5785.7,
+        939.6058202505774
+      ],
+      "ue5TargetCm": [
+        -30929.1,
+        2921.5,
+        199.6519641236201
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Shanghai TV Sector 8",
+      "trackDistanceStart": 2119.7,
+      "trackDistanceEnd": 2422.5,
+      "gltfPositionMeters": [
+        -97.784,
+        11.781395883661578,
+        -131.093
+      ],
+      "gltfTargetMeters": [
+        -90.763,
+        4.234602824620182,
+        -103.174
+      ],
+      "ue5PositionCm": [
+        -9778.400000000001,
+        -13109.3,
+        1178.1395883661578
+      ],
+      "ue5TargetCm": [
+        -9076.300000000001,
+        -10317.400000000001,
+        423.46028246201814
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Shanghai TV Sector 9",
+      "trackDistanceStart": 2422.5,
+      "trackDistanceEnd": 2725.3,
+      "gltfPositionMeters": [
+        161.542,
+        9.495507121079806,
+        -21.233
+      ],
+      "gltfTargetMeters": [
+        132.88,
+        2.095373068196898,
+        -23.689
+      ],
+      "ue5PositionCm": [
+        16154.2,
+        -2123.3,
+        949.5507121079805
+      ],
+      "ue5TargetCm": [
+        13288.0,
+        -2368.9,
+        209.53730681968977
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Shanghai TV Sector 10",
+      "trackDistanceStart": 2725.3,
+      "trackDistanceEnd": 3028.1,
+      "gltfPositionMeters": [
+        84.536,
+        9.516953836597633,
+        -304.885
+      ],
+      "gltfTargetMeters": [
+        73.805,
+        2.061508623444511,
+        -279.695
+      ],
+      "ue5PositionCm": [
+        8453.6,
+        -30488.5,
+        951.6953836597633
+      ],
+      "ue5TargetCm": [
+        7380.500000000001,
+        -27969.5,
+        206.1508623444511
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Shanghai TV Sector 11",
+      "trackDistanceStart": 3028.1,
+      "trackDistanceEnd": 3330.9,
+      "gltfPositionMeters": [
+        -96.323,
+        12.547999265211631,
+        -443.821
+      ],
+      "gltfTargetMeters": [
+        -98.521,
+        4.830792086651171,
+        -473.635
+      ],
+      "ue5PositionCm": [
+        -9632.3,
+        -44382.100000000006,
+        1254.7999265211631
+      ],
+      "ue5TargetCm": [
+        -9852.1,
+        -47363.5,
+        483.0792086651171
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Shanghai TV Sector 12",
+      "trackDistanceStart": 3330.9,
+      "trackDistanceEnd": 3633.7,
+      "gltfPositionMeters": [
+        -45.513,
+        10.663167129515996,
+        -629.848
+      ],
+      "gltfTargetMeters": [
+        -67.856,
+        3.5038415407381165,
+        -611.486
+      ],
+      "ue5PositionCm": [
+        -4551.3,
+        -62984.799999999996,
+        1066.3167129515996
+      ],
+      "ue5TargetCm": [
+        -6785.599999999999,
+        -61148.6,
+        350.38415407381166
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Shanghai TV Sector 13",
+      "trackDistanceStart": 3633.7,
+      "trackDistanceEnd": 3936.6,
+      "gltfPositionMeters": [
+        113.977,
+        9.496654323720605,
+        -359.773
+      ],
+      "gltfTargetMeters": [
+        124.627,
+        2.1009882844097985,
+        -385.936
+      ],
+      "ue5PositionCm": [
+        11397.7,
+        -35977.3,
+        949.6654323720605
+      ],
+      "ue5TargetCm": [
+        12462.699999999999,
+        -38593.6,
+        210.09882844097984
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Shanghai TV Sector 14",
+      "trackDistanceStart": 3936.6,
+      "trackDistanceEnd": 4239.4,
+      "gltfPositionMeters": [
+        319.805,
+        9.448696654756539,
+        -133.811
+      ],
+      "gltfTargetMeters": [
+        291.32,
+        2.010833170963278,
+        -134.098
+      ],
+      "ue5PositionCm": [
+        31980.5,
+        -13381.1,
+        944.8696654756538
+      ],
+      "ue5TargetCm": [
+        29132.0,
+        -13409.800000000001,
+        201.08331709632782
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Shanghai TV Sector 15",
+      "trackDistanceStart": 4239.4,
+      "trackDistanceEnd": 4542.2,
+      "gltfPositionMeters": [
+        448.721,
+        9.496038254062485,
+        145.501
+      ],
+      "gltfTargetMeters": [
+        459.161,
+        2.0959448905542346,
+        119.378
+      ],
+      "ue5PositionCm": [
+        44872.1,
+        14550.1,
+        949.6038254062486
+      ],
+      "ue5TargetCm": [
+        45916.1,
+        11937.8,
+        209.59448905542345
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Shanghai TV Sector 16",
+      "trackDistanceStart": 4542.2,
+      "trackDistanceEnd": 4845.0,
+      "gltfPositionMeters": [
+        654.451,
+        9.595364414610252,
+        371.408
+      ],
+      "gltfTargetMeters": [
+        626.262,
+        2.1951809037802654,
+        370.945
+      ],
+      "ue5PositionCm": [
+        65445.100000000006,
+        37140.8,
+        959.5364414610252
+      ],
+      "ue5TargetCm": [
+        62626.2,
+        37094.5,
+        219.51809037802656
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Shanghai TV Sector 17",
+      "trackDistanceStart": 4845.0,
+      "trackDistanceEnd": 5147.8,
+      "gltfPositionMeters": [
+        499.958,
+        9.50570167329572,
+        327.242
+      ],
+      "gltfTargetMeters": [
+        527.808,
+        2.130854178049689,
+        326.854
+      ],
+      "ue5PositionCm": [
+        49995.8,
+        32724.2,
+        950.570167329572
+      ],
+      "ue5TargetCm": [
+        52780.8,
+        32685.399999999998,
+        213.0854178049689
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Shanghai TV Sector 18",
+      "trackDistanceStart": 5147.8,
+      "trackDistanceEnd": 5450.6,
+      "gltfPositionMeters": [
+        278.723,
+        10.317917249655212,
+        201.223
+      ],
+      "gltfTargetMeters": [
+        299.36,
+        3.203098629727132,
+        220.138
+      ],
+      "ue5PositionCm": [
+        27872.300000000003,
+        20122.300000000003,
+        1031.791724965521
+      ],
+      "ue5TargetCm": [
+        29936.0,
+        22013.8,
+        320.3098629727132
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Shanghai Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5450.6,
+      "gltfPositionMeters": [
+        180.923,
+        136.829,
+        -146.168
+      ],
+      "gltfTargetMeters": [
+        0.923,
+        1.829,
+        -6.168
+      ],
+      "ue5PositionCm": [
+        18092.3,
+        -14616.8,
+        13682.9
+      ],
+      "ue5TargetCm": [
+        92.3,
+        -616.8,
+        182.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 121.222381,
+    "lat": 31.3376744,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.007,
+    "gridS": 172.5,
+    "gantryS": 172.5,
+    "timingS": 5438.078,
+    "controlToStartM": 190.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 164.501,
+        "offsetFromStartM": -7.998,
+        "lateralM": -2.217,
+        "side": "left",
+        "eastM": -8.139,
+        "southM": 295.123,
+        "frontS": 166.597
+      },
+      {
+        "number": 2,
+        "s": 156.497,
+        "offsetFromStartM": -16.002,
+        "lateralM": 2.175,
+        "side": "right",
+        "eastM": -1.368,
+        "southM": 288.997,
+        "frontS": 158.598
+      },
+      {
+        "number": 3,
+        "s": 148.502,
+        "offsetFromStartM": -23.997,
+        "lateralM": -2.234,
+        "side": "left",
+        "eastM": 7.432,
+        "southM": 291.424,
+        "frontS": 150.603
+      },
+      {
+        "number": 4,
+        "s": 140.497,
+        "offsetFromStartM": -32.002,
+        "lateralM": 2.157,
+        "side": "right",
+        "eastM": 14.2,
+        "southM": 285.297,
+        "frontS": 142.596
+      },
+      {
+        "number": 5,
+        "s": 132.501,
+        "offsetFromStartM": -39.997,
+        "lateralM": -2.251,
+        "side": "left",
+        "eastM": 22.996,
+        "southM": 287.743,
+        "frontS": 134.603
+      },
+      {
+        "number": 6,
+        "s": 124.497,
+        "offsetFromStartM": -48.002,
+        "lateralM": 2.14,
+        "side": "right",
+        "eastM": 29.779,
+        "southM": 281.632,
+        "frontS": 126.597
+      },
+      {
+        "number": 7,
+        "s": 116.501,
+        "offsetFromStartM": -55.998,
+        "lateralM": -2.268,
+        "side": "left",
+        "eastM": 38.577,
+        "southM": 284.075,
+        "frontS": 118.599
+      },
+      {
+        "number": 8,
+        "s": 108.497,
+        "offsetFromStartM": -64.002,
+        "lateralM": 2.123,
+        "side": "right",
+        "eastM": 45.338,
+        "southM": 277.936,
+        "frontS": 110.596
+      },
+      {
+        "number": 9,
+        "s": 100.501,
+        "offsetFromStartM": -71.998,
+        "lateralM": -2.286,
+        "side": "left",
+        "eastM": 54.141,
+        "southM": 280.363,
+        "frontS": 102.6
+      },
+      {
+        "number": 10,
+        "s": 92.496,
+        "offsetFromStartM": -80.003,
+        "lateralM": 2.106,
+        "side": "right",
+        "eastM": 60.913,
+        "southM": 274.235,
+        "frontS": 94.593
+      },
+      {
+        "number": 11,
+        "s": 84.501,
+        "offsetFromStartM": -87.998,
+        "lateralM": -2.303,
+        "side": "left",
+        "eastM": 69.704,
+        "southM": 276.706,
+        "frontS": 86.601
+      },
+      {
+        "number": 12,
+        "s": 76.497,
+        "offsetFromStartM": -96.002,
+        "lateralM": 2.088,
+        "side": "right",
+        "eastM": 76.5,
+        "southM": 270.61,
+        "frontS": 78.598
+      },
+      {
+        "number": 13,
+        "s": 68.501,
+        "offsetFromStartM": -103.998,
+        "lateralM": -2.32,
+        "side": "left",
+        "eastM": 85.291,
+        "southM": 273.071,
+        "frontS": 70.601
+      },
+      {
+        "number": 14,
+        "s": 60.497,
+        "offsetFromStartM": -112.002,
+        "lateralM": 2.071,
+        "side": "right",
+        "eastM": 92.075,
+        "southM": 266.96,
+        "frontS": 62.597
+      },
+      {
+        "number": 15,
+        "s": 52.501,
+        "offsetFromStartM": -119.998,
+        "lateralM": -2.337,
+        "side": "left",
+        "eastM": 100.863,
+        "southM": 269.433,
+        "frontS": 54.604
+      },
+      {
+        "number": 16,
+        "s": 44.497,
+        "offsetFromStartM": -128.002,
+        "lateralM": 2.054,
+        "side": "right",
+        "eastM": 107.668,
+        "southM": 263.349,
+        "frontS": 46.599
+      },
+      {
+        "number": 17,
+        "s": 36.502,
+        "offsetFromStartM": -135.997,
+        "lateralM": -2.355,
+        "side": "left",
+        "eastM": 116.459,
+        "southM": 265.809,
+        "frontS": 38.601
+      },
+      {
+        "number": 18,
+        "s": 28.497,
+        "offsetFromStartM": -144.002,
+        "lateralM": 2.037,
+        "side": "right",
+        "eastM": 123.239,
+        "southM": 259.696,
+        "frontS": 30.597
+      },
+      {
+        "number": 19,
+        "s": 20.502,
+        "offsetFromStartM": -151.997,
+        "lateralM": -2.372,
+        "side": "left",
+        "eastM": 132.033,
+        "southM": 262.143,
+        "frontS": 22.603
+      },
+      {
+        "number": 20,
+        "s": 12.498,
+        "offsetFromStartM": -160.001,
+        "lateralM": 2.02,
+        "side": "right",
+        "eastM": 138.812,
+        "southM": 256.03,
+        "frontS": 14.598
+      },
+      {
+        "number": 21,
+        "s": 4.495,
+        "offsetFromStartM": -168.004,
+        "lateralM": -2.378,
+        "side": "left",
+        "eastM": 147.61,
+        "southM": 258.472,
+        "frontS": 6.597
+      },
+      {
+        "number": 22,
+        "s": 5452.091,
+        "offsetFromStartM": -175.987,
+        "lateralM": 2.05,
+        "side": "right",
+        "eastM": 154.348,
+        "southM": 252.318,
+        "frontS": 5454.197
+      }
+    ],
+    "gridStripesS": [
+      172.149,
+      172.849,
+      5438.078
+    ],
+    "lightsS": 172.499,
+    "polePaintGapM": 5.282
+  },
+  "centerlineSource": "circuits/shanghai.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-Shanghai.csv (TUMFTM widths, spatial ICP RMS 1.48 m)",
+  "tumRegistration": {
+    "file": "tumftm-Shanghai.csv",
+    "method": "spatial",
+    "rmsM": 1.479,
+    "rmsInlierM": 1.479,
+    "inlierFraction": 1.0,
+    "p95M": 2.715,
+    "mirror": true,
+    "rotationDeg": -1.006,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 337.0,
+      "station": 168,
+      "kind": "grandstand_wing",
+      "clearanceM": 24.5,
+      "deckDepthM": 10.5,
+      "widthM": 31.5,
+      "spanM": 115.0,
+      "yawDeg": 256.879,
+      "trackYawDeg": 166.879,
+      "gltfMeters": [
+        -175.652,
+        0.956,
+        332.009
+      ],
+      "label": "west wing",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5427.47,
+      "station": 2715,
+      "kind": "grandstand_wing",
+      "clearanceM": 24.5,
+      "deckDepthM": 10.5,
+      "widthM": 31.5,
+      "spanM": 115.0,
+      "yawDeg": 257.06,
+      "trackYawDeg": 167.06,
+      "gltfMeters": [
+        174.813,
+        0.944,
+        249.676
+      ],
+      "label": "east wing",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 388.01,
+      "station": 194,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -102.25,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 2390.66,
+      "station": 1196,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 78.65,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 839.8,
+    "source": "circuits/shanghai.ref.geojson role=pit",
+    "widthM": 10.4,
+    "entryStation": 2579,
+    "exitStation": 243,
+    "entryS": 5154.82,
+    "exitS": 486.01,
+    "samples": 280,
+    "tunnelSamples": 0
+  },
+  "bankFile": "ShanghaiBank.bin",
+  "overrideSHA256": "a56913bba8424dda719980f71503e19c282e9ede4f144617a978dc888fe58fc2",
+  "overrideInputsSHA256": "7710d1b43712d8f82a36841a04611a1139c74aec858c23dbd302ce04df597924",
+  "venueBoundsMeters": {
+    "min": [
+      -1011.43,
+      -2.83,
+      -1033.91
+    ],
+    "max": [
+      1095.61,
+      37.92,
+      877.94
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 1.2, \"bridgeShapes\": 61, \"buildingPct\": 16.9, \"buildings\": 208, \"landcover\": true, \"maxRemovalM\": 14.77, \"outsideFilePct\": 63.7, \"pixels\": 10602, \"removedPct\": 40.2, \"treePct\": 24.3, \"waterPct\": 0.8}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-12-52.json",
+    "medianErrorM": 0.69,
+    "p95ErrorM": 2.21,
+    "maxGapM": 46,
+    "lapWeight": 1.0,
+    "referenceSpanM": 7.05,
+    "rawSpanM": 7.12,
+    "spanM": 7.05,
+    "maxAdjustmentM": 0.84,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Shanghai_Overpass_Glass",
+      "Permanent_Shanghai_Overpass_Steel",
+      "Permanent_Shanghai_Overpass_Roof",
+      "Permanent_Shanghai_Grandstand_Roof",
+      "Permanent_Shanghai_Grandstand_RoofSteel",
+      "Permanent_Shanghai_Grandstand_Leaves",
+      "Permanent_Shanghai_Grandstand_Masts",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_Gravel",
+      "Shoulder_Shanghai",
+      "Land_Shanghai",
+      "Detail_Shanghai"
+    ],
+    "pitMerge": {
+      "stations": 40,
+      "taper": 21,
+      "maxHeightAdjustmentM": 1.1073
+    },
+    "bridges": 0,
+    "instances": 28543,
+    "hism": {
+      "count": 316,
+      "mode": "ground",
+      "seated": 316,
+      "maxAdjustmentM": 0.005,
+      "sourceSHA256": "546ec8d205010908b1ae27e6bfc1902f76be85f1be8e07b4edb22b401625400e"
+    },
+    "water": {
+      "bodies": 22,
+      "shifted": 22,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 162,
+        "maxExtentM": 321.3
+      },
+      "structure": {
+        "clusters": 9,
+        "maxExtentM": 413.5
+      }
+    },
+    "detail": {
+      "pieces": 8130,
+      "attached": 8122
+    },
+    "bank": true
+  }
+}

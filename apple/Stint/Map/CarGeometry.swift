@@ -31,11 +31,46 @@ enum CarGeometry {
         private var lastDRS: Bool?
         private var lastSteering: (left: Double, right: Double)?
 
-        init(root: SCNNode, frontLeft: SCNNode, frontRight: SCNNode, rearFlap: SCNNode) {
+        struct Level {
+            let node: SCNNode
+            let overview: SCNGeometry
+            let detail: SCNGeometry
+        }
+        private let levels: [Level]
+        private var usesDetail = false
+        private let wheels: [(node: SCNNode, rest: simd_quatf)]
+        private var previousRoll: Float?
+
+        init(root: SCNNode, frontLeft: SCNNode, frontRight: SCNNode, rearFlap: SCNNode, levels: [Level] = []) {
+            self.levels = levels
             self.root = root
             self.frontLeft = frontLeft
             self.frontRight = frontRight
             self.rearFlap = rearFlap
+            wheels = root.childNodes.compactMap { pivot in
+                guard pivot.name?.hasSuffix("-wheel") == true, let mesh = pivot.childNodes.first else { return nil }
+                return (mesh, mesh.simdOrientation)
+            }
+        }
+
+        func rollWheels(_ radians: Float) {
+            // Skip the overview models. At map scale the tyres occupy only a
+            // few pixels, and rotating 88 subpixel meshes wastes a scene update.
+            guard usesDetail, previousRoll != radians else { return }
+            let spin = simd_quatf(angle: -radians, axis: SIMD3(1,0,0))
+            for wheel in wheels { wheel.node.simdOrientation = spin * wheel.rest }
+            previousRoll = radians
+        }
+
+        // A car is about 5.3 m long. Hysteresis keeps a slow pinch near 80 pt from
+        // toggling geometry every frame. Steering and flap pivots stay in place.
+        func setDisplayScale(_ pointsPerMeter: Float) {
+            let detailed = pointsPerMeter >= (usesDetail ? 14 : 17)
+            guard detailed != usesDetail, !levels.isEmpty else { return }
+            usesDetail = detailed
+            for part in levels {
+                part.node.geometry = detailed ? part.detail : part.overview
+            }
         }
 
         func apply(_ pose: CarArticulation, animated: Bool) {
@@ -65,9 +100,9 @@ enum CarGeometry {
         }
     }
 
-    static func make(color: String) -> Rig {
+    static func make(color: String, driver: Driver? = nil) -> Rig {
         // The bundled 2026 concept model takes precedence; the procedural car remains the fallback.
-        if let rig = CarModel.make(color: color) { return rig }
+        if let rig = CarModel.make(color: color, driver: driver) { return rig }
         let root = SCNNode()
         let frontLeft = SCNNode()
         let frontRight = SCNNode()

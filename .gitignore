@@ -11,3 +11,5 @@ node_modules/
 .next/
 .open-next/
 .wrangler/
+__pycache__/
+unreal/Assets/

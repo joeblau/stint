@@ -1,0 +1,16 @@
+# Source register · 12 December 2026
+
+Individual dataset terms apply. Keep raw layers and attribution separate when evaluating derived assets. The catalog contains reference links alongside the downloadable data.
+
+| Layer | Credit and use notes |
+| --- | --- |
+| Route GeoJSON | Tomislav Bacinger, [f1-circuits](https://github.com/bacinger/f1-circuits). Include [MIT notice](route-MIT.txt). Candidate alignment only. |
+| Width CSV for 14 venues | [TUMFTM racetrack database](https://github.com/TUMFTM/racetrack-database), [LGPL 3](TUM-LGPL-3.0.txt) and [GPL text](TUM-GPL-3.0.txt). Historical local coordinates and half-widths. Check configuration and origin. |
+| OSM extracts and Overture GeoParquet | © OpenStreetMap contributors, Overture Maps Foundation. Release 2026-11-18.0, buildings, transportation and base themes. [OSM attribution and ODbL](https://www.openstreetmap.org/copyright) and [upstream attribution](https://docs.overturemaps.org/attribution/). Keep the sources field, including Microsoft and Google building sources where present. Review share-alike requirements on derived databases. |
+| Surface | [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/), produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. Baku uses [Mapzen Skadi terrain](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), including NASA/NGA SRTM. |
+| Land cover | © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [CC BY 4.0 and citation](https://esa-worldcover.org/en/data-access). |
+| 2026 Sentinel | Contains modified Copernicus Sentinel data (2026). [Copernicus terms](https://dataspace.copernicus.eu/terms-and-conditions). Sentinel-2 L2A via Earth Search, optical RGB and scene classification. Sentinel-1 RTC via [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/group/sentinel-1), VV and VH for Monaco and Miami. Preserve item credits and CC BY 4.0 attribution. |
+| France and Monaco | Région Sud and partners [ORTHO THR 06](https://www.data.gouv.fr/datasets/ortho-thr-06-orthophotographie-tres-haute-resolution-du-departement-des-alpes-maritimes) and IGN [LiDAR HD](https://www.data.gouv.fr/datasets/nuages-de-points-lidar-hd), Licence Ouverte 2.0. CC0 photographs by crash71100 with individual links in [the photo index](../data/monaco/photos/index.json). |
+| Spain | © PNOA Máxima Actualidad, IGN España / Sistema Cartográfico Nacional. [Reuse policy](https://www.ign.es/web/politica-datos). WMS image extracts retain the query list. |
+| United States | USDA [NAIP](https://www.fpacbc.usda.gov/geospatial-services/customer-services) aerials. Elevation and lidar data available from U.S. Geological Survey, National Geospatial Program. [National Map use terms](https://www.usgs.gov/faqs/are-there-any-costs-or-restrictions-usage-data-downloaded-national-map). |
+| Research only | [F1 calendar](https://www.formula1.com/en/racing/2026), FIA competition documents linked in the venue catalog, and [OpenF1](https://openf1.org/) observations. No blanket asset redistribution rights assumed. |

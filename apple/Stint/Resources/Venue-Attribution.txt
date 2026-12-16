@@ -1,0 +1,82 @@
+Stint — 2026 Formula 1 Race Venues & Geospatial Sources
+
+Geospatial circuit geometry, elevation, buildings, water, land cover, and aerial
+imagery across all 23 venues of the 2026 season fuse the following sources:
+
+1. IGN France — LiDAR HD (115.7M classified points, RGF93/Lambert-93, IGN69)
+   and BD ORTHO THR 5 cm aerial orthophotography (Monaco & surrounding Alpes-Maritimes).
+   License: Licence Ouverte / Open Licence 2.0 (Etalab)
+   https://geoservices.ign.fr/
+
+2. U.S. Geological Survey (USGS) — 3DEP LiDAR Point Clouds (132.9M points, Miami)
+   and 3DEP 1-Meter Digital Elevation Models (Austin, Las Vegas, Miami).
+   License: Public Domain (U.S. Government Work)
+   https://www.usgs.gov/3d-elevation-program
+
+3. USDA Farm Production and Conservation — NAIP Aerial Orthophotography
+   (30 cm Miami; 60 cm Austin and Las Vegas).
+   License: Public Domain (U.S. Government Work)
+   https://naip-usdaonline.hub.arcgis.com/
+
+4. Instituto Geográfico Nacional (IGN España) — PNOA 25 cm Aerial Orthophotography
+   (Barcelona-Catalunya and Circuito de Madring, Madrid).
+   License: CC BY 4.0 (scne.es / IGN España)
+   https://pnoa.ign.es/
+
+5. European Space Agency / Copernicus — Copernicus DEM GLO-30 (30 m global DSM)
+   and Sentinel-2 Level-2A optical imagery (2026 race-week mosaics).
+   License: Copernicus Sentinel Data Terms / Airbus Defence and Space Copernicus DEM Licence
+   https://dataspace.copernicus.eu/
+
+6. ESA WorldCover 2021 (10 m global land cover classification).
+   License: CC BY 4.0 (Zanaga et al., 2022)
+   https://esa-worldcover.org/
+
+7. Overture Maps Foundation — Building footprints & heights, transportation road
+   networks, water bodies, and land use across all 23 circuits.
+   License: CDLA-Permissive-2.0 / ODbL 1.0 (Microsoft, Meta, Esri, TomTom, OSM contributors)
+   https://overturemaps.org/
+
+8. OpenStreetMap contributors — Circuit centerlines, street geometry, and maritime quays.
+   License: Open Database License (ODbL) 1.0
+   https://www.openstreetmap.org/copyright
+
+9. TUMFTM Racetrack Database (Technical University of Munich) — Measured racing
+   surface left/right widths for 14 permanent circuits.
+   License: GNU LGPL-3.0
+   https://github.com/TUMFTM/racetrack-database
+
+10. Poly Haven — CC0 PBR surface materials, trees, shrubs, and street furniture props.
+    License: CC0 1.0 Universal (Public Domain)
+    https://polyhaven.com/
+    Kloofendal 48d Partly Cloudy (Pure Sky) by Greg Zaal, CC0.
+    https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+
+    Grass Ground by Charlotte Baglioni, Sparse Grass by Amal Kumar and Gravel Floor 02
+    by Dimitrios Savva and Jenelle van Heerden. Material maps adapted for Stint.
+    https://polyhaven.com/a/grass_ground
+    https://polyhaven.com/a/sparse_grass
+    https://polyhaven.com/a/gravel_floor_02
+    Tree Small 02 by Rico Cilliers and Fir Tree 01 by Rob Tuytel and Rico Cilliers.
+    Crowns rendered in layers for instanced vegetation.
+    https://polyhaven.com/a/tree_small_02
+    https://polyhaven.com/a/fir_tree_01
+
+11. Service public de Wallonie (SPW) – Orthophotos 2024 (2026-01-15)
+    https://geodata.wallonie.be/id/a12b5915-e56e-4827-8e4c-1f774934a2b1
+    CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+    Cropped and resampled for Spa-Francorchamps. Used to derive terrain colour,
+    likely vegetation and verge types. Surface classifications are estimates.
+
+Stint combines these geospatial sources with original procedural architecture,
+temporary race-week barriers, catch fencing, grandstands, spectators, boats, and
+lighting tuned to each venue's 2026 race configuration.
+See Car-LICENSE.txt for the shared chassis and Engine-LICENSE.txt for audio recordings.
+
+Spa-Francorchamps (Unreal) — road and pit elevations derived from the Walloon
+digital terrain model (MNT 2021–2022). Source: Service public de Wallonie (SPW).
+https://geodata.wallonie.be/id/a004e570-99d6-4fe5-b83d-49b774409278
+
+2026 circuit films use OpenF1 race timing and location samples, including
+relative road heights on selected circuits. The fitted profiles and camera
+placements are Stint reconstructions. https://openf1.org/

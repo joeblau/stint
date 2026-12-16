@@ -35,6 +35,29 @@ final class RaceFormationTests: XCTestCase {
         return Dictionary(uniqueKeysWithValues: placed.map { ($0.id, $0.lateralOffset) })
     }
 
+    func testOverlappingCarsAlreadyHaveSeparateLanesOnTheFirstFrame() throws {
+        let a = recording("A", position: 1) { 100 + 50 * $0 }
+        let b = recording("B", position: 2) { 98 + 50 * $0 }
+        let (replay, formation) = try build([a, b])
+        let initial = offsets(replay, formation, at: 0)
+        XCTAssertEqual(abs(initial["A"]! - initial["B"]!), RaceFormation.laneWidth, accuracy: 0.001)
+        XCTAssertEqual(initial, offsets(replay, formation, at: 1))
+        XCTAssertEqual(initial, offsets(replay, formation, at: 0))
+    }
+
+    func testDelayedTraceDoesNotCreateAPhantomOpponentOnTheGrid() throws {
+        let a = recording("A", position: 1) { _ in 100 }
+        let b = recording("B", position: 2) { _ in 98 }
+        let first = b.samples[0]
+        let padded = PositionSample(time: 0, latitude: first.latitude, longitude: first.longitude,
+                                    heading: first.heading, speedKPH: nil)
+        let late = DriverRecording(driver: b.driver, samples: [padded] + b.samples.filter { $0.time >= 3 })
+        let (replay, formation) = try build([a, late])
+        XCTAssertEqual(offsets(replay, formation, at: 1)["A"], 0)
+        let active = offsets(replay, formation, at: 5)
+        XCTAssertEqual(abs(active["A"]! - active["B"]!), RaceFormation.laneWidth, accuracy: 0.001)
+    }
+
     func testAttackerTakesTheInsideAndBothCarsReturnToCenterAfterThePass() throws {
         // B closes from 30 m behind at 2 m/s, draws level at 15 s, and is 30 m ahead at 30 s.
         let a = recording("A", position: 1) { 100 + 50 * $0 }

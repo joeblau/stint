@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SeasonCalendarView: View {
     let active: Bool
@@ -7,6 +8,7 @@ struct SeasonCalendarView: View {
     let onFlightComplete: () -> Void
     let onOpenRace: (DemoCircuit) -> Void
     let library: ReplayLibrary
+    let soundtrack: Soundtrack
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selected: Int?
     @State private var month = Season2026.nextRace(at: Date())?.startMonth ?? 12
@@ -18,6 +20,7 @@ struct SeasonCalendarView: View {
     @State private var flyoverPaused = false
     @State private var flyoverLoop = false
     @State private var flyoverScrubbing = false
+    @State private var choosingMusic = false
 
     private var selection: SeasonRace? { Season2026.races.first { $0.id == selected } }
 
@@ -47,16 +50,19 @@ struct SeasonCalendarView: View {
                         VStack(alignment: .trailing, spacing: 12) {
                             legend(now: timeline.date)
                             Spacer()
-                            Button {
-                                selected = nil
-                                overviewRequest = UUID()
-                            } label: {
-                                Label("Entire globe", systemImage: "globe.europe.africa")
-                                    .font(.system(size: 12, weight: .medium)).padding(14)
-                                    .contentShape(Rectangle())
+                            HStack(spacing: 10) {
+                                soundtrackButton
+                                Button {
+                                    selected = nil
+                                    overviewRequest = UUID()
+                                } label: {
+                                    Label("Entire globe", systemImage: "globe.europe.africa")
+                                        .font(.system(size: 12, weight: .medium)).padding(14)
+                                        .contentShape(Rectangle())
+                                }
+                                .glassPanel()
+                                .accessibilityIdentifier("entire-globe")
                             }
-                            .glassPanel()
-                            .accessibilityIdentifier("entire-globe")
                             if let selection {
                                 detail(selection, now: timeline.date).frame(width: compact ? 190 : 245)
                             }
@@ -69,6 +75,38 @@ struct SeasonCalendarView: View {
                 }
             }
         }
+    }
+
+    private var soundtrackButton: some View {
+        Button {
+            if soundtrack.hasTrack { soundtrack.isEnabled.toggle() } else { choosingMusic = true }
+        } label: {
+            Image(systemName: soundtrack.isEnabled ? "music.note" : "speaker.slash")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(soundtrack.isPlaying ? StintPalette.red : Color.primary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .glassPanel(in: Circle())
+        .contextMenu {
+            Button("Choose Music File…", systemImage: "folder") { choosingMusic = true }
+            if soundtrack.customTrack != nil, let name = soundtrack.trackName {
+                Button(soundtrack.scoreURL == nil ? "Remove “\(name)”" : "Remove “\(name)” and restore score",
+                       systemImage: "trash", role: .destructive) { soundtrack.removeTrack() }
+            }
+        }
+        .fileImporter(isPresented: $choosingMusic, allowedContentTypes: [.audio]) { result in
+            if case let .success(url) = result { soundtrack.importTrack(from: url) }
+        }
+        .help(soundtrack.trackName.map { soundtrack.isEnabled ? "Stop “\($0)”" : "Play “\($0)” until the race" }
+              ?? "Choose a music file to play until the race")
+        .accessibilityLabel("Calendar music")
+        .accessibilityValue(soundtrack.trackName.map { soundtrack.isEnabled ? "On, \($0)" : "Off, \($0)" } ?? "No file chosen")
+        .accessibilityAddTraits(soundtrack.isEnabled ? .isSelected : [])
+        .accessibilityHint(soundtrack.hasTrack
+            ? "Plays during browsing and loading. Music stops when the race opens."
+            : "Choose a music file to loop while you browse the calendar.")
+        .accessibilityIdentifier("soundtrack-toggle")
     }
 
     private func select(_ race: SeasonRace) {

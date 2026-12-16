@@ -1,0 +1,1310 @@
+{
+  "version": 2,
+  "circuitID": "barcelona",
+  "displayName": "Barcelona",
+  "eventName": "Barcelona-Catalunya Grand Prix",
+  "circuitName": "Circuit de Barcelona-Catalunya",
+  "round": 7,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 41.56916317465862,
+    "longitude": 2.25786752119718,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111064.89531632839,
+    "lonMetersPerDeg": 83407.3455323244
+  },
+  "lapLengthMeters": 4663.4,
+  "fiaLengthMeters": 4657.0,
+  "stationCount": 2334,
+  "elevationSource": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.581,
+    "max": 29.024,
+    "span": 29.605
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -62.0,
+    "sunYawDeg": -32.86
+  },
+  "glbFile": "BarcelonaVenue.glb",
+  "glbSHA256": "802b6925c6a98c48f37e5fc2c73766e463c4e75acd67733f35d9bb9e2b4837f7",
+  "glbBytes": 59032280,
+  "provenanceFile": "barcelona-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -898.1,
+      -33.7,
+      -1040.6
+    ],
+    "max": [
+      903.8,
+      155.8,
+      972.7
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -89810.0,
+      -104060.0,
+      -3370.0
+    ],
+    "max": [
+      90380.0,
+      97270.0,
+      15580.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 18680,
+      "triangles": 18672
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 9340,
+      "triangles": 9336
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2367,
+      "triangles": 789
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 692,
+      "triangles": 690
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2712,
+      "triangles": 1356
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 5080,
+      "triangles": 2540
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 9952,
+      "triangles": 4976
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 15032,
+      "triangles": 7516
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 9340,
+      "triangles": 9336
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 303,
+      "triangles": 101
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 2733,
+      "triangles": 961
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 32292,
+      "triangles": 16146
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 7764,
+      "triangles": 3882
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 13536,
+      "triangles": 6768
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 7452,
+      "triangles": 3726
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 6828,
+      "triangles": 3414
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 8424,
+      "triangles": 4212
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 1648,
+      "triangles": 824
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 4084,
+      "triangles": 2042
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 6072,
+      "triangles": 3036
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 1024,
+      "triangles": 512
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 376,
+      "triangles": 188
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 165244,
+      "triangles": 82622
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 7672,
+      "triangles": 3836
+    },
+    {
+      "name": "Permanent_Runoff_GrassPaint",
+      "material": "M_RunoffGrassPaint",
+      "vertices": 1664,
+      "triangles": 832
+    },
+    {
+      "name": "Permanent_Runoff_PaintedPaint",
+      "material": "M_RunoffPaintedPaint",
+      "vertices": 3008,
+      "triangles": 1504
+    },
+    {
+      "name": "Permanent_Runoff_Grass",
+      "material": "M_RunoffGrass",
+      "vertices": 3596,
+      "triangles": 1798
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Barcelona TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 259.1,
+      "gltfPositionMeters": [
+        182.86,
+        15.690117200720339,
+        14.562
+      ],
+      "gltfTargetMeters": [
+        210.346,
+        8.302734406422998,
+        13.011
+      ],
+      "ue5PositionCm": [
+        18286.0,
+        1456.2,
+        1569.011720072034
+      ],
+      "ue5TargetCm": [
+        21034.6,
+        1301.1,
+        830.2734406422998
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Barcelona TV Sector 2",
+      "trackDistanceStart": 259.1,
+      "trackDistanceEnd": 518.2,
+      "gltfPositionMeters": [
+        45.611,
+        12.407387918856095,
+        232.895
+      ],
+      "gltfTargetMeters": [
+        73.159,
+        5.363313275522706,
+        231.449
+      ],
+      "ue5PositionCm": [
+        4561.099999999999,
+        23289.5,
+        1240.7387918856095
+      ],
+      "ue5TargetCm": [
+        7315.900000000001,
+        23144.9,
+        536.3313275522705
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Barcelona TV Sector 3",
+      "trackDistanceStart": 518.2,
+      "trackDistanceEnd": 777.2,
+      "gltfPositionMeters": [
+        -54.369,
+        8.320510879290014,
+        477.274
+      ],
+      "gltfTargetMeters": [
+        -65.307,
+        1.0131855905702432,
+        451.444
+      ],
+      "ue5PositionCm": [
+        -5436.9,
+        47727.4,
+        832.0510879290014
+      ],
+      "ue5TargetCm": [
+        -6530.7,
+        45144.4,
+        101.31855905702432
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Barcelona TV Sector 4",
+      "trackDistanceStart": 777.2,
+      "trackDistanceEnd": 1036.3,
+      "gltfPositionMeters": [
+        -278.829,
+        13.925805018981656,
+        545.984
+      ],
+      "gltfTargetMeters": [
+        -278.983,
+        5.783573371808102,
+        518.996
+      ],
+      "ue5PositionCm": [
+        -27882.9,
+        54598.4,
+        1392.5805018981655
+      ],
+      "ue5TargetCm": [
+        -27898.3,
+        51899.6,
+        578.3573371808102
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Barcelona TV Sector 5",
+      "trackDistanceStart": 1036.3,
+      "trackDistanceEnd": 1295.4,
+      "gltfPositionMeters": [
+        -499.03,
+        22.246525134509614,
+        436.885
+      ],
+      "gltfTargetMeters": [
+        -475.457,
+        14.520015274243931,
+        450.682
+      ],
+      "ue5PositionCm": [
+        -49903.0,
+        43688.5,
+        2224.6525134509616
+      ],
+      "ue5TargetCm": [
+        -47545.7,
+        45068.200000000004,
+        1452.001527424393
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Barcelona TV Sector 6",
+      "trackDistanceStart": 1295.4,
+      "trackDistanceEnd": 1554.5,
+      "gltfPositionMeters": [
+        -398.204,
+        25.512269208501525,
+        187.988
+      ],
+      "gltfTargetMeters": [
+        -388.017,
+        18.021158827957,
+        213.332
+      ],
+      "ue5PositionCm": [
+        -39820.4,
+        18798.8,
+        2551.2269208501525
+      ],
+      "ue5TargetCm": [
+        -38801.7,
+        21333.2,
+        1802.1158827957
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Barcelona TV Sector 7",
+      "trackDistanceStart": 1554.5,
+      "trackDistanceEnd": 1813.6,
+      "gltfPositionMeters": [
+        -189.096,
+        28.996246622767934,
+        134.797
+      ],
+      "gltfTargetMeters": [
+        -215.541,
+        21.384120543304864,
+        124.8
+      ],
+      "ue5PositionCm": [
+        -18909.6,
+        13479.699999999999,
+        2899.6246622767935
+      ],
+      "ue5TargetCm": [
+        -21554.1,
+        12480.0,
+        2138.412054330486
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Barcelona TV Sector 8",
+      "trackDistanceStart": 1813.6,
+      "trackDistanceEnd": 2072.6,
+      "gltfPositionMeters": [
+        -333.156,
+        24.949974064267366,
+        356.552
+      ],
+      "gltfTargetMeters": [
+        -306.325,
+        18.023611323455807,
+        354.77
+      ],
+      "ue5PositionCm": [
+        -33315.6,
+        35655.200000000004,
+        2494.9974064267367
+      ],
+      "ue5TargetCm": [
+        -30632.5,
+        35477.0,
+        1802.3611323455807
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Barcelona TV Sector 9",
+      "trackDistanceStart": 2072.6,
+      "trackDistanceEnd": 2331.7,
+      "gltfPositionMeters": [
+        -116.753,
+        11.890613302190763,
+        376.676
+      ],
+      "gltfTargetMeters": [
+        -142.396,
+        5.048712942792839,
+        365.552
+      ],
+      "ue5PositionCm": [
+        -11675.3,
+        37667.6,
+        1189.0613302190764
+      ],
+      "ue5TargetCm": [
+        -14239.599999999999,
+        36555.200000000004,
+        504.8712942792839
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Barcelona TV Sector 10",
+      "trackDistanceStart": 2331.7,
+      "trackDistanceEnd": 2590.8,
+      "gltfPositionMeters": [
+        -24.879,
+        14.108683327335385,
+        136.633
+      ],
+      "gltfTargetMeters": [
+        -22.593,
+        5.972758705481928,
+        164.081
+      ],
+      "ue5PositionCm": [
+        -2487.9,
+        13663.300000000001,
+        1410.8683327335384
+      ],
+      "ue5TargetCm": [
+        -2259.3,
+        16408.1,
+        597.2758705481928
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Barcelona TV Sector 11",
+      "trackDistanceStart": 2590.8,
+      "trackDistanceEnd": 2849.9,
+      "gltfPositionMeters": [
+        -177.797,
+        29.055167210397272,
+        -62.7
+      ],
+      "gltfTargetMeters": [
+        -150.809,
+        20.82566216740681,
+        -52.063
+      ],
+      "ue5PositionCm": [
+        -17779.7,
+        -6270.0,
+        2905.516721039727
+      ],
+      "ue5TargetCm": [
+        -15080.9,
+        -5206.3,
+        2082.5662167406813
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Barcelona TV Sector 12",
+      "trackDistanceStart": 2849.9,
+      "trackDistanceEnd": 3109.0,
+      "gltfPositionMeters": [
+        5.7,
+        31.414310623410802,
+        -250.834
+      ],
+      "gltfTargetMeters": [
+        1.306,
+        24.049204018647124,
+        -224.283
+      ],
+      "ue5PositionCm": [
+        570.0,
+        -25083.4,
+        3141.43106234108
+      ],
+      "ue5TargetCm": [
+        130.6,
+        -22428.3,
+        2404.9204018647124
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Barcelona TV Sector 13",
+      "trackDistanceStart": 3109.0,
+      "trackDistanceEnd": 3368.0,
+      "gltfPositionMeters": [
+        257.051,
+        28.372629765035384,
+        -330.229
+      ],
+      "gltfTargetMeters": [
+        232.773,
+        21.029873166292475,
+        -342.582
+      ],
+      "ue5PositionCm": [
+        25705.1,
+        -33022.9,
+        2837.2629765035385
+      ],
+      "ue5TargetCm": [
+        23277.3,
+        -34258.2,
+        2102.9873166292473
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Barcelona TV Sector 14",
+      "trackDistanceStart": 3368.0,
+      "trackDistanceEnd": 3627.1,
+      "gltfPositionMeters": [
+        225.803,
+        29.479373470682493,
+        -484.699
+      ],
+      "gltfTargetMeters": [
+        250.575,
+        21.450886663355316,
+        -467.034
+      ],
+      "ue5PositionCm": [
+        22580.3,
+        -48469.9,
+        2947.9373470682494
+      ],
+      "ue5TargetCm": [
+        25057.5,
+        -46703.4,
+        2145.088666335532
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-15",
+      "name": "Barcelona TV Sector 15",
+      "trackDistanceStart": 3627.1,
+      "trackDistanceEnd": 3886.2,
+      "gltfPositionMeters": [
+        97.4,
+        37.42152041360885,
+        -535.345
+      ],
+      "gltfTargetMeters": [
+        99.469,
+        29.99850161169792,
+        -507.64
+      ],
+      "ue5PositionCm": [
+        9740.0,
+        -53534.5,
+        3742.1520413608855
+      ],
+      "ue5TargetCm": [
+        9946.9,
+        -50764.0,
+        2999.850161169792
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Barcelona TV Sector 16",
+      "trackDistanceStart": 3886.2,
+      "trackDistanceEnd": 4145.3,
+      "gltfPositionMeters": [
+        342.661,
+        29.03045716078235,
+        -613.708
+      ],
+      "gltfTargetMeters": [
+        316.823,
+        22.465480322376642,
+        -603.044
+      ],
+      "ue5PositionCm": [
+        34266.1,
+        -61370.799999999996,
+        2903.0457160782353
+      ],
+      "ue5TargetCm": [
+        31682.3,
+        -60304.4,
+        2246.5480322376643
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Barcelona TV Sector 17",
+      "trackDistanceStart": 4145.3,
+      "trackDistanceEnd": 4404.4,
+      "gltfPositionMeters": [
+        497.355,
+        19.016587594214247,
+        -401.702
+      ],
+      "gltfTargetMeters": [
+        482.275,
+        11.915988801518012,
+        -426.879
+      ],
+      "ue5PositionCm": [
+        49735.5,
+        -40170.2,
+        1901.6587594214247
+      ],
+      "ue5TargetCm": [
+        48227.5,
+        -42687.9,
+        1191.598880151801
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-18",
+      "name": "Barcelona TV Sector 18",
+      "trackDistanceStart": 4404.4,
+      "trackDistanceEnd": 4663.4,
+      "gltfPositionMeters": [
+        359.764,
+        15.938656416680201,
+        -181.078
+      ],
+      "gltfTargetMeters": [
+        349.495,
+        8.702171184544186,
+        -206.555
+      ],
+      "ue5PositionCm": [
+        35976.4,
+        -18107.8,
+        1593.86564166802
+      ],
+      "ue5TargetCm": [
+        34949.5,
+        -20655.5,
+        870.2171184544186
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Barcelona Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4663.4,
+      "gltfPositionMeters": [
+        177.817,
+        148.685,
+        -134.789
+      ],
+      "gltfTargetMeters": [
+        -2.183,
+        13.685,
+        5.211
+      ],
+      "ue5PositionCm": [
+        17781.7,
+        -13478.9,
+        14868.5
+      ],
+      "ue5TargetCm": [
+        -218.3,
+        521.1,
+        1368.5
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 2.2612092,
+    "lat": 41.57002,
+    "shiftM": 1.839,
+    "declared": true,
+    "offsetM": 0.126,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 4525.903,
+    "controlToStartM": 142.7,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 4662.603,
+        "offsetFromStartM": -5.999,
+        "lateralM": -2.174,
+        "side": "left",
+        "eastM": 283.794,
+        "southM": -99.051,
+        "frontS": 4664.704
+      },
+      {
+        "number": 2,
+        "s": 4654.602,
+        "offsetFromStartM": -14.001,
+        "lateralM": 2.223,
+        "side": "right",
+        "eastM": 284.37,
+        "southM": -108.163,
+        "frontS": 4656.702
+      },
+      {
+        "number": 3,
+        "s": 4646.604,
+        "offsetFromStartM": -21.999,
+        "lateralM": -2.181,
+        "side": "left",
+        "eastM": 292.374,
+        "southM": -112.555,
+        "frontS": 4648.704
+      },
+      {
+        "number": 4,
+        "s": 4638.602,
+        "offsetFromStartM": -30.001,
+        "lateralM": 2.215,
+        "side": "right",
+        "eastM": 292.951,
+        "southM": -121.667,
+        "frontS": 4640.702
+      },
+      {
+        "number": 5,
+        "s": 4630.604,
+        "offsetFromStartM": -37.999,
+        "lateralM": -2.189,
+        "side": "left",
+        "eastM": 300.955,
+        "southM": -126.06,
+        "frontS": 4632.704
+      },
+      {
+        "number": 6,
+        "s": 4622.602,
+        "offsetFromStartM": -46.001,
+        "lateralM": 2.207,
+        "side": "right",
+        "eastM": 301.532,
+        "southM": -135.172,
+        "frontS": 4624.702
+      },
+      {
+        "number": 7,
+        "s": 4614.604,
+        "offsetFromStartM": -53.999,
+        "lateralM": -2.197,
+        "side": "left",
+        "eastM": 309.536,
+        "southM": -139.564,
+        "frontS": 4616.704
+      },
+      {
+        "number": 8,
+        "s": 4606.602,
+        "offsetFromStartM": -62.001,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 310.112,
+        "southM": -148.676,
+        "frontS": 4608.702
+      },
+      {
+        "number": 9,
+        "s": 4598.604,
+        "offsetFromStartM": -69.999,
+        "lateralM": -2.206,
+        "side": "left",
+        "eastM": 318.116,
+        "southM": -153.069,
+        "frontS": 4600.704
+      },
+      {
+        "number": 10,
+        "s": 4590.602,
+        "offsetFromStartM": -78.001,
+        "lateralM": 2.19,
+        "side": "right",
+        "eastM": 318.693,
+        "southM": -162.181,
+        "frontS": 4592.702
+      },
+      {
+        "number": 11,
+        "s": 4582.604,
+        "offsetFromStartM": -85.999,
+        "lateralM": -2.214,
+        "side": "left",
+        "eastM": 326.697,
+        "southM": -166.573,
+        "frontS": 4584.704
+      },
+      {
+        "number": 12,
+        "s": 4574.602,
+        "offsetFromStartM": -94.001,
+        "lateralM": 2.182,
+        "side": "right",
+        "eastM": 327.274,
+        "southM": -175.685,
+        "frontS": 4576.702
+      },
+      {
+        "number": 13,
+        "s": 4566.604,
+        "offsetFromStartM": -101.999,
+        "lateralM": -2.222,
+        "side": "left",
+        "eastM": 335.278,
+        "southM": -180.077,
+        "frontS": 4568.704
+      },
+      {
+        "number": 14,
+        "s": 4558.602,
+        "offsetFromStartM": -110.001,
+        "lateralM": 2.174,
+        "side": "right",
+        "eastM": 335.854,
+        "southM": -189.189,
+        "frontS": 4560.702
+      },
+      {
+        "number": 15,
+        "s": 4550.604,
+        "offsetFromStartM": -117.999,
+        "lateralM": -2.23,
+        "side": "left",
+        "eastM": 343.859,
+        "southM": -193.582,
+        "frontS": 4552.704
+      },
+      {
+        "number": 16,
+        "s": 4542.602,
+        "offsetFromStartM": -126.001,
+        "lateralM": 2.166,
+        "side": "right",
+        "eastM": 344.435,
+        "southM": -202.694,
+        "frontS": 4544.702
+      },
+      {
+        "number": 17,
+        "s": 4534.604,
+        "offsetFromStartM": -133.999,
+        "lateralM": -2.238,
+        "side": "left",
+        "eastM": 352.439,
+        "southM": -207.086,
+        "frontS": 4536.704
+      },
+      {
+        "number": 18,
+        "s": 4526.604,
+        "offsetFromStartM": -141.999,
+        "lateralM": 2.161,
+        "side": "right",
+        "eastM": 353.016,
+        "southM": -216.198,
+        "frontS": 4528.703
+      },
+      {
+        "number": 19,
+        "s": 4518.6,
+        "offsetFromStartM": -150.003,
+        "lateralM": -2.233,
+        "side": "left",
+        "eastM": 361.02,
+        "southM": -220.591,
+        "frontS": 4520.701
+      },
+      {
+        "number": 20,
+        "s": 4510.606,
+        "offsetFromStartM": -157.997,
+        "lateralM": 2.178,
+        "side": "right",
+        "eastM": 361.597,
+        "southM": -229.703,
+        "frontS": 4512.706
+      },
+      {
+        "number": 21,
+        "s": 4502.6,
+        "offsetFromStartM": -166.003,
+        "lateralM": -2.21,
+        "side": "left",
+        "eastM": 369.601,
+        "southM": -234.095,
+        "frontS": 4504.7
+      },
+      {
+        "number": 22,
+        "s": 4494.606,
+        "offsetFromStartM": -173.997,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": 370.177,
+        "southM": -243.207,
+        "frontS": 4496.706
+      }
+    ],
+    "gridStripesS": [
+      0.0,
+      4525.903
+    ],
+    "lightsS": 0.0,
+    "polePaintGapM": 3.337
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/barcelona/route.geojson",
+  "widthSource": "tumftm-Catalunya.csv (TUMFTM widths, spatial ICP RMS 7.34 m)",
+  "tumRegistration": {
+    "file": "tumftm-Catalunya.csv",
+    "method": "spatial",
+    "rmsM": 7.343,
+    "rmsInlierM": 0.87,
+    "inlierFraction": 0.942,
+    "p95M": 14.159,
+    "mirror": true,
+    "rotationDeg": -0.53,
+    "stationsMatched": 0.942
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 1511.86,
+      "station": 756,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 65.0,
+      "yawDeg": 32.253,
+      "trackYawDeg": -57.747,
+      "gltfMeters": [
+        -341.065,
+        18.126,
+        138.925
+      ],
+      "label": "footbridge T4 entry",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2194.75,
+      "station": 1098,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 48.0,
+      "yawDeg": 65.74,
+      "trackYawDeg": -24.26,
+      "gltfMeters": [
+        -147.864,
+        4.276,
+        368.018
+      ],
+      "label": "footbridge before T6",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3240.71,
+      "station": 1622,
+      "kind": "grandstand_wing",
+      "clearanceM": 6.0,
+      "deckDepthM": 4.0,
+      "widthM": 28.0,
+      "spanM": 70.0,
+      "yawDeg": 62.929,
+      "trackYawDeg": -27.071,
+      "gltfMeters": [
+        236.334,
+        20.02,
+        -344.402
+      ],
+      "label": "hospitality bridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 135.97,
+      "station": 68,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 32.74,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 465.9,
+      "station": 233,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 31.23,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 469.9,
+      "station": 235,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 32.16,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 1511.01,
+      "station": 756,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -149.03,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1912.47,
+      "station": 957,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 31.94,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2193.97,
+      "station": 1098,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 64.03,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 2347.89,
+      "station": 1175,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 31.9,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2937.2,
+      "station": 1470,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 52.9,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 1036.6,
+    "source": "OSM ways [33742214, 178416729, 178416733] (pit.osm_way_ids)",
+    "widthM": 10.4,
+    "entryStation": 2051,
+    "exitStation": 247,
+    "entryS": 4097.75,
+    "exitS": 493.9,
+    "samples": 346,
+    "tunnelSamples": 0
+  },
+  "bankFile": "BarcelonaBank.bin",
+  "overrideSHA256": "2926294fb970f9ba67861e3fe3ee74ed86bca922e0544b504d41b23ce4676492",
+  "overrideInputsSHA256": "cfb9bcf1cc93275da87d6add4a698f16bd311bbedac974a7229c0c5321c9f2bf",
+  "venueBoundsMeters": {
+    "min": [
+      -898.14,
+      -31.73,
+      -1040.62
+    ],
+    "max": [
+      903.85,
+      51.98,
+      972.68
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+    "file": "dtm.tif",
+    "resolutionM": 5.0,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+        "resolutionM": 5.0,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:25830",
+        "gridCellM": 5.0,
+        "coveragePct": 100.0,
+        "license": "CC BY 4.0 (scne.es, Instituto Geogr\u00e1fico Nacional)",
+        "source": "IGN PNOA MDT05 (5 m LiDAR DTM)",
+        "retrieved": "2026-12-14T20:13:19Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.668
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 1.9, \"bridgeShapes\": 78, \"buildingPct\": 25.5, \"buildings\": 271, \"landcover\": true, \"maxRemovalM\": 14.19, \"outsideFilePct\": 64.7, \"pixels\": 11328, \"removedPct\": 43.6, \"treePct\": 20.6, \"waterPct\": 0.0}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.67 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+    "reverse": false,
+    "reference": "location-44-44.json",
+    "medianErrorM": 2.02,
+    "p95ErrorM": 4.72,
+    "maxGapM": 48,
+    "lapWeight": 0.0,
+    "referenceSpanM": 29.78,
+    "rawSpanM": 29.6,
+    "spanM": 29.6,
+    "maxAdjustmentM": 0.01,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Gravel",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_GrassPaint",
+      "Permanent_Runoff_PaintedPaint",
+      "Permanent_Runoff_Grass",
+      "Shoulder_Barcelona",
+      "Land_Barcelona",
+      "Detail_Barcelona"
+    ],
+    "pitMerge": {
+      "stations": 87,
+      "taper": 16,
+      "maxHeightAdjustmentM": 0.382
+    },
+    "bridges": 2,
+    "instances": 3802,
+    "hism": {
+      "count": 62,
+      "mode": "ground",
+      "seated": 62,
+      "maxAdjustmentM": 0.007,
+      "sourceSHA256": "b5a8ce9b034ce33d9c1ed058f43ac86b252ab1eaa7165db6b1d5d400ddefce4e"
+    },
+    "water": {
+      "bodies": 1,
+      "shifted": 1,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 213,
+        "maxExtentM": 264.5
+      },
+      "structure": {
+        "clusters": 17,
+        "maxExtentM": 259.4
+      }
+    },
+    "detail": {
+      "pieces": 3798,
+      "attached": 3776
+    },
+    "bank": true
+  }
+}

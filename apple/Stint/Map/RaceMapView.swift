@@ -355,7 +355,7 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
                 let edgeDocument = resolvedCircuitID.flatMap { try? CircuitEdgeDocument.load(circuitID: $0) }
                 map.addOverlays(CircuitTrackOverlays.make(document: edgeDocument, circuit: replay.circuit), level: .aboveRoads)
                 for recording in replay.recordings {
-                    let rig = CarGeometry.make(color: recording.driver.color)
+                    let rig = CarGeometry.make(color: recording.driver.color, driver: recording.driver)
                     let car = rig.root
                     carRigs[recording.driver.id] = rig
                     let ring = CarGeometry.selectionRing()
@@ -711,6 +711,7 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
                 SIMD4(right, 0), SIMD4(up, 0), SIMD4(back, 0),
                 SIMD4(Float(drawn.x), Float(height - drawn.y), 0, 1)))
             pose.selected = position.id == selectedID
+            pose.wheelRoll = position.wheelRoll
             pose.showLabel = showLabels
             // Keep the label above the actual model when zoomed all the way in.
             let labelOffset = max(29 * Float(carScale), unit * factor * 3.2)

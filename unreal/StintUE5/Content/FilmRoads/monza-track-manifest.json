@@ -1,0 +1,1358 @@
+{
+  "version": 2,
+  "circuitID": "monza",
+  "displayName": "Monza",
+  "eventName": "Italian Grand Prix",
+  "circuitName": "Autodromo Nazionale Monza",
+  "round": 13,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 45.623470812745815,
+    "longitude": 9.286713930962872,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111143.928646442,
+    "lonMetersPerDeg": 77987.10227834817
+  },
+  "lapLengthMeters": 5796.2,
+  "fiaLengthMeters": 5793.0,
+  "stationCount": 2899,
+  "elevationSource": "DTM dtm.tif (EPSG:32632, 5.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.179,
+    "max": 12.798,
+    "span": 12.977
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -41.45,
+    "sunYawDeg": -43.86
+  },
+  "glbFile": "MonzaVenue.glb",
+  "glbSHA256": "dcf2325a4fd41638d9f4495c4f80f436694ab3d49f6e29d12ff02f0e35ce623b",
+  "glbBytes": 58018440,
+  "provenanceFile": "monza-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -889.7,
+      -15.0,
+      -1297.0
+    ],
+    "max": [
+      1210.9,
+      139.2,
+      1710.7
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -88970.0,
+      -129700.0,
+      -1500.0
+    ],
+    "max": [
+      121090.0,
+      171070.0,
+      13920.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Monza_Landmark_PodiumDeck",
+      "material": "M_Steel",
+      "vertices": 524,
+      "triangles": 312
+    },
+    {
+      "name": "Permanent_Monza_Landmark_PodiumGlass",
+      "material": "M_GlassDark",
+      "vertices": 320,
+      "triangles": 160
+    },
+    {
+      "name": "Permanent_Monza_Landmark_PodiumSteel",
+      "material": "M_Steel",
+      "vertices": 1120,
+      "triangles": 560
+    },
+    {
+      "name": "Permanent_Monza_OvalBanking",
+      "material": "M_Concrete",
+      "vertices": 23112,
+      "triangles": 11556
+    },
+    {
+      "name": "Permanent_Monza_OvalWall",
+      "material": "M_Concrete",
+      "vertices": 40404,
+      "triangles": 20202
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 23200,
+      "triangles": 23192
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 11600,
+      "triangles": 11596
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2370,
+      "triangles": 790
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 494,
+      "triangles": 492
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2004,
+      "triangles": 1002
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 2360,
+      "triangles": 1180
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 4616,
+      "triangles": 2308
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 6976,
+      "triangles": 3488
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 11600,
+      "triangles": 11596
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 945,
+      "triangles": 315
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 7390,
+      "triangles": 2530
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 61728,
+      "triangles": 30864
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 6396,
+      "triangles": 3198
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 7196,
+      "triangles": 3598
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 12032,
+      "triangles": 6016
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 4948,
+      "triangles": 2474
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 824,
+      "triangles": 412
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_BelleEpoque",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 6836,
+      "triangles": 3418
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 3116,
+      "triangles": 1558
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 3612,
+      "triangles": 1806
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 8040,
+      "triangles": 4020
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 1096,
+      "triangles": 548
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 328,
+      "triangles": 164
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 13588,
+      "triangles": 6794
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 57740,
+      "triangles": 28870
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Monza TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 322.0,
+      "gltfPositionMeters": [
+        -435.838,
+        13.601104595241814,
+        322.016
+      ],
+      "gltfTargetMeters": [
+        -415.666,
+        6.075193123188185,
+        339.854
+      ],
+      "ue5PositionCm": [
+        -43583.8,
+        32201.600000000002,
+        1360.1104595241814
+      ],
+      "ue5TargetCm": [
+        -41566.6,
+        33985.4,
+        607.5193123188185
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Monza TV Sector 2",
+      "trackDistanceStart": 322.0,
+      "trackDistanceEnd": 644.0,
+      "gltfPositionMeters": [
+        -364.901,
+        15.39869349640394,
+        5.027
+      ],
+      "gltfTargetMeters": [
+        -387.238,
+        7.909217573208513,
+        19.109
+      ],
+      "ue5PositionCm": [
+        -36490.1,
+        502.7,
+        1539.869349640394
+      ],
+      "ue5TargetCm": [
+        -38723.8,
+        1910.9,
+        790.9217573208513
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Monza TV Sector 3",
+      "trackDistanceStart": 644.0,
+      "trackDistanceEnd": 966.0,
+      "gltfPositionMeters": [
+        -382.087,
+        17.370268805879512,
+        -273.436
+      ],
+      "gltfTargetMeters": [
+        -359.801,
+        9.849837610732758,
+        -259.024
+      ],
+      "ue5PositionCm": [
+        -38208.7,
+        -27343.6,
+        1737.0268805879512
+      ],
+      "ue5TargetCm": [
+        -35980.1,
+        -25902.4,
+        984.9837610732758
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Monza TV Sector 4",
+      "trackDistanceStart": 966.0,
+      "trackDistanceEnd": 1288.1,
+      "gltfPositionMeters": [
+        -308.248,
+        18.796242563091916,
+        -596.252
+      ],
+      "gltfTargetMeters": [
+        -301.19,
+        11.436035199913398,
+        -570.031
+      ],
+      "ue5PositionCm": [
+        -30824.8,
+        -59625.2,
+        1879.6242563091917
+      ],
+      "ue5TargetCm": [
+        -30119.0,
+        -57003.09999999999,
+        1143.60351999134
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Monza TV Sector 5",
+      "trackDistanceStart": 1288.1,
+      "trackDistanceEnd": 1610.1,
+      "gltfPositionMeters": [
+        -9.639,
+        19.95229155401396,
+        -739.89
+      ],
+      "gltfTargetMeters": [
+        -23.832,
+        12.386548682215679,
+        -717.08
+      ],
+      "ue5PositionCm": [
+        -963.9,
+        -73989.0,
+        1995.2291554013962
+      ],
+      "ue5TargetCm": [
+        -2383.2000000000003,
+        -71708.0,
+        1238.654868221568
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Monza TV Sector 6",
+      "trackDistanceStart": 1610.1,
+      "trackDistanceEnd": 1932.1,
+      "gltfPositionMeters": [
+        314.36,
+        20.647032654921816,
+        -718.695
+      ],
+      "gltfTargetMeters": [
+        297.285,
+        13.236026539901744,
+        -740.429
+      ],
+      "ue5PositionCm": [
+        31436.0,
+        -71869.5,
+        2064.7032654921813
+      ],
+      "ue5TargetCm": [
+        29728.500000000004,
+        -74042.9,
+        1323.6026539901743
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Monza TV Sector 7",
+      "trackDistanceStart": 1932.1,
+      "trackDistanceEnd": 2254.1,
+      "gltfPositionMeters": [
+        592.325,
+        19.251684458943124,
+        -869.338
+      ],
+      "gltfTargetMeters": [
+        583.647,
+        11.967859457035393,
+        -844.253
+      ],
+      "ue5PositionCm": [
+        59232.50000000001,
+        -86933.8,
+        1925.1684458943125
+      ],
+      "ue5TargetCm": [
+        58364.700000000004,
+        -84425.3,
+        1196.7859457035393
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Monza TV Sector 8",
+      "trackDistanceStart": 2254.1,
+      "trackDistanceEnd": 2576.1,
+      "gltfPositionMeters": [
+        758.812,
+        17.41012940270425,
+        -696.494
+      ],
+      "gltfTargetMeters": [
+        778.051,
+        10.064095283585116,
+        -714.341
+      ],
+      "ue5PositionCm": [
+        75881.2,
+        -69649.40000000001,
+        1741.012940270425
+      ],
+      "ue5TargetCm": [
+        77805.1,
+        -71434.1,
+        1006.4095283585116
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Monza TV Sector 9",
+      "trackDistanceStart": 2576.1,
+      "trackDistanceEnd": 2898.1,
+      "gltfPositionMeters": [
+        626.047,
+        16.8455442235472,
+        -482.446
+      ],
+      "gltfTargetMeters": [
+        650.252,
+        9.410629469890818,
+        -471.827
+      ],
+      "ue5PositionCm": [
+        62604.700000000004,
+        -48244.600000000006,
+        1684.5544223547201
+      ],
+      "ue5TargetCm": [
+        65025.2,
+        -47182.7,
+        941.0629469890818
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Monza TV Sector 10",
+      "trackDistanceStart": 2898.1,
+      "trackDistanceEnd": 3220.1,
+      "gltfPositionMeters": [
+        379.364,
+        16.005155265053233,
+        -275.662
+      ],
+      "gltfTargetMeters": [
+        377.971,
+        8.8725488900796,
+        -301.56
+      ],
+      "ue5PositionCm": [
+        37936.399999999994,
+        -27566.199999999997,
+        1600.5155265053234
+      ],
+      "ue5TargetCm": [
+        37797.1,
+        -30156.0,
+        887.25488900796
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Monza TV Sector 11",
+      "trackDistanceStart": 3220.1,
+      "trackDistanceEnd": 3542.1,
+      "gltfPositionMeters": [
+        136.752,
+        13.033263885437297,
+        -63.899
+      ],
+      "gltfTargetMeters": [
+        135.318,
+        5.372946295356753,
+        -89.889
+      ],
+      "ue5PositionCm": [
+        13675.2,
+        -6389.9,
+        1303.3263885437298
+      ],
+      "ue5TargetCm": [
+        13531.800000000001,
+        -8988.9,
+        537.2946295356753
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Monza TV Sector 12",
+      "trackDistanceStart": 3542.1,
+      "trackDistanceEnd": 3864.2,
+      "gltfPositionMeters": [
+        -41.344,
+        14.822614455536689,
+        159.457
+      ],
+      "gltfTargetMeters": [
+        -62.092,
+        7.529076055893087,
+        141.789
+      ],
+      "ue5PositionCm": [
+        -4134.400000000001,
+        15945.699999999999,
+        1482.2614455536689
+      ],
+      "ue5TargetCm": [
+        -6209.2,
+        14178.899999999998,
+        752.9076055893088
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-13",
+      "name": "Monza TV Sector 13",
+      "trackDistanceStart": 3864.2,
+      "trackDistanceEnd": 4186.2,
+      "gltfPositionMeters": [
+        -177.098,
+        12.458110888317202,
+        450.472
+      ],
+      "gltfTargetMeters": [
+        -153.704,
+        5.176168003969302,
+        437.238
+      ],
+      "ue5PositionCm": [
+        -17709.800000000003,
+        45047.2,
+        1245.8110888317203
+      ],
+      "ue5TargetCm": [
+        -15370.400000000001,
+        43723.8,
+        517.6168003969302
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Monza TV Sector 14",
+      "trackDistanceStart": 4186.2,
+      "trackDistanceEnd": 4508.2,
+      "gltfPositionMeters": [
+        -168.56,
+        10.677975728326226,
+        775.524
+      ],
+      "gltfTargetMeters": [
+        -187.936,
+        3.3420102272504817,
+        757.409
+      ],
+      "ue5PositionCm": [
+        -16856.0,
+        77552.4,
+        1067.7975728326226
+      ],
+      "ue5TargetCm": [
+        -18793.600000000002,
+        75740.9,
+        334.2010227250482
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Monza TV Sector 15",
+      "trackDistanceStart": 4508.2,
+      "trackDistanceEnd": 4830.2,
+      "gltfPositionMeters": [
+        -201.577,
+        9.071037206094799,
+        1095.807
+      ],
+      "gltfTargetMeters": [
+        -221.199,
+        1.743043836322713,
+        1077.688
+      ],
+      "ue5PositionCm": [
+        -20157.7,
+        109580.7,
+        907.1037206094799
+      ],
+      "ue5TargetCm": [
+        -22119.9,
+        107768.80000000002,
+        174.3043836322713
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Monza TV Sector 16",
+      "trackDistanceStart": 4830.2,
+      "trackDistanceEnd": 5152.2,
+      "gltfPositionMeters": [
+        -401.376,
+        8.499924718100702,
+        1281.511
+      ],
+      "gltfTargetMeters": [
+        -374.961,
+        1.0379995061125147,
+        1272.526
+      ],
+      "ue5PositionCm": [
+        -40137.6,
+        128151.09999999999,
+        849.9924718100702
+      ],
+      "ue5TargetCm": [
+        -37496.1,
+        127252.6,
+        103.79995061125146
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Monza TV Sector 17",
+      "trackDistanceStart": 5152.2,
+      "trackDistanceEnd": 5474.2,
+      "gltfPositionMeters": [
+        -491.654,
+        10.028332094543229,
+        965.596
+      ],
+      "gltfTargetMeters": [
+        -469.125,
+        2.56533675468207,
+        981.158
+      ],
+      "ue5PositionCm": [
+        -49165.4,
+        96559.6,
+        1002.8332094543229
+      ],
+      "ue5TargetCm": [
+        -46912.5,
+        98115.8,
+        256.533675468207
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Monza TV Sector 18",
+      "trackDistanceStart": 5474.2,
+      "trackDistanceEnd": 5796.2,
+      "gltfPositionMeters": [
+        -424.777,
+        11.709911470738376,
+        646.496
+      ],
+      "gltfTargetMeters": [
+        -448.397,
+        4.134764724456326,
+        660.166
+      ],
+      "ue5PositionCm": [
+        -42477.7,
+        64649.6,
+        1170.9911470738375
+      ],
+      "ue5TargetCm": [
+        -44839.7,
+        66016.6,
+        413.47647244563257
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Monza Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5796.2,
+      "gltfPositionMeters": [
+        148.975,
+        141.394,
+        -86.938
+      ],
+      "gltfTargetMeters": [
+        -31.025,
+        6.394,
+        53.062
+      ],
+      "ue5PositionCm": [
+        14897.5,
+        -8693.8,
+        14139.4
+      ],
+      "ue5TargetCm": [
+        -3102.5,
+        5306.2,
+        639.4
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 9.2811731,
+    "lat": 45.6189632,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.016,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 5489.75,
+    "controlToStartM": 309.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 5786.749,
+        "offsetFromStartM": -12.001,
+        "lateralM": -2.074,
+        "side": "left",
+        "eastM": -435.538,
+        "southM": 512.708,
+        "frontS": 5788.848
+      },
+      {
+        "number": 2,
+        "s": 5778.748,
+        "offsetFromStartM": -20.002,
+        "lateralM": 2.325,
+        "side": "right",
+        "eastM": -431.974,
+        "southM": 521.114,
+        "frontS": 5780.848
+      },
+      {
+        "number": 3,
+        "s": 5770.749,
+        "offsetFromStartM": -28.001,
+        "lateralM": -2.076,
+        "side": "left",
+        "eastM": -437.164,
+        "southM": 528.625,
+        "frontS": 5772.849
+      },
+      {
+        "number": 4,
+        "s": 5762.748,
+        "offsetFromStartM": -36.002,
+        "lateralM": 2.323,
+        "side": "right",
+        "eastM": -433.601,
+        "southM": 537.031,
+        "frontS": 5764.848
+      },
+      {
+        "number": 5,
+        "s": 5754.749,
+        "offsetFromStartM": -44.001,
+        "lateralM": -2.078,
+        "side": "left",
+        "eastM": -438.791,
+        "southM": 544.542,
+        "frontS": 5756.849
+      },
+      {
+        "number": 6,
+        "s": 5746.749,
+        "offsetFromStartM": -52.002,
+        "lateralM": 2.322,
+        "side": "right",
+        "eastM": -435.227,
+        "southM": 552.948,
+        "frontS": 5748.848
+      },
+      {
+        "number": 7,
+        "s": 5738.749,
+        "offsetFromStartM": -60.001,
+        "lateralM": -2.079,
+        "side": "left",
+        "eastM": -440.418,
+        "southM": 560.459,
+        "frontS": 5740.849
+      },
+      {
+        "number": 8,
+        "s": 5730.749,
+        "offsetFromStartM": -68.002,
+        "lateralM": 2.32,
+        "side": "right",
+        "eastM": -436.854,
+        "southM": 568.865,
+        "frontS": 5732.849
+      },
+      {
+        "number": 9,
+        "s": 5722.749,
+        "offsetFromStartM": -76.001,
+        "lateralM": -2.081,
+        "side": "left",
+        "eastM": -442.045,
+        "southM": 576.376,
+        "frontS": 5724.849
+      },
+      {
+        "number": 10,
+        "s": 5714.749,
+        "offsetFromStartM": -84.002,
+        "lateralM": 2.318,
+        "side": "right",
+        "eastM": -438.481,
+        "southM": 584.782,
+        "frontS": 5716.849
+      },
+      {
+        "number": 11,
+        "s": 5706.749,
+        "offsetFromStartM": -92.001,
+        "lateralM": -2.082,
+        "side": "left",
+        "eastM": -443.672,
+        "southM": 592.294,
+        "frontS": 5708.849
+      },
+      {
+        "number": 12,
+        "s": 5698.749,
+        "offsetFromStartM": -100.002,
+        "lateralM": 2.317,
+        "side": "right",
+        "eastM": -440.108,
+        "southM": 600.699,
+        "frontS": 5700.849
+      },
+      {
+        "number": 13,
+        "s": 5690.749,
+        "offsetFromStartM": -108.001,
+        "lateralM": -2.084,
+        "side": "left",
+        "eastM": -445.298,
+        "southM": 608.211,
+        "frontS": 5692.849
+      },
+      {
+        "number": 14,
+        "s": 5682.749,
+        "offsetFromStartM": -116.002,
+        "lateralM": 2.315,
+        "side": "right",
+        "eastM": -441.735,
+        "southM": 616.617,
+        "frontS": 5684.849
+      },
+      {
+        "number": 15,
+        "s": 5674.749,
+        "offsetFromStartM": -124.001,
+        "lateralM": -2.085,
+        "side": "left",
+        "eastM": -446.925,
+        "southM": 624.128,
+        "frontS": 5676.849
+      },
+      {
+        "number": 16,
+        "s": 5666.749,
+        "offsetFromStartM": -132.002,
+        "lateralM": 2.314,
+        "side": "right",
+        "eastM": -443.361,
+        "southM": 632.534,
+        "frontS": 5668.849
+      },
+      {
+        "number": 17,
+        "s": 5658.749,
+        "offsetFromStartM": -140.001,
+        "lateralM": -2.087,
+        "side": "left",
+        "eastM": -448.552,
+        "southM": 640.045,
+        "frontS": 5660.849
+      },
+      {
+        "number": 18,
+        "s": 5650.748,
+        "offsetFromStartM": -148.002,
+        "lateralM": 2.313,
+        "side": "right",
+        "eastM": -444.988,
+        "southM": 648.451,
+        "frontS": 5652.848
+      },
+      {
+        "number": 19,
+        "s": 5642.749,
+        "offsetFromStartM": -156.001,
+        "lateralM": -2.088,
+        "side": "left",
+        "eastM": -450.179,
+        "southM": 655.962,
+        "frontS": 5644.849
+      },
+      {
+        "number": 20,
+        "s": 5634.749,
+        "offsetFromStartM": -164.002,
+        "lateralM": 2.311,
+        "side": "right",
+        "eastM": -446.615,
+        "southM": 664.368,
+        "frontS": 5636.849
+      },
+      {
+        "number": 21,
+        "s": 5626.749,
+        "offsetFromStartM": -172.001,
+        "lateralM": -2.09,
+        "side": "left",
+        "eastM": -451.806,
+        "southM": 671.879,
+        "frontS": 5628.849
+      },
+      {
+        "number": 22,
+        "s": 5618.749,
+        "offsetFromStartM": -180.001,
+        "lateralM": 2.309,
+        "side": "right",
+        "eastM": -448.242,
+        "southM": 680.285,
+        "frontS": 5620.849
+      }
+    ],
+    "gridStripesS": [
+      0.0,
+      5489.75
+    ],
+    "lightsS": 0.0,
+    "polePaintGapM": 9.338
+  },
+  "centerlineSource": "circuits/monza.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-Monza.csv (TUMFTM widths, spatial ICP RMS 0.47 m)",
+  "tumRegistration": {
+    "file": "tumftm-Monza.csv",
+    "method": "spatial",
+    "rmsM": 0.471,
+    "rmsInlierM": 0.471,
+    "inlierFraction": 1.0,
+    "p95M": 0.781,
+    "mirror": true,
+    "rotationDeg": 0.211,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 3295.87,
+      "station": 1649,
+      "kind": "road",
+      "clearanceM": 5.5,
+      "deckDepthM": 1.6,
+      "widthM": 24.0,
+      "spanM": 40.0,
+      "yawDeg": 228.91,
+      "trackYawDeg": 138.91,
+      "gltfMeters": [
+        200.137,
+        3.516,
+        -146.41
+      ],
+      "label": "old oval bridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4132.98,
+      "station": 2067,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.0,
+      "widthM": 4.0,
+      "spanM": 44.0,
+      "yawDeg": 185.974,
+      "trackYawDeg": 95.974,
+      "gltfMeters": [
+        -165.454,
+        3.443,
+        542.581
+      ],
+      "label": "covered spectator footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4425.97,
+      "station": 2214,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.0,
+      "widthM": 4.0,
+      "spanM": 44.0,
+      "yawDeg": 185.938,
+      "trackYawDeg": 95.938,
+      "gltfMeters": [
+        -196.053,
+        2.011,
+        834.986
+      ],
+      "label": "spectator footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 142.0,
+      "station": 71,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -173.72,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 2332.66,
+      "station": 1167,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -56.7,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 3292.57,
+      "station": 1647,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -129.92,
+      "level": 1,
+      "class": "path"
+    },
+    {
+      "s": 4116.36,
+      "station": 2059,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 6.82,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4118.36,
+      "station": 2060,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 6.85,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4132.36,
+      "station": 2067,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 6.1,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 4408.36,
+      "station": 2205,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 5.35,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4412.36,
+      "station": 2207,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -175.0,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4426.36,
+      "station": 2214,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 6.91,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 5218.25,
+      "station": 2610,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -0.06,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 5506.24,
+      "station": 2754,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 5.91,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 5794.24,
+      "station": 2898,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 5.48,
+      "level": -1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 741.5,
+    "source": "OSM ways [38168747] (pit.osm_way_ids)",
+    "widthM": 10.4,
+    "entryStation": 2620,
+    "exitStation": 92,
+    "entryS": 5238.24,
+    "exitS": 184.0,
+    "samples": 247,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MonzaBank.bin",
+  "overrideSHA256": "82d58dd706736b397ebaee4c316a674b22f55731f82cf2e7c3bc9434f4489409",
+  "overrideInputsSHA256": "67624eff29af518c3a469f065657db3e62c59d86592d769ed7e0a495c9c83f0e",
+  "venueBoundsMeters": {
+    "min": [
+      -889.75,
+      -12.99,
+      -1297.0
+    ],
+    "max": [
+      1210.85,
+      38.53,
+      1710.65
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:32632, 5.00 m)",
+    "file": "dtm.tif",
+    "resolutionM": 5.0,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:32632, 5.00 m)",
+        "resolutionM": 5.0,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:32632",
+        "gridCellM": 5.0,
+        "coveragePct": 100.0,
+        "license": "CC BY 4.0 (Regione Lombardia)",
+        "source": "Regione Lombardia DTM 5x5 m (ImageServer BaseMap/DTM5_RL_img, float32) - race-road corridor cleaned (W2-monza)",
+        "retrieved": "2026-12-14T21:24:46Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.384
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.5, \"bridgeShapes\": 59, \"buildingPct\": 18.2, \"buildings\": 872, \"landcover\": true, \"maxRemovalM\": 25.16, \"outsideFilePct\": 55.5, \"pixels\": 17792, \"removedPct\": 85.2, \"treePct\": 76.5, \"waterPct\": 0.0}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.38 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:32632, 5.00 m)",
+    "reverse": false,
+    "reference": "location-12-53.json",
+    "medianErrorM": 2.11,
+    "p95ErrorM": 4.34,
+    "maxGapM": 76,
+    "lapWeight": 0.0,
+    "referenceSpanM": 12.45,
+    "rawSpanM": 12.98,
+    "spanM": 12.96,
+    "maxAdjustmentM": 0.02,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Monza_Landmark_PodiumDeck",
+      "Permanent_Monza_Landmark_PodiumGlass",
+      "Permanent_Monza_Landmark_PodiumSteel",
+      "Permanent_Monza_OvalBanking",
+      "Permanent_Monza_OvalWall",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Permanent_Buildings_BelleEpoque",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_Gravel",
+      "Shoulder_Monza",
+      "Land_Monza",
+      "Detail_Monza"
+    ],
+    "pitMerge": {
+      "stations": 0
+    },
+    "bridges": 2,
+    "instances": 63019,
+    "hism": {
+      "count": 0,
+      "mode": "ground",
+      "seated": 0,
+      "maxAdjustmentM": 0.0,
+      "sourceSHA256": "734f61b28ce9f240bdd949acc626392e29e326268b2159895751d0f860b17adb"
+    },
+    "water": {
+      "bodies": 2,
+      "shifted": 2,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 653,
+        "maxExtentM": 231.5
+      },
+      "structure": {
+        "clusters": 41,
+        "maxExtentM": 222.0
+      }
+    },
+    "detail": {
+      "pieces": 3526,
+      "attached": 3495
+    },
+    "bank": true
+  }
+}

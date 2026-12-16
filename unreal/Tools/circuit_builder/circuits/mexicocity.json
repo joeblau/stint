@@ -1,0 +1,141 @@
+{
+  "circuit": "mexicocity",
+  "schemaVersion": 1,
+  "notes": [
+    "W2-mexicocity (2026-12-14). Every position is a {ll:[lon,lat]} anchor measured on circuits/mexicocity.ref.geojson (OSM, Overpass 2026-12-14) and on Esri World Imagery z19 crops; no station indices, lap fractions or metre anchors.",
+    "centerline: OSM relation 16251935 raceway ways (4308.4 m, +0.10 % vs FIA 4.304 km), source ref. widths: rays to the OSM area:highway=raceway multipolygon 17956306 (source ref).",
+    "Replay station zero remains OSM node 5070396402. The grid starts at OSM node 13826403209. The 2026 FIA competition visa places the control stripe 230 m before the grid start. Three unsupported shells intersect the racing surface or pit lane.",
+    "pit: OSM pit_lane ways 638504647 + 772763791 (795.5 m), right-hand side (south) of the main straight, entry between T16 and T17 through the Peraltada infield.",
+    "bridges.over_track: the six OSM crossings (footbridges 736211972 [the FIA 'advertisement bridge' before SC2], 736211974, 736211970, 736211978, 54241135 at T16; road bridge 685930807 Calle 63) plus the stadium-section passage under the west arm of the baseball/concert stadium stand (Overture 2c167f87 bridges the gap between the two stand footprints; Esri z19 shows the stand continuous over the track). Footbridge clearance 6.5 m so the film bridge-trim panels stay above the 5.5 m envelope (as Monaco MCB-06). bridges.fake_fractions removed.",
+    "LEGACY keys removed: bridges.fake_fractions, grandstands_legacy.",
+    "venues/mexicocity.py: Foro Sol open bowl from Overture fdfa64f6/83a01435/2c167f87 (continuous over the 40 m 'stadium stand passage' deck), Tridente folded canopy (Overture 7137dc13, folds radiate from the home-plate box 793d5aa1), Palacio de los Deportes copper dome (Overture part c6c92569, 140 m), pit wall kept outside track hw + 1.05 m at the converging pit exit (FIA notes: last concrete block at pit exit RHS removed), grid + start gantry re-placed at the OSM start node 13826403209 (about 134 m beyond the replay origin).",
+    "grandstands[]: OSM leisure=bleachers 1212660336/1212660337 (main straight north) and 605366591 (outside T1) have no Overture footprint; the other stands come from Overture grandstand footprints (grandstands_auto).",
+    "kerbs.spans: FIA 2026 notes 'end of kerb at Turn 9 LHS flattened, painted yellow line and black kerb'. The yellow/blue painted lines and widened white lines have no per-span schema (blocker MXB-02).",
+    "profile.fog: warm-grey high-altitude/urban haze (MEX-16); consumed by bake-cinema.py CircuitLook.inl."
+  ],
+  "fixes": ["MEX-01", "MEX-02", "MEX-03", "MEX-04", "MEX-05", "MEX-06", "MEX-07", "MEX-08", "MEX-09", "MEX-14", "MEX-15", "MEX-16"],
+  "sources": [
+    {"key": "fia-grid-2026", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_mexico_city_grand_prix_-_final_starting_grid.pdf", "retrieved": "2026-12-15", "note": "Final starting grid, pole on the left."},
+    {"key": "fia-2026-visa", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_mexico_city_grand_prix_-_competition_visa.pdf", "retrieved": "2026-12-15", "note": "Appendix B4 section 6, start line offset 230 m."},
+    {"key": "osm-venue", "kind": "dataset", "id": "telemetry/reports/season-2026/data/mexicocity/osm-venue.json", "licence": "ODbL-1.0", "retrieved": "2026-12-14",
+     "note": "Overpass extract (bbox 19.3925,-99.1040,19.4110,-99.0780): raceway relation 16251935 (ways, start/finish nodes, pit_lane ways), area:highway relation 17956306, bridges, grandstands, stadiums, sports-palace relation 20951534"},
+    {"key": "osm-raceway", "kind": "osm_relation", "id": 16251935, "licence": "ODbL-1.0", "retrieved": "2026-12-14"},
+    {"key": "osm-area", "kind": "osm_relation", "id": 17956306, "licence": "ODbL-1.0", "retrieved": "2026-12-14"},
+    {"key": "osm-pit", "kind": "osm_way", "id": 638504647, "licence": "ODbL-1.0", "retrieved": "2026-12-14"},
+    {"key": "osm-pit-2", "kind": "osm_way", "id": 772763791, "licence": "ODbL-1.0", "retrieved": "2026-12-14"},
+    {"key": "esri-z19", "kind": "dataset", "id": "Esri World Imagery z19 (Maxar/Earthstar)", "retrieved": "2026-12-14",
+     "note": "control line, run-off surfaces, stand passage, footprint checks (build/track-audit/mexicocity/w2/esri)"},
+    {"key": "openf1-11404", "kind": "dataset", "id": "session 11404 (2026 Mexico City GP race) laps + HAM lap 50 location", "retrieved": "2026-12-14",
+     "note": "control-line cross-check (15-45 m later than the painted line; timing offset)"},
+    {"key": "fia-2026-notes", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_mexico_city_grand_prix_-_race_directors_competition_notes_v2.pdf", "retrieved": "2026-12-14",
+     "note": "resurfacing after T11 to before T1, T9 black kerb, T4 asphalt run-off and rejoin, advertisement bridge before SC2"},
+    {"key": "overture-buildings", "kind": "dataset", "id": "telemetry/reports/season-2026/data/mexicocity/building.parquet", "licence": "ODbL-1.0 / CDLA-Permissive-2.0", "retrieved": "2026-12-12"}
+  ],
+  "profile": {
+    "biome": "latin",
+    "lighting": "day",
+    "street": false,
+    "night": false,
+    "kerb_a": "#D11F24",
+    "kerb_b": "#F2F2F2",
+    "apron": "#5B6B3C",
+    "water": false,
+    "facade_palette": {"low_rise": {"Subtropical": 1.0}, "high_rise": {"Tower": 1.0}, "high_rise_min_m": 22.0},
+    "fog": {"density": 0.028, "height_falloff": 0.14, "max_opacity": 0.8, "color": "#BDB6A8"}
+  },
+  "sun": {"race_start_utc": "2026-11-01T20:00:00Z", "offset_min": 30},
+  "centerline": {"source": "ref", "expect": "cw"},
+  "start_line": {"ll": [-99.0949202, 19.4062874]},
+  "widths": {"source": "ref", "default_half_m": 6.1},
+  "pit": {
+    "side": "right",
+    "width_m": 10.4,
+    "osm_way_ids": [638504647, 772763791],
+    "garages": {"side": "away", "depth_m": 12.0, "height_m": 9.0, "from_building_ids": ["db157a85-8dd6-44d8-9791-3de774d4fb48"]}
+  },
+  "tunnels": {"mode": "none"},
+  "bridges": {
+    "over_track": [
+      {"ll": [-99.0901579, 19.405684], "kind": "footbridge", "clearance_m": 6.5, "width_m": 4.0, "label": "advertisement footbridge before SC2"},
+      {"ll": [-99.0864777, 19.4052547], "kind": "footbridge", "clearance_m": 6.5, "width_m": 4.0, "label": "footbridge on the run to T1"},
+      {"ll": [-99.0862732, 19.4052279], "kind": "road", "clearance_m": 5.5, "width_m": 10.0, "label": "road bridge on the run to T1"},
+      {"ll": [-99.0837383, 19.401963], "kind": "footbridge", "clearance_m": 6.5, "width_m": 4.0, "label": "footbridge T3-T4 straight"},
+      {"ll": [-99.0852395, 19.399602], "kind": "footbridge", "clearance_m": 6.5, "width_m": 4.0, "label": "footbridge before T4"},
+      {"ll": [-99.0964371, 19.4052037], "kind": "grandstand_wing", "clearance_m": 6.0, "deck_depth_m": 2.0, "width_m": 40.0, "label": "stadium stand passage (track under the Foro Sol west stand; 40 m = the stand depth over the track)"},
+      {"ll": [-99.0968618, 19.4054595], "kind": "footbridge", "clearance_m": 6.5, "width_m": 4.0, "label": "footbridge at T16"}
+    ]
+  },
+  "resurfaced_2026": [
+    {"from": {"ll": [-99.0900233, 19.4027151]}, "to": {"ll": [-99.0845386, 19.404988]}}
+  ],
+  "runoff": [
+    {"from": {"ll": [-99.0840693, 19.4049123]}, "to": {"ll": [-99.0832106, 19.4030054]}, "side": "left", "kind": "asphalt"},
+    {"from": {"ll": [-99.086058, 19.3984229]}, "to": {"ll": [-99.0856614, 19.397801]}, "side": "right", "kind": "asphalt"}
+  ],
+  "kerbs": {
+    "default": {"pattern": "alternating", "colors": ["#D11F24", "#F2F2F2"], "width_m": 1.2, "block_m": 1.0, "profile": "flat"},
+    "auto": true,
+    "spans": [
+      {"from": {"ll": [-99.0877268, 19.4012722]}, "to": {"ll": [-99.0879172, 19.4013898]}, "side": "left", "pattern": "solid", "colors": ["#1A1A1A"], "width_m": 1.2, "profile": "flat"}
+    ]
+  },
+  "barriers": {
+    "default_type": "concrete",
+    "offset_left_m": 7.0,
+    "offset_right_m": 7.0,
+    "height_m": 1.05,
+    "catch_fence": "street"
+  },
+  "aprons": {"left_m": 7.5, "right_m": 7.5, "surface": "classified"},
+  "buildings": {
+    "max_count": 2850,
+    "clip_corridor_m": 10.0,
+    "exclude_ids": [
+      "b49d8127-2b39-4ba2-8f77-1cb2fcd76dd6",
+      "a6cf9277-c69a-4809-b22e-f23522cc83f3",
+      "5ed147f5-c8a8-43f8-9662-2a10c4d28350",
+      "3d85b50d-f20d-4544-8218-323d9075fd1f",
+      "9918dae8-eb8c-4d31-9614-e23bf57e89bc"
+    ],
+    "archetypes": [
+      {"id": "db157a85-8dd6-44d8-9791-3de774d4fb48", "archetype": "pit_building"},
+      {"id": "ee2bf2c7-aa54-4c2e-a319-19adccc64497", "archetype": "exhibition_hall"}
+    ]
+  },
+  "grandstands": [
+    {"name": "covered bleachers, main straight north side", "from": {"ll": [-99.0886109, 19.4055291]}, "to": {"ll": [-99.0869313, 19.4053146]}, "side": "left", "setback_m": 10.0, "tiers": 5, "roof": true},
+    {"name": "covered bleachers outside T1", "from": {"ll": [-99.0839368, 19.4048916]}, "to": {"ll": [-99.0834459, 19.4047339]}, "side": "left", "setback_m": 12.0, "tiers": 10, "roof": true}
+  ],
+  "grandstands_auto": true,
+  "markings": {
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "first_slot_m": 4.0,
+    "pole_side": "left",
+    "start_line": {
+      "ll": [
+        -99.0936552,
+        19.4061212
+      ]
+    },
+    "gantry_at": {
+      "ll": [
+        -99.09363634,
+        19.40611867
+      ]
+    },
+    "control_offset_m": 230
+  },
+  "vegetation": {"palms": false, "forest": true},
+  "lamps": {"enabled": false},
+  "film": {"openf1_weight": 0.9, "clip_m": 9.0, "keep_baked": false},
+  "qa": {
+    "thresholds": {
+      "overpass_clearance_min_m": 5.5,
+      "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 2.0,
+      "start_line_dev_max_m": 3.0
+    },
+    "notes": "ref = circuits/mexicocity.ref.geojson (OSM relation 16251935 centreline rotated to the finish node, control line, pit ways, area polygon). overpass_clearance_min_m 5.5 = the road envelope height (film bridge-trim panels hang ~1.3 m below the footbridge decks)."
+  }
+}

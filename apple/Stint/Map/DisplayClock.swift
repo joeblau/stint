@@ -11,7 +11,7 @@ final class DisplayClock {
     private let target = Target()
     private var link: CADisplayLink?
 
-    func start(in view: PlatformView, tick: @escaping (TimeInterval) -> Void) {
+    func start(in view: PlatformView, maximumFPS: Float = 60, tick: @escaping (TimeInterval) -> Void) {
         guard link == nil, view.window != nil else { return }
         target.tick = tick
         #if os(macOS)
@@ -19,7 +19,7 @@ final class DisplayClock {
         #else
         let link = CADisplayLink(target: target, selector: #selector(Target.frame(_:)))
         #endif
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: maximumFPS, preferred: maximumFPS)
         link.add(to: .main, forMode: .common)
         self.link = link
     }

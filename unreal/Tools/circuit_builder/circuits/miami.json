@@ -1,0 +1,1185 @@
+{
+  "circuit": "miami",
+  "schemaVersion": 1,
+  "notes": [
+    "Station zero retains the replay origin. The NAIP start stripe and USGS LiDAR gantry are separate anchors. The 2026 FIA competition visa places the control stripe 158 m before the painted start. Reject two mapped shells on the race asphalt.",
+    "Pit polyline = OSM way 1017340352 pushed to the pit-lane centre (7.5 m from the track edge) alongside the garages so the 12 m pit ribbon and the pit wall stay off the race asphalt (MIA-12).",
+    "Over-track structures measured on the USGS 2024 LiDAR bridge_deck grid: 3 Turnpike interchange ramps and the permanent truss footbridges. The legacy fake_fractions footbridges are gone.",
+    "Generic forms only: no sponsor names, logos or real signage."
+  ],
+  "fixes": [
+    "MIA-01",
+    "MIA-02",
+    "MIA-03",
+    "MIA-04",
+    "MIA-05",
+    "MIA-06",
+    "MIA-07",
+    "MIA-08",
+    "MIA-09",
+    "MIA-10",
+    "MIA-11",
+    "MIA-12",
+    "MIA-14",
+    "MIA-15",
+    "MIA-16",
+    "MIA-17"
+  ],
+  "sources": [
+    {"key": "fia-grid-2026", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_miami_grand_prix_-_final_starting_grid.pdf", "retrieved": "2026-12-15", "note": "Final starting grid, pole on the left."},
+    {"key": "marina-club-2026", "kind": "url", "id": "https://www.mscpressarea.com/en_US/press-releases/miami-reveals-spectacular-msc-yacht-club-for-the-marina-presented-by-msc-cruises/", "retrieved": "2026-12-15", "note": "MSC release 2026-01-29. T5-T9 five-deck yacht club, 264 by 96 by 50 feet. Aerial design reference. Position approximate."},
+    {"key": "fia-2026-visa", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_miami_grand_prix_-_competition_visa.pdf", "retrieved": "2026-12-15", "note": "Appendix B4 section 6, start line offset 158 m."},
+    {
+      "key": "osm-raceway",
+      "kind": "osm_way",
+      "id": 1485453197,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14",
+      "note": "Circuit ways 1485453197, 1017340351, 1485453204, 1472684485, 1485453202, 1485453200, 1472686141 + pit lane 1017340352 + Paddock/Garage building 1017340353 via api.openstreetmap.org/api/0.6/way/<id>/full (overpass-api.de refused the query); vendored in telemetry/reports/season-2026/data/miami/osm-raceway.json"
+    },
+    {
+      "key": "osm-pit",
+      "kind": "osm_way",
+      "id": 1017340352,
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "overture-stadium",
+      "kind": "overture_id",
+      "id": "af51e223-462a-47ae-82c5-e715928e8c48",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "overture-paddock",
+      "kind": "overture_id",
+      "id": "ed0064a2-53a1-43ff-b534-c4bb7486a7dd",
+      "licence": "ODbL-1.0",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "naip",
+      "kind": "dataset",
+      "id": "fl_m_2508007_nw_17_030_20251117",
+      "licence": "Public domain (USDA NAIP)",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "lidar",
+      "kind": "dataset",
+      "id": "USGS_LPC_FL_MiamiDade_D23_LID2024",
+      "licence": "Public domain (USGS 3DEP)",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "fia-map",
+      "kind": "url",
+      "id": "https://www.fia.com/system/files/decision-document/2026_miami_grand_prix_-_competition_notes_-_circuit_map_pit_lane_drawing_emergency_exits_map_and_red_zone.pdf",
+      "licence": "FIA document (reference only)",
+      "retrieved": "2026-12-12"
+    },
+    {
+      "key": "openf1-laps",
+      "kind": "dataset",
+      "id": "telemetry/reports/season-2026/local-reference/miami/laps.json (session 11280)",
+      "licence": "OpenF1 (CC BY-NC-SA 4.0)",
+      "retrieved": "2026-12-12"
+    }
+  ],
+  "profile": {
+    "biome": "subtropical",
+    "lighting": "miami_sun",
+    "street": true,
+    "night": false,
+    "kerb_a": "#E52222",
+    "kerb_b": "#FFFFFF",
+    "apron": "#6F7377",
+    "water": true,
+    "facade_palette": {
+      "low_rise": {
+        "Subtropical": 1.0
+      },
+      "large_footprint": "Paddock",
+      "large_min_m2": 4000.0
+    }
+  },
+  "sun": {
+    "race_start_utc": "2026-05-03T17:00:00Z",
+    "offset_min": 30
+  },
+  "centerline": {
+    "expect": "ccw"
+  },
+  "start_line": {
+    "ll": [-80.2386938, 25.9598005]
+  },
+  "widths": {
+    "default_half_m": 6.2
+  },
+  "pit": {
+    "side": "right",
+    "width_m": 12.0,
+    "polyline_ll": [
+      [-80.2415124, 25.9597667],
+      [-80.2414726, 25.9597702],
+      [-80.2414365, 25.9597686],
+      [-80.2413967, 25.9597722],
+      [-80.2413571, 25.9597763],
+      [-80.2413175, 25.9597813],
+      [-80.241278, 25.9597864],
+      [-80.2412418, 25.9597874],
+      [-80.2412026, 25.9597945],
+      [-80.2411635, 25.9598016],
+      [-80.2411243, 25.9598086],
+      [-80.2410851, 25.9598158],
+      [-80.241046, 25.9598229],
+      [-80.2410069, 25.9598302],
+      [-80.2409683, 25.9598395],
+      [-80.2409298, 25.9598491],
+      [-80.2408913, 25.9598587],
+      [-80.2408528, 25.9598682],
+      [-80.2408143, 25.9598778],
+      [-80.2407757, 25.9598872],
+      [-80.2407365, 25.9598939],
+      [-80.2406971, 25.9598999],
+      [-80.2406577, 25.9599059],
+      [-80.2406183, 25.9599116],
+      [-80.2405791, 25.9599185],
+      [-80.2405396, 25.959924],
+      [-80.2405, 25.959928],
+      [-80.2404601, 25.9599287],
+      [-80.2404201, 25.9599293],
+      [-80.2403802, 25.9599302],
+      [-80.2403403, 25.9599316],
+      [-80.2403004, 25.9599322],
+      [-80.2402605, 25.959934],
+      [-80.2402206, 25.9599353],
+      [-80.2401807, 25.9599345],
+      [-80.240141, 25.9599306],
+      [-80.2401012, 25.9599287],
+      [-80.2400614, 25.9599254],
+      [-80.2400217, 25.9599216],
+      [-80.239982, 25.9599182],
+      [-80.2399422, 25.9599152],
+      [-80.2399024, 25.9599118],
+      [-80.2398626, 25.9599088],
+      [-80.2398228, 25.9599059],
+      [-80.2397829, 25.9599045],
+      [-80.239743, 25.9599052],
+      [-80.2397031, 25.9599043],
+      [-80.2396639, 25.9599101],
+      [-80.2396264, 25.9599219],
+      [-80.2396005, 25.9599446],
+      [-80.2395703, 25.9599641],
+      [-80.2395392, 25.9599839],
+      [-80.2395043, 25.9600015],
+      [-80.2394664, 25.9600109],
+      [-80.239428, 25.9600024],
+      [-80.2393928, 25.9599855],
+      [-80.239358, 25.9599678],
+      [-80.2393229, 25.9599506],
+      [-80.2392873, 25.9599342],
+      [-80.2392513, 25.9599185],
+      [-80.239215, 25.9599034],
+      [-80.2391785, 25.9598889],
+      [-80.2391419, 25.9598745],
+      [-80.239106, 25.9598585],
+      [-80.2390712, 25.9598409],
+      [-80.2390364, 25.9598232],
+      [-80.2390013, 25.959806],
+      [-80.2389659, 25.9597892],
+      [-80.2389304, 25.9597726],
+      [-80.2388949, 25.9597562],
+      [-80.2388592, 25.9597399],
+      [-80.2388234, 25.9597239],
+      [-80.2387876, 25.9597078],
+      [-80.2387521, 25.9596914],
+      [-80.2387169, 25.9596742],
+      [-80.2386822, 25.9596565],
+      [-80.2386477, 25.9596382],
+      [-80.2386135, 25.9596196],
+      [-80.2385794, 25.9596008],
+      [-80.2385454, 25.9595819],
+      [-80.2385114, 25.959563],
+      [-80.2384774, 25.959544],
+      [-80.2384434, 25.9595251],
+      [-80.2384094, 25.9595061],
+      [-80.2383753, 25.9594872],
+      [-80.2383413, 25.9594683],
+      [-80.2383073, 25.9594493],
+      [-80.2382733, 25.9594304],
+      [-80.2382393, 25.9594115],
+      [-80.2382053, 25.9593925],
+      [-80.2381713, 25.9593737],
+      [-80.2381372, 25.9593548],
+      [-80.2381032, 25.9593359],
+      [-80.2380692, 25.959317],
+      [-80.2380351, 25.9592981],
+      [-80.2380011, 25.9592792],
+      [-80.2379671, 25.9592602],
+      [-80.2379331, 25.9592413],
+      [-80.237899, 25.9592224],
+      [-80.237865, 25.9592036],
+      [-80.2378309, 25.9591847],
+      [-80.2377969, 25.9591658],
+      [-80.2377628, 25.959147],
+      [-80.2377288, 25.9591281],
+      [-80.2376947, 25.9591092],
+      [-80.2376607, 25.9590903],
+      [-80.2376267, 25.9590714],
+      [-80.2375926, 25.9590525],
+      [-80.2375586, 25.9590336],
+      [-80.2375245, 25.9590148],
+      [-80.2374905, 25.958996],
+      [-80.2374564, 25.9589771],
+      [-80.2374223, 25.9589583],
+      [-80.2373883, 25.9589393],
+      [-80.2373544, 25.9589203],
+      [-80.2373204, 25.9589013],
+      [-80.2372864, 25.9588824],
+      [-80.2372524, 25.9588635],
+      [-80.2372183, 25.9588446],
+      [-80.2371842, 25.9588258],
+      [-80.2371502, 25.9588069],
+      [-80.2371161, 25.9587881],
+      [-80.2370818, 25.9587696],
+      [-80.2370473, 25.9587514],
+      [-80.2370125, 25.9587337],
+      [-80.2369777, 25.9587159],
+      [-80.2369431, 25.9586979],
+      [-80.2369088, 25.9586795],
+      [-80.2368747, 25.9586607],
+      [-80.2368407, 25.9586418],
+      [-80.2368067, 25.9586228],
+      [-80.2367727, 25.9586039],
+      [-80.2367387, 25.958585],
+      [-80.2367046, 25.958566],
+      [-80.2366706, 25.9585471],
+      [-80.2366366, 25.9585282],
+      [-80.2366026, 25.9585093],
+      [-80.2365686, 25.9584904],
+      [-80.2365345, 25.9584715],
+      [-80.2365005, 25.9584526],
+      [-80.2364665, 25.9584336],
+      [-80.2364325, 25.9584147],
+      [-80.2363985, 25.9583957],
+      [-80.2363645, 25.9583768],
+      [-80.2363304, 25.958358],
+      [-80.2362963, 25.9583392],
+      [-80.2362623, 25.9583203],
+      [-80.2362283, 25.9583014],
+      [-80.2361944, 25.9582823],
+      [-80.2361606, 25.958263],
+      [-80.2361268, 25.9582438],
+      [-80.236093, 25.9582245],
+      [-80.2360592, 25.9582053],
+      [-80.2360253, 25.9581862],
+      [-80.2359914, 25.9581672],
+      [-80.2359574, 25.9581482],
+      [-80.2359234, 25.9581293],
+      [-80.2358894, 25.9581104],
+      [-80.2358555, 25.9580912],
+      [-80.2358224, 25.958071],
+      [-80.2357907, 25.9580491],
+      [-80.2357603, 25.9580257],
+      [-80.2357317, 25.9580005],
+      [-80.2357157, 25.9579719],
+      [-80.2356919, 25.9579429],
+      [-80.2356734, 25.9579109],
+      [-80.2356553, 25.9578787],
+      [-80.2356542, 25.9578462],
+      [-80.2356473, 25.9578118],
+      [-80.2356444, 25.9577792],
+      [-80.2356523, 25.9577438],
+      [-80.2356502, 25.9577106],
+      [-80.2356641, 25.9576768],
+      [-80.2356681, 25.9576446],
+      [-80.2356896, 25.9576142],
+      [-80.2357115, 25.957584],
+      [-80.2357249, 25.9575544],
+      [-80.2357484, 25.9575252],
+      [-80.2357676, 25.9574957],
+      [-80.2357866, 25.9574662],
+      [-80.2358083, 25.9574359],
+      [-80.2358275, 25.9574043],
+      [-80.2358455, 25.957372],
+      [-80.2358631, 25.9573396],
+      [-80.2358808, 25.9573073],
+      [-80.2358986, 25.9572749],
+      [-80.2359136, 25.9572419],
+      [-80.2359135, 25.9572419]
+    ],
+    "entry": {
+      "ll": [-80.2385621, 25.959753]
+    },
+    "exit": {
+      "ll": [-80.2353514, 25.9579604]
+    },
+    "garages": {
+      "side": "away",
+      "depth_m": 15.0,
+      "height_m": 11.6,
+      "from_building_ids": [
+        "ed0064a2-53a1-43ff-b534-c4bb7486a7dd"
+      ]
+    },
+    "race_control": {
+      "ll": [-80.238123, 25.9591125],
+      "height_m": 6.0
+    }
+  },
+  "tunnels": {
+    "mode": "none"
+  },
+  "bridges": {
+    "over_track": [
+      {
+        "ll": [-80.2363504, 25.9585249],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "T1 footbridge (spans track and pit lane)",
+        "span_m": 48.0
+      },
+      {
+        "ll": [-80.2360203, 25.9563473],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "T3 footbridge"
+      },
+      {
+        "ll": [-80.2434997, 25.9574089],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 0.35,
+        "width_m": 1.1,
+        "yaw": "track",
+        "label": "T6 footbridge (open deck)"
+      },
+      {
+        "ll": [-80.2439574, 25.9561529],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 0.35,
+        "width_m": 1.1,
+        "yaw": "track",
+        "label": "T8 footbridge (open deck, marina access)"
+      },
+      {
+        "ll": [-80.2356736, 25.9552838],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "T10 footbridge"
+      },
+      {
+        "ll": [-80.2317185, 25.9566302],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "T11 footbridge"
+      },
+      {
+        "ll": [-80.2303631, 25.9584608],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "T13 footbridge"
+      },
+      {
+        "ll": [-80.2396757, 25.9604595],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "back straight footbridge"
+      },
+      {
+        "ll": [-80.2396964, 25.960214],
+        "kind": "footbridge",
+        "clearance_m": 5.05,
+        "deck_depth_m": 2.65,
+        "width_m": 4.0,
+        "yaw": "track",
+        "label": "T18 footbridge"
+      },
+      {
+        "ll": [-80.2300012, 25.9593744],
+        "kind": "road",
+        "yaw": -8.7,
+        "width_m": 14.0,
+        "deck_depth_m": 1.4,
+        "clearance_m": 5.17,
+        "label": "Turnpike ramp A"
+      },
+      {
+        "ll": [-80.2298462, 25.9598403],
+        "kind": "road",
+        "yaw": -152.1,
+        "width_m": 17.0,
+        "deck_depth_m": 2.0,
+        "clearance_m": 15.13,
+        "label": "Turnpike flyover ramp B"
+      },
+      {
+        "ll": [-80.230355, 25.9601334],
+        "kind": "road",
+        "yaw": "track",
+        "width_m": 20.0,
+        "deck_depth_m": 0.6,
+        "clearance_m": 5.0,
+        "label": "Turnpike ramp C"
+      }
+    ]
+  },
+  "elevation": {},
+  "resurfaced_2026": [],
+  "escape_openings": [
+    {
+      "polygon_ll": [
+        [-80.2441607, 25.9613486],
+        [-80.2429625, 25.9613486],
+        [-80.2429625, 25.9603557],
+        [-80.2441607, 25.9603557],
+        [-80.2441607, 25.9613486]
+      ],
+      "side": "right",
+      "name": "T17 escape road"
+    }
+  ],
+  "barriers": {
+    "default_type": "concrete",
+    "offset_left_m": 5.2,
+    "offset_right_m": 5.2,
+    "height_m": 1.05,
+    "catch_fence": "street",
+    "segments": [
+      {
+        "from": {
+          "ll": [-80.2365565, 25.9586398]
+        },
+        "to": {
+          "ll": [-80.2364561, 25.958584]
+        },
+        "side": "left",
+        "offset_m": 33.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2364561, 25.958584]
+        },
+        "to": {
+          "ll": [-80.2363549, 25.9585274]
+        },
+        "side": "left",
+        "offset_m": 28.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2363549, 25.9585274]
+        },
+        "to": {
+          "ll": [-80.2362534, 25.9584708]
+        },
+        "side": "left",
+        "offset_m": 10.3,
+        "type": "concrete"
+      },
+      {
+        "from": {
+          "ll": [-80.2362534, 25.9584708]
+        },
+        "to": {
+          "ll": [-80.2361513, 25.9584142]
+        },
+        "side": "left",
+        "offset_m": 6.3,
+        "type": "concrete"
+      },
+      {
+        "from": {
+          "ll": [-80.2361513, 25.9584142]
+        },
+        "to": {
+          "ll": [-80.2360495, 25.9583572]
+        },
+        "side": "left",
+        "offset_m": 14.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2360495, 25.9583572]
+        },
+        "to": {
+          "ll": [-80.2359816, 25.9583191]
+        },
+        "side": "left",
+        "offset_m": 14.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2437702, 25.9574013]
+        },
+        "to": {
+          "ll": [-80.2438875, 25.9573814]
+        },
+        "side": "left",
+        "offset_m": 11.8,
+        "type": "concrete"
+      },
+      {
+        "from": {
+          "ll": [-80.2438875, 25.9573814]
+        },
+        "to": {
+          "ll": [-80.2440022, 25.9573534]
+        },
+        "side": "left",
+        "offset_m": 14.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2440022, 25.9573534]
+        },
+        "to": {
+          "ll": [-80.2441165, 25.9573236]
+        },
+        "side": "left",
+        "offset_m": 14.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2441165, 25.9573236]
+        },
+        "to": {
+          "ll": [-80.2442265, 25.957284]
+        },
+        "side": "left",
+        "offset_m": 14.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2442265, 25.957284]
+        },
+        "to": {
+          "ll": [-80.2443327, 25.9572348]
+        },
+        "side": "left",
+        "offset_m": 14.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2443327, 25.9572348]
+        },
+        "to": {
+          "ll": [-80.2444275, 25.9571754]
+        },
+        "side": "left",
+        "offset_m": 13.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2444275, 25.9571754]
+        },
+        "to": {
+          "ll": [-80.2444275, 25.9571754]
+        },
+        "side": "left",
+        "offset_m": 13.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2318293, 25.9565765]
+        },
+        "to": {
+          "ll": [-80.2317251, 25.956627]
+        },
+        "side": "left",
+        "offset_m": 14.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2317251, 25.956627]
+        },
+        "to": {
+          "ll": [-80.2316206, 25.9566792]
+        },
+        "side": "left",
+        "offset_m": 13.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2316206, 25.9566792]
+        },
+        "to": {
+          "ll": [-80.2315858, 25.956697]
+        },
+        "side": "left",
+        "offset_m": 12.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2299385, 25.9587888]
+        },
+        "to": {
+          "ll": [-80.2298795, 25.9588794]
+        },
+        "side": "left",
+        "offset_m": 11.8,
+        "type": "concrete"
+      },
+      {
+        "from": {
+          "ll": [-80.2298795, 25.9588794]
+        },
+        "to": {
+          "ll": [-80.2298192, 25.9589708]
+        },
+        "side": "left",
+        "offset_m": 10.4,
+        "type": "concrete"
+      },
+      {
+        "from": {
+          "ll": [-80.2298192, 25.9589708]
+        },
+        "to": {
+          "ll": [-80.2298092, 25.9589864]
+        },
+        "side": "left",
+        "offset_m": 10.8,
+        "type": "concrete"
+      },
+      {
+        "from": {
+          "ll": [-80.2421998, 25.9567891]
+        },
+        "to": {
+          "ll": [-80.2423182, 25.9567953]
+        },
+        "side": "right",
+        "offset_m": 16.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2423182, 25.9567953]
+        },
+        "to": {
+          "ll": [-80.242437, 25.9568068]
+        },
+        "side": "right",
+        "offset_m": 16.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.242437, 25.9568068]
+        },
+        "to": {
+          "ll": [-80.242548, 25.9568472]
+        },
+        "side": "right",
+        "offset_m": 27.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.242548, 25.9568472]
+        },
+        "to": {
+          "ll": [-80.2426568, 25.9568926]
+        },
+        "side": "right",
+        "offset_m": 28.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2426568, 25.9568926]
+        },
+        "to": {
+          "ll": [-80.2427543, 25.956957]
+        },
+        "side": "right",
+        "offset_m": 29.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2427543, 25.956957]
+        },
+        "to": {
+          "ll": [-80.2428429, 25.9570298]
+        },
+        "side": "right",
+        "offset_m": 32.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2428429, 25.9570298]
+        },
+        "to": {
+          "ll": [-80.2429296, 25.9571047]
+        },
+        "side": "right",
+        "offset_m": 35.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2429296, 25.9571047]
+        },
+        "to": {
+          "ll": [-80.2430143, 25.9571806]
+        },
+        "side": "right",
+        "offset_m": 36.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2430143, 25.9571806]
+        },
+        "to": {
+          "ll": [-80.243101, 25.9572553]
+        },
+        "side": "right",
+        "offset_m": 36.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.243101, 25.9572553]
+        },
+        "to": {
+          "ll": [-80.2431999, 25.9573127]
+        },
+        "side": "right",
+        "offset_m": 22.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2431999, 25.9573127]
+        },
+        "to": {
+          "ll": [-80.2433074, 25.9573605]
+        },
+        "side": "right",
+        "offset_m": 51.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2433074, 25.9573605]
+        },
+        "to": {
+          "ll": [-80.243419, 25.9573948]
+        },
+        "side": "right",
+        "offset_m": 51.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.243419, 25.9573948]
+        },
+        "to": {
+          "ll": [-80.2435363, 25.9574149]
+        },
+        "side": "right",
+        "offset_m": 51.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2435363, 25.9574149]
+        },
+        "to": {
+          "ll": [-80.2436526, 25.9574193]
+        },
+        "side": "right",
+        "offset_m": 42.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2436526, 25.9574193]
+        },
+        "to": {
+          "ll": [-80.2437702, 25.9574013]
+        },
+        "side": "right",
+        "offset_m": 38.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2437702, 25.9574013]
+        },
+        "to": {
+          "ll": [-80.2438875, 25.9573814]
+        },
+        "side": "right",
+        "offset_m": 31.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2438875, 25.9573814]
+        },
+        "to": {
+          "ll": [-80.2440022, 25.9573534]
+        },
+        "side": "right",
+        "offset_m": 28.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2440022, 25.9573534]
+        },
+        "to": {
+          "ll": [-80.2441165, 25.9573236]
+        },
+        "side": "right",
+        "offset_m": 24.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2441165, 25.9573236]
+        },
+        "to": {
+          "ll": [-80.2442265, 25.957284]
+        },
+        "side": "right",
+        "offset_m": 22.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2442265, 25.957284]
+        },
+        "to": {
+          "ll": [-80.2443327, 25.9572348]
+        },
+        "side": "right",
+        "offset_m": 21.3,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2443327, 25.9572348]
+        },
+        "to": {
+          "ll": [-80.2443327, 25.9572348]
+        },
+        "side": "right",
+        "offset_m": 15.8,
+        "type": "tecpro"
+      },
+      {
+        "from": {
+          "ll": [-80.2318118, 25.9565848]
+        },
+        "to": {
+          "ll": [-80.2317251, 25.956627]
+        },
+        "side": "right",
+        "offset_m": 24.3,
+        "type": "tecpro"
+      }
+    ]
+  },
+  "aprons": {
+    "left_m": 5.8,
+    "right_m": 5.8,
+    "surface": "paved"
+  },
+  "runoff": [
+    {
+      "from": {
+        "ll": [-80.2365565, 25.9586398]
+      },
+      "to": {
+        "ll": [-80.2359816, 25.9583191]
+      },
+      "side": "left",
+      "kind": "painted",
+      "width_m": 7.0,
+      "color": "#0A8FA3"
+    },
+    {
+      "from": {
+        "ll": [-80.2437702, 25.9574013]
+      },
+      "to": {
+        "ll": [-80.2444275, 25.9571754]
+      },
+      "side": "left",
+      "kind": "painted",
+      "width_m": 12.5,
+      "color": "#0A8FA3"
+    },
+    {
+      "from": {
+        "ll": [-80.2318293, 25.9565765]
+      },
+      "to": {
+        "ll": [-80.2315858, 25.956697]
+      },
+      "side": "left",
+      "kind": "painted",
+      "width_m": 12.0,
+      "color": "#0A8FA3"
+    },
+    {
+      "from": {
+        "ll": [-80.2299385, 25.9587888]
+      },
+      "to": {
+        "ll": [-80.2298092, 25.9589864]
+      },
+      "side": "left",
+      "kind": "painted",
+      "width_m": 9.0,
+      "color": "#0A8FA3"
+    },
+    {
+      "from": {
+        "ll": [-80.2421998, 25.9567891]
+      },
+      "to": {
+        "ll": [-80.2443327, 25.9572348]
+      },
+      "side": "right",
+      "kind": "painted",
+      "width_m": 24.0,
+      "color": "#0A8FA3"
+    },
+    {
+      "from": {
+        "ll": [-80.2318118, 25.9565848]
+      },
+      "to": {
+        "ll": [-80.2317251, 25.956627]
+      },
+      "side": "right",
+      "kind": "painted",
+      "width_m": 14.5,
+      "color": "#0A8FA3"
+    }
+  ],
+  "kerbs": {
+    "default": {
+      "pattern": "alternating",
+      "colors": [
+        "#E52222",
+        "#FFFFFF"
+      ],
+      "block_m": 1.0,
+      "width_m": 1.0,
+      "profile": "flat"
+    }
+  },
+  "markings": {
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "pole_side": "left",
+    "first_slot_m": 4.45,
+    "gantry_setback_m": 3.75,
+    "start_line": {
+      "ll": [
+        -80.2375223,
+        25.9591639
+      ]
+    },
+    "gantry_at": {
+      "ll": [
+        -80.23743,
+        25.95914
+      ]
+    },
+    "control_offset_m": 158
+  },
+  "buildings": {
+    "exclude_ids": ["d0be94ec-40b0-47a0-86f6-eb4e882d620b", "4d83e9d1-4444-4d57-9cb3-12b921b6e227"],
+    "max_count": 680,
+    "height_overrides": [
+      {
+        "id": "ed0064a2-53a1-43ff-b534-c4bb7486a7dd",
+        "height_m": 21.0
+      }
+    ],
+    "archetypes": [
+      {
+        "id": "ed0064a2-53a1-43ff-b534-c4bb7486a7dd",
+        "archetype": "pit_building"
+      }
+    ]
+  },
+  "grandstands": [
+    {
+      "name": "Main straight stand",
+      "from": {
+        "ll": [-80.2387355, 25.9598425]
+      },
+      "to": {
+        "ll": [-80.2368092, 25.9587805]
+      },
+      "side": "left",
+      "setback_m": 21.5,
+      "tiers": 7,
+      "roof": true
+    },
+    {
+      "name": "T1 outside stand",
+      "from": {
+        "ll": [-80.2362534, 25.9584708]
+      },
+      "to": {
+        "ll": [-80.2358056, 25.9573739]
+      },
+      "side": "right",
+      "setback_m": 26.5,
+      "tiers": 7,
+      "roof": true
+    },
+    {
+      "name": "T1 approach stand",
+      "from": {
+        "ll": [-80.2358967, 25.9582717]
+      },
+      "to": {
+        "ll": [-80.2352909, 25.9578782]
+      },
+      "side": "left",
+      "setback_m": 20.4,
+      "tiers": 6,
+      "roof": true
+    },
+    {
+      "name": "T2-T3 stand",
+      "from": {
+        "ll": [-80.2365392, 25.955943]
+      },
+      "to": {
+        "ll": [-80.2372486, 25.9557631]
+      },
+      "side": "left",
+      "setback_m": 17.2,
+      "tiers": 6,
+      "roof": true
+    },
+    {
+      "name": "T4 stand",
+      "from": {
+        "ll": [-80.2388191, 25.9561895]
+      },
+      "to": {
+        "ll": [-80.2395884, 25.9566076]
+      },
+      "side": "right",
+      "setback_m": 10.7,
+      "tiers": 7,
+      "roof": true
+    },
+    {
+      "name": "T5 stand",
+      "from": {
+        "ll": [-80.2397075, 25.9566732]
+      },
+      "to": {
+        "ll": [-80.2402856, 25.9569938]
+      },
+      "side": "right",
+      "setback_m": 9.2,
+      "tiers": 7,
+      "roof": true
+    },
+    {
+      "name": "T5 exit stand",
+      "from": {
+        "ll": [-80.2402685, 25.9569846]
+      },
+      "to": {
+        "ll": [-80.2405804, 25.9571447]
+      },
+      "side": "right",
+      "setback_m": 15.6,
+      "tiers": 7,
+      "roof": true
+    },
+    {
+      "name": "T17-T18 stand",
+      "from": {
+        "ll": [-80.2427633, 25.9601501]
+      },
+      "to": {
+        "ll": [-80.2410288, 25.9599841]
+      },
+      "side": "right",
+      "setback_m": 18.5,
+      "tiers": 6,
+      "roof": true
+    }
+  ],
+  "grandstands_auto": true,
+  "vegetation": {
+    "palms": true,
+    "species": {
+      "palm": 0.72,
+      "broadleaf": 0.28
+    },
+    "tree_source": "none"
+  },
+  "lamps": {
+    "enabled": true,
+    "type": "lamp",
+    "spacing_m": 55.9,
+    "setback_m": 8.8
+  },
+  "film": {
+    "openf1_weight": 0.9,
+    "clip_m": 9.0,
+    "keep_baked": true
+  },
+  "qa": {
+    "thresholds": {
+      "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0,
+      "barrier_coverage_min": 0.95
+    },
+    "notes": "Street circuit: barrier coverage >= 0.95. Centerline reference = OSM raceway loop (ref.geojson)."
+  }
+}

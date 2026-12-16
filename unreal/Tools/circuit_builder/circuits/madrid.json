@@ -1,0 +1,1697 @@
+{
+  "circuit": "madrid",
+  "schemaVersion": 1,
+  "notes": [
+    "Station zero remains the grid start. The 2026 FIA competition visa Appendix B3 section 6 gives a 199 m start offset. Use that distance for the timing stripe, superseding the 213.5 m map estimate in madrid.ref.geojson. Preserve the lap origin for the 2026 road and pit replay.",
+    "Centreline: circuits/madrid.ref.geojson (apple/Stint/Resources/madrid.geojson through centripetal Catmull-Rom at 1 m, registered on the FIA map). Every source (OSM relation 18813472, bacinger, route) measures ~5443 m against the FIA 5414 m; the excess is uniform over the three sectors (+0.5 %), i.e. a measurement convention, not local geometry.",
+    "M-11 underpasses: both declared as explicit tunnel spans WITHOUT shell (the road profile is interpolated under the motorway embankment, which MDT05 records as ground) plus bridges.over_track road decks with the real clearance. OSM ways 34049751 (public road tunnel, 65.5 m on the centreline) and 827423914 (IFEMA private tunnel, 126.6 m).",
+    "Elevation: IGN PNOA MDT05 (5 m DTM, fetch_dtm.py). MDT02 needs a manual CNIG download. MDT05 predates the 2025-26 earthworks; control_points lower the road only where the as-built road (OpenF1 z, 2026-09-13) runs in a cut below the old ground (the terrain bench follows); fills (La Monumental bowl) keep the DTM (bake-ground raises the film land).",
+    "Pit: circuits/madrid.ref.geojson role=pit = OSM way 1552567031 moved 3 m outward along the main straight so the 9 m lane and pit wall clear the 12.4 m track (right side, entry inside T22, exit road alongside T1-T2, merge after T3).",
+    "Banked bowl (T12): explicit outside grandstand (14 tiers, ground-contact bases) plus three generic hospitality pavilions on the inside built by venues/madrid.py (per-footprint ground sampling; landmarks.py membrane_canopy masts sample the centre ground only, so it is not used here)."
+  ],
+  "fixes": [
+    "MAD-01",
+    "MAD-02",
+    "MAD-03",
+    "MAD-05",
+    "MAD-06",
+    "MAD-07",
+    "MAD-08",
+    "MAD-09",
+    "MAD-10",
+    "MAD-11",
+    "MAD-12",
+    "MAD-16"
+  ],
+  "sources": [
+    {
+      "key": "raceway",
+      "kind": "osm_relation",
+      "id": "18813472",
+      "licence": "ODbL",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "pit_lane",
+      "kind": "osm_way",
+      "id": "1552567031",
+      "licence": "ODbL",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "m11_underpass_1",
+      "kind": "osm_way",
+      "id": "34049751",
+      "licence": "ODbL",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "m11_underpass_2",
+      "kind": "osm_way",
+      "id": "827423914",
+      "licence": "ODbL",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "centerline",
+      "kind": "dataset",
+      "id": "apple/Stint/Resources/madrid.geojson",
+      "licence": "MIT (bacinger/f1-circuits)",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "dtm",
+      "kind": "dataset",
+      "id": "IGN PNOA MDT05 (WCS) -> telemetry/reports/season-2026/data/madrid/dtm.tif",
+      "licence": "CC BY 4.0 scne.es",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "ortho",
+      "kind": "dataset",
+      "id": "IGN PNOA maxima actualidad 0.4 m (WMS) -> telemetry/reports/season-2026/data/madrid/ortho.tif (pre-construction)",
+      "licence": "CC BY 4.0 scne.es",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "ifema_halls",
+      "kind": "overture_id",
+      "id": "Overture buildings (OSM w4681838, w79851606, w79851588, w79851586, w79851601, w79851596, w79851599, w79851604, w79851589, w79851587, w79852010, w23978680, w79851593, r7504723)",
+      "licence": "ODbL / CDLA-Permissive-2.0",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "fia_map",
+      "kind": "dataset",
+      "id": "FIA Madrid circuit map v3 10.09.26 (START line, timing line, sectors; registered)",
+      "licence": "reference only",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "openf1",
+      "kind": "url",
+      "id": "https://api.openf1.org/v1/location?session_key=11369",
+      "licence": "OpenF1 (non-commercial)",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "key": "start-control-2026",
+      "kind": "url",
+      "id": "https://www.fia.com/system/files/decision-document/2026_madrid_event_-_circuit_map_-_madrid_2026.pdf",
+      "retrieved": "2026-12-15",
+      "note": "FIA 2026 Madrid event circuit map. Start and timing lines are distinct."
+    },
+    {
+      "key": "fia-grid-2026",
+      "kind": "url",
+      "id": "https://www.fia.com/system/files/decision-document/2026_spanish_grand_prix_-_final_starting_grid.pdf",
+      "retrieved": "2026-12-15",
+      "note": "Final starting grid. Pole and odd positions on the right side in race direction."
+    },
+    {
+      "key": "fia-visa-2026",
+      "kind": "url",
+      "id": "https://www.fia.com/system/files/decision-document/2026_spanish_grand_prix_-_competition_visa.pdf",
+      "retrieved": "2026-12-15",
+      "note": "Competition visa Appendix B3 section 6, start offset 199 m."
+    }
+  ],
+  "profile": {
+    "biome": "continental",
+    "lighting": "day",
+    "street": true,
+    "night": false,
+    "kerb_a": "#D12424",
+    "kerb_b": "#F0D129",
+    "apron": "#4C4C52",
+    "water": false,
+    "facade_palette": {
+      "low_rise": {
+        "Paddock": 0.6,
+        "Tower": 0.4
+      },
+      "high_rise": {
+        "Tower": 1.0
+      },
+      "high_rise_min_m": 22.0,
+      "large_footprint": "Paddock",
+      "large_min_m2": 2500
+    },
+    "cinema_sun_scale": 1.0
+  },
+  "sun": {
+    "race_start_utc": "2026-09-13T13:00:00Z",
+    "offset_min": 30
+  },
+  "centerline": {
+    "source": "ref",
+    "expect": "cw",
+    "smoothing_sigma": 3.0
+  },
+  "start_line": {
+    "ll": [
+      -3.616321,
+      40.4652531
+    ]
+  },
+  "widths": {
+    "source": "default",
+    "default_half_m": 6.2
+  },
+  "pit": {
+    "from_ref": true,
+    "side": "right",
+    "width_m": 9.0
+  },
+  "tunnels": {
+    "mode": "explicit",
+    "spans": [
+      {
+        "from": {
+          "ll": [
+            -3.6240792,
+            40.4721848
+          ]
+        },
+        "to": {
+          "ll": [
+            -3.6242684,
+            40.4727553
+          ]
+        },
+        "name": "M-11 underpass 1 (after T6)",
+        "shell": false
+      },
+      {
+        "from": {
+          "ll": [
+            -3.6188084,
+            40.472676
+          ]
+        },
+        "to": {
+          "ll": [
+            -3.6180879,
+            40.4716786
+          ]
+        },
+        "name": "M-11 underpass 2 (T17-T18)",
+        "shell": false
+      }
+    ]
+  },
+  "bridges": {
+    "over_track": [
+      {
+        "ll": [
+          -3.6241557,
+          40.4724794
+        ],
+        "kind": "road",
+        "clearance_m": 5.6,
+        "deck_depth_m": 1.4,
+        "width_m": 60.0,
+        "label": "M-11 motorway deck, underpass 1"
+      },
+      {
+        "ll": [
+          -3.6184315,
+          40.4721881
+        ],
+        "kind": "road",
+        "clearance_m": 6.0,
+        "deck_depth_m": 1.6,
+        "width_m": 118.0,
+        "label": "M-11 motorway and access roads deck, underpass 2"
+      }
+    ]
+  },
+  "elevation": {
+    "mode": "dtm",
+    "dtm": "telemetry/reports/season-2026/data/madrid/dtm.tif",
+    "base": "p2",
+    "smoothing_sigma": 12.0,
+    "max_grade_pct": 9.5,
+    "control_points": [
+      {
+        "at": {
+          "ll": [
+            -3.6189487,
+            40.4649145
+          ]
+        },
+        "y_m": 1.17,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6192076,
+            40.4648365
+          ]
+        },
+        "y_m": 1.77,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6192449,
+            40.4646118
+          ]
+        },
+        "y_m": 1.27,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6192799,
+            40.4644041
+          ]
+        },
+        "y_m": 1.28,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6195648,
+            40.4643381
+          ]
+        },
+        "y_m": 0.01,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6198439,
+            40.464303
+          ]
+        },
+        "y_m": 0.0,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6201481,
+            40.4642763
+          ]
+        },
+        "y_m": -0.01,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6251283,
+            40.4749001
+          ]
+        },
+        "y_m": 24.47,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6249214,
+            40.4750451
+          ]
+        },
+        "y_m": 23.02,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.624846,
+            40.475265
+          ]
+        },
+        "y_m": 21.13,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6249218,
+            40.4754722
+          ]
+        },
+        "y_m": 20.78,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6250661,
+            40.4756785
+          ]
+        },
+        "y_m": 19.34,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6252098,
+            40.4758647
+          ]
+        },
+        "y_m": 17.89,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6253192,
+            40.4760813
+          ]
+        },
+        "y_m": 17.91,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6253363,
+            40.4762969
+          ]
+        },
+        "y_m": 16.76,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.625343,
+            40.476531
+          ]
+        },
+        "y_m": 15.95,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6253451,
+            40.4767652
+          ]
+        },
+        "y_m": 15.04,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6253434,
+            40.4769813
+          ]
+        },
+        "y_m": 14.12,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.625338,
+            40.4772154
+          ]
+        },
+        "y_m": 13.05,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6253209,
+            40.4774308
+          ]
+        },
+        "y_m": 12.41,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6251711,
+            40.4776301
+          ]
+        },
+        "y_m": 11.95,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6249513,
+            40.4777655
+          ]
+        },
+        "y_m": 11.63,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6247045,
+            40.4779044
+          ]
+        },
+        "y_m": 12.19,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6244899,
+            40.4780443
+          ]
+        },
+        "y_m": 11.33,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6243475,
+            40.4782491
+          ]
+        },
+        "y_m": 10.98,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6243418,
+            40.4784637
+          ]
+        },
+        "y_m": 10.43,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6244038,
+            40.4786923
+          ]
+        },
+        "y_m": 10.68,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6245125,
+            40.4788917
+          ]
+        },
+        "y_m": 10.34,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6246389,
+            40.4791051
+          ]
+        },
+        "y_m": 10.96,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6247513,
+            40.4793034
+          ]
+        },
+        "y_m": 12.35,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6248463,
+            40.4795256
+          ]
+        },
+        "y_m": 12.8,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6248739,
+            40.4797403
+          ]
+        },
+        "y_m": 12.82,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6248551,
+            40.4799735
+          ]
+        },
+        "y_m": 12.43,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6247542,
+            40.4801743
+          ]
+        },
+        "y_m": 11.63,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6245836,
+            40.4803685
+          ]
+        },
+        "y_m": 10.56,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6243709,
+            40.480509
+          ]
+        },
+        "y_m": 9.52,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6240899,
+            40.4806009
+          ]
+        },
+        "y_m": 8.46,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6238114,
+            40.4806369
+          ]
+        },
+        "y_m": 7.68,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6235051,
+            40.480644
+          ]
+        },
+        "y_m": 7.21,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6232296,
+            40.4806008
+          ]
+        },
+        "y_m": 6.89,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6229605,
+            40.4804895
+          ]
+        },
+        "y_m": 7.43,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6227341,
+            40.48036
+          ]
+        },
+        "y_m": 8.26,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6225197,
+            40.4801932
+          ]
+        },
+        "y_m": 9.45,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6223633,
+            40.4800136
+          ]
+        },
+        "y_m": 10.72,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6222646,
+            40.4797931
+          ]
+        },
+        "y_m": 11.88,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.622238,
+            40.4795781
+          ]
+        },
+        "y_m": 12.9,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6222455,
+            40.4793443
+          ]
+        },
+        "y_m": 13.74,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.622307,
+            40.4791338
+          ]
+        },
+        "y_m": 14.14,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6224236,
+            40.4789174
+          ]
+        },
+        "y_m": 13.73,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6225598,
+            40.4787281
+          ]
+        },
+        "y_m": 13.15,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6227173,
+            40.4785272
+          ]
+        },
+        "y_m": 12.07,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6228787,
+            40.4783499
+          ]
+        },
+        "y_m": 11.02,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6230713,
+            40.4781677
+          ]
+        },
+        "y_m": 10.08,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6232519,
+            40.4780013
+          ]
+        },
+        "y_m": 9.55,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6234479,
+            40.4778213
+          ]
+        },
+        "y_m": 9.03,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6236427,
+            40.4776405
+          ]
+        },
+        "y_m": 9.69,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6238198,
+            40.4774719
+          ]
+        },
+        "y_m": 10.0,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.624005,
+            40.4772853
+          ]
+        },
+        "y_m": 10.13,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6241688,
+            40.477109
+          ]
+        },
+        "y_m": 10.87,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6243411,
+            40.4769153
+          ]
+        },
+        "y_m": 10.39,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6244927,
+            40.4767329
+          ]
+        },
+        "y_m": 10.62,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6246286,
+            40.4765239
+          ]
+        },
+        "y_m": 10.64,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6245999,
+            40.4763141
+          ]
+        },
+        "y_m": 10.42,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.624386,
+            40.4761497
+          ]
+        },
+        "y_m": 9.93,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6241592,
+            40.4760205
+          ]
+        },
+        "y_m": 9.58,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6239049,
+            40.4758896
+          ]
+        },
+        "y_m": 9.15,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6236701,
+            40.4757691
+          ]
+        },
+        "y_m": 8.86,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6234231,
+            40.4756304
+          ]
+        },
+        "y_m": 8.66,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6232062,
+            40.4754917
+          ]
+        },
+        "y_m": 8.5,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6230224,
+            40.4753058
+          ]
+        },
+        "y_m": 8.38,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6229221,
+            40.4751045
+          ]
+        },
+        "y_m": 8.3,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6228951,
+            40.4748718
+          ]
+        },
+        "y_m": 8.16,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6228978,
+            40.4746557
+          ]
+        },
+        "y_m": 8.17,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6229063,
+            40.4744216
+          ]
+        },
+        "y_m": 7.93,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.622912,
+            40.4742055
+          ]
+        },
+        "y_m": 7.94,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6228964,
+            40.4739719
+          ]
+        },
+        "y_m": 7.49,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6228171,
+            40.4737654
+          ]
+        },
+        "y_m": 7.27,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6226711,
+            40.4735597
+          ]
+        },
+        "y_m": 7.21,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6225092,
+            40.4733826
+          ]
+        },
+        "y_m": 7.21,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6223017,
+            40.473211
+          ]
+        },
+        "y_m": 7.22,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6220641,
+            40.4730946
+          ]
+        },
+        "y_m": 7.2,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6217812,
+            40.4730053
+          ]
+        },
+        "y_m": 7.07,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6215024,
+            40.4729703
+          ]
+        },
+        "y_m": 7.0,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6211965,
+            40.4729556
+          ]
+        },
+        "y_m": 6.9,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6209135,
+            40.47295
+          ]
+        },
+        "y_m": 6.68,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.620607,
+            40.4729509
+          ]
+        },
+        "y_m": 6.65,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6203242,
+            40.4729595
+          ]
+        },
+        "y_m": 6.46,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6200205,
+            40.472989
+          ]
+        },
+        "y_m": 6.19,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6197648,
+            40.4730793
+          ]
+        },
+        "y_m": 5.74,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6194981,
+            40.4731946
+          ]
+        },
+        "y_m": 6.04,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6192513,
+            40.4731706
+          ]
+        },
+        "y_m": 4.75,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6190665,
+            40.472984
+          ]
+        },
+        "y_m": 3.93,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6189123,
+            40.4728028
+          ]
+        },
+        "y_m": 3.16,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6187502,
+            40.472604
+          ]
+        },
+        "y_m": 3.18,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6185932,
+            40.4724029
+          ]
+        },
+        "y_m": 2.44,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6184519,
+            40.4722156
+          ]
+        },
+        "y_m": 2.19,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6183031,
+            40.4720109
+          ]
+        },
+        "y_m": 1.93,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6181791,
+            40.4718168
+          ]
+        },
+        "y_m": 1.73,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6180291,
+            40.4716135
+          ]
+        },
+        "y_m": 1.68,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.617807,
+            40.4714825
+          ]
+        },
+        "y_m": 1.47,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.617513,
+            40.471425
+          ]
+        },
+        "y_m": 1.54,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6172313,
+            40.4714415
+          ]
+        },
+        "y_m": 1.84,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6169285,
+            40.4714786
+          ]
+        },
+        "y_m": 2.39,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6166486,
+            40.4715103
+          ]
+        },
+        "y_m": 1.97,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6163427,
+            40.4715248
+          ]
+        },
+        "y_m": 1.87,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6146213,
+            40.4685232
+          ]
+        },
+        "y_m": 2.0,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6145401,
+            40.4683208
+          ]
+        },
+        "y_m": 1.99,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6142618,
+            40.468334
+          ]
+        },
+        "y_m": 1.6,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6140355,
+            40.4684607
+          ]
+        },
+        "y_m": 1.8,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.613736,
+            40.4685091
+          ]
+        },
+        "y_m": 1.73,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6134577,
+            40.4685487
+          ]
+        },
+        "y_m": 1.72,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6131547,
+            40.4685842
+          ]
+        },
+        "y_m": 1.86,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6128727,
+            40.4685984
+          ]
+        },
+        "y_m": 0.87,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.612654,
+            40.4684635
+          ]
+        },
+        "y_m": 1.84,
+        "ref": "abs"
+      },
+      {
+        "at": {
+          "ll": [
+            -3.6125669,
+            40.4682581
+          ]
+        },
+        "y_m": 1.99,
+        "ref": "abs"
+      }
+    ]
+  },
+  "banking": [
+    {
+      "name": "La Monumental (T12)",
+      "from": {
+        "ll": [
+          -3.6248505,
+          40.4795396
+        ]
+      },
+      "peak_from": {
+        "ll": [
+          -3.624572,
+          40.4803797
+        ]
+      },
+      "peak_to": {
+        "ll": [
+          -3.6224382,
+          40.4801097
+        ]
+      },
+      "to": {
+        "ll": [
+          -3.6223371,
+          40.4790697
+        ]
+      },
+      "deg": 13.5,
+      "outside": "left"
+    }
+  ],
+  "barriers": {
+    "default_type": "concrete",
+    "offset_left_m": 3.6,
+    "offset_right_m": 3.6,
+    "height_m": 1.05,
+    "catch_fence": "street"
+  },
+  "aprons": {
+    "left_m": 4.2,
+    "right_m": 4.2,
+    "surface": "paved"
+  },
+  "buildings": {
+    "max_count": 680,
+    "archetypes": [
+      {
+        "id": "acc7d719-ce15-4fa2-9683-536ee19f96ba",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "36e34f60-1492-4933-acb2-98cb40cb8220",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "e1cbec85-bfac-48ef-9a71-4600978e683f",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "e3db9ce0-81c0-429c-9c40-f30d145913d7",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "ee9b9f90-6bce-4519-a215-a23f940a1940",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "c9eb8a50-a9ae-4693-8d21-5b69f65cd753",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "78a8cc8a-b740-4ed2-9514-fa4ecdc05ffb",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "8c18b46c-3340-49c7-9ca2-3e333f55cb4b",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "33f24d70-4e6f-42b3-82ef-a7518306dd91",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "8d93c334-9acf-4717-b3be-747b8017cbfe",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "c0fe9f03-810b-42d5-aafe-b5c1c71f292a",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "8f633332-96f6-49e6-991b-581661bc24a2",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "4e3cfe32-f77d-4d24-b784-9c8f7534c336",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "adcbea8e-e223-4e1a-a9d4-52e5a53f60bf",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "7ac797a3-53f0-4155-ab58-aaa85cc0a903",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "8f9790ef-e94d-4b84-ba34-552fcf677727",
+        "archetype": "exhibition_hall"
+      },
+      {
+        "id": "dac592b1-2ce5-4c42-8fcf-9e5e0665c359",
+        "archetype": "stadium"
+      }
+    ],
+    "height_overrides": [
+      {
+        "id": "acc7d719-ce15-4fa2-9683-536ee19f96ba",
+        "height_m": 17.0
+      },
+      {
+        "id": "36e34f60-1492-4933-acb2-98cb40cb8220",
+        "height_m": 17.0
+      },
+      {
+        "id": "e1cbec85-bfac-48ef-9a71-4600978e683f",
+        "height_m": 18.0
+      },
+      {
+        "id": "e3db9ce0-81c0-429c-9c40-f30d145913d7",
+        "height_m": 18.0
+      },
+      {
+        "id": "ee9b9f90-6bce-4519-a215-a23f940a1940",
+        "height_m": 18.0
+      },
+      {
+        "id": "c9eb8a50-a9ae-4693-8d21-5b69f65cd753",
+        "height_m": 18.0
+      },
+      {
+        "id": "78a8cc8a-b740-4ed2-9514-fa4ecdc05ffb",
+        "height_m": 18.0
+      },
+      {
+        "id": "8c18b46c-3340-49c7-9ca2-3e333f55cb4b",
+        "height_m": 18.0
+      },
+      {
+        "id": "33f24d70-4e6f-42b3-82ef-a7518306dd91",
+        "height_m": 18.0
+      },
+      {
+        "id": "8d93c334-9acf-4717-b3be-747b8017cbfe",
+        "height_m": 18.0
+      },
+      {
+        "id": "c0fe9f03-810b-42d5-aafe-b5c1c71f292a",
+        "height_m": 16.0
+      },
+      {
+        "id": "8f633332-96f6-49e6-991b-581661bc24a2",
+        "height_m": 16.0
+      },
+      {
+        "id": "4e3cfe32-f77d-4d24-b784-9c8f7534c336",
+        "height_m": 22.0
+      },
+      {
+        "id": "adcbea8e-e223-4e1a-a9d4-52e5a53f60bf",
+        "height_m": 22.0
+      }
+    ]
+  },
+  "grandstands_auto": false,
+  "grandstands": [
+    {
+      "name": "Main straight grandstand",
+      "from": {
+        "ll": [
+          -3.6149897,
+          40.4654283
+        ]
+      },
+      "to": {
+        "ll": [
+          -3.6163177,
+          40.4652536
+        ]
+      },
+      "side": "left",
+      "setback_m": 9.0,
+      "tiers": 16,
+      "roof": true
+    },
+    {
+      "name": "T3 grandstand",
+      "from": {
+        "ll": [
+          -3.6201917,
+          40.4642754
+        ]
+      },
+      "to": {
+        "ll": [
+          -3.6211359,
+          40.4645906
+        ]
+      },
+      "side": "left",
+      "setback_m": 9.0,
+      "tiers": 12,
+      "roof": false
+    },
+    {
+      "name": "Banked bowl mega grandstand",
+      "from": {
+        "ll": [
+          -3.6248505,
+          40.4795396
+        ]
+      },
+      "to": {
+        "ll": [
+          -3.6225449,
+          40.4787469
+        ]
+      },
+      "side": "left",
+      "setback_m": 11.0,
+      "tiers": 14,
+      "roof": false
+    },
+    {
+      "name": "T18 grandstand",
+      "from": {
+        "ll": [
+          -3.6163487,
+          40.4715249
+        ]
+      },
+      "to": {
+        "ll": [
+          -3.6152576,
+          40.471088
+        ]
+      },
+      "side": "left",
+      "setback_m": 9.0,
+      "tiers": 12,
+      "roof": true
+    }
+  ],
+  "landmarks": [],
+  "vegetation": {
+    "palms": false,
+    "species": {
+      "conifer": 0.45,
+      "broadleaf": 0.55
+    },
+    "conifer_share": 0.45,
+    "exclude_polygons_ll": [
+      [
+        [
+          -3.6247,
+          40.4793
+        ],
+        [
+          -3.622,
+          40.4793
+        ],
+        [
+          -3.622,
+          40.4808
+        ],
+        [
+          -3.6247,
+          40.4808
+        ]
+      ]
+    ]
+  },
+  "lamps": {
+    "enabled": true,
+    "type": "lamp",
+    "spacing_m": 56.0,
+    "setback_m": 8.8
+  },
+  "film": {
+    "openf1_weight": 0.9,
+    "clip_m": 9.0,
+    "keep_baked": false
+  },
+  "qa": {
+    "thresholds": {
+      "centerline_dev_mean_max_m": 1.0,
+      "centerline_dev_p95_max_m": 3.0,
+      "start_line_dev_max_m": 3.0,
+      "overpass_clearance_min_m": 5.0,
+      "barrier_coverage_min": 0.95
+    },
+    "notes": "Street-circuit generic acceptance (W2). FIA length 5414 m; geometry measures ~5440 m (see notes)."
+  },
+  "markings": {
+    "grid_slots": 22,
+    "grid_pitch_m": 8.0,
+    "pole_side": "right",
+    "control_offset_m": 199.0
+  }
+}

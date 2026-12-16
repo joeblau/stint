@@ -1,0 +1,16 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+*.xcodeproj
+*.xcworkspace
+*.sln
+.vscode/
+.idea/
+.DS_Store
+
+__pycache__/
+Content/Stint/
+Content/Maps/L_MiamiGP.umap
+Content/StintLand/

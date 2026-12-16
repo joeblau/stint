@@ -650,6 +650,11 @@ struct RacePackPopover: View {
                     || !extras.lapTelemetry.isEmpty
             ),
             StreamPillItem(
+                id: "motion",
+                label: "Motion",
+                included: manifest?.motionSHA256 != nil && tokens.contains("motion")
+            ),
+            StreamPillItem(
                 id: "flags",
                 label: "Flags",
                 included: tokens.contains("race_control")

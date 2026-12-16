@@ -2,6 +2,54 @@ import XCTest
 @testable import Stint
 
 final class RacePackTests: XCTestCase {
+    func testDelayedMovingTelemetryPreservesAbsoluteStartTimeAndStandingStarts() {
+        func trace(_ number: Int, delay: Double, speed: Double?) -> DriverRecording {
+            let driver = Driver(id: "C\(number)", name: "Car", number: number, color: "#FFFFFF")
+            let start = PositionSample(time: 0, latitude: 25.958, longitude: -80.239, heading: 90, speedKPH: nil)
+            let firstFix = PositionSample(time: delay, latitude: 25.958, longitude: -80.239, heading: 90, speedKPH: speed)
+            let nextFix = PositionSample(time: delay + 1, latitude: 25.958, longitude: -80.238, heading: 90, speedKPH: speed)
+            return DriverRecording(driver: driver, samples: [start, firstFix, nextFix])
+        }
+        let delayed = trace(1, delay: 6.249, speed: 169)
+        let later = trace(2, delay: 8.95, speed: 190)
+        let stopped = trace(3, delay: 2, speed: 0)
+        let moving = RaceReplay(version: 1, title: "Partial", circuit: sampleCircuit, recordings: [delayed, later])
+        XCTAssertEqual(moving.firstPlaybackTime, 6.249)
+        XCTAssertEqual(moving.duration, 9.95)
+        XCTAssertEqual(trace(4, delay: 0.2, speed: 10).movingStartDelay, 0)
+        XCTAssertEqual(trace(5, delay: 5, speed: nil).movingStartDelay, 0)
+        let standing = RaceReplay(version: 1, title: "Grid", circuit: sampleCircuit, recordings: [delayed, stopped])
+        XCTAssertEqual(standing.firstPlaybackTime, 0)
+    }
+
+    func testStartSignalTracksOnlyARecordedStandingRelease() throws {
+        let driver = sampleSavedReplay().replay.recordings[0].driver
+        func opening(_ speed: Double?) -> RaceReplay {
+            let samples = [PositionSample(time: 0, latitude: 25.958, longitude: -80.239, heading: 90, speedKPH: nil),
+                           PositionSample(time: 0.1, latitude: 25.958, longitude: -80.239, heading: 90, speedKPH: speed),
+                           PositionSample(time: 1, latitude: 25.958, longitude: -80.2389, heading: 90, speedKPH: 17)]
+            return RaceReplay(version: 1, title: "Opening", circuit: sampleCircuit,
+                              recordings: [DriverRecording(driver: driver, samples: samples)])
+        }
+        func cues(_ message: String, at time: Double) -> RacePackExtras {
+            RacePackExtras(raceControl: [
+                RaceControlEvent(id: "start", time: time, category: "Other", message: message)
+            ])
+        }
+        let release = cues("RACE START", at: 0.35)
+        let hold = try XCTUnwrap(release.startingReds(for: opening(0)))
+        XCTAssertTrue(hold.contains(0))
+        XCTAssertFalse(hold.contains(0.35))
+        XCTAssertFalse(hold.contains(40))
+        XCTAssertTrue(hold.contains(0.19))
+        XCTAssertNil(release.startingReds(for: opening(42)))
+        XCTAssertNil(release.startingReds(for: opening(nil)))
+        XCTAssertNil(cues("SESSION STARTED", at: 0.35).startingReds(for: opening(0)))
+        XCTAssertNil(cues("GREEN LIGHT - PIT EXIT OPEN", at: 0.35).startingReds(for: opening(0)))
+        XCTAssertNil(cues("RACE START", at: 0).startingReds(for: opening(0)))
+        XCTAssertNil(cues("RACE START", at: 220).startingReds(for: opening(0)))
+    }
+
     private var sampleCircuit: [GeoPoint] {
         [
             GeoPoint(latitude: 25.958, longitude: -80.239),
@@ -87,6 +135,82 @@ final class RacePackTests: XCTestCase {
         XCTAssertEqual(reloaded.extras.overtakes.count, 2)
         let radioURL = try XCTUnwrap(reloaded.audioURL(for: reloaded.extras.teamRadio[0]))
         XCTAssertEqual(try Data(contentsOf: radioURL), audioBytes)
+    }
+
+    func testMotionIsBundledAndRestoredWithoutChangingTelemetryOrAudio() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storage = ReplayStorage(directory: dir)
+        let race = try XCTUnwrap(Season2026.races.first { $0.circuitID == "miami" })
+        let url = storage.packURL(for: race.circuitID)
+        var saved = sampleSavedReplay()
+        let driver = saved.replay.recordings[0].driver
+        let samples = (0...30).map { i -> PositionSample in
+            let time = Double(i)/5 + (i.isMultiple(of: 2) ? 0 : 0.05)
+            return PositionSample(time: time, latitude: 25.958, longitude: -80.239+Double(i)*0.0001,
+                                  heading: 90, speedKPH: 180, gear: i < 10 ? 4 : 5)
+        }
+        saved.replay = RaceReplay(version: 1, title: "Miami", circuit: sampleCircuit,
+                                 recordings: [DriverRecording(driver: driver, samples: samples)])
+        let radio = Data("MP3".utf8)
+        let pack = try storage.savePack(savedReplay: saved, raceName: race.name, extras: sampleExtras(),
+                                        audioFiles: ["radio-1.mp3": radio])
+        let motionURL = url.appendingPathComponent("motion.bin")
+        let rawURL = url.appendingPathComponent("replay.json")
+        let raw = try Data(contentsOf: rawURL)
+        let data = try Data(contentsOf: motionURL)
+        XCTAssertEqual(pack.manifest.motionSHA256, RacePackLock.sha256Hex(data))
+        XCTAssertTrue(pack.manifest.includedStreams.contains("motion"))
+        let decoded = try JSONDecoder().decode(SavedRaceReplay.self, from: raw)
+        XCTAssertNil(decoded.replay.recordings[0].motion)
+        XCTAssertEqual(decoded.replay.recordings[0].samples[3].point, samples[3].point)
+        let reloaded = try storage.loadPack(race)
+        let original = pack.replay.recordings[0]
+        let restored = reloaded.replay.recordings[0]
+        XCTAssertNotNil(restored.motion)
+        XCTAssertNotEqual(restored.position(at: 2.25).point, decoded.replay.recordings[0].position(at: 2.25).point)
+        for t in [1.77, 5.98, 0.0, 3.141, 2, 1.999, 1.77] {
+            let before = original.position(at: t), after = restored.position(at: t)
+            XCTAssertEqual(before.point, after.point)
+            XCTAssertEqual(before.heading, after.heading)
+            XCTAssertEqual(before.yawRate, after.yawRate)
+            XCTAssertEqual(before.wheelRoll, after.wheelRoll)
+            XCTAssertEqual(after.gear, decoded.replay.recordings[0].position(at: t).gear)
+        }
+
+        try Data("truncated".utf8).write(to: motionURL)
+        XCTAssertFalse(RacePackLock.verify(bundleURL: url))
+        let repaired = try storage.loadPack(race)
+        XCTAssertTrue(RacePackLock.verify(bundleURL: url))
+        XCTAssertEqual(repaired.replay.recordings[0].position(at: 2.25).point, restored.position(at: 2.25).point)
+        XCTAssertEqual(try Data(contentsOf: rawURL), raw)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(repaired.audioURL(for: repaired.extras.teamRadio[0]))), radio)
+    }
+
+    func testOldPackGetsMotionOnOpenAndCorruptSourceIsNeverRelocked() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let storage = ReplayStorage(directory: dir)
+        let race = try XCTUnwrap(Season2026.races.first { $0.circuitID == "miami" })
+        let url = storage.packURL(for: race.circuitID)
+        let pack = try storage.savePack(savedReplay: sampleSavedReplay(), raceName: race.name)
+        var legacy = pack.manifest
+        legacy.includedStreams.removeAll { $0 == "motion" }
+        legacy.motionSHA256 = nil
+        let motionURL = url.appendingPathComponent("motion.bin")
+        try FileManager.default.removeItem(at: motionURL)
+        try JSONEncoder().encode(legacy).write(to: url.appendingPathComponent("manifest.json"))
+        XCTAssertTrue(RacePackLock.verify(bundleURL: url))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: motionURL.path))
+        let opened = try storage.loadPack(race)
+        XCTAssertNotNil(opened.manifest.motionSHA256)
+        XCTAssertEqual(opened.manifest.replaySHA256, legacy.replaySHA256)
+        XCTAssertEqual(opened.manifest.downloadedAt, legacy.downloadedAt)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: motionURL.path))
+        try FileManager.default.removeItem(at: motionURL)
+        try Data("invalid".utf8).write(to: url.appendingPathComponent("replay.json"))
+        XCTAssertThrowsError(try storage.loadPack(race))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: motionURL.path))
     }
 
     func testTamperedRacePackFailsLockVerification() throws {
@@ -262,6 +386,39 @@ final class RacePackTests: XCTestCase {
         XCTAssertTrue(pack.isLockedAndVerified)
         let audioFileURL = try XCTUnwrap(pack.audioURL(for: pack.extras.teamRadio[0]))
         XCTAssertEqual(try Data(contentsOf: audioFileURL), mp3Payload)
+    }
+
+    func testRawReplayIsPreservedAndChecksumVerifiedInBundle() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("stint-raw-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let bundleURL = dir.appendingPathComponent("2026-monaco.stintpack", isDirectory: true)
+        let rectified = sampleSavedReplay(circuitID: "monaco")
+        var raw = rectified
+        let driver = raw.replay.recordings[0].driver
+        let rawSamples = [
+            PositionSample(time: 0, latitude: 43.7347, longitude: 7.4205, heading: 90, speedKPH: 120),
+            PositionSample(time: 1, latitude: 43.7348, longitude: 7.4208, heading: 90, speedKPH: 180)
+        ]
+        raw.replay = RaceReplay(version: 1, title: "Monaco Raw", circuit: sampleCircuit,
+                                recordings: [DriverRecording(driver: driver, samples: rawSamples)])
+
+        let pack = try RacePackLock.write(
+            savedReplay: rectified,
+            rawReplay: raw,
+            raceName: "Monaco",
+            extras: sampleExtras(),
+            audioFiles: [:],
+            rectificationSummary: "raw preserved",
+            to: bundleURL
+        )
+        XCTAssertNotNil(pack.manifest.rawReplaySHA256)
+        XCTAssertTrue(pack.manifest.includedStreams.contains("raw_telemetry"))
+        XCTAssertTrue(RacePackLock.verify(bundleURL: bundleURL))
+        let reloadedRaw = try XCTUnwrap(RacePackLock.readRawReplay(from: bundleURL))
+        XCTAssertEqual(reloadedRaw.replay.title, "Monaco Raw")
+        XCTAssertEqual(reloadedRaw.replay.recordings[0].samples[0].latitude, 43.7347, accuracy: 1e-6)
     }
 }
 

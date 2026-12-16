@@ -325,6 +325,13 @@ enum ReplayRectifier {
 
             var frozenSamplesRemoved = 0
             if options.repairFrozenMotionSegments {
+                // Retain the speed channel until after reconstructing long sequences
+                // of repeated positions. The short-freeze pass discards those ticks.
+                if let recovered = ReplayMotion.recoverSparseFixes(stage.samples, circuit: cleanedCircuit) {
+                    stage.samples = recovered
+                    issues.append(Issue(severity: .info, code: "course-reconstruction", driverID: drvID,
+                                        message: "Estimated positions for \(drvID) using speed and successive circuit fixes."))
+                }
                 let (cleaned, removed) = repairFrozenMotion(stage.samples,
                                                             maxFreezeSeconds: options.maxRepairableFreezeSeconds,
                                                             maxSpeedMPS: options.maxPlausibleSpeedMPS,

@@ -1,0 +1,1312 @@
+{
+  "version": 2,
+  "circuitID": "silverstone",
+  "displayName": "Silverstone",
+  "eventName": "British Grand Prix",
+  "circuitName": "Silverstone Circuit",
+  "round": 9,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 52.072169747750166,
+    "longitude": -1.016090676003027,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111268.68601980116,
+    "lonMetersPerDeg": 68567.51270936879
+  },
+  "lapLengthMeters": 5888.9,
+  "fiaLengthMeters": 5891.0,
+  "stationCount": 2946,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": -0.159,
+    "max": 10.57,
+    "span": 10.729
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "overcast_day",
+    "night": false,
+    "sunPitchDeg": -48.18,
+    "sunYawDeg": -29.37
+  },
+  "glbFile": "SilverstoneVenue.glb",
+  "glbSHA256": "33f3a8aff21047faebbf4d21fc28cef0a6a93691399a2c9120ccb92728f6d2fe",
+  "glbBytes": 48818512,
+  "provenanceFile": "silverstone-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -984.8,
+      -20.4,
+      -1173.2
+    ],
+    "max": [
+      886.4,
+      124.1,
+      1382.8
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -98480.0,
+      -117320.0,
+      -2040.0
+    ],
+    "max": [
+      88640.0,
+      138280.0,
+      12410.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Silverstone_Landmark_WingRoof",
+      "material": "M_Steel",
+      "vertices": 520,
+      "triangles": 208
+    },
+    {
+      "name": "Permanent_Silverstone_Landmark_WingColumns",
+      "material": "M_Steel",
+      "vertices": 512,
+      "triangles": 256
+    },
+    {
+      "name": "Permanent_Silverstone_Landmark_WingGlass",
+      "material": "M_GlassDark",
+      "vertices": 704,
+      "triangles": 352
+    },
+    {
+      "name": "Permanent_Silverstone_Landmark_FootbridgeGlass",
+      "material": "M_GlassDark",
+      "vertices": 16,
+      "triangles": 8
+    },
+    {
+      "name": "Permanent_Silverstone_Landmark_FootbridgeSteel",
+      "material": "M_Steel",
+      "vertices": 1000,
+      "triangles": 500
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 23576,
+      "triangles": 23568
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 11788,
+      "triangles": 11784
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2235,
+      "triangles": 745
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 754,
+      "triangles": 752
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 3060,
+      "triangles": 1530
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4576,
+      "triangles": 2288
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 6016,
+      "triangles": 3008
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 10592,
+      "triangles": 5296
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 11788,
+      "triangles": 11784
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 573,
+      "triangles": 191
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 2686,
+      "triangles": 952
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 54240,
+      "triangles": 27120
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 5964,
+      "triangles": 2982
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 7908,
+      "triangles": 3954
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 22276,
+      "triangles": 11138
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 12116,
+      "triangles": 6058
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 8256,
+      "triangles": 4128
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 1228,
+      "triangles": 614
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 16,
+      "triangles": 8
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 1616,
+      "triangles": 808
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 3028,
+      "triangles": 1514
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 448,
+      "triangles": 224
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 488,
+      "triangles": 244
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 12048,
+      "triangles": 6024
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 52204,
+      "triangles": 26102
+    },
+    {
+      "name": "Permanent_Runoff_Sadu",
+      "material": "M_RunoffSadu",
+      "vertices": 800,
+      "triangles": 400
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Silverstone TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 327.2,
+      "gltfPositionMeters": [
+        -416.144,
+        9.342327809461276,
+        277.946
+      ],
+      "gltfTargetMeters": [
+        -407.533,
+        1.7251939820687359,
+        304.669
+      ],
+      "ue5PositionCm": [
+        -41614.4,
+        27794.600000000002,
+        934.2327809461276
+      ],
+      "ue5TargetCm": [
+        -40753.3,
+        30466.899999999998,
+        172.51939820687357
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Silverstone TV Sector 2",
+      "trackDistanceStart": 327.2,
+      "trackDistanceEnd": 654.3,
+      "gltfPositionMeters": [
+        -159.539,
+        13.38633571767321,
+        73.007
+      ],
+      "gltfTargetMeters": [
+        -178.914,
+        5.780039425541824,
+        94.191
+      ],
+      "ue5PositionCm": [
+        -15953.899999999998,
+        7300.700000000001,
+        1338.633571767321
+      ],
+      "ue5TargetCm": [
+        -17891.399999999998,
+        9419.1,
+        578.0039425541825
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Silverstone TV Sector 3",
+      "trackDistanceStart": 654.3,
+      "trackDistanceEnd": 981.5,
+      "gltfPositionMeters": [
+        113.086,
+        16.819594342307365,
+        -21.715
+      ],
+      "gltfTargetMeters": [
+        115.496,
+        9.305885602174374,
+        6.913
+      ],
+      "ue5PositionCm": [
+        11308.6,
+        -2171.5,
+        1681.9594342307364
+      ],
+      "ue5TargetCm": [
+        11549.6,
+        691.3000000000001,
+        930.5885602174375
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Silverstone TV Sector 4",
+      "trackDistanceStart": 981.5,
+      "trackDistanceEnd": 1308.6,
+      "gltfPositionMeters": [
+        330.895,
+        17.877865610094613,
+        11.07
+      ],
+      "gltfTargetMeters": [
+        304.037,
+        10.486485092739688,
+        20.363
+      ],
+      "ue5PositionCm": [
+        33089.5,
+        1107.0,
+        1787.7865610094614
+      ],
+      "ue5TargetCm": [
+        30403.699999999997,
+        2036.3,
+        1048.6485092739688
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Silverstone TV Sector 5",
+      "trackDistanceStart": 1308.6,
+      "trackDistanceEnd": 1635.8,
+      "gltfPositionMeters": [
+        170.729,
+        17.891859571042293,
+        -267.9
+      ],
+      "gltfTargetMeters": [
+        166.101,
+        10.45974349631776,
+        -239.066
+      ],
+      "ue5PositionCm": [
+        17072.9,
+        -26789.999999999996,
+        1789.1859571042294
+      ],
+      "ue5TargetCm": [
+        16610.1,
+        -23906.6,
+        1045.974349631776
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Silverstone TV Sector 6",
+      "trackDistanceStart": 1635.8,
+      "trackDistanceEnd": 1963.0,
+      "gltfPositionMeters": [
+        -73.149,
+        16.670711589196152,
+        -487.444
+      ],
+      "gltfTargetMeters": [
+        -76.924,
+        9.457908935941322,
+        -459.267
+      ],
+      "ue5PositionCm": [
+        -7314.9,
+        -48744.4,
+        1667.0711589196153
+      ],
+      "ue5TargetCm": [
+        -7692.400000000001,
+        -45926.7,
+        945.7908935941323
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Silverstone TV Sector 7",
+      "trackDistanceStart": 1963.0,
+      "trackDistanceEnd": 2290.1,
+      "gltfPositionMeters": [
+        -272.192,
+        15.222797568898867,
+        -407.643
+      ],
+      "gltfTargetMeters": [
+        -281.719,
+        7.6726972253935095,
+        -435.634
+      ],
+      "ue5PositionCm": [
+        -27219.2,
+        -40764.299999999996,
+        1522.2797568898868
+      ],
+      "ue5TargetCm": [
+        -28171.899999999998,
+        -43563.4,
+        767.2697225393509
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Silverstone TV Sector 8",
+      "trackDistanceStart": 2290.1,
+      "trackDistanceEnd": 2617.3,
+      "gltfPositionMeters": [
+        -316.762,
+        13.585362165937584,
+        -644.567
+      ],
+      "gltfTargetMeters": [
+        -309.449,
+        6.167193713579269,
+        -616.988
+      ],
+      "ue5PositionCm": [
+        -31676.2,
+        -64456.7,
+        1358.5362165937584
+      ],
+      "ue5TargetCm": [
+        -30944.9,
+        -61698.8,
+        616.7193713579269
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Silverstone TV Sector 9",
+      "trackDistanceStart": 2617.3,
+      "trackDistanceEnd": 2944.5,
+      "gltfPositionMeters": [
+        -3.091,
+        14.9883864695567,
+        -755.363
+      ],
+      "gltfTargetMeters": [
+        -16.873,
+        7.434058895830167,
+        -731.264
+      ],
+      "ue5PositionCm": [
+        -309.1,
+        -75536.3,
+        1498.83864695567
+      ],
+      "ue5TargetCm": [
+        -1687.3000000000002,
+        -73126.4,
+        743.4058895830167
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Silverstone TV Sector 10",
+      "trackDistanceStart": 2944.5,
+      "trackDistanceEnd": 3271.6,
+      "gltfPositionMeters": [
+        334.921,
+        16.84093166248766,
+        -741.731
+      ],
+      "gltfTargetMeters": [
+        306.153,
+        9.354196531037353,
+        -735.237
+      ],
+      "ue5PositionCm": [
+        33492.1,
+        -74173.1,
+        1684.0931662487658
+      ],
+      "ue5TargetCm": [
+        30615.300000000003,
+        -73523.7,
+        935.4196531037353
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-11",
+      "name": "Silverstone TV Sector 11",
+      "trackDistanceStart": 3271.6,
+      "trackDistanceEnd": 3598.8,
+      "gltfPositionMeters": [
+        419.554,
+        18.85430693900854,
+        -413.83
+      ],
+      "gltfTargetMeters": [
+        394.874,
+        11.419643440144167,
+        -428.248
+      ],
+      "ue5PositionCm": [
+        41955.399999999994,
+        -41383.0,
+        1885.430693900854
+      ],
+      "ue5TargetCm": [
+        39487.4,
+        -42824.799999999996,
+        1141.9643440144166
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Silverstone TV Sector 12",
+      "trackDistanceStart": 3598.8,
+      "trackDistanceEnd": 3925.9,
+      "gltfPositionMeters": [
+        462.108,
+        17.311014036396955,
+        -87.952
+      ],
+      "gltfTargetMeters": [
+        445.733,
+        9.848508744598679,
+        -111.484
+      ],
+      "ue5PositionCm": [
+        46210.8,
+        -8795.2,
+        1731.1014036396955
+      ],
+      "ue5TargetCm": [
+        44573.3,
+        -11148.4,
+        984.8508744598679
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Silverstone TV Sector 13",
+      "trackDistanceStart": 3925.9,
+      "trackDistanceEnd": 4253.1,
+      "gltfPositionMeters": [
+        442.194,
+        15.134232371255338,
+        214.994
+      ],
+      "gltfTargetMeters": [
+        441.35,
+        7.8960297002892315,
+        185.896
+      ],
+      "ue5PositionCm": [
+        44219.4,
+        21499.4,
+        1513.423237125534
+      ],
+      "ue5TargetCm": [
+        44135.0,
+        18589.6,
+        789.6029700289231
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Silverstone TV Sector 14",
+      "trackDistanceStart": 4253.1,
+      "trackDistanceEnd": 4580.3,
+      "gltfPositionMeters": [
+        253.546,
+        13.439043719766257,
+        459.097
+      ],
+      "gltfTargetMeters": [
+        240.5,
+        6.126100452505618,
+        434.203
+      ],
+      "ue5PositionCm": [
+        25354.6,
+        45909.7,
+        1343.9043719766257
+      ],
+      "ue5TargetCm": [
+        24050.0,
+        43420.299999999996,
+        612.6100452505618
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Silverstone TV Sector 15",
+      "trackDistanceStart": 4580.3,
+      "trackDistanceEnd": 4907.4,
+      "gltfPositionMeters": [
+        100.204,
+        11.014993577815154,
+        749.217
+      ],
+      "gltfTargetMeters": [
+        86.802,
+        3.7858960853075967,
+        723.9
+      ],
+      "ue5PositionCm": [
+        10020.4,
+        74921.7,
+        1101.4993577815155
+      ],
+      "ue5TargetCm": [
+        8680.2,
+        72390.0,
+        378.5896085307597
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Silverstone TV Sector 16",
+      "trackDistanceStart": 4907.4,
+      "trackDistanceEnd": 5234.6,
+      "gltfPositionMeters": [
+        -137.364,
+        14.611865161873725,
+        983.859
+      ],
+      "gltfTargetMeters": [
+        -116.301,
+        7.079036564507077,
+        962.755
+      ],
+      "ue5PositionCm": [
+        -13736.4,
+        98385.90000000001,
+        1461.1865161873725
+      ],
+      "ue5TargetCm": [
+        -11630.1,
+        96275.5,
+        707.9036564507077
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-17",
+      "name": "Silverstone TV Sector 17",
+      "trackDistanceStart": 5234.6,
+      "trackDistanceEnd": 5561.8,
+      "gltfPositionMeters": [
+        -352.848,
+        10.04145982017483,
+        728.745
+      ],
+      "gltfTargetMeters": [
+        -324.013,
+        2.670770005674112,
+        724.518
+      ],
+      "ue5PositionCm": [
+        -35284.8,
+        72874.5,
+        1004.1459820174831
+      ],
+      "ue5TargetCm": [
+        -32401.3,
+        72451.8,
+        267.0770005674112
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Silverstone TV Sector 18",
+      "trackDistanceStart": 5561.8,
+      "trackDistanceEnd": 5888.9,
+      "gltfPositionMeters": [
+        -580.127,
+        8.432537120949116,
+        567.905
+      ],
+      "gltfTargetMeters": [
+        -552.47,
+        1.2282549902183737,
+        576.469
+      ],
+      "ue5PositionCm": [
+        -58012.7,
+        56790.5,
+        843.2537120949115
+      ],
+      "ue5TargetCm": [
+        -55247.0,
+        57646.90000000001,
+        122.82549902183737
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Silverstone Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5888.9,
+      "gltfPositionMeters": [
+        189.494,
+        141.099,
+        -127.043
+      ],
+      "gltfTargetMeters": [
+        9.494,
+        6.099,
+        12.957
+      ],
+      "ue5PositionCm": [
+        18949.4,
+        -12704.3,
+        14109.9
+      ],
+      "ue5TargetCm": [
+        949.4,
+        1295.7,
+        609.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -1.0234867,
+    "lat": 52.0682609,
+    "shiftM": 5888.062,
+    "declared": true,
+    "offsetM": 0.001,
+    "gridS": 150.6,
+    "gantryS": 150.6,
+    "timingS": 16.24,
+    "controlToStartM": 134.36,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 147.069,
+        "offsetFromStartM": -3.53,
+        "lateralM": -2.223,
+        "side": "left",
+        "eastM": -419.549,
+        "southM": 316.761,
+        "frontS": 149.169
+      },
+      {
+        "number": 2,
+        "s": 139.07,
+        "offsetFromStartM": -11.53,
+        "lateralM": 2.177,
+        "side": "right",
+        "eastM": -420.913,
+        "southM": 325.789,
+        "frontS": 141.169
+      },
+      {
+        "number": 3,
+        "s": 131.069,
+        "offsetFromStartM": -19.531,
+        "lateralM": -2.222,
+        "side": "left",
+        "eastM": -429.267,
+        "southM": 329.472,
+        "frontS": 133.169
+      },
+      {
+        "number": 4,
+        "s": 123.07,
+        "offsetFromStartM": -27.53,
+        "lateralM": 2.179,
+        "side": "right",
+        "eastM": -430.63,
+        "southM": 338.5,
+        "frontS": 125.169
+      },
+      {
+        "number": 5,
+        "s": 115.069,
+        "offsetFromStartM": -35.531,
+        "lateralM": -2.22,
+        "side": "left",
+        "eastM": -438.985,
+        "southM": 342.183,
+        "frontS": 117.169
+      },
+      {
+        "number": 6,
+        "s": 107.07,
+        "offsetFromStartM": -43.53,
+        "lateralM": 2.181,
+        "side": "right",
+        "eastM": -440.348,
+        "southM": 351.211,
+        "frontS": 109.169
+      },
+      {
+        "number": 7,
+        "s": 99.069,
+        "offsetFromStartM": -51.531,
+        "lateralM": -2.219,
+        "side": "left",
+        "eastM": -448.703,
+        "southM": 354.894,
+        "frontS": 101.169
+      },
+      {
+        "number": 8,
+        "s": 91.07,
+        "offsetFromStartM": -59.53,
+        "lateralM": 2.182,
+        "side": "right",
+        "eastM": -450.066,
+        "southM": 363.922,
+        "frontS": 93.17
+      },
+      {
+        "number": 9,
+        "s": 83.069,
+        "offsetFromStartM": -67.53,
+        "lateralM": -2.217,
+        "side": "left",
+        "eastM": -458.42,
+        "southM": 367.604,
+        "frontS": 85.169
+      },
+      {
+        "number": 10,
+        "s": 75.07,
+        "offsetFromStartM": -75.53,
+        "lateralM": 2.184,
+        "side": "right",
+        "eastM": -459.784,
+        "southM": 376.632,
+        "frontS": 77.17
+      },
+      {
+        "number": 11,
+        "s": 67.069,
+        "offsetFromStartM": -83.53,
+        "lateralM": -2.215,
+        "side": "left",
+        "eastM": -468.138,
+        "southM": 380.315,
+        "frontS": 69.169
+      },
+      {
+        "number": 12,
+        "s": 59.07,
+        "offsetFromStartM": -91.53,
+        "lateralM": 2.185,
+        "side": "right",
+        "eastM": -469.501,
+        "southM": 389.343,
+        "frontS": 61.17
+      },
+      {
+        "number": 13,
+        "s": 51.069,
+        "offsetFromStartM": -99.53,
+        "lateralM": -2.214,
+        "side": "left",
+        "eastM": -477.856,
+        "southM": 393.026,
+        "frontS": 53.169
+      },
+      {
+        "number": 14,
+        "s": 43.07,
+        "offsetFromStartM": -107.53,
+        "lateralM": 2.187,
+        "side": "right",
+        "eastM": -479.219,
+        "southM": 402.054,
+        "frontS": 45.17
+      },
+      {
+        "number": 15,
+        "s": 35.07,
+        "offsetFromStartM": -115.53,
+        "lateralM": -2.212,
+        "side": "left",
+        "eastM": -487.574,
+        "southM": 405.737,
+        "frontS": 37.17
+      },
+      {
+        "number": 16,
+        "s": 27.07,
+        "offsetFromStartM": -123.53,
+        "lateralM": 2.189,
+        "side": "right",
+        "eastM": -488.937,
+        "southM": 414.765,
+        "frontS": 29.17
+      },
+      {
+        "number": 17,
+        "s": 19.069,
+        "offsetFromStartM": -131.531,
+        "lateralM": -2.211,
+        "side": "left",
+        "eastM": -497.292,
+        "southM": 418.447,
+        "frontS": 21.169
+      },
+      {
+        "number": 18,
+        "s": 11.071,
+        "offsetFromStartM": -139.529,
+        "lateralM": 2.191,
+        "side": "right",
+        "eastM": -498.656,
+        "southM": 427.474,
+        "frontS": 13.171
+      },
+      {
+        "number": 19,
+        "s": 3.067,
+        "offsetFromStartM": -147.532,
+        "lateralM": -2.203,
+        "side": "left",
+        "eastM": -507.012,
+        "southM": 431.157,
+        "frontS": 5.168
+      },
+      {
+        "number": 20,
+        "s": 5885.729,
+        "offsetFromStartM": -155.528,
+        "lateralM": 2.204,
+        "side": "right",
+        "eastM": -508.377,
+        "southM": 440.183,
+        "frontS": 5887.829
+      },
+      {
+        "number": 21,
+        "s": 5877.725,
+        "offsetFromStartM": -163.532,
+        "lateralM": -2.188,
+        "side": "left",
+        "eastM": -516.731,
+        "southM": 443.866,
+        "frontS": 5879.825
+      },
+      {
+        "number": 22,
+        "s": 5869.729,
+        "offsetFromStartM": -171.528,
+        "lateralM": 2.221,
+        "side": "right",
+        "eastM": -518.095,
+        "southM": 452.893,
+        "frontS": 5871.829
+      }
+    ],
+    "gridStripesS": [
+      150.6,
+      16.24
+    ],
+    "lightsS": 150.6,
+    "polePaintGapM": 1.02
+  },
+  "centerlineSource": "circuits/silverstone.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-Silverstone.csv (TUMFTM widths, spatial ICP RMS 1.25 m)",
+  "tumRegistration": {
+    "file": "tumftm-Silverstone.csv",
+    "method": "spatial",
+    "rmsM": 1.247,
+    "rmsInlierM": 1.247,
+    "inlierFraction": 1.0,
+    "p95M": 2.407,
+    "mirror": true,
+    "rotationDeg": 1.534,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 136.5,
+      "station": 68,
+      "kind": "footbridge",
+      "clearanceM": 14.5,
+      "deckDepthM": 4.0,
+      "widthM": 4.8,
+      "spanM": 70.0,
+      "yawDeg": 37.399,
+      "trackYawDeg": -52.601,
+      "gltfMeters": [
+        -424.537,
+        0.532,
+        326.909
+      ],
+      "label": "enclosed footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1627.85,
+      "station": 814,
+      "kind": "road",
+      "clearanceM": 5.5,
+      "deckDepthM": 1.4,
+      "widthM": 13.0,
+      "spanM": 26.0,
+      "yawDeg": -47.913,
+      "trackYawDeg": -137.913,
+      "gltfMeters": [
+        52.164,
+        9.38,
+        -342.637
+      ],
+      "label": "service road bridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4517.36,
+      "station": 2260,
+      "kind": "road",
+      "clearanceM": 5.5,
+      "deckDepthM": 1.4,
+      "widthM": 7.0,
+      "spanM": 48.0,
+      "yawDeg": 207.883,
+      "trackYawDeg": 117.883,
+      "gltfMeters": [
+        194.091,
+        4.375,
+        522.764
+      ],
+      "label": "service road bridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 135.98,
+      "station": 68,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 36.34,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1623.03,
+      "station": 812,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 132.7,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1627.03,
+      "station": 814,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -47.66,
+      "level": 1,
+      "class": "service"
+    },
+    {
+      "s": 1633.03,
+      "station": 817,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 132.04,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 3072.36,
+      "station": 1537,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -93.59,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 3076.35,
+      "station": 1539,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 86.36,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4517.81,
+      "station": 2260,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 28.34,
+      "level": 1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 1129.6,
+    "source": "OSM ways [227902927] (pit.osm_way_ids)",
+    "widthM": 12.0,
+    "entryStation": 2641,
+    "exitStation": 353,
+    "entryS": 5279.58,
+    "exitS": 705.79,
+    "samples": 377,
+    "tunnelSamples": 0
+  },
+  "bankFile": "SilverstoneBank.bin",
+  "overrideSHA256": "9eabe166db7de7fb8f27b50bd705b91ac8d93c485d8540c47cb6e87e1f13fc58",
+  "overrideInputsSHA256": "db1242bee4f6a70d92ec68f871930e1e31cb4756d28fb32f91d8ddbf1352337f",
+  "venueBoundsMeters": {
+    "min": [
+      -984.75,
+      -18.39,
+      -1173.19
+    ],
+    "max": [
+      886.36,
+      31.94,
+      1382.76
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.8, \"bridgeShapes\": 28, \"buildingPct\": 16.2, \"buildings\": 282, \"landcover\": true, \"maxRemovalM\": 21.11, \"outsideFilePct\": 60.6, \"pixels\": 11187, \"removedPct\": 33.0, \"treePct\": 17.1, \"waterPct\": 0.1}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-12-37.json",
+    "medianErrorM": 3.16,
+    "p95ErrorM": 6.89,
+    "maxGapM": 66,
+    "lapWeight": 0.9,
+    "referenceSpanM": 11.28,
+    "rawSpanM": 10.73,
+    "spanM": 11.15,
+    "maxAdjustmentM": 1.2,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Silverstone_Landmark_WingRoof",
+      "Permanent_Silverstone_Landmark_WingColumns",
+      "Permanent_Silverstone_Landmark_WingGlass",
+      "Permanent_Silverstone_Landmark_FootbridgeGlass",
+      "Permanent_Silverstone_Landmark_FootbridgeSteel",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Gravel",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_Sadu",
+      "Shoulder_Silverstone",
+      "Land_Silverstone",
+      "Detail_Silverstone"
+    ],
+    "pitMerge": {
+      "stations": 0
+    },
+    "bridges": 1,
+    "instances": 32424,
+    "hism": {
+      "count": 380,
+      "mode": "ground",
+      "seated": 380,
+      "maxAdjustmentM": 0.271,
+      "sourceSHA256": "b458f9b499152094bed17ccfa45fa268c42f5035e2a5938f2fa108b8b1f85eff"
+    },
+    "water": {
+      "bodies": 14,
+      "shifted": 14,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 239,
+        "maxExtentM": 310.5
+      },
+      "structure": {
+        "clusters": 31,
+        "maxExtentM": 423.7
+      }
+    },
+    "detail": {
+      "pieces": 5637,
+      "attached": 5623
+    },
+    "bank": true
+  }
+}

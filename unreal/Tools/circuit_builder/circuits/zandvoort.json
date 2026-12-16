@@ -1,0 +1,7825 @@
+{
+ "circuit": "zandvoort",
+ "schemaVersion": 1,
+ "notes": [
+  "W2-zandvoort (2026-12-14). Anchors are lon/lat; station numbers only appear in the generator scripts under build/track-audit/zandvoort/w2/scripts (gen_overrides.py composes this file).",
+  "Control line = OSM relation 13545573 role=finish node 12148116710 (FIA 2026 map chequered flag at light panel 1). The painted start line (role=start, node 12148116709) is 56 m further on. The first slot is referenced to that painted line.",
+  "Elevation: AHN4 DTM 0.5 m (PDOK WCS, CC0) via elevation.mode dtm; banking from AHN4 cross-slope (camber runs >= 3.5 deg) plus the official T3 (18.5 deg) / T14 (17.5 deg) figures; T2 Gerlach kept at 1.5 deg.",
+  "Buildings: AHN4 nDSM (DSM - DTM p85) per Overture footprint; footprints with no AHN object (DTM present, nDSM p85 < 2 m) are excluded (Microsoft ML false positives / temporary race-week structures), except the Tarzan infield hospitality footprint (Overture height 8 m).",
+  "Pit garages: the garages are the Pitgebouw footprint (pit_building archetype). pit.garages.side points at the track so the generic garage modules (placed along the whole longest clear pit run, incl. the pit exit around Tarzan and the entry beside T3) are all rejected by the track corridor test (blocker logged); race control sits on the north end of the pit building.",
+  "Grandstands: explicit dune stands (gen_overrides.py) set back past the barrier where the generator's stand, based at the lowest of track edge / front-row ground, keeps its upper half >= 6 m above the AHN4 dune; T7 Scheivlak and most of the T13 Arena are skipped (dune too high; blocker logged).",
+  "Barriers: OSM barrier/fence/guard_rail/tyres/wall lines, OSM gravel-trap far edges and ortho-read offsets (build/track-audit/zandvoort/w2/barrier_manual.json); tyre walls at gravel traps, concrete at the T14 outside and main straight.",
+  "Overhead: two thin gantries over the track measured in the AHN4 DSM (after T7, before T11); no footbridges.",
+  "Final verification (2026-12-14): runoff[].width_m capped at 9 m (7 m pit-entry strip): beyond the 7.5 m apron the run-off mesh was either buried under the film Land_ or stepped up the dune slopes in 0.2-1.0 m louvres (environment._runoff per-quad terrain lift); barriers.segments[].taper_m added on 65 contiguous segments with >= 3 m offset jumps (radial barrier/fence fins at Tarzan, Gerlach, Scheivlak, T8-T10, Hans Ernst, T13); Tarzan infield race-week hospitality 8 -> 14 m (three decks + roof, FIA 2026 notes photo). Patch script: build/track-audit/zandvoort/final/patch_overrides.py."
+ ],
+ "fixes": [
+  "ZAN-01",
+  "ZAN-02",
+  "ZAN-03",
+  "ZAN-04",
+  "ZAN-05",
+  "ZAN-06",
+  "ZAN-07",
+  "ZAN-08",
+  "ZAN-09",
+  "ZAN-10",
+  "ZAN-11",
+  "ZAN-12",
+  "ZAN-13",
+  "ZAN-14"
+ ],
+ "sources": [
+  {"key": "fia-start-offset", "kind": "url", "id": "https://www.fia.com/system/files/decision-document/2026_dutch_grand_prix_-_competition_visa.pdf", "retrieved": "2026-12-15", "note": "Appendix B3, page 4. The control line is 56 m before the start."},
+  {"key": "grandstand-guide", "kind": "url", "id": "https://gpdestinations.com/tickets-dutch-grand-prix-at-zandvoort/", "retrieved": "2026-12-15", "note": "2026 ticket guide confirms the Main Grandstand is the only covered seating area."},
+  {"key": "race-stand-roofs", "kind": "url", "id": "https://dutchgp.com/en/tribunes/", "retrieved": "2026-12-15", "note": "Covered Main Grandstand opposite the pits. Temporary hospitality and Hugenholtz seating remain open."},
+  {
+   "key": "osm-gp",
+   "kind": "osm_relation",
+   "id": 13545573,
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "Dutch GP circuit relation; 24 member ways in race direction (centerline ref); role=finish node 12148116710 = control line; role=start node 12148116709 = start line."
+  },
+  {
+   "key": "osm-pit",
+   "kind": "osm_way",
+   "id": 38144527,
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "'Pitstraat' raceway, 758.6 m, entry after T14, pit exit road around the inside of Tarzan; pit.polyline_ll re-lays it so the pit wall face is >= 1.35 m beyond the track edge (p1_pit.py)."
+  },
+  {
+   "key": "osm-barriers",
+   "kind": "dataset",
+   "id": "OSM barrier=fence|guard_rail|tyres|wall|yes ways within 350 m (Overpass, build/track-audit/zandvoort/w2/osm/barriers.json)",
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "key": "osm-gravel",
+   "kind": "dataset",
+   "id": "OSM natural=shingle|sand, surface=gravel|sand areas within 700 m (gravel traps)",
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14"
+  },
+  {
+   "key": "ahn4-dtm",
+   "kind": "url",
+   "id": "https://service.pdok.nl/rws/ahn/wcs/v1_0 coverage dtm_05m",
+   "licence": "CC0-1.0",
+   "retrieved": "2026-12-14",
+   "note": "telemetry/reports/season-2026/data/zandvoort/dtm.tif via fetch_dtm.py (0.5 m, EPSG:28992)."
+  },
+  {
+   "key": "ahn4-dsm",
+   "kind": "url",
+   "id": "https://service.pdok.nl/rws/ahn/wcs/v1_0 coverage dsm_05m",
+   "licence": "CC0-1.0",
+   "retrieved": "2026-12-14",
+   "note": "Scratch only (build/track-audit/zandvoort/ahn/dsm_venue.tif): nDSM building heights and barrier probes."
+  },
+  {
+   "key": "pdok-ortho",
+   "kind": "url",
+   "id": "https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0 (Actueel_orthoHR)",
+   "licence": "CC-BY-4.0 (Beeldmateriaal Nederland)",
+   "retrieved": "2026-12-14",
+   "note": "data/zandvoort/ortho.tif (0.4 m) via fetch_dtm.py --ortho; visual checks of pit, grid, barriers."
+  },
+  {
+   "key": "ov-pit",
+   "kind": "overture_id",
+   "id": "d7feadac-52c8-406f-9fc8-f749eaca18c3",
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "Pit building ('Pitgebouw')."
+  },
+  {
+   "key": "ov-main-stand",
+   "kind": "overture_id",
+   "id": "bc045a14-e761-4879-a4d2-3a2e89b70057",
+   "licence": "ODbL-1.0",
+   "retrieved": "2026-12-14",
+   "note": "Main grandstand, class grandstand."
+  },
+  {
+   "key": "fia-2026",
+   "kind": "dataset",
+   "id": "telemetry/reports/season-2026/local-reference/zandvoort/{map,notes}.pdf",
+   "note": "FIA 2026 Dutch GP circuit map / pit lane drawing / Race Director notes (control line, start line, pit lane, blue lines at T11 apex and T12 exit)."
+  }
+ ],
+ "profile": {
+  "biome": "coastal_dunes",
+  "lighting": "day",
+  "street": false,
+  "night": false,
+  "kerb_a": "#D8401C",
+  "kerb_b": "#F0F0F0",
+  "apron": "#8F805C",
+  "water": true,
+  "facade_palette": {
+   "low_rise": {
+    "BelleEpoque": 0.6,
+    "Subtropical": 0.4
+   },
+   "high_rise": {
+    "Subtropical": 0.6,
+    "Tower": 0.4
+   },
+   "high_rise_min_m": 22.0,
+   "large_footprint": "Paddock",
+   "large_min_m2": 3000
+  }
+ },
+ "sun": {
+  "race_start_utc": "2026-08-23T13:03:00Z"
+ },
+ "centerline": {
+  "source": "auto",
+  "expect": "cw"
+ },
+ "start_line": {
+  "ll": [
+   4.5408762,
+   52.3889948
+  ]
+ },
+ "widths": {
+  "source": "auto",
+  "tum_registration": "spatial",
+  "default_half_m": 6.8
+ },
+ "pit": {
+  "side": "right",
+  "width_m": 6.0,
+  "polyline_ll": [
+   [
+    4.5395152,
+    52.3869713
+   ],
+   [
+    4.5395445,
+    52.3870027
+   ],
+   [
+    4.5395727,
+    52.3870342
+   ],
+   [
+    4.539603,
+    52.3870653
+   ],
+   [
+    4.5396352,
+    52.3870959
+   ],
+   [
+    4.5396686,
+    52.3871261
+   ],
+   [
+    4.5397022,
+    52.3871564
+   ],
+   [
+    4.5397354,
+    52.3871867
+   ],
+   [
+    4.5397678,
+    52.3872172
+   ],
+   [
+    4.5397993,
+    52.387248
+   ],
+   [
+    4.5398297,
+    52.3872791
+   ],
+   [
+    4.5398591,
+    52.3873104
+   ],
+   [
+    4.5398876,
+    52.387342
+   ],
+   [
+    4.5399154,
+    52.3873737
+   ],
+   [
+    4.5399427,
+    52.3874056
+   ],
+   [
+    4.5399694,
+    52.3874377
+   ],
+   [
+    4.5399953,
+    52.3874699
+   ],
+   [
+    4.5400204,
+    52.3875023
+   ],
+   [
+    4.5400445,
+    52.3875349
+   ],
+   [
+    4.5400677,
+    52.3875678
+   ],
+   [
+    4.5400905,
+    52.3876008
+   ],
+   [
+    4.5401132,
+    52.3876338
+   ],
+   [
+    4.5401358,
+    52.3876668
+   ],
+   [
+    4.5401585,
+    52.3876999
+   ],
+   [
+    4.5401813,
+    52.3877328
+   ],
+   [
+    4.5402045,
+    52.3877656
+   ],
+   [
+    4.5402289,
+    52.3877981
+   ],
+   [
+    4.5402552,
+    52.38783
+   ],
+   [
+    4.5402837,
+    52.3878612
+   ],
+   [
+    4.5403139,
+    52.3878919
+   ],
+   [
+    4.5403452,
+    52.3879222
+   ],
+   [
+    4.540377,
+    52.3879524
+   ],
+   [
+    4.5404089,
+    52.3879826
+   ],
+   [
+    4.5404406,
+    52.3880128
+   ],
+   [
+    4.5404717,
+    52.3880432
+   ],
+   [
+    4.5405019,
+    52.3880739
+   ],
+   [
+    4.5405307,
+    52.3881052
+   ],
+   [
+    4.5405575,
+    52.3881371
+   ],
+   [
+    4.5405815,
+    52.3881699
+   ],
+   [
+    4.5406025,
+    52.3882034
+   ],
+   [
+    4.5406206,
+    52.3882375
+   ],
+   [
+    4.5406368,
+    52.3882719
+   ],
+   [
+    4.5406521,
+    52.3883065
+   ],
+   [
+    4.5406674,
+    52.3883411
+   ],
+   [
+    4.5406829,
+    52.3883758
+   ],
+   [
+    4.5406989,
+    52.3884104
+   ],
+   [
+    4.5407156,
+    52.3884448
+   ],
+   [
+    4.5407332,
+    52.3884791
+   ],
+   [
+    4.5407518,
+    52.3885132
+   ],
+   [
+    4.5407714,
+    52.3885471
+   ],
+   [
+    4.5407919,
+    52.3885808
+   ],
+   [
+    4.540813,
+    52.3886144
+   ],
+   [
+    4.5408343,
+    52.3886479
+   ],
+   [
+    4.5408557,
+    52.3886813
+   ],
+   [
+    4.5408772,
+    52.3887148
+   ],
+   [
+    4.5408986,
+    52.3887483
+   ],
+   [
+    4.5409201,
+    52.3887817
+   ],
+   [
+    4.5409415,
+    52.3888152
+   ],
+   [
+    4.540963,
+    52.3888487
+   ],
+   [
+    4.5409845,
+    52.3888821
+   ],
+   [
+    4.5410059,
+    52.3889156
+   ],
+   [
+    4.5410274,
+    52.388949
+   ],
+   [
+    4.5410488,
+    52.3889825
+   ],
+   [
+    4.5410703,
+    52.389016
+   ],
+   [
+    4.5410918,
+    52.3890494
+   ],
+   [
+    4.5411134,
+    52.3890829
+   ],
+   [
+    4.5411352,
+    52.3891162
+   ],
+   [
+    4.5411574,
+    52.3891495
+   ],
+   [
+    4.5411798,
+    52.3891827
+   ],
+   [
+    4.5412024,
+    52.3892159
+   ],
+   [
+    4.5412252,
+    52.389249
+   ],
+   [
+    4.541248,
+    52.3892822
+   ],
+   [
+    4.5412707,
+    52.3893153
+   ],
+   [
+    4.5412935,
+    52.3893484
+   ],
+   [
+    4.5413163,
+    52.3893816
+   ],
+   [
+    4.5413391,
+    52.3894147
+   ],
+   [
+    4.5413619,
+    52.3894478
+   ],
+   [
+    4.5413846,
+    52.389481
+   ],
+   [
+    4.5414074,
+    52.3895141
+   ],
+   [
+    4.5414302,
+    52.3895472
+   ],
+   [
+    4.541453,
+    52.3895804
+   ],
+   [
+    4.5414757,
+    52.3896135
+   ],
+   [
+    4.5414985,
+    52.3896466
+   ],
+   [
+    4.5415213,
+    52.3896798
+   ],
+   [
+    4.5415441,
+    52.3897129
+   ],
+   [
+    4.5415669,
+    52.389746
+   ],
+   [
+    4.5415896,
+    52.3897792
+   ],
+   [
+    4.5416124,
+    52.3898123
+   ],
+   [
+    4.5416352,
+    52.3898454
+   ],
+   [
+    4.541658,
+    52.3898786
+   ],
+   [
+    4.5416808,
+    52.3899117
+   ],
+   [
+    4.5417035,
+    52.3899448
+   ],
+   [
+    4.5417263,
+    52.389978
+   ],
+   [
+    4.5417491,
+    52.3900111
+   ],
+   [
+    4.5417719,
+    52.3900442
+   ],
+   [
+    4.5417947,
+    52.3900774
+   ],
+   [
+    4.5418174,
+    52.3901105
+   ],
+   [
+    4.5418402,
+    52.3901437
+   ],
+   [
+    4.541863,
+    52.3901768
+   ],
+   [
+    4.5418858,
+    52.3902099
+   ],
+   [
+    4.5419086,
+    52.3902431
+   ],
+   [
+    4.5419313,
+    52.3902762
+   ],
+   [
+    4.5419541,
+    52.3903093
+   ],
+   [
+    4.5419769,
+    52.3903425
+   ],
+   [
+    4.5419997,
+    52.3903756
+   ],
+   [
+    4.5420224,
+    52.3904087
+   ],
+   [
+    4.5420452,
+    52.3904419
+   ],
+   [
+    4.542068,
+    52.390475
+   ],
+   [
+    4.5420908,
+    52.3905081
+   ],
+   [
+    4.5421135,
+    52.3905411
+   ],
+   [
+    4.5421362,
+    52.3905741
+   ],
+   [
+    4.5421589,
+    52.3906072
+   ],
+   [
+    4.5421816,
+    52.3906403
+   ],
+   [
+    4.5422044,
+    52.3906734
+   ],
+   [
+    4.5422272,
+    52.3907065
+   ],
+   [
+    4.5422501,
+    52.3907395
+   ],
+   [
+    4.5422734,
+    52.3907725
+   ],
+   [
+    4.5422968,
+    52.3908054
+   ],
+   [
+    4.5423203,
+    52.3908384
+   ],
+   [
+    4.5423438,
+    52.3908713
+   ],
+   [
+    4.5423672,
+    52.3909043
+   ],
+   [
+    4.5423907,
+    52.3909372
+   ],
+   [
+    4.5424141,
+    52.3909702
+   ],
+   [
+    4.5424376,
+    52.3910031
+   ],
+   [
+    4.542461,
+    52.3910361
+   ],
+   [
+    4.5424845,
+    52.3910691
+   ],
+   [
+    4.5425079,
+    52.391102
+   ],
+   [
+    4.5425314,
+    52.391135
+   ],
+   [
+    4.5425549,
+    52.3911679
+   ],
+   [
+    4.5425783,
+    52.3912009
+   ],
+   [
+    4.5426018,
+    52.3912338
+   ],
+   [
+    4.5426252,
+    52.3912668
+   ],
+   [
+    4.5426487,
+    52.3912998
+   ],
+   [
+    4.5426722,
+    52.3913327
+   ],
+   [
+    4.5426956,
+    52.3913657
+   ],
+   [
+    4.5427191,
+    52.3913986
+   ],
+   [
+    4.5427425,
+    52.3914316
+   ],
+   [
+    4.5427659,
+    52.3914646
+   ],
+   [
+    4.542789,
+    52.3914977
+   ],
+   [
+    4.5428118,
+    52.3915309
+   ],
+   [
+    4.5428338,
+    52.3915635
+   ],
+   [
+    4.5428573,
+    52.3915922
+   ],
+   [
+    4.5428899,
+    52.3916188
+   ],
+   [
+    4.5429263,
+    52.3916453
+   ],
+   [
+    4.5429657,
+    52.3916658
+   ],
+   [
+    4.5430149,
+    52.3916818
+   ],
+   [
+    4.5430661,
+    52.3916951
+   ],
+   [
+    4.5431199,
+    52.3917026
+   ],
+   [
+    4.5431772,
+    52.3917074
+   ],
+   [
+    4.5432334,
+    52.3917094
+   ],
+   [
+    4.54329,
+    52.3917049
+   ],
+   [
+    4.5433453,
+    52.3916965
+   ],
+   [
+    4.5433954,
+    52.391681
+   ],
+   [
+    4.5434431,
+    52.3916611
+   ],
+   [
+    4.5434877,
+    52.3916399
+   ],
+   [
+    4.5435264,
+    52.3916149
+   ],
+   [
+    4.5435634,
+    52.3915878
+   ],
+   [
+    4.5435929,
+    52.3915594
+   ],
+   [
+    4.5436134,
+    52.3915273
+   ],
+   [
+    4.5436299,
+    52.3914942
+   ],
+   [
+    4.5436374,
+    52.3914603
+   ],
+   [
+    4.5436403,
+    52.3914249
+   ],
+   [
+    4.5436383,
+    52.3913907
+   ],
+   [
+    4.5436218,
+    52.3913581
+   ],
+   [
+    4.5436001,
+    52.391325
+   ],
+   [
+    4.5435777,
+    52.3912919
+   ],
+   [
+    4.5435551,
+    52.3912588
+   ],
+   [
+    4.5435323,
+    52.3912258
+   ],
+   [
+    4.5435096,
+    52.3911927
+   ],
+   [
+    4.5434869,
+    52.3911595
+   ],
+   [
+    4.5434647,
+    52.3911261
+   ],
+   [
+    4.5434427,
+    52.3910928
+   ],
+   [
+    4.5434208,
+    52.3910595
+   ],
+   [
+    4.5433989,
+    52.3910262
+   ],
+   [
+    4.543377,
+    52.3909929
+   ],
+   [
+    4.5433551,
+    52.3909595
+   ],
+   [
+    4.5433335,
+    52.3909261
+   ],
+   [
+    4.5433124,
+    52.3908926
+   ],
+   [
+    4.5432922,
+    52.3908589
+   ],
+   [
+    4.5432734,
+    52.3908248
+   ],
+   [
+    4.543256,
+    52.3907905
+   ],
+   [
+    4.5432401,
+    52.3907559
+   ],
+   [
+    4.5432252,
+    52.390721
+   ],
+   [
+    4.5432112,
+    52.3906858
+   ],
+   [
+    4.5431982,
+    52.3906504
+   ],
+   [
+    4.543186,
+    52.3906148
+   ],
+   [
+    4.5431746,
+    52.390579
+   ],
+   [
+    4.5431638,
+    52.390543
+   ],
+   [
+    4.5431527,
+    52.3905071
+   ],
+   [
+    4.5431414,
+    52.3904722
+   ],
+   [
+    4.5431441,
+    52.3904457
+   ]
+  ],
+  "garages": {
+   "side": "left",
+   "depth_m": 14.0,
+   "height_m": 7.5,
+   "from_building_ids": [
+    "d7feadac-52c8-406f-9fc8-f749eaca18c3"
+   ]
+  },
+  "race_control": {
+   "ll": [
+    4.5422316,
+    52.3903208
+   ],
+   "height_m": 12.0
+  }
+ },
+ "tunnels": {
+  "mode": "none"
+ },
+ "bridges": {
+  "over_track": [
+   {
+    "ll": [
+     4.5517714,
+     52.3865511
+    ],
+    "kind": "ad_arch",
+    "clearance_m": 4.6,
+    "deck_depth_m": 0.8,
+    "width_m": 1.0,
+    "span_m": 30.0,
+    "label": "gantry (AHN4 DSM, after T7)"
+   },
+   {
+    "ll": [
+     4.5467914,
+     52.3879172
+    ],
+    "kind": "ad_arch",
+    "clearance_m": 5.0,
+    "deck_depth_m": 1.2,
+    "width_m": 1.0,
+    "span_m": 30.0,
+    "label": "gantry (AHN4 DSM, before T11)"
+   }
+  ]
+ },
+ "elevation": {
+  "mode": "dtm",
+  "dtm": "telemetry/reports/season-2026/data/zandvoort/dtm.tif",
+  "base": "p2",
+  "smoothing_sigma": 6.0,
+  "camber_from": "dtm"
+ },
+ "ortho": {
+  "source": "PDOK Luchtfoto RGB 0.4 m (Beeldmateriaal Nederland)",
+  "path": "telemetry/reports/season-2026/data/zandvoort/ortho.tif"
+ },
+ "banking": [
+  {
+   "from": {
+    "ll": [
+     4.5425285,
+     52.3913935
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5426328,
+     52.3915421
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5436018,
+     52.3910934
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5433431,
+     52.3907115
+    ]
+   },
+   "deg": 6.6,
+   "outside": "left",
+   "name": "T1 Tarzanbocht camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5431303,
+     52.3903958
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5430179,
+     52.3901726
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.542922,
+     52.3898738
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5428844,
+     52.3896415
+    ]
+   },
+   "deg": 5.1,
+   "outside": "right",
+   "name": "T1-T2 link camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5429025,
+     52.3894262
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5428829,
+     52.389213
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5426127,
+     52.3890085
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5422008,
+     52.3888758
+    ]
+   },
+   "deg": 1.5,
+   "outside": "left",
+   "name": "T2 Gerlachbocht (flat; light positive camber)"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5417615,
+     52.3887735
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5412654,
+     52.3885751
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5417713,
+     52.3881219
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5423088,
+     52.388205
+    ]
+   },
+   "deg": 18.5,
+   "outside": "right",
+   "name": "T3 Hugenholtzbocht"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5429532,
+     52.3883295
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5435491,
+     52.3884249
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5446302,
+     52.3884658
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5453858,
+     52.3884015
+    ]
+   },
+   "deg": 5.6,
+   "outside": "left",
+   "name": "T4 Hunserug camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5459534,
+     52.3883102
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.546475,
+     52.3882597
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5475619,
+     52.3883788
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5480072,
+     52.3885171
+    ]
+   },
+   "deg": 5.4,
+   "outside": "right",
+   "name": "T5 camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5484742,
+     52.3887042
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5489167,
+     52.3888446
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5495686,
+     52.3889445
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5500959,
+     52.3889573
+    ]
+   },
+   "deg": 5.3,
+   "outside": "left",
+   "name": "T6 Rob Slotemaker camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5515034,
+     52.3889061
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5519677,
+     52.3888672
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5529337,
+     52.3876088
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5523899,
+     52.3871186
+    ]
+   },
+   "deg": 5.7,
+   "outside": "left",
+   "name": "T7 Scheivlak camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5428485,
+     52.387383
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5425357,
+     52.3874666
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5419638,
+     52.3871112
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5421886,
+     52.3862959
+    ]
+   },
+   "deg": 5.9,
+   "outside": "right",
+   "name": "T12 Hans Ernst camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5425227,
+     52.3851091
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5425786,
+     52.3848601
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5416719,
+     52.3843723
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5413195,
+     52.384368
+    ]
+   },
+   "deg": 6.0,
+   "outside": "left",
+   "name": "T13 camber"
+  },
+  {
+   "from": {
+    "ll": [
+     4.5412901,
+     52.3843676
+    ]
+   },
+   "peak_from": {
+    "ll": [
+     4.5397682,
+     52.3845052
+    ]
+   },
+   "peak_to": {
+    "ll": [
+     4.5387928,
+     52.3852547
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5395676,
+     52.3870467
+    ]
+   },
+   "deg": 17.5,
+   "outside": "left",
+   "name": "T14 Arie Luyendykbocht"
+  }
+ ],
+ "barriers": {
+  "default_type": "armco",
+  "offset_left_m": 6.0,
+  "offset_right_m": 6.0,
+  "height_m": 1.05,
+  "catch_fence": "explicit",
+  "segments": [
+   {
+    "from": {
+     "ll": [
+      4.5411425,
+      52.3893713
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5412663,
+      52.3895539
+     ]
+    },
+    "side": "left",
+    "offset_m": 8.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5412776,
+      52.3895705
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5413902,
+      52.3897365
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5414014,
+      52.3897531
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5422966,
+      52.3910632
+     ]
+    },
+    "side": "left",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5423082,
+      52.3910797
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5425633,
+      52.391443
+     ]
+    },
+    "side": "left",
+    "offset_m": 7.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5425749,
+      52.3914595
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5427389,
+      52.3916694
+     ]
+    },
+    "side": "left",
+    "offset_m": 8.5,
+    "fence": true,
+    "taper_m": 11.7
+   },
+   {
+    "from": {
+     "ll": [
+      4.5427583,
+      52.3916829
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5432234,
+      52.3918088
+     ]
+    },
+    "side": "left",
+    "offset_m": 29.5,
+    "fence": true,
+    "taper_m": 16.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5432525,
+      52.3918082
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5434745,
+      52.3917674
+     ]
+    },
+    "side": "left",
+    "offset_m": 31.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5434988,
+      52.3917573
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5437084,
+      52.3916337
+     ]
+    },
+    "side": "left",
+    "offset_m": 30.0,
+    "fence": true,
+    "taper_m": 9.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5437244,
+      52.3916188
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5437931,
+      52.3914645
+     ]
+    },
+    "side": "left",
+    "offset_m": 18.0,
+    "fence": true,
+    "taper_m": 8.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5437939,
+      52.3914465
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5435456,
+      52.3910104
+     ]
+    },
+    "side": "left",
+    "offset_m": 13.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5435343,
+      52.3909938
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5434444,
+      52.3908609
+     ]
+    },
+    "side": "left",
+    "offset_m": 9.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5434331,
+      52.3908443
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5433207,
+      52.3906783
+     ]
+    },
+    "side": "left",
+    "offset_m": 7.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5433094,
+      52.3906617
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5429079,
+      52.3893724
+     ]
+    },
+    "side": "left",
+    "offset_m": 5.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5429098,
+      52.3893545
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5428686,
+      52.3891782
+     ]
+    },
+    "side": "left",
+    "offset_m": 4.0,
+    "fence": true,
+    "taper_m": 9.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5428574,
+      52.3891618
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5424972,
+      52.3889533
+     ]
+    },
+    "side": "left",
+    "offset_m": 22.0,
+    "fence": true,
+    "taper_m": 14.4
+   },
+   {
+    "from": {
+     "ll": [
+      4.5424721,
+      52.3889443
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5422827,
+      52.3888956
+     ]
+    },
+    "side": "left",
+    "offset_m": 17.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5422555,
+      52.388889
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5420634,
+      52.388844
+     ]
+    },
+    "side": "left",
+    "offset_m": 16.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420359,
+      52.3888377
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5417615,
+      52.3887735
+     ]
+    },
+    "side": "left",
+    "offset_m": 12.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5417342,
+      52.3887668
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5412583,
+      52.3885577
+     ]
+    },
+    "side": "left",
+    "offset_m": 10.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5412513,
+      52.3885402
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5412954,
+      52.388262
+     ]
+    },
+    "side": "left",
+    "offset_m": 9.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.541311,
+      52.3882469
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5419736,
+      52.3881384
+     ]
+    },
+    "side": "left",
+    "offset_m": 9.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420015,
+      52.3881439
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5423647,
+      52.3882162
+     ]
+    },
+    "side": "left",
+    "offset_m": 8.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5423927,
+      52.3882217
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5430094,
+      52.3883399
+     ]
+    },
+    "side": "left",
+    "offset_m": 10.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5430375,
+      52.3883451
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5434914,
+      52.3884181
+     ]
+    },
+    "side": "left",
+    "offset_m": 10.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5435202,
+      52.3884216
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5438384,
+      52.3884562
+     ]
+    },
+    "side": "left",
+    "offset_m": 8.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5438674,
+      52.3884589
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5449231,
+      52.3884517
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5449521,
+      52.3884489
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5469688,
+      52.3882779
+     ]
+    },
+    "side": "left",
+    "offset_m": 7.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5469976,
+      52.3882814
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5479559,
+      52.3884996
+     ]
+    },
+    "side": "left",
+    "offset_m": 5.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5479818,
+      52.3885081
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5508877,
+      52.3889292
+     ]
+    },
+    "side": "left",
+    "offset_m": 7.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.550917,
+      52.3889281
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5516208,
+      52.3889028
+     ]
+    },
+    "side": "left",
+    "offset_m": 9.0,
+    "fence": true,
+    "taper_m": 7.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5516502,
+      52.3889022
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5519677,
+      52.3888672
+     ]
+    },
+    "side": "left",
+    "offset_m": 18.0,
+    "fence": true,
+    "taper_m": 7.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5519961,
+      52.3888628
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5523192,
+      52.3887792
+     ]
+    },
+    "side": "left",
+    "offset_m": 25.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5523454,
+      52.388771
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5529816,
+      52.3876937
+     ]
+    },
+    "side": "left",
+    "offset_m": 30.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5529736,
+      52.3876764
+     ]
+    },
+    "to": {
+     "ll": [
+      4.552817,
+      52.387484
+     ]
+    },
+    "side": "left",
+    "offset_m": 26.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5528023,
+      52.3874684
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5526167,
+      52.3873066
+     ]
+    },
+    "side": "left",
+    "offset_m": 21.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5525992,
+      52.3872922
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5524073,
+      52.3871331
+     ]
+    },
+    "side": "left",
+    "offset_m": 16.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5523899,
+      52.3871186
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5522332,
+      52.3869883
+     ]
+    },
+    "side": "left",
+    "offset_m": 11.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5522157,
+      52.3869739
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5518591,
+      52.3866445
+     ]
+    },
+    "side": "left",
+    "offset_m": 8.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5518438,
+      52.3866292
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5511571,
+      52.3857821
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.0,
+    "fence": true,
+    "taper_m": 15.6
+   },
+   {
+    "from": {
+     "ll": [
+      4.5511303,
+      52.3857753
+     ]
+    },
+    "to": {
+     "ll": [
+      4.550908,
+      52.3857287
+     ]
+    },
+    "side": "left",
+    "offset_m": 25.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 7.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5508789,
+      52.3857259
+     ]
+    },
+    "to": {
+     "ll": [
+      4.550587,
+      52.3857056
+     ]
+    },
+    "side": "left",
+    "offset_m": 46.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 9.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5505577,
+      52.3857042
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5502642,
+      52.3857119
+     ]
+    },
+    "side": "left",
+    "offset_m": 31.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 9.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5502349,
+      52.3857131
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5499452,
+      52.3857429
+     ]
+    },
+    "side": "left",
+    "offset_m": 23.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.8
+   },
+   {
+    "from": {
+     "ll": [
+      4.5499163,
+      52.3857459
+     ]
+    },
+    "to": {
+     "ll": [
+      4.548218,
+      52.3864535
+     ]
+    },
+    "side": "left",
+    "offset_m": 15.0,
+    "fence": true,
+    "taper_m": 12.8
+   },
+   {
+    "from": {
+     "ll": [
+      4.5482193,
+      52.3864712
+     ]
+    },
+    "to": {
+     "ll": [
+      4.548342,
+      52.3866504
+     ]
+    },
+    "side": "left",
+    "offset_m": 31.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 9.9
+   },
+   {
+    "from": {
+     "ll": [
+      4.5483589,
+      52.3866651
+     ]
+    },
+    "to": {
+     "ll": [
+      4.548651,
+      52.3868104
+     ]
+    },
+    "side": "left",
+    "offset_m": 20.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 8.8
+   },
+   {
+    "from": {
+     "ll": [
+      4.5486772,
+      52.3868187
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5488706,
+      52.3868615
+     ]
+    },
+    "side": "left",
+    "offset_m": 13.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5488983,
+      52.3868674
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5504628,
+      52.3871018
+     ]
+    },
+    "side": "left",
+    "offset_m": 8.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.55049,
+      52.3871087
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5504391,
+      52.3879796
+     ]
+    },
+    "side": "left",
+    "offset_m": 11.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5504099,
+      52.3879816
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5488598,
+      52.388052
+     ]
+    },
+    "side": "left",
+    "offset_m": 5.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5488304,
+      52.3880517
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5471638,
+      52.3879681
+     ]
+    },
+    "side": "left",
+    "offset_m": 4.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5471347,
+      52.3879659
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5463927,
+      52.3878554
+     ]
+    },
+    "side": "left",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5463643,
+      52.3878509
+     ]
+    },
+    "to": {
+     "ll": [
+      4.54563,
+      52.3877229
+     ]
+    },
+    "side": "left",
+    "offset_m": 4.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.545602,
+      52.3877174
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5447716,
+      52.387537
+     ]
+    },
+    "side": "left",
+    "offset_m": 3.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.544744,
+      52.3875309
+     ]
+    },
+    "to": {
+     "ll": [
+      4.543582,
+      52.3871878
+     ]
+    },
+    "side": "left",
+    "offset_m": 4.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5435567,
+      52.3871786
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5432387,
+      52.3870932
+     ]
+    },
+    "side": "left",
+    "offset_m": 2.5,
+    "fence": true,
+    "taper_m": 10.8
+   },
+   {
+    "from": {
+     "ll": [
+      4.5432096,
+      52.3870956
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5426509,
+      52.3874585
+     ]
+    },
+    "side": "left",
+    "offset_m": 43.0,
+    "fence": true,
+    "taper_m": 20.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5426232,
+      52.3874628
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5420425,
+      52.3873146
+     ]
+    },
+    "side": "left",
+    "offset_m": 50.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 20.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420262,
+      52.3872997
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5419571,
+      52.3871822
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.0,
+    "fence": true,
+    "taper_m": 7.1
+   },
+   {
+    "from": {
+     "ll": [
+      4.5419543,
+      52.3871646
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5420541,
+      52.3867742
+     ]
+    },
+    "side": "left",
+    "offset_m": 13.5,
+    "fence": true,
+    "taper_m": 8.4
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420591,
+      52.3867565
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5421438,
+      52.3864554
+     ]
+    },
+    "side": "left",
+    "offset_m": 3.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 8.4
+   },
+   {
+    "from": {
+     "ll": [
+      4.5421488,
+      52.3864376
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5421936,
+      52.3862782
+     ]
+    },
+    "side": "left",
+    "offset_m": 3.5,
+    "fence": true,
+    "type": "tyre"
+   },
+   {
+    "from": {
+     "ll": [
+      4.5421986,
+      52.3862605
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5425689,
+      52.3848068
+     ]
+    },
+    "side": "left",
+    "offset_m": 4.0,
+    "fence": true,
+    "taper_m": 10.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5425607,
+      52.3847896
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5424699,
+      52.3846386
+     ]
+    },
+    "side": "left",
+    "offset_m": 16.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 8.1
+   },
+   {
+    "from": {
+     "ll": [
+      4.5424567,
+      52.3846225
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5413195,
+      52.384368
+     ]
+    },
+    "side": "left",
+    "offset_m": 26.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 7.6
+   },
+   {
+    "from": {
+     "ll": [
+      4.5412901,
+      52.3843676
+     ]
+    },
+    "to": {
+     "ll": [
+      4.540967,
+      52.3843633
+     ]
+    },
+    "side": "left",
+    "offset_m": 18.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5409376,
+      52.384363
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5406734,
+      52.3843669
+     ]
+    },
+    "side": "left",
+    "offset_m": 15.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 7.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5406441,
+      52.3843682
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5400406,
+      52.3844383
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.0,
+    "fence": true,
+    "type": "concrete",
+    "taper_m": 7.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5400126,
+      52.3844438
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5397416,
+      52.3845129
+     ]
+    },
+    "side": "left",
+    "offset_m": 2.0,
+    "fence": true,
+    "type": "concrete",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5397151,
+      52.3845206
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5391988,
+      52.3847813
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.0,
+    "fence": true,
+    "type": "concrete",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5391814,
+      52.3847958
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5387503,
+      52.3854322
+     ]
+    },
+    "side": "left",
+    "offset_m": 1.5,
+    "fence": true,
+    "type": "concrete",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5387472,
+      52.3854501
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5390081,
+      52.3862158
+     ]
+    },
+    "side": "left",
+    "offset_m": 3.5,
+    "fence": true,
+    "type": "concrete"
+   },
+   {
+    "from": {
+     "ll": [
+      4.5390193,
+      52.3862324
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5393102,
+      52.3866645
+     ]
+    },
+    "side": "left",
+    "offset_m": 3.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5393214,
+      52.3866811
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5411312,
+      52.3893547
+     ]
+    },
+    "side": "left",
+    "offset_m": 6.5,
+    "fence": true,
+    "type": "concrete",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5405684,
+      52.3885246
+     ]
+    },
+    "to": {
+     "ll": [
+      4.540816,
+      52.3888898
+     ]
+    },
+    "side": "right",
+    "offset_m": 9.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5408273,
+      52.3889064
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5409286,
+      52.3890558
+     ]
+    },
+    "side": "right",
+    "offset_m": 39.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5409399,
+      52.3890724
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5425054,
+      52.3913605
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.542517,
+      52.391377
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5428172,
+      52.3917229
+     ]
+    },
+    "side": "right",
+    "offset_m": 4.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5428383,
+      52.3917352
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5436594,
+      52.391176
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5436477,
+      52.3911595
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5434444,
+      52.3908609
+     ]
+    },
+    "side": "right",
+    "offset_m": 8.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5434331,
+      52.3908443
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5432307,
+      52.3905454
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5432194,
+      52.3905288
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5429115,
+      52.3893365
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5429124,
+      52.3893187
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5425668,
+      52.3889861
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5425439,
+      52.3889748
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5422827,
+      52.3888956
+     ]
+    },
+    "side": "right",
+    "offset_m": 9.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5422555,
+      52.388889
+     ]
+    },
+    "to": {
+     "ll": [
+      4.541516,
+      52.3887135
+     ]
+    },
+    "side": "right",
+    "offset_m": 10.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5414893,
+      52.3887064
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5412378,
+      52.3885052
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.0,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5412327,
+      52.3884874
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5420015,
+      52.3881439
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420295,
+      52.3881494
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5471122,
+      52.3882973
+     ]
+    },
+    "side": "right",
+    "offset_m": 4.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5471406,
+      52.388302
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5474534,
+      52.3883516
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5474815,
+      52.3883568
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5507035,
+      52.3857151
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5506743,
+      52.3857128
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5483931,
+      52.3866943
+     ]
+    },
+    "side": "right",
+    "offset_m": 7.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5484112,
+      52.3867083
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5506551,
+      52.3871464
+     ]
+    },
+    "side": "right",
+    "offset_m": 4.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5506829,
+      52.3871522
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5510343,
+      52.3873084
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.0,
+    "fence": true,
+    "taper_m": 13.5
+   },
+   {
+    "from": {
+     "ll": [
+      4.5510472,
+      52.3873243
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5511326,
+      52.3874385
+     ]
+    },
+    "side": "right",
+    "offset_m": 23.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.3
+   },
+   {
+    "from": {
+     "ll": [
+      4.5511391,
+      52.387456
+     ]
+    },
+    "to": {
+     "ll": [
+      4.551151,
+      52.3875816
+     ]
+    },
+    "side": "right",
+    "offset_m": 26.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5511497,
+      52.3875995
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5510768,
+      52.3877356
+     ]
+    },
+    "side": "right",
+    "offset_m": 19.5,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5510666,
+      52.3877524
+     ]
+    },
+    "to": {
+     "ll": [
+      4.550872,
+      52.3878849
+     ]
+    },
+    "side": "right",
+    "offset_m": 19.5,
+    "fence": true,
+    "type": "tyre"
+   },
+   {
+    "from": {
+     "ll": [
+      4.5508506,
+      52.3878972
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5500888,
+      52.3880037
+     ]
+    },
+    "side": "right",
+    "offset_m": 21.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5500596,
+      52.388006
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5496807,
+      52.388035
+     ]
+    },
+    "side": "right",
+    "offset_m": 14.0,
+    "fence": true,
+    "type": "tyre",
+    "taper_m": 6.8
+   },
+   {
+    "from": {
+     "ll": [
+      4.5496516,
+      52.3880372
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5460794,
+      52.3878069
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.5,
+    "fence": true,
+    "taper_m": 6.8
+   },
+   {
+    "from": {
+     "ll": [
+      4.5460511,
+      52.3878023
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5457139,
+      52.3877393
+     ]
+    },
+    "side": "right",
+    "offset_m": 6.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5456859,
+      52.3877339
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5442034,
+      52.38739
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5441765,
+      52.3873828
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5439113,
+      52.3873061
+     ]
+    },
+    "side": "right",
+    "offset_m": 2.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5438858,
+      52.3872972
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5435062,
+      52.3871604
+     ]
+    },
+    "side": "right",
+    "offset_m": 2.5,
+    "fence": true,
+    "taper_m": 9.6
+   },
+   {
+    "from": {
+     "ll": [
+      4.5434808,
+      52.3871515
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5430556,
+      52.3871664
+     ]
+    },
+    "side": "right",
+    "offset_m": 14.5,
+    "fence": true,
+    "taper_m": 9.6
+   },
+   {
+    "from": {
+     "ll": [
+      4.5430389,
+      52.3871811
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5427788,
+      52.3874154
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.5,
+    "fence": true,
+    "taper_m": 7.2
+   },
+   {
+    "from": {
+     "ll": [
+      4.5427535,
+      52.3874245
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5419727,
+      52.3872167
+     ]
+    },
+    "side": "right",
+    "offset_m": 7.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.541964,
+      52.3871995
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5420047,
+      52.3869514
+     ]
+    },
+    "side": "right",
+    "offset_m": 3.5,
+    "fence": true,
+    "taper_m": 6.0
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420094,
+      52.3869337
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5389292,
+      52.3860996
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5389406,
+      52.3861161
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5398473,
+      52.3874622
+     ]
+    },
+    "side": "right",
+    "offset_m": 2.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5398585,
+      52.3874788
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5400267,
+      52.387728
+     ]
+    },
+    "side": "right",
+    "offset_m": 5.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5400379,
+      52.3877446
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5402062,
+      52.3879938
+     ]
+    },
+    "side": "right",
+    "offset_m": 7.5,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5402174,
+      52.3880104
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5403184,
+      52.3881599
+     ]
+    },
+    "side": "right",
+    "offset_m": 13.0,
+    "fence": true
+   },
+   {
+    "from": {
+     "ll": [
+      4.5403297,
+      52.3881765
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5405571,
+      52.388508
+     ]
+    },
+    "side": "right",
+    "offset_m": 3.5,
+    "fence": true,
+    "type": "concrete"
+   }
+  ],
+  "gaps": []
+ },
+ "aprons": {
+  "left_m": 7.5,
+  "right_m": 7.5,
+  "surface": "classified",
+  "gravel_prior": true
+ },
+ "runoff": [
+  {
+   "from": {
+    "ll": [
+     4.5430492,
+     52.3917954
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5434668,
+     52.3908941
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5428243,
+     52.3891323
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5415981,
+     52.3887331
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5511571,
+     52.3857821
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5499452,
+     52.3857429
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.548218,
+     52.3864535
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5488983,
+     52.3868674
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5430723,
+     52.3871516
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5420121,
+     52.3872842
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5425689,
+     52.3848068
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5406441,
+     52.3843682
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5510189,
+     52.3872939
+    ]
+   },
+   "to": {
+    "ll": [
+     4.549535,
+     52.3880463
+    ]
+   },
+   "side": "right",
+   "kind": "gravel",
+   "width_m": 9.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5400155,
+     52.3877114
+    ]
+   },
+   "to": {
+    "ll": [
+     4.540094,
+     52.3878277
+    ]
+   },
+   "side": "right",
+   "kind": "gravel",
+   "width_m": 7.0
+  },
+  {
+   "from": {
+    "ll": [
+     4.5516502,
+     52.3889022
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5522332,
+     52.3869883
+    ]
+   },
+   "side": "left",
+   "kind": "gravel",
+   "width_m": 9.0
+  }
+ ],
+ "kerbs": {
+  "default": {
+   "pattern": "alternating",
+   "width_m": 0.95,
+   "block_m": 2.0,
+   "profile": "flat"
+  },
+  "spans": [
+   {
+    "from": {
+     "ll": [
+      4.5433223,
+      52.3871049
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5430556,
+      52.3871664
+     ]
+    },
+    "side": "right",
+    "pattern": "solid",
+    "colors": [
+     "#1F4FC8"
+    ],
+    "width_m": 0.6
+   },
+   {
+    "from": {
+     "ll": [
+      4.5420121,
+      52.3872842
+     ]
+    },
+    "to": {
+     "ll": [
+      4.5420047,
+      52.3869514
+     ]
+    },
+    "side": "right",
+    "pattern": "solid",
+    "colors": [
+     "#1F4FC8"
+    ],
+    "width_m": 0.6
+   }
+  ]
+ },
+ "grandstands": [
+  {
+   "name": "Tarzan stand",
+   "from": {
+    "ll": [
+     4.5425517,
+     52.3914265
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5426671,
+     52.3915918
+    ]
+   },
+   "side": "left",
+   "setback_m": 12.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Tarzan stand",
+   "from": {
+    "ll": [
+     4.5426671,
+     52.3915918
+    ]
+   },
+   "to": {
+    "ll": [
+     4.543107,
+     52.3918008
+    ]
+   },
+   "side": "left",
+   "setback_m": 32.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Tarzan stand",
+   "from": {
+    "ll": [
+     4.543107,
+     52.3918008
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5436342,
+     52.3916894
+    ]
+   },
+   "side": "left",
+   "setback_m": 34.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Tarzan stand",
+   "from": {
+    "ll": [
+     4.5436342,
+     52.3916894
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5437754,
+     52.3915347
+    ]
+   },
+   "side": "left",
+   "setback_m": 32.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Tarzan stand",
+   "from": {
+    "ll": [
+     4.5437754,
+     52.3915347
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5437855,
+     52.391358
+    ]
+   },
+   "side": "left",
+   "setback_m": 22.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Tarzan stand",
+   "from": {
+    "ll": [
+     4.5437855,
+     52.391358
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5436711,
+     52.3911925
+    ]
+   },
+   "side": "left",
+   "setback_m": 16.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Main straight north stands",
+   "from": {
+    "ll": [
+     4.5415703,
+     52.3900022
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5422966,
+     52.3910632
+    ]
+   },
+   "side": "left",
+   "setback_m": 8.0,
+   "tiers": 8,
+   "roof": false
+  },
+  {
+   "name": "Hugenholtz stand",
+   "from": {
+    "ll": [
+     4.5417615,
+     52.3887735
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5414893,
+     52.3887064
+    ]
+   },
+   "side": "right",
+   "setback_m": 24.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "Hugenholtz stand",
+   "from": {
+    "ll": [
+     4.5414893,
+     52.3887064
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5412732,
+     52.3885924
+    ]
+   },
+   "side": "right",
+   "setback_m": 8.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "Hugenholtz stand",
+   "from": {
+    "ll": [
+     4.5412732,
+     52.3885924
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5412259,
+     52.3884156
+    ]
+   },
+   "side": "right",
+   "setback_m": 10.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "Hugenholtz stand",
+   "from": {
+    "ll": [
+     4.5412259,
+     52.3884156
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5418886,
+     52.3881253
+    ]
+   },
+   "side": "right",
+   "setback_m": 8.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "T10 infield stand",
+   "from": {
+    "ll": [
+     4.5507628,
+     52.387175
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5507792,
+     52.3879271
+    ]
+   },
+   "side": "left",
+   "setback_m": 14.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "name": "T11 outside stand",
+   "from": {
+    "ll": [
+     4.5439883,
+     52.3873324
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5434808,
+     52.3871515
+    ]
+   },
+   "side": "left",
+   "setback_m": 6.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "T11 outside stand",
+   "from": {
+    "ll": [
+     4.5434808,
+     52.3871515
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5428937,
+     52.3873367
+    ]
+   },
+   "side": "left",
+   "setback_m": 46.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "T11 inside stand",
+   "from": {
+    "ll": [
+     4.5439883,
+     52.3873324
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5437337,
+     52.3872427
+    ]
+   },
+   "side": "right",
+   "setback_m": 4.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "name": "T11 inside stand",
+   "from": {
+    "ll": [
+     4.5437337,
+     52.3872427
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5430056,
+     52.3872107
+    ]
+   },
+   "side": "right",
+   "setback_m": 16.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "name": "T11 inside stand",
+   "from": {
+    "ll": [
+     4.5430056,
+     52.3872107
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5429755,
+     52.3872413
+    ]
+   },
+   "side": "right",
+   "setback_m": 8.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "name": "Hans Ernst stand",
+   "from": {
+    "ll": [
+     4.5427788,
+     52.3874154
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5419594,
+     52.387129
+    ]
+   },
+   "side": "right",
+   "setback_m": 10.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "name": "Hans Ernst stand",
+   "from": {
+    "ll": [
+     4.5419594,
+     52.387129
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5420047,
+     52.3869514
+    ]
+   },
+   "side": "right",
+   "setback_m": 6.0,
+   "tiers": 10,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T13",
+   "from": {
+    "ll": [
+     4.5425762,
+     52.384896
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5425266,
+     52.3847208
+    ]
+   },
+   "side": "left",
+   "setback_m": 20.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T13",
+   "from": {
+    "ll": [
+     4.5410258,
+     52.3843639
+    ]
+   },
+   "to": {
+    "ll": [
+     4.540732,
+     52.3843644
+    ]
+   },
+   "side": "left",
+   "setback_m": 20.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T13",
+   "from": {
+    "ll": [
+     4.540732,
+     52.3843644
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5405564,
+     52.3843723
+    ]
+   },
+   "side": "left",
+   "setback_m": 18.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T14",
+   "from": {
+    "ll": [
+     4.5403818,
+     52.3843865
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5391471,
+     52.384825
+    ]
+   },
+   "side": "left",
+   "setback_m": 8.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T14",
+   "from": {
+    "ll": [
+     4.5391471,
+     52.384825
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5389828,
+     52.3849738
+    ]
+   },
+   "side": "left",
+   "setback_m": 6.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T14",
+   "from": {
+    "ll": [
+     4.5389828,
+     52.3849738
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5387726,
+     52.3853071
+    ]
+   },
+   "side": "left",
+   "setback_m": 4.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Arena stand T14",
+   "from": {
+    "ll": [
+     4.5387726,
+     52.3853071
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5389178,
+     52.386083
+    ]
+   },
+   "side": "left",
+   "setback_m": 6.0,
+   "tiers": 14,
+   "roof": false
+  },
+  {
+   "name": "Scheivlak dune stand",
+   "from": {
+    "ll": [
+     4.5520811,
+     52.3888488
+    ]
+   },
+   "to": {
+    "ll": [
+     4.5525806,
+     52.3886653
+    ]
+   },
+   "side": "left",
+   "setback_m": 32.0,
+   "tiers": 12,
+   "roof": false
+  },
+  {
+   "name": "Scheivlak dune stand",
+   "from": {
+    "ll": [
+     4.5525806,
+     52.3886653
+    ]
+   },
+   "to": {
+    "ll": [
+     4.552769,
+     52.3885291
+    ]
+   },
+   "side": "left",
+   "setback_m": 38.0,
+   "tiers": 12,
+   "roof": false
+  }
+ ],
+ "markings": {
+  "control_offset_m": 56.0,
+  "grid_slots": 22,
+  "grid_pitch_m": 8.0,
+  "pole_side": "left",
+  "first_slot_m": 0.0,
+  "start_line": {
+   "ll": [
+    4.5411848,
+    52.3894534
+   ]
+  }
+ },
+ "buildings": {
+  "max_count": 1500,
+  "exclude_ids": [
+   "00153b26-60f0-48a1-a266-a2e3c2eeb0eb",
+   "00bdbfae-9437-41c3-8ad4-229b12471462",
+   "01ef1b47-6711-4a20-b3f3-5a907ebd3b2f",
+   "02454344-dfa9-4cd6-9591-4c993453ed2f",
+   "03fc3a8b-3726-4369-a9c0-384e1f2e66ad",
+   "06902e4e-48e2-45a4-a802-a999b7c6af48",
+   "06cdbc21-7421-436d-9120-0220b91ba47f",
+   "08c05e24-c813-4098-bbd6-875e02070a39",
+   "0d09dfac-83a2-4cf9-b333-c6dab3c54c48",
+   "0d190a1d-d2c5-40e7-a83e-332961a810f0",
+   "0e17a3e5-f873-42d7-8a5c-571a9dfa940b",
+   "11042b96-d3c0-4e39-8637-eefd46575560",
+   "112e30db-c6ba-4fef-b826-433534b0b5d7",
+   "1176cb5a-2cc6-44cf-869d-35aefe336018",
+   "1360b277-8918-47b8-8625-71849b8acf93",
+   "14bcf871-2d41-4d41-adb6-c0dd63011d7e",
+   "155ab943-5aed-4263-9beb-9e73f23edc89",
+   "16b7fbe1-b705-4fe9-bf00-51f051d33aeb",
+   "17454ba3-b836-4011-8f36-32d7209c3da3",
+   "1a5cc41c-fc35-4fdb-b7b2-6c670520a2b7",
+   "1d210e9e-f242-41d3-9689-3b312b59fe6d",
+   "1d750b7a-f5b0-4b23-a068-4bec61ea25d2",
+   "1e3f85b2-e029-4d11-bfc5-ad480693196d",
+   "1e62747a-7c0c-4344-8eff-7a5acc16aa66",
+   "1f4abc7a-1780-44a8-b7d1-2c48ce2807e2",
+   "20dd4c54-0235-4518-9ec7-21156a8b9092",
+   "23d9756c-a469-4830-b7b1-da243d89e8b7",
+   "23f35cd4-6f6f-4dd5-ae06-6c0e9ecaeeec",
+   "243447f8-5b16-4f03-94fd-c3997121d674",
+   "2520ce3f-7308-4410-b023-35a570570643",
+   "2715ee73-d029-402c-9eab-7ea8d4eb8f3d",
+   "2820eafe-2dcc-4579-bd72-febf8026e371",
+   "29202bc7-7f42-48b3-bf33-7d6592cb3ee8",
+   "2a898a66-b75c-4e85-8aff-c9f295ecc05c",
+   "2af586f4-a081-4fa8-917b-db5c2defc032",
+   "2bb793e5-b706-4e4c-b1f9-70dc0b553b2c",
+   "2cab14d8-b1dd-45d5-85cb-55929d62ca9e",
+   "2eabdcef-760a-4cd0-a053-8a49366bd3ef",
+   "2f14222f-1b60-49ce-b24e-45fa3dc923d5",
+   "300c9882-d875-4bfb-8d56-1dbf635fc5da",
+   "3024fdab-dd98-4af0-bb25-7f2e062772bb",
+   "30828a0b-811a-46c5-b5cb-9e519c23264a",
+   "315665bd-6c56-45ac-b24d-b65b9d28eb15",
+   "35d87a27-8234-4656-997c-f21dc8f07b27",
+   "36e5f1f1-00b0-41f4-a9e4-d18247e8897a",
+   "385e6cc7-1f8b-43f6-b3c0-5be51f8ce058",
+   "38778ae5-ca27-4bde-aecf-72f0f729b042",
+   "39cfa330-a085-4764-b50c-03b7ead29a0c",
+   "3aeee8ec-e49b-42fb-9d2e-78be36b0178f",
+   "3bb3e586-e0be-4349-b204-eeb3463f99fb",
+   "3e01567e-2ce3-4ad0-ba47-33fe79b60677",
+   "3e9a9736-8485-43fc-8f9a-2b48838a2d27",
+   "3ecf9f94-8586-45e4-9659-f278e56f7a1d",
+   "3fe0ab90-a1d0-4582-853a-d33151815537",
+   "40395e54-a5b5-4713-b517-a7e36904b987",
+   "40bdb18d-0e18-4147-972b-0cda5045a5fa",
+   "4119b6c9-5ed1-4807-8576-44ced5497026",
+   "41612c68-1674-41e7-9772-458b7514b5c7",
+   "44e90dd7-5af2-46f0-9b2b-8a30495fa95f",
+   "46f82b71-d435-4cab-a264-db1b0368c954",
+   "47184904-3430-46d4-97d9-e448c0f91002",
+   "47b09bd4-6b12-477c-8d31-e1cef86095e3",
+   "48f17295-3397-426f-a3fe-d00e5400d61c",
+   "495142a3-73ca-46dd-b4dc-4bd017f14b03",
+   "4ac1460e-e9e7-46e0-b918-72385ecf77be",
+   "4c36ea15-ad06-4d82-9327-bcd153ffc895",
+   "4db9242a-fa4b-493e-9b8f-338446dc70a1",
+   "4e3b08b3-71c9-4076-94c2-3d7f80bf5d8b",
+   "4e4de0ed-7416-4623-aa00-15a640a99873",
+   "4e55d5f0-545a-498f-9316-3a233ab140ef",
+   "4fcee588-c020-4896-9de9-7bf3860d3dc6",
+   "512f8627-4986-456b-b2ed-21b0d2067e64",
+   "5132280a-5918-43d6-bf27-359d08dd4e67",
+   "53de8f62-5028-4593-8668-2927c1dbc2e4",
+   "56fd54d9-6279-49e4-be57-edcebefb8f61",
+   "58e71c5a-41aa-4b7c-ad6a-9030ab223fc4",
+   "593592e1-391a-45de-9fe6-90b1b0c6f771",
+   "5be3edfb-73dc-4457-9bfa-6f0f0753b287",
+   "5d510033-cad5-4a19-84ea-be3af73dc635",
+   "5d684245-875b-4d1d-b9b6-c7059d04a23c",
+   "5dc1968e-4501-45f4-9790-dda02b357f51",
+   "5e67c95b-5cab-4781-8047-44d83ecfb947",
+   "6153f8f2-b5c8-4af2-b762-1a92b465757b",
+   "652b7eec-6169-4edc-b3ce-c77fe44c304d",
+   "66610b58-cee3-4848-9a23-a39f0a9bc742",
+   "69c762cc-e083-43e4-9e6e-341ecd3258ac",
+   "69f0f250-81f8-43b1-9ca2-e5ccb2c9304c",
+   "6ba76e51-ed1e-4086-8ba7-b13a1f2bf546",
+   "6c8be2ae-b35d-4bb8-a800-b9b8d4094620",
+   "728bcec4-0628-4b85-8f72-742b0ae33438",
+   "72a5e29e-6ae9-4e1f-bc72-e04598bfdb03",
+   "733217aa-4b3f-41ae-b2ee-2417251858d3",
+   "74560465-6143-4f90-9a35-e5e935304c89",
+   "74eb3336-53d4-417f-9769-36ff11e17733",
+   "75da4113-3ba6-4c2e-a06d-168c8fdbf728",
+   "769f4c69-40b0-4c74-ac9f-001c73b5b4d5",
+   "7c54d30c-8fca-4387-a570-6ef880573109",
+   "7d7f2b48-b39f-429f-9f23-5e2f6a5dfb53",
+   "7f4a38da-5638-4b74-ac61-490a804ff6c6",
+   "7fa559fe-8117-456c-987d-b493484c0c35",
+   "7fb63e46-2468-4b81-80cb-7a431c8a5c04",
+   "83c7b959-4c3a-4f08-a90a-de2a8644e8ed",
+   "84d5a3e5-5a3c-43b4-97fa-7810c0e33a31",
+   "852986d0-1d2a-4a9d-95e4-c7e77c7298c2",
+   "872b2728-b780-4b98-8066-3073cf0126e6",
+   "8e2c3e46-a2e3-4f12-9de6-01eab9e49acc",
+   "8e44f797-6cd0-4d06-8d56-f9d508ae2165",
+   "8e940108-eaaf-4eb2-bf77-86862b47e648",
+   "8ecea4c6-9c10-4c64-8dbe-2fda5e3b3d65",
+   "8f1bfb65-875e-4b60-99cb-d9dd1dafe0e5",
+   "901ddaae-243e-44b2-8f8a-92a9cc303d9f",
+   "90c0f3a9-0ace-4fb5-91f3-37b5a3a60c2c",
+   "91ea8ec8-ef58-4e1e-8396-961a3a545e96",
+   "92c827a9-f99f-41db-900b-6c13e2791b7f",
+   "93ecc4d0-2e1c-4699-b135-15231172f780",
+   "94157007-f5f8-4359-8f3e-f7a0bbf2c54b",
+   "959d43d3-c64a-4673-8a63-abecaa85a1a5",
+   "97900b85-d0bd-40b0-b9c4-5279476543ad",
+   "98e1d341-ed1a-4be4-adf2-e781b9363011",
+   "990304a5-0a55-4c1e-af8e-221bb94412dd",
+   "9959321f-8746-4c19-aedb-205525baf985",
+   "99b367a2-491f-4407-b01a-0cf5effc035b",
+   "9c007b23-f3b8-4e80-ad8e-4dbe1d4a0f9a",
+   "9c4692fb-ac78-4165-891f-ee2be7efe362",
+   "9d6228a1-fb78-486c-ac53-1d97966ca9dd",
+   "9dea77c2-1201-44ef-8e88-5ff3c6439728",
+   "9e2cbba1-a7db-48ec-a685-288b46215c3d",
+   "a0512d73-26a6-43f2-9157-0b2a3ae85f18",
+   "a1f2e3d9-b8aa-496b-9914-ef5c1c976dec",
+   "a30a56ee-5309-49fa-92d0-821b7be6edde",
+   "a371d010-70b8-477a-a0ac-8eb4ca32859a",
+   "a39ff297-3319-469d-841c-ad8b080f1a62",
+   "a3e8eea8-88f2-48c1-a772-7e87f7c2d0d4",
+   "a45794cb-bf5d-4778-941b-6de33b04c4a9",
+   "a5e278cc-b270-41c4-b1c8-c566e9b9da4a",
+   "a6e1fcda-6e4a-477b-9569-2321b9993f74",
+   "a6f14deb-389c-49d4-9eb0-26aebd8804c4",
+   "a7cba407-04d1-4760-88bb-4203b3ae6101",
+   "a817d48c-d633-4387-a27b-56182d4cbc0f",
+   "a8280256-210f-4dde-b824-91b8179ecc42",
+   "a833ca2f-a6e4-4ca8-b80e-95823015457d",
+   "a945e547-95b9-490c-9940-6368bc2b2b9e",
+   "a9c21ee0-11dc-49b1-a12f-6c9545216aa5",
+   "aae98ee6-e17a-4d14-a386-8da3a3258149",
+   "ad64dd02-247c-428d-9237-43ec0f78e434",
+   "ae44ea71-287a-4061-9b7e-93930a42dcbb",
+   "af3b004e-adbf-4c35-b264-33124a12aba3",
+   "b1d39221-4c51-4f7e-9fce-971e70db4157",
+   "b383de4f-15d7-45b5-a06b-5a72fe2578de",
+   "b3896dd0-a308-47fd-b532-741430d0c8a3",
+   "b3f7864d-3a46-4262-a7a7-8e4c8b7dcb61",
+   "b5667d5b-1fe3-4d82-b5de-954e8e7f0466",
+   "b5703f4d-1405-4a13-9794-784a46714fe9",
+   "b8e01f11-8653-45aa-ab13-e74f9a24dae2",
+   "b8f73130-3625-420a-a1f1-3840bd862a6c",
+   "ba3e50e6-7c40-4b0c-b5f0-7dbee7c0c131",
+   "bc4569f8-a77e-4933-80f3-60fe7b35878f",
+   "bc7cd146-7c5d-4a88-b136-fce19f93b7e8",
+   "bccd81ca-045c-4e5e-963d-ef318b1f625b",
+   "bf84742c-bb38-4e17-a9a4-e756c323ef3e",
+   "c146948d-d95e-4fd7-b4b4-99157e05060f",
+   "c1f82405-f22e-471c-9309-5eb4c4abeb9a",
+   "c2a2a893-84d2-43c8-bf24-21415690f7b7",
+   "c3d1394a-f5b5-47fb-a716-f29743914526",
+   "c5daa328-2fd9-44ed-8fe9-588a63d552dd",
+   "c5f3133c-54ad-4b8d-bd05-728558d58a8e",
+   "c82a7411-1368-45ef-8c23-e0f84777c0b9",
+   "ca15cb8b-edd7-47e4-a662-1afb2e65386d",
+   "caf3a240-4bd6-43a6-ba4d-edc0478574ff",
+   "cc01f2ad-b385-4375-8b2c-f239454ffb5f",
+   "cc89d374-62b2-4605-854c-bf2b592c6255",
+   "cc995cf0-8786-4b81-bb26-0379001d11ba",
+   "ccd2b47a-ea1f-4644-a25e-54e88a576593",
+   "d0a2799e-da34-411f-9e65-1ab7c2ae89c1",
+   "d1bf8101-baab-4a5a-8a16-f8f18f672c0c",
+   "d4248cd5-102a-403c-82d4-6d31c39812cf",
+   "d5ee942f-24f3-4670-8157-10231b41be33",
+   "d66d2730-cf85-4854-baa3-17ed083041e7",
+   "da67b5b2-8e58-4614-8dc5-4d2afdc9a6e4",
+   "db821906-e74e-488c-9d8f-e0cff136e100",
+   "dd1a1016-d220-48a5-ad5a-4a3248edc533",
+   "dd8e4537-26d3-4f7d-b070-b47af1138330",
+   "ddf53891-9899-4bfc-a7ee-6a8b3f2b9bd8",
+   "e0e24f73-e4fd-46a3-a0ee-79f7c63cc4de",
+   "e0fda8d4-9c61-400b-b0ff-14aef74f6286",
+   "e13ade51-a25a-4bde-b3fb-d793175e48de",
+   "e17e2c07-f0e2-41df-9cfb-c82f6790a24a",
+   "e3387b62-43bb-402f-85bf-7630478f1570",
+   "e3997982-34b3-4be2-a392-42b3e1b44d77",
+   "e4b5d7e1-980a-454c-aeb9-bff2009149d3",
+   "e6edfe39-ec71-41e0-bc2f-53b55fb14e46",
+   "e80c54c8-2717-4844-81c4-286f5072179a",
+   "e9fe8279-ff81-44aa-a65b-f03f7f2bcd30",
+   "eb06ee41-b9a4-40e6-b095-b2c9391951a6",
+   "eb139b57-dffa-402b-843e-b7d685fb0148",
+   "ec49c331-ac6d-4e34-a3c2-5c1a9962eab6",
+   "ecb2eb03-6425-4077-aa35-4e9852394254",
+   "eda13533-ca78-4efb-bb9c-ddecd1ffc81f",
+   "eee0497c-afd4-4c4d-94fc-338b48f7b5f9",
+   "ef01b501-aeb5-4d92-a3ce-c88333461097",
+   "f0cc7f1c-3f8e-468e-be0f-325730a14ec3",
+   "f0cf676f-fa67-41e2-9072-aae7adbef8b7",
+   "f47bd15d-5ad5-43c2-8378-fabc5e4972c7",
+   "f4a527d2-4c7c-4b54-adc5-db24a983ef87",
+   "f5f49a37-648a-430d-9a9e-17ad96d664ab",
+   "f8c5ec9c-f686-4c28-8dd4-c19aed0e2a1c",
+   "f8fdbd05-8768-4578-aef9-e6df0383a8dd",
+   "f95af541-ec1d-4da5-b6b5-33c9ed44e4b6",
+   "f960c91e-d43b-4496-a2a0-13e067523ffc",
+   "fa584a60-666a-40c4-8cc7-4c8b4a2712d4",
+   "fde64a97-27da-4680-8722-c2a210a67023",
+   "ff774a8c-8943-4278-b65e-7d7bbf3e3c4b",
+   "ffbc483c-4f8e-4722-bc9c-49b46144a361",
+   "ffe6ee07-86d3-4acd-8552-762854fe7ca3"
+  ],
+  "height_overrides": [
+   {
+    "id": "000794ee-9bc9-4d9f-bfa5-72c2e75ccbf8",
+    "height_m": 2.6
+   },
+   {
+    "id": "00a36f94-afc4-4f38-8f23-fdbb32e17695",
+    "height_m": 2.6
+   },
+   {
+    "id": "00ece995-e86c-4e4a-b95b-1ce9ee0c2b2e",
+    "height_m": 3.7
+   },
+   {
+    "id": "00f1bb14-2cb1-489c-99b9-e56c17e9683f",
+    "height_m": 5.0
+   },
+   {
+    "id": "0118054e-774e-4ad8-91a5-f45a6d2f6190",
+    "height_m": 4.4
+   },
+   {
+    "id": "017f52d1-c5d6-4aeb-842b-3f81faca05fc",
+    "height_m": 2.8
+   },
+   {
+    "id": "01d04036-7083-4cbf-8d49-4accc8e2ffc0",
+    "height_m": 2.6
+   },
+   {
+    "id": "0251e0f9-8d5b-4450-88e6-f0345a9707d7",
+    "height_m": 2.8
+   },
+   {
+    "id": "02580186-138a-474e-86e2-100294203055",
+    "height_m": 2.6
+   },
+   {
+    "id": "02bdf103-288a-4d12-965f-0c7b2e486d06",
+    "height_m": 3.4
+   },
+   {
+    "id": "0305d882-014e-486e-979e-b7f2c20274f4",
+    "height_m": 3.1
+   },
+   {
+    "id": "03329c06-24b3-4efa-ac9e-3680c0bc3ae1",
+    "height_m": 2.7
+   },
+   {
+    "id": "034a93ec-0975-4ba2-8784-69145627dc28",
+    "height_m": 2.7
+   },
+   {
+    "id": "03af2a94-e3bd-48d2-a869-df0f3b2f6fed",
+    "height_m": 3.5
+   },
+   {
+    "id": "03d4f10a-0d11-4e2e-979e-e8bcc506a164",
+    "height_m": 4.9
+   },
+   {
+    "id": "0445acaa-8b4e-422f-8ecd-240d01afbe2f",
+    "height_m": 2.6
+   },
+   {
+    "id": "0495c2d9-954f-4179-8275-6a8abf500501",
+    "height_m": 6.7
+   },
+   {
+    "id": "04d97f71-f53b-4410-b817-68b1ab3cea68",
+    "height_m": 2.6
+   },
+   {
+    "id": "05323f5d-d086-4c0f-b4c1-50e56f82ce89",
+    "height_m": 3.6
+   },
+   {
+    "id": "056ec4e7-eeb4-4ad2-84b5-70e540569c2d",
+    "height_m": 5.1
+   },
+   {
+    "id": "0577f5b1-0da8-4d81-bd28-917c8b37574e",
+    "height_m": 2.6
+   },
+   {
+    "id": "0582b846-6db2-4c5f-a181-d03b99ba4c8f",
+    "height_m": 2.7
+   },
+   {
+    "id": "0661516c-58e9-4477-89c7-f4ee8b4ad88b",
+    "height_m": 5.9
+   },
+   {
+    "id": "069f3088-0656-4d34-a3ea-2532b364cfcb",
+    "height_m": 2.8
+   },
+   {
+    "id": "06ee5347-4196-4e01-b8a0-f2a4cee8a704",
+    "height_m": 2.6
+   },
+   {
+    "id": "07156a3a-0611-4768-a419-4278a2aadf7e",
+    "height_m": 4.9
+   },
+   {
+    "id": "0733ebfb-1843-4039-83bf-a32d09104aed",
+    "height_m": 2.8
+   },
+   {
+    "id": "07ac677c-9c0a-4ee8-8bdd-2fd427ec4ed0",
+    "height_m": 3.1
+   },
+   {
+    "id": "08530d34-bf14-40fe-9dd6-8e3ad8d2355a",
+    "height_m": 2.6
+   },
+   {
+    "id": "08c65680-e0fd-438b-b7d7-68ac324a9a08",
+    "height_m": 6.0
+   },
+   {
+    "id": "09036bad-f6ff-4e9c-a440-aa671284731f",
+    "height_m": 6.4
+   },
+   {
+    "id": "0972142a-bfb4-4d8f-b6c1-69e4a2f15251",
+    "height_m": 2.6
+   },
+   {
+    "id": "0999a9af-439e-474a-9589-9d2cc3904d7d",
+    "height_m": 2.6
+   },
+   {
+    "id": "09fe167b-db70-449d-acd9-60ca0a11818a",
+    "height_m": 3.4
+   },
+   {
+    "id": "0a5c974a-c588-4a8b-8948-b12bd7dd7e60",
+    "height_m": 2.7
+   },
+   {
+    "id": "0be124bf-d939-4e8c-9bbf-fd952dd38155",
+    "height_m": 2.9
+   },
+   {
+    "id": "0bf68794-d7f5-46c1-968c-5c8d1fb167f3",
+    "height_m": 2.6
+   },
+   {
+    "id": "0c00df4c-cd10-4e59-b113-3a8730ffde37",
+    "height_m": 2.8
+   },
+   {
+    "id": "0c1de1c9-f8ef-48c8-b615-2929580d141e",
+    "height_m": 4.7
+   },
+   {
+    "id": "0c4831c0-0ccc-4f26-8983-628fddee3a59",
+    "height_m": 2.6
+   },
+   {
+    "id": "0cb8eacb-e697-4bbb-ae02-f63e8590ad78",
+    "height_m": 2.6
+   },
+   {
+    "id": "0d7ce131-deac-44a2-a601-9a0d2f4da846",
+    "height_m": 2.6
+   },
+   {
+    "id": "0e08e6b8-a914-445e-954d-f64eef30f155",
+    "height_m": 7.2
+   },
+   {
+    "id": "0e6d3431-cb73-483e-ba10-e044437feb7a",
+    "height_m": 2.8
+   },
+   {
+    "id": "0ee36e9c-9e12-4a5e-acaf-b60ff577ba76",
+    "height_m": 3.0
+   },
+   {
+    "id": "0f2621f5-711f-4002-abb5-53aa8ee7be2f",
+    "height_m": 2.6
+   },
+   {
+    "id": "0f29b7e2-d769-4a54-bdae-7d44004064c9",
+    "height_m": 6.6
+   },
+   {
+    "id": "0f9f3e8d-e0ee-4d05-b48c-db599aaf2ced",
+    "height_m": 2.9
+   },
+   {
+    "id": "105c54b3-c834-4a9a-9b46-86b8d87f7171",
+    "height_m": 2.7
+   },
+   {
+    "id": "107a7bee-7858-4d45-8e7a-6fd8586ce6e2",
+    "height_m": 3.5
+   },
+   {
+    "id": "10a023b8-303b-42e4-9adf-249f1adc8ecf",
+    "height_m": 2.6
+   },
+   {
+    "id": "10a45e1a-01b2-48da-ac34-af60a072cb45",
+    "height_m": 3.3
+   },
+   {
+    "id": "110fbac3-eb79-48bc-adb6-9a3625d36b36",
+    "height_m": 2.6
+   },
+   {
+    "id": "11471438-140b-4e03-b32b-9df0165f350b",
+    "height_m": 2.6
+   },
+   {
+    "id": "1188258d-e07d-4bf6-949f-9ce3e5a922ca",
+    "height_m": 2.8
+   },
+   {
+    "id": "11bddeb3-4016-47f8-9238-57f34fb980ec",
+    "height_m": 3.8
+   },
+   {
+    "id": "1291d3b8-b0ef-47bf-a2e1-3f67d69036b3",
+    "height_m": 3.4
+   },
+   {
+    "id": "12934064-6a04-46c1-aa90-ce09c7d6d4fe",
+    "height_m": 4.0
+   },
+   {
+    "id": "12c3bc64-bde2-4910-a2d9-99e4e871e951",
+    "height_m": 2.7
+   },
+   {
+    "id": "12d89108-3a86-4ea0-bf66-8ae79c5f2acb",
+    "height_m": 2.8
+   },
+   {
+    "id": "13540b65-f299-4539-8862-14711025a554",
+    "height_m": 2.6
+   },
+   {
+    "id": "1451da27-34e9-4955-8b8e-946b5e59b657",
+    "height_m": 2.6
+   },
+   {
+    "id": "148a146f-ccaf-428a-86c5-714d2b1ac84c",
+    "height_m": 2.6
+   },
+   {
+    "id": "14a15020-9765-40f0-af52-dd382cb75a44",
+    "height_m": 2.8
+   },
+   {
+    "id": "1505ecc7-d1b9-44e0-b1ab-30952e08d5d5",
+    "height_m": 2.9
+   },
+   {
+    "id": "15110fed-c1b7-401a-851a-c9e9178fc357",
+    "height_m": 2.6
+   },
+   {
+    "id": "154ad2a3-c593-4382-b93a-62d993a64819",
+    "height_m": 2.6
+   },
+   {
+    "id": "160b1366-db47-4491-a962-775a51c730d4",
+    "height_m": 2.8
+   },
+   {
+    "id": "166849ad-9e59-4287-b1d4-388591f0c758",
+    "height_m": 3.7
+   },
+   {
+    "id": "16819578-b26f-4b15-8385-3e72cf6aa4d4",
+    "height_m": 3.5
+   },
+   {
+    "id": "168a2936-e702-4940-823c-35dbb4666d8c",
+    "height_m": 6.1
+   },
+   {
+    "id": "168d2595-6b76-4356-af07-351808273826",
+    "height_m": 2.8
+   },
+   {
+    "id": "169b16ea-e4da-440a-876e-e74a9f923520",
+    "height_m": 4.9
+   },
+   {
+    "id": "18301336-d647-43ff-b7f5-fb444eba848d",
+    "height_m": 3.0
+   },
+   {
+    "id": "18585bb0-8448-4c53-a0fc-33a56379fa69",
+    "height_m": 2.8
+   },
+   {
+    "id": "191d025e-c946-40e7-bebc-97d3ee949586",
+    "height_m": 2.8
+   },
+   {
+    "id": "1a45655e-5ceb-44dd-a385-2838d44b6dd9",
+    "height_m": 2.7
+   },
+   {
+    "id": "1a9b41f6-5e19-4a43-b20c-62e2f4b8431e",
+    "height_m": 5.6
+   },
+   {
+    "id": "1ac8a927-7e60-4729-8dbf-3e66416f32da",
+    "height_m": 2.6
+   },
+   {
+    "id": "1b2fca82-bc8d-41d7-a77e-0434c188ec08",
+    "height_m": 2.8
+   },
+   {
+    "id": "1b53a3e9-e539-4e85-86a8-0bbf5ba87286",
+    "height_m": 5.7
+   },
+   {
+    "id": "1bcede67-501b-4a07-908b-1a38983238a6",
+    "height_m": 4.9
+   },
+   {
+    "id": "1c207cde-d398-4343-9a3e-f484708e6e42",
+    "height_m": 3.0
+   },
+   {
+    "id": "1c54322e-e187-4354-b56e-a5f02d6c8525",
+    "height_m": 2.6
+   },
+   {
+    "id": "1cc359b8-a003-452d-ad9b-4244936553cf",
+    "height_m": 2.8
+   },
+   {
+    "id": "1d434cb0-9f53-4801-b215-5f91270d4431",
+    "height_m": 2.6
+   },
+   {
+    "id": "1d43847b-be30-4a10-be04-e9eefd00c218",
+    "height_m": 5.0
+   },
+   {
+    "id": "1d91c4c9-124d-4c98-bec3-ea79d671da7f",
+    "height_m": 2.6
+   },
+   {
+    "id": "1ddfef42-d65e-42ff-8d02-e3d4268ccb36",
+    "height_m": 2.8
+   },
+   {
+    "id": "1e0b4c94-9473-435a-8866-02844d0593ff",
+    "height_m": 2.6
+   },
+   {
+    "id": "1e57cdb0-d3e8-433e-8cec-7125c11c711a",
+    "height_m": 6.5
+   },
+   {
+    "id": "1ea4e2b7-668f-4a7c-9e25-d50663530874",
+    "height_m": 5.0
+   },
+   {
+    "id": "1ecdfa03-6751-4bd9-9fd0-1a7126309f9e",
+    "height_m": 2.6
+   },
+   {
+    "id": "1f6219aa-0f8c-412c-95b9-14d3a70269dc",
+    "height_m": 6.5
+   },
+   {
+    "id": "1fc29beb-4c4e-4603-99af-afebba5cae9b",
+    "height_m": 3.4
+   },
+   {
+    "id": "2053b077-d93f-4077-abc0-9f70ce8c2dba",
+    "height_m": 2.6
+   },
+   {
+    "id": "208da0e1-f4ef-4a89-9386-b3cf521f3092",
+    "height_m": 2.8
+   },
+   {
+    "id": "20917792-4979-41a2-8d70-34e93b6d3574",
+    "height_m": 4.9
+   },
+   {
+    "id": "20b416dd-df4a-4311-9a3b-79f02eed2950",
+    "height_m": 2.6
+   },
+   {
+    "id": "21adca72-797a-4212-ae84-575d77e113b1",
+    "height_m": 2.6
+   },
+   {
+    "id": "21f601be-d3df-4077-8496-5938f9a24852",
+    "height_m": 3.1
+   },
+   {
+    "id": "2234a536-29fa-4ca3-843d-67bb338e8fee",
+    "height_m": 2.6
+   },
+   {
+    "id": "225846a2-1b22-4af3-a15d-db743cc5abb5",
+    "height_m": 3.5
+   },
+   {
+    "id": "22f7ea84-ef6d-4ae7-8ac7-6f8003af767b",
+    "height_m": 2.6
+   },
+   {
+    "id": "23133fe5-b2b9-41c3-995b-67871c5a8cfa",
+    "height_m": 3.4
+   },
+   {
+    "id": "232a3ec8-fc69-40ba-aeff-6745b420a033",
+    "height_m": 5.0
+   },
+   {
+    "id": "23a02777-3a14-4039-a634-75d35e8a4408",
+    "height_m": 3.2
+   },
+   {
+    "id": "2479245c-f4a0-4efd-9dad-b9abde7ec4c3",
+    "height_m": 2.6
+   },
+   {
+    "id": "24b7ef0f-d154-4895-bd3e-7f0f92bab617",
+    "height_m": 2.6
+   },
+   {
+    "id": "24d2e5c1-2b90-4311-b81d-4ab6b09d5c56",
+    "height_m": 2.7
+   },
+   {
+    "id": "250764c1-3377-4b2e-9649-b281a8d6992a",
+    "height_m": 6.5
+   },
+   {
+    "id": "26050312-4fce-4e82-8851-7b63177685d3",
+    "height_m": 3.3
+   },
+   {
+    "id": "26174661-c95c-4e9d-b0c1-84ddb8ba4f33",
+    "height_m": 3.5
+   },
+   {
+    "id": "26b45588-9b9a-4982-9a4d-b57702f029b6",
+    "height_m": 2.6
+   },
+   {
+    "id": "27db43ea-e074-4b3f-9285-22a21e31c068",
+    "height_m": 2.6
+   },
+   {
+    "id": "27efa600-3c65-485f-98fb-d383f669e2ad",
+    "height_m": 2.6
+   },
+   {
+    "id": "2813ddb6-1800-4682-b311-c57b0d79de32",
+    "height_m": 2.6
+   },
+   {
+    "id": "285cccf6-54c1-44ea-8ee4-3c3ba934bcec",
+    "height_m": 3.6
+   },
+   {
+    "id": "289a9eda-b998-4090-93b9-95c33ec72732",
+    "height_m": 2.6
+   },
+   {
+    "id": "28a7de5f-914e-477b-86ee-bb53df531046",
+    "height_m": 6.5
+   },
+   {
+    "id": "28ba92d2-b0b0-4831-9de4-8071195025fc",
+    "height_m": 2.6
+   },
+   {
+    "id": "28da10da-4dd0-4fb2-a6db-046a2faa80ad",
+    "height_m": 2.6
+   },
+   {
+    "id": "29115ccd-52f6-49d3-adc8-e44dc7e8772a",
+    "height_m": 2.6
+   },
+   {
+    "id": "294913dd-6f15-4bed-9e45-afef0a415865",
+    "height_m": 2.6
+   },
+   {
+    "id": "29635585-f72d-4684-b04f-54ba612a2bea",
+    "height_m": 6.0
+   },
+   {
+    "id": "2984c34b-fffb-42d7-87f2-0b40fb51ff52",
+    "height_m": 2.6
+   },
+   {
+    "id": "29bec140-1818-41a8-a2aa-3e358836fbab",
+    "height_m": 2.6
+   },
+   {
+    "id": "2a3e9880-418f-4db4-961f-a43fae304af9",
+    "height_m": 2.6
+   },
+   {
+    "id": "2a464acc-2fb8-4f23-9ae9-540db023d668",
+    "height_m": 2.6
+   },
+   {
+    "id": "2a59939b-6861-49c0-ac22-2c0d14f613e2",
+    "height_m": 2.6
+   },
+   {
+    "id": "2a6acb1e-fb07-44fa-ac02-2d6d8850e289",
+    "height_m": 2.6
+   },
+   {
+    "id": "2a89b3d9-718c-4f27-afa8-0a195c6c9e8f",
+    "height_m": 2.6
+   },
+   {
+    "id": "2ae2966b-a512-4fa6-8177-6598800c7c12",
+    "height_m": 5.8
+   },
+   {
+    "id": "2c4dd434-8931-4de0-a307-45dfaa1f4113",
+    "height_m": 3.3
+   },
+   {
+    "id": "2cc01c81-18c1-4743-8126-ee492d8de367",
+    "height_m": 3.7
+   },
+   {
+    "id": "2d262451-67ef-4681-ba24-c218faf666f1",
+    "height_m": 2.6
+   },
+   {
+    "id": "2ddf5f61-246e-44d8-bdfc-979882e21814",
+    "height_m": 2.6
+   },
+   {
+    "id": "2de7e3e5-404c-45a0-81e5-8490545a17fb",
+    "height_m": 2.6
+   },
+   {
+    "id": "2defe76f-a626-40fa-86ff-811ea228ba73",
+    "height_m": 6.2
+   },
+   {
+    "id": "2e480db2-27a5-4102-89eb-5253d815d4fc",
+    "height_m": 3.0
+   },
+   {
+    "id": "2e557d2f-80f0-4547-b8d1-22c38eaa3866",
+    "height_m": 3.3
+   },
+   {
+    "id": "2e674227-d14f-4f40-bd32-c9c31ec580aa",
+    "height_m": 6.0
+   },
+   {
+    "id": "2e8ec033-5159-449a-bc96-cd240c2bbdb7",
+    "height_m": 6.0
+   },
+   {
+    "id": "2ee3a6c1-e2e0-4d1b-b040-38f11aa9c539",
+    "height_m": 3.7
+   },
+   {
+    "id": "2f224053-064e-4555-917f-dc6891465482",
+    "height_m": 2.8
+   },
+   {
+    "id": "2fddeb36-377a-4063-b859-e3934adb27c2",
+    "height_m": 2.6
+   },
+   {
+    "id": "30ae8a2d-1599-4c1c-a45d-5a81072ceb8f",
+    "height_m": 6.4
+   },
+   {
+    "id": "310f0f6e-d055-4767-9b3a-1f1627adaf18",
+    "height_m": 5.9
+   },
+   {
+    "id": "31780291-e49a-4ff5-bba9-66841a5cde7a",
+    "height_m": 2.9
+   },
+   {
+    "id": "31a8134a-1a3d-43ce-85af-442ac831820e",
+    "height_m": 2.7
+   },
+   {
+    "id": "323a11f4-7fd8-4b27-82f4-e3584c0fbd7f",
+    "height_m": 2.6
+   },
+   {
+    "id": "3266f428-ee6a-431c-82f5-3cb4fa47faa4",
+    "height_m": 2.6
+   },
+   {
+    "id": "32f5b19b-bcdb-46e1-a8da-2cb99a322fbc",
+    "height_m": 6.5
+   },
+   {
+    "id": "3337f82e-a07b-4b61-b5c6-f856e898efd1",
+    "height_m": 6.0
+   },
+   {
+    "id": "3354617b-3261-459e-8a2f-629f67cb9274",
+    "height_m": 3.5
+   },
+   {
+    "id": "33965ff3-572c-4503-95e3-5ab38fc66e12",
+    "height_m": 2.6
+   },
+   {
+    "id": "33cbae53-4c16-4377-8696-c8b9f0465256",
+    "height_m": 6.5
+   },
+   {
+    "id": "344b2bea-ebe2-431e-8144-13b86c60d518",
+    "height_m": 6.0
+   },
+   {
+    "id": "34703c3d-b3bd-4ddd-b748-818de3c1a87c",
+    "height_m": 4.9
+   },
+   {
+    "id": "349086b1-a89b-42da-baf4-4acfc7753213",
+    "height_m": 2.6
+   },
+   {
+    "id": "34d471c6-979b-438f-b673-8c73c258a3dd",
+    "height_m": 3.1
+   },
+   {
+    "id": "35376914-51ab-4fa8-a8a2-07d08a631f71",
+    "height_m": 7.1
+   },
+   {
+    "id": "356d29e5-f1a1-44e6-8053-a9ded59ad007",
+    "height_m": 6.0
+   },
+   {
+    "id": "3574146a-64b8-44ab-bac6-d2a7084d3d3f",
+    "height_m": 2.6
+   },
+   {
+    "id": "35d95b38-0476-41ba-a362-5ace782491ec",
+    "height_m": 4.5
+   },
+   {
+    "id": "35eed3c7-a737-48ef-bc5f-ab1a3895fc12",
+    "height_m": 2.6
+   },
+   {
+    "id": "36c161d6-a779-4983-9c5f-2d7e60693f8d",
+    "height_m": 3.0
+   },
+   {
+    "id": "36d5b43d-5d7d-4576-807d-730f7faad58a",
+    "height_m": 5.8
+   },
+   {
+    "id": "370cd1db-8c19-4491-bcac-b3aa4e1ab4bb",
+    "height_m": 2.9
+   },
+   {
+    "id": "37b3731c-92e2-4c31-a0a7-52a346ced774",
+    "height_m": 2.9
+   },
+   {
+    "id": "37f6b80e-354d-4fe7-844c-bb8e206c2b0f",
+    "height_m": 3.0
+   },
+   {
+    "id": "384664a7-cb70-49a4-989d-f13647942990",
+    "height_m": 2.6
+   },
+   {
+    "id": "38797a72-985b-4d51-8f5c-bfc455c77c83",
+    "height_m": 5.8
+   },
+   {
+    "id": "388d3817-954f-40c3-bae2-353f4fa1b9df",
+    "height_m": 2.8
+   },
+   {
+    "id": "38abccae-c628-4fe3-b043-6eed7cb7dede",
+    "height_m": 3.4
+   },
+   {
+    "id": "38b8408a-0d47-4747-9058-a720d8101b00",
+    "height_m": 2.8
+   },
+   {
+    "id": "3907d89c-0c93-4af6-a9d2-6e8becfac47d",
+    "height_m": 2.6
+   },
+   {
+    "id": "391d846b-c4fb-47d7-a0cb-95dd4353bf1e",
+    "height_m": 2.6
+   },
+   {
+    "id": "39af7277-a507-40e2-bbb6-d69b9e9dcaae",
+    "height_m": 3.2
+   },
+   {
+    "id": "39babfa3-79ab-451f-a968-3ae52b874749",
+    "height_m": 2.6
+   },
+   {
+    "id": "39c87ee6-b397-4d29-bd82-e471d5092726",
+    "height_m": 6.7
+   },
+   {
+    "id": "39d9b6e9-7ab8-4a9e-8fe5-d87305e5ef84",
+    "height_m": 2.6
+   },
+   {
+    "id": "39e8c147-e897-4199-9857-456508bd7417",
+    "height_m": 2.7
+   },
+   {
+    "id": "39fec04c-869a-40a8-94a7-a3062eaab889",
+    "height_m": 2.6
+   },
+   {
+    "id": "3a6031cf-40a0-4c7b-8d2d-e4534166d0bc",
+    "height_m": 2.9
+   },
+   {
+    "id": "3b273270-b753-4191-9273-c17e7cfb53c9",
+    "height_m": 9.9
+   },
+   {
+    "id": "3b3ccb9b-a69e-4a47-b767-9fd1448641d5",
+    "height_m": 4.5
+   },
+   {
+    "id": "3ba0af4f-a3dd-40af-af4f-21718006a8e1",
+    "height_m": 2.6
+   },
+   {
+    "id": "3bf52bca-820f-4ebb-a0d9-e77439fe9a82",
+    "height_m": 3.8
+   },
+   {
+    "id": "3c20d0a6-06f3-4e6f-ad39-96c52e7d8361",
+    "height_m": 2.6
+   },
+   {
+    "id": "3c4064b6-1e7d-414d-a3a3-7af125a580c1",
+    "height_m": 3.4
+   },
+   {
+    "id": "3c8b93c4-2678-4a1d-8c9d-ed909dae7788",
+    "height_m": 3.0
+   },
+   {
+    "id": "3cd878b4-4112-41f8-ae7e-187f69ffb6a6",
+    "height_m": 5.9
+   },
+   {
+    "id": "3ce8f429-5648-4e15-a723-4418a889b034",
+    "height_m": 2.8
+   },
+   {
+    "id": "3d2578ea-c590-4ce6-a108-806f461eafed",
+    "height_m": 2.6
+   },
+   {
+    "id": "3d3a7712-91da-4265-b440-4a5fe6cc71e0",
+    "height_m": 5.0
+   },
+   {
+    "id": "3d4b0262-bd16-468d-bffd-668aed6ba658",
+    "height_m": 5.6
+   },
+   {
+    "id": "3d587c4a-955e-4778-a738-ac8444ce3629",
+    "height_m": 2.8
+   },
+   {
+    "id": "3df683a8-2a9d-4271-948b-217def411473",
+    "height_m": 2.6
+   },
+   {
+    "id": "3e2530e9-e860-45bc-99ad-8fa0ddc19a32",
+    "height_m": 2.9
+   },
+   {
+    "id": "3e49fecd-26b9-459b-bbe5-e462fe04969b",
+    "height_m": 2.6
+   },
+   {
+    "id": "3e72ea17-28cd-4197-a8a1-4ccbb77d6fbf",
+    "height_m": 3.0
+   },
+   {
+    "id": "3f09a648-aae9-4fc8-a199-33c36fd19c34",
+    "height_m": 2.9
+   },
+   {
+    "id": "3f400c8b-27a2-448b-af33-c45faf99034b",
+    "height_m": 6.3
+   },
+   {
+    "id": "4008fb17-36b8-4a3a-9dcc-3bfcfa5c15fd",
+    "height_m": 4.9
+   },
+   {
+    "id": "40b8ffb4-a59d-4efb-a4f9-0c15da303322",
+    "height_m": 3.7
+   },
+   {
+    "id": "414d7206-1555-4f29-ac22-12f8a95b5a8a",
+    "height_m": 2.7
+   },
+   {
+    "id": "417ac5ac-a1c9-43de-84aa-35c481aa1a90",
+    "height_m": 3.2
+   },
+   {
+    "id": "41dc6076-cc68-4a95-b287-9ce2faef7706",
+    "height_m": 2.6
+   },
+   {
+    "id": "42861680-9b68-4058-8483-859a7b0a4b7c",
+    "height_m": 2.6
+   },
+   {
+    "id": "4323961d-7bd6-4f49-9412-923d733207a9",
+    "height_m": 3.0
+   },
+   {
+    "id": "439ed6ee-2881-4fb7-8e07-30783e4b89f9",
+    "height_m": 2.9
+   },
+   {
+    "id": "445e620e-5709-4578-8455-cbb2c035de6e",
+    "height_m": 2.8
+   },
+   {
+    "id": "4504668e-5f0e-4766-8848-581e24a91f52",
+    "height_m": 3.4
+   },
+   {
+    "id": "4573b621-6d26-4f9b-a8e4-acc9a1a3cbde",
+    "height_m": 5.0
+   },
+   {
+    "id": "45755c43-7b74-444a-bd7b-2111632d1dfd",
+    "height_m": 2.6
+   },
+   {
+    "id": "457b0339-afe5-4123-a726-d4ea6064995c",
+    "height_m": 2.7
+   },
+   {
+    "id": "457bb723-16a7-49b7-b359-f86f6a811168",
+    "height_m": 2.6
+   },
+   {
+    "id": "45df0875-cfb6-4019-8825-358e1e1cf3b2",
+    "height_m": 2.6
+   },
+   {
+    "id": "4633c889-97e2-4822-92b2-85cd994ddd6a",
+    "height_m": 2.6
+   },
+   {
+    "id": "4666b70c-a80f-4e03-81fb-13f321d1302c",
+    "height_m": 4.9
+   },
+   {
+    "id": "46be26f3-c0ab-4b78-b52c-535b988b313d",
+    "height_m": 2.6
+   },
+   {
+    "id": "4712e62e-10ad-47de-a95d-df969af18023",
+    "height_m": 5.9
+   },
+   {
+    "id": "478ad586-2b92-4150-ae2a-71e600274eb6",
+    "height_m": 2.6
+   },
+   {
+    "id": "47fbb78b-c957-4a92-90ed-1db8db03ece3",
+    "height_m": 2.6
+   },
+   {
+    "id": "4810000b-617f-4b3e-9b13-199ee2a14e7b",
+    "height_m": 2.6
+   },
+   {
+    "id": "4849df0e-d3cb-4720-8ce7-4f992fc3bc6d",
+    "height_m": 3.7
+   },
+   {
+    "id": "489bf564-1c41-4be5-8f86-9a4900cd9be8",
+    "height_m": 2.6
+   },
+   {
+    "id": "48a43eeb-fd4d-47d6-9e65-8026b2bb7e14",
+    "height_m": 2.6
+   },
+   {
+    "id": "48ffc6a2-3d19-4ae8-93ce-4fc902496408",
+    "height_m": 2.6
+   },
+   {
+    "id": "4950b740-6e5a-418a-9818-474e8acc3b09",
+    "height_m": 5.0
+   },
+   {
+    "id": "4989cb15-121e-42f3-a6a8-64de8ada1933",
+    "height_m": 2.6
+   },
+   {
+    "id": "4a2a7f7f-d346-4e1a-bde6-798ba8c96711",
+    "height_m": 2.9
+   },
+   {
+    "id": "4b1318e6-9d40-45f4-9a11-e5c4e5f32e0d",
+    "height_m": 5.9
+   },
+   {
+    "id": "4b8889e2-95a2-45af-8f30-8f5b0d1a7148",
+    "height_m": 2.6
+   },
+   {
+    "id": "4bd6ee0f-368b-44df-b7ab-facad4518790",
+    "height_m": 2.6
+   },
+   {
+    "id": "4c09f6f7-48b8-46c9-8712-b82f138d67e4",
+    "height_m": 3.1
+   },
+   {
+    "id": "4c4bb614-8215-49cd-b098-a45f48009a08",
+    "height_m": 2.8
+   },
+   {
+    "id": "4c4f1fc9-1ef5-41b8-9759-bf7f8d32b8af",
+    "height_m": 2.6
+   },
+   {
+    "id": "4c86950f-1101-4c8f-810d-473c3d8d24df",
+    "height_m": 2.7
+   },
+   {
+    "id": "4c8c55fb-ab25-4945-a20e-9098f7769b59",
+    "height_m": 2.6
+   },
+   {
+    "id": "4d870a45-3192-4e26-b211-d594044dacc9",
+    "height_m": 2.7
+   },
+   {
+    "id": "4de1e863-ebc6-485f-b060-0b3fd16f4c98",
+    "height_m": 2.6
+   },
+   {
+    "id": "4e2aea03-4c28-4c71-b1e2-6729320dbae1",
+    "height_m": 6.4
+   },
+   {
+    "id": "4e302e45-c7c4-48af-ada7-2e3468c0b79c",
+    "height_m": 2.6
+   },
+   {
+    "id": "4ecb4c1b-5bfa-42e4-955b-485b1adb2b1e",
+    "height_m": 2.6
+   },
+   {
+    "id": "4edf0b0a-3804-43cb-9b0f-dd4810bb91e0",
+    "height_m": 2.8
+   },
+   {
+    "id": "4f06c538-6d83-4dc0-8059-cbd839bbcb0c",
+    "height_m": 3.1
+   },
+   {
+    "id": "4f503735-f4bc-431f-b8d2-9cfad4c37d7c",
+    "height_m": 2.6
+   },
+   {
+    "id": "4f826eb0-9bfe-4600-906b-3d6278ffec06",
+    "height_m": 3.1
+   },
+   {
+    "id": "4f88bd14-bad8-4f86-9844-f675ef653958",
+    "height_m": 2.6
+   },
+   {
+    "id": "5035796e-55a1-4558-937d-763b3d94fe6a",
+    "height_m": 6.2
+   },
+   {
+    "id": "507cea56-a5ad-4eca-b9be-8025790b991b",
+    "height_m": 2.6
+   },
+   {
+    "id": "508b0659-68c0-4a5b-881a-58518089414b",
+    "height_m": 2.6
+   },
+   {
+    "id": "508b69be-fe84-4b2a-8b15-5e5db0d092a6",
+    "height_m": 2.6
+   },
+   {
+    "id": "50903487-af4b-4a03-8354-eb4b1e97abb8",
+    "height_m": 2.6
+   },
+   {
+    "id": "50958e0a-e5ef-4239-8662-3591167c1381",
+    "height_m": 6.0
+   },
+   {
+    "id": "50d50c3f-9c33-4384-8e5e-8f3cc254f86d",
+    "height_m": 2.6
+   },
+   {
+    "id": "51490614-cf74-44f4-b0c6-ee2ad751dade",
+    "height_m": 2.6
+   },
+   {
+    "id": "519e7dfb-aa4c-4fe3-9111-0c0812e13c71",
+    "height_m": 3.4
+   },
+   {
+    "id": "51f3c99d-edb3-4e72-aefd-cb1ee1de0b0c",
+    "height_m": 4.8
+   },
+   {
+    "id": "521c1c26-86d8-4e3b-b37a-71329b900152",
+    "height_m": 2.8
+   },
+   {
+    "id": "52b8aea1-2296-467c-a2bb-4f6f1be1c887",
+    "height_m": 2.9
+   },
+   {
+    "id": "539b3a92-2ee1-4b1b-b82d-bf1610c55db9",
+    "height_m": 4.9
+   },
+   {
+    "id": "5459d084-e490-4677-abdd-ca224b861244",
+    "height_m": 2.6
+   },
+   {
+    "id": "54a0bfb1-3c75-4150-8399-6941003aaa8c",
+    "height_m": 3.0
+   },
+   {
+    "id": "54b017a3-2c1b-4204-973d-9194c7bd517a",
+    "height_m": 2.6
+   },
+   {
+    "id": "54c36915-5298-49da-a072-a84e01ace3df",
+    "height_m": 3.4
+   },
+   {
+    "id": "557a9822-247e-4236-9094-2fc7fd5c5947",
+    "height_m": 2.6
+   },
+   {
+    "id": "55b27827-215c-4cf6-9e05-6eec857462c0",
+    "height_m": 2.6
+   },
+   {
+    "id": "56024696-fa58-4f68-bb10-cd7aaaf2a5e6",
+    "height_m": 4.2
+   },
+   {
+    "id": "560892e7-8396-42e4-a73d-d3694fe6ceda",
+    "height_m": 4.8
+   },
+   {
+    "id": "560e0c2b-d72b-49c7-859b-94aa2102bda1",
+    "height_m": 2.6
+   },
+   {
+    "id": "563ed289-acc0-4087-a4ee-e099a9f3232a",
+    "height_m": 6.1
+   },
+   {
+    "id": "566f5183-8fe3-4b17-afa1-29f1bb14325b",
+    "height_m": 3.7
+   },
+   {
+    "id": "56b9e185-9ccf-4def-b4f7-e79a7125ffeb",
+    "height_m": 2.6
+   },
+   {
+    "id": "57449201-5d83-42c7-bc6c-c61cf21b20f7",
+    "height_m": 2.6
+   },
+   {
+    "id": "5777294b-503f-4319-862c-38111636d26e",
+    "height_m": 2.6
+   },
+   {
+    "id": "57fe581c-af2c-4ef0-aab5-b6affb14203f",
+    "height_m": 2.6
+   },
+   {
+    "id": "58444a55-c587-44bc-9dbc-2d3ea83e4f9d",
+    "height_m": 2.6
+   },
+   {
+    "id": "58646de9-35d3-4b94-a61a-50d293a12663",
+    "height_m": 2.6
+   },
+   {
+    "id": "58ffbef5-45a5-401a-b6a4-0d40a638f6f9",
+    "height_m": 4.1
+   },
+   {
+    "id": "591f8454-10ea-4cc0-864f-be8c04252dcb",
+    "height_m": 2.6
+   },
+   {
+    "id": "59231e20-e3ad-4883-a336-692d47ab6f2b",
+    "height_m": 5.0
+   },
+   {
+    "id": "59a25f8f-eb0a-4b43-8d48-fc2c0e7f7669",
+    "height_m": 2.7
+   },
+   {
+    "id": "59d6d8da-eaa4-40af-837d-94f8896a0ed4",
+    "height_m": 6.0
+   },
+   {
+    "id": "5a908c4b-9e22-4ec9-90a4-ccf41e59b17b",
+    "height_m": 2.7
+   },
+   {
+    "id": "5ac87ade-0c66-4ed3-8a64-3349af1b8c74",
+    "height_m": 2.6
+   },
+   {
+    "id": "5b833f11-3361-4ac3-ab48-f30ebb02a577",
+    "height_m": 2.9
+   },
+   {
+    "id": "5bf12a56-c2a5-4604-aa0d-bab418bc9425",
+    "height_m": 2.6
+   },
+   {
+    "id": "5c04e376-c78a-4cc1-b7e1-127422bd2ee3",
+    "height_m": 3.2
+   },
+   {
+    "id": "5cf14dc9-fa0a-41bd-97f5-fc9ff698013d",
+    "height_m": 5.9
+   },
+   {
+    "id": "5daaa175-2629-4cb0-9110-1875a423ff8d",
+    "height_m": 2.6
+   },
+   {
+    "id": "5ddcc34a-d616-432a-9c37-de8e6153d809",
+    "height_m": 6.0
+   },
+   {
+    "id": "5e022d80-e85a-426a-80e8-e2dd5398b210",
+    "height_m": 9.5
+   },
+   {
+    "id": "5e64fee8-ab33-4147-a5d2-083d501468da",
+    "height_m": 2.9
+   },
+   {
+    "id": "5ea3da7c-97f7-4b3e-b9f3-74e59d4e1dd0",
+    "height_m": 2.6
+   },
+   {
+    "id": "5ecbb42b-c705-40c0-a20a-907b2d935497",
+    "height_m": 2.8
+   },
+   {
+    "id": "5eee99fe-4a08-428b-acf6-574dc9a34827",
+    "height_m": 2.6
+   },
+   {
+    "id": "5f1d7dd5-5b44-40f3-9c91-bea7ec1204ef",
+    "height_m": 5.0
+   },
+   {
+    "id": "5f2e0bb5-9285-4b85-9c3f-1d822d276018",
+    "height_m": 2.6
+   },
+   {
+    "id": "5f485a01-5737-4687-976a-613991c86107",
+    "height_m": 6.5
+   },
+   {
+    "id": "603f5ff2-2102-45d9-8324-9223d099fcf0",
+    "height_m": 2.7
+   },
+   {
+    "id": "60b9a9c0-9eca-4d31-a429-b5dd926bb406",
+    "height_m": 5.0
+   },
+   {
+    "id": "60da4124-37a1-4641-9baa-7be73dfbd294",
+    "height_m": 2.6
+   },
+   {
+    "id": "6193abde-9aa9-4bd6-bd8b-07d915a5fa11",
+    "height_m": 2.6
+   },
+   {
+    "id": "61d7074d-b876-47d8-831f-37ac25d092cd",
+    "height_m": 2.6
+   },
+   {
+    "id": "61e8e409-71fc-46cc-95ed-eaf2597b8f7e",
+    "height_m": 2.6
+   },
+   {
+    "id": "624c0624-c72b-4935-93dc-852776362e7e",
+    "height_m": 2.6
+   },
+   {
+    "id": "62c389bd-e462-48fe-8f95-9fb39ade45b7",
+    "height_m": 3.2
+   },
+   {
+    "id": "62ea838c-d3e9-468d-b0a1-841ddc454173",
+    "height_m": 2.8
+   },
+   {
+    "id": "63830773-dbe8-44a1-ad52-8b6b10ac6338",
+    "height_m": 2.6
+   },
+   {
+    "id": "63d9c34d-9ff1-4413-bedd-b111b02e3352",
+    "height_m": 2.6
+   },
+   {
+    "id": "647d5b4b-9aac-464e-9385-473e25ff845e",
+    "height_m": 5.0
+   },
+   {
+    "id": "64c2d0db-1b2c-45aa-8910-4bbf84f4cc5e",
+    "height_m": 2.6
+   },
+   {
+    "id": "64f55afc-9e91-4ab8-a587-cac27624681f",
+    "height_m": 2.6
+   },
+   {
+    "id": "6530471d-8be2-4237-a20a-ed5e1a0f0915",
+    "height_m": 6.5
+   },
+   {
+    "id": "66957540-de16-4290-8242-f633033b5830",
+    "height_m": 5.0
+   },
+   {
+    "id": "66a906ec-88f2-4227-a505-992457255275",
+    "height_m": 4.1
+   },
+   {
+    "id": "67621771-4cd7-4ae7-b708-cea6ba050ac6",
+    "height_m": 2.8
+   },
+   {
+    "id": "67cd25b1-6c0a-4b7c-a135-a9ba9bc96b0c",
+    "height_m": 2.6
+   },
+   {
+    "id": "67e73723-97af-4c47-9b64-488a264c71a3",
+    "height_m": 2.8
+   },
+   {
+    "id": "67ede5e2-0cae-4df8-8d7f-1e2459586bd2",
+    "height_m": 2.6
+   },
+   {
+    "id": "6815abc9-30a2-44af-8761-b856b2ebe802",
+    "height_m": 5.7
+   },
+   {
+    "id": "681a9baf-d010-482a-970d-f69f7fc4204c",
+    "height_m": 2.6
+   },
+   {
+    "id": "686eb05f-18cd-4064-8096-34fc3815a48c",
+    "height_m": 2.6
+   },
+   {
+    "id": "68958f21-bc16-4209-adad-0651d14d4139",
+    "height_m": 2.6
+   },
+   {
+    "id": "68c5e2fc-dc52-422c-8879-7151c4d7159f",
+    "height_m": 3.5
+   },
+   {
+    "id": "68cbdd54-fce8-494d-a9ef-465e1d1a297f",
+    "height_m": 2.6
+   },
+   {
+    "id": "68f950be-c55b-4256-abef-6c31509a40c0",
+    "height_m": 2.6
+   },
+   {
+    "id": "690109eb-bf60-4749-9f50-2ee36768197a",
+    "height_m": 2.6
+   },
+   {
+    "id": "6915a886-89a8-4e13-8664-0ed57228b4d3",
+    "height_m": 4.9
+   },
+   {
+    "id": "693189fa-d6ea-41f7-9367-204b8c680845",
+    "height_m": 2.6
+   },
+   {
+    "id": "69daffe9-6533-4be7-b741-913e3f01a215",
+    "height_m": 2.6
+   },
+   {
+    "id": "6a1daf07-ace5-44b2-b460-883cac1297a5",
+    "height_m": 2.6
+   },
+   {
+    "id": "6ad8f069-403c-49c9-9337-b6a00f63921b",
+    "height_m": 2.6
+   },
+   {
+    "id": "6bb0ec83-ce07-4b27-8c0f-839b62bf16da",
+    "height_m": 2.6
+   },
+   {
+    "id": "6bd358dd-de39-4b4b-a34f-f9315596f828",
+    "height_m": 2.6
+   },
+   {
+    "id": "6c40d00b-ee29-4cab-80c7-9dbac5fe0079",
+    "height_m": 2.8
+   },
+   {
+    "id": "6cb56954-3445-4b01-b05a-92bf6dd2ace4",
+    "height_m": 2.6
+   },
+   {
+    "id": "6cc1cd89-8219-4e33-867a-7c9aa5935cfe",
+    "height_m": 2.6
+   },
+   {
+    "id": "6cfc3fe0-d7b1-400a-88e8-1fe038fee721",
+    "height_m": 6.0
+   },
+   {
+    "id": "6d4e864a-af85-4d8b-ac27-03e2dfdb30df",
+    "height_m": 2.6
+   },
+   {
+    "id": "6dbf800c-401c-43bd-bf01-329ef139c8a4",
+    "height_m": 8.6
+   },
+   {
+    "id": "6dc26e45-dfae-4e06-84e7-29d5a5f773cb",
+    "height_m": 2.6
+   },
+   {
+    "id": "6ddabeeb-c535-4737-98b2-8c6e55c05703",
+    "height_m": 2.6
+   },
+   {
+    "id": "6e0b9407-5152-4005-a80c-0fa4be698f5c",
+    "height_m": 3.3
+   },
+   {
+    "id": "6e60db0e-27fd-434f-931d-05e2292f136a",
+    "height_m": 2.6
+   },
+   {
+    "id": "6e87e4e4-ff0c-47a2-89ca-41d4fc08159d",
+    "height_m": 3.2
+   },
+   {
+    "id": "6ea4a279-454b-4f49-bb5a-dbad11e27862",
+    "height_m": 2.6
+   },
+   {
+    "id": "6ec3239d-159b-4d80-ba7f-2eb786f74839",
+    "height_m": 3.5
+   },
+   {
+    "id": "6ee9fbe9-3564-4d00-aa5b-705b33025e07",
+    "height_m": 2.6
+   },
+   {
+    "id": "6fcdf56e-9262-4ac4-ba9d-b996255c8178",
+    "height_m": 5.8
+   },
+   {
+    "id": "6fd286ca-46a0-47d9-9817-cffa33cf2555",
+    "height_m": 2.8
+   },
+   {
+    "id": "6fe170bb-bb15-4a38-beef-ce9dc2881b7e",
+    "height_m": 3.3
+   },
+   {
+    "id": "709a52b6-ceb9-4ed3-ad60-3390abfbf887",
+    "height_m": 2.6
+   },
+   {
+    "id": "70c692b5-a1c0-4374-985f-18975b209192",
+    "height_m": 2.6
+   },
+   {
+    "id": "71255652-70ae-44d1-94f4-b3c656286386",
+    "height_m": 2.9
+   },
+   {
+    "id": "71364776-c8ba-49f3-a81d-fcee00475083",
+    "height_m": 2.6
+   },
+   {
+    "id": "71f8ae73-544c-4747-9dd2-ccd9d8538a05",
+    "height_m": 2.6
+   },
+   {
+    "id": "7219af32-f1f1-498e-bb00-04b5dcfff73e",
+    "height_m": 2.8
+   },
+   {
+    "id": "724d7e30-19cc-4b34-8b7b-5ba8922713f4",
+    "height_m": 2.9
+   },
+   {
+    "id": "7288ffed-3f7c-4860-a87c-28dbc366d966",
+    "height_m": 5.8
+   },
+   {
+    "id": "72fde8bd-c670-46cb-a49c-4bfca71c8eda",
+    "height_m": 2.9
+   },
+   {
+    "id": "733b7b42-c336-4841-bf63-225e35aab526",
+    "height_m": 6.4
+   },
+   {
+    "id": "73445b83-113f-483b-9e07-b3933f358908",
+    "height_m": 2.6
+   },
+   {
+    "id": "73f0f2cb-3546-4698-92f3-026ba218520c",
+    "height_m": 2.6
+   },
+   {
+    "id": "7416836c-457c-44ab-921d-a67fba9f0f9f",
+    "height_m": 2.6
+   },
+   {
+    "id": "74acfa87-7a4a-40f9-93cb-071f46648174",
+    "height_m": 6.2
+   },
+   {
+    "id": "7500097d-5bac-42e0-b73a-41ae76fc186d",
+    "height_m": 3.6
+   },
+   {
+    "id": "7534f8e7-d45e-4375-acb3-48131c97e34f",
+    "height_m": 2.6
+   },
+   {
+    "id": "75a14a2d-475f-4cf1-8b43-b13a73cee029",
+    "height_m": 6.3
+   },
+   {
+    "id": "75a50b8e-d25a-4e4d-ace0-320296409224",
+    "height_m": 6.2
+   },
+   {
+    "id": "75e85db7-43ea-4871-ac3d-01d1fd0e51ef",
+    "height_m": 3.5
+   },
+   {
+    "id": "76ddb0d8-b8aa-4a52-be81-866b9aefeb35",
+    "height_m": 4.2
+   },
+   {
+    "id": "773c35d2-468a-4450-ac12-842119ede693",
+    "height_m": 5.3
+   },
+   {
+    "id": "775be960-796d-4fea-93a2-bc422cee2072",
+    "height_m": 2.6
+   },
+   {
+    "id": "77f14681-b3ab-4dc4-b1b8-a409efaa542a",
+    "height_m": 2.6
+   },
+   {
+    "id": "7827a2ca-008b-43cb-b893-f0559326b6de",
+    "height_m": 2.6
+   },
+   {
+    "id": "783f2dd9-1523-4291-a0f4-2aee19ea953b",
+    "height_m": 6.4
+   },
+   {
+    "id": "789791ff-de46-458f-ba5e-70862537cc98",
+    "height_m": 2.8
+   },
+   {
+    "id": "78a034ba-016b-47c2-bb1a-471a9a19143e",
+    "height_m": 2.6
+   },
+   {
+    "id": "78c6ddfa-8653-407e-81c1-8624b4444ab1",
+    "height_m": 3.2
+   },
+   {
+    "id": "79325fd8-d0ee-44d2-913d-bbfe9670fa5a",
+    "height_m": 2.8
+   },
+   {
+    "id": "7933e32d-6ae0-4d63-8fa9-ee8bd3fe6b37",
+    "height_m": 3.4
+   },
+   {
+    "id": "79bbcfa1-1943-4887-89dc-3f6a20f31298",
+    "height_m": 2.7
+   },
+   {
+    "id": "79c5b6ed-39c6-4a6b-b316-4ab47d14356f",
+    "height_m": 2.6
+   },
+   {
+    "id": "79cc32f5-242e-4072-8517-b84dab890d71",
+    "height_m": 2.8
+   },
+   {
+    "id": "7a1c5997-c21a-4170-9d87-a619f55a4715",
+    "height_m": 2.9
+   },
+   {
+    "id": "7b8f7039-9612-41e0-80a1-2f617e040a57",
+    "height_m": 2.6
+   },
+   {
+    "id": "7be41d8d-9fdb-4194-befb-869378518359",
+    "height_m": 2.6
+   },
+   {
+    "id": "7c31c120-066a-4a64-b6cc-ed5b3a94e7aa",
+    "height_m": 2.6
+   },
+   {
+    "id": "7cb7453b-aed3-49f7-820c-043eeb312196",
+    "height_m": 5.9
+   },
+   {
+    "id": "7cd43388-f75d-4ab5-86fe-82182cada0ad",
+    "height_m": 5.8
+   },
+   {
+    "id": "7cec9305-3514-447e-a0d2-c6476dd0d99f",
+    "height_m": 2.6
+   },
+   {
+    "id": "7d397f45-f8dc-4bbd-afdf-dd5f0b35a7b9",
+    "height_m": 3.7
+   },
+   {
+    "id": "7d8caf67-7589-49e4-8473-645933d99d21",
+    "height_m": 2.8
+   },
+   {
+    "id": "7d9a6d27-2730-4e89-8534-b64c3c870c8a",
+    "height_m": 3.0
+   },
+   {
+    "id": "7db3811f-9cc0-4819-a085-7e3d4b4690e3",
+    "height_m": 2.6
+   },
+   {
+    "id": "7db59acc-d728-471c-a973-9a7604b9c8aa",
+    "height_m": 2.6
+   },
+   {
+    "id": "7dece3c3-3f6b-4cdf-ad78-21468e4552e8",
+    "height_m": 4.9
+   },
+   {
+    "id": "7e090118-c2c2-4d90-9b36-d047c5a385f0",
+    "height_m": 3.2
+   },
+   {
+    "id": "7e1b206c-4cd0-42ac-8dd5-91b1a4378137",
+    "height_m": 2.8
+   },
+   {
+    "id": "7e1fec37-b82c-4854-a502-6c6be6e115cf",
+    "height_m": 3.1
+   },
+   {
+    "id": "7e3a53df-7ddf-413c-b716-52188ca398c9",
+    "height_m": 3.0
+   },
+   {
+    "id": "7e6b0f11-02f3-4f01-91e2-559bf3be829f",
+    "height_m": 6.5
+   },
+   {
+    "id": "7e6fd7d2-59c7-43c9-a66f-ad5b1f8c3c87",
+    "height_m": 3.3
+   },
+   {
+    "id": "7f198928-5d32-48da-af27-eae8e778a7f5",
+    "height_m": 2.6
+   },
+   {
+    "id": "7f79d8e1-aa45-4959-b913-e35a216d37ac",
+    "height_m": 2.6
+   },
+   {
+    "id": "801d5a8a-1db1-4b12-8877-239f2b0dcb4f",
+    "height_m": 6.7
+   },
+   {
+    "id": "8037e1f8-267d-447c-aec6-e4ac5358f501",
+    "height_m": 2.6
+   },
+   {
+    "id": "80582f97-1dd3-4b0f-a8a1-799ff2c04476",
+    "height_m": 3.1
+   },
+   {
+    "id": "80cf759b-6063-4366-9298-e7adb40b4908",
+    "height_m": 2.6
+   },
+   {
+    "id": "8108b4b5-53d4-4201-a149-e563fef0e9e2",
+    "height_m": 2.6
+   },
+   {
+    "id": "8157c826-8bbb-4a1d-95ea-ed19d2d276d1",
+    "height_m": 5.9
+   },
+   {
+    "id": "81998323-593b-43bd-9dd0-08f9b6127e51",
+    "height_m": 2.6
+   },
+   {
+    "id": "81d04156-671d-426b-8f57-43f28bb7436b",
+    "height_m": 3.4
+   },
+   {
+    "id": "826d3242-5800-41b5-8af7-a436e94a4ce8",
+    "height_m": 5.8
+   },
+   {
+    "id": "8299dc99-dd39-4fa6-92ec-9f473d3e0455",
+    "height_m": 3.6
+   },
+   {
+    "id": "82b8dd0c-ec8c-4033-8938-7706a31c122b",
+    "height_m": 4.9
+   },
+   {
+    "id": "8301c27a-cc54-493d-8eb5-4ab7ea726bda",
+    "height_m": 4.2
+   },
+   {
+    "id": "83626184-881d-4063-a316-22eaaf07a202",
+    "height_m": 5.9
+   },
+   {
+    "id": "83b0d9e9-77e4-4ba5-ab30-01c1e97a3b23",
+    "height_m": 3.4
+   },
+   {
+    "id": "83b64e35-fda5-4947-97b4-72c4b2a6b0a9",
+    "height_m": 3.3
+   },
+   {
+    "id": "84448605-6bf4-43bb-9447-2c81bf3f4bfd",
+    "height_m": 6.0
+   },
+   {
+    "id": "847f3e57-5cf3-48ae-b907-5b0d48e04af3",
+    "height_m": 2.6
+   },
+   {
+    "id": "84c71877-3f95-4f58-8b4b-8586f76b3225",
+    "height_m": 2.6
+   },
+   {
+    "id": "84e4dd35-1882-4272-a1d3-e99639c7bf34",
+    "height_m": 2.6
+   },
+   {
+    "id": "8535990e-c65d-4df8-aecb-ec245886b4b1",
+    "height_m": 3.5
+   },
+   {
+    "id": "854f6fba-926a-41a3-b9e5-3fa9aede8b51",
+    "height_m": 6.2
+   },
+   {
+    "id": "85cd9829-dc47-4bbe-94a0-1113f00c4881",
+    "height_m": 6.3
+   },
+   {
+    "id": "863d352d-e9d3-405e-8120-e76d7e17536f",
+    "height_m": 3.3
+   },
+   {
+    "id": "86b92d05-d64c-4957-b7d9-177ff81c6a20",
+    "height_m": 2.7
+   },
+   {
+    "id": "86cd80f0-8b6d-4466-8ecb-1390de0bed30",
+    "height_m": 2.6
+   },
+   {
+    "id": "86ce8593-8f7f-4f91-9576-c7ba1d45702e",
+    "height_m": 2.6
+   },
+   {
+    "id": "86dd87da-1fbe-4d31-8121-ab2070bf2405",
+    "height_m": 2.6
+   },
+   {
+    "id": "8710e2c9-c884-4772-a6c3-32f4dfdee53c",
+    "height_m": 2.6
+   },
+   {
+    "id": "87730c27-d6ef-4866-bd01-8a371a30a2cd",
+    "height_m": 6.5
+   },
+   {
+    "id": "87762594-a783-4ea2-bcfa-206c154d0cad",
+    "height_m": 6.3
+   },
+   {
+    "id": "881005bf-03d1-4940-8c3a-48ac2efe307d",
+    "height_m": 2.6
+   },
+   {
+    "id": "88a03c30-754e-4b2d-867b-ce827d595b95",
+    "height_m": 2.9
+   },
+   {
+    "id": "89265858-f577-40f2-83a0-b2bae83f3091",
+    "height_m": 2.6
+   },
+   {
+    "id": "89402d7c-632c-4345-ab4a-b3af5531e6e1",
+    "height_m": 2.6
+   },
+   {
+    "id": "898c3d84-bc9a-46eb-970b-0966e89a51f2",
+    "height_m": 5.8
+   },
+   {
+    "id": "89b28995-c045-41ec-87c8-7efd6af65028",
+    "height_m": 6.0
+   },
+   {
+    "id": "89e3dcfd-626c-4db7-8e99-e7012bb988f0",
+    "height_m": 3.5
+   },
+   {
+    "id": "8a685341-b227-41e5-baea-b1035b9f442e",
+    "height_m": 2.7
+   },
+   {
+    "id": "8a696f26-85e6-4d8e-bc38-af3ebd9bd2e2",
+    "height_m": 3.6
+   },
+   {
+    "id": "8b329042-0734-4ac6-ad10-77d589aa7b10",
+    "height_m": 2.6
+   },
+   {
+    "id": "8b558aa9-c155-4c4d-bcb0-ece0ff0c4997",
+    "height_m": 5.0
+   },
+   {
+    "id": "8b57c517-4f1c-4599-a409-b55a16bb0e72",
+    "height_m": 2.6
+   },
+   {
+    "id": "8b8ea0c3-b631-437a-9bb6-28df3fe10aed",
+    "height_m": 2.9
+   },
+   {
+    "id": "8babe34e-a905-4568-a620-49fdbf983216",
+    "height_m": 4.5
+   },
+   {
+    "id": "8c3bb8f2-779c-4665-af98-a1679e08a708",
+    "height_m": 2.6
+   },
+   {
+    "id": "8c4938ac-95a3-4b99-ab93-6c3db16736b4",
+    "height_m": 5.7
+   },
+   {
+    "id": "8c55515c-2ec7-4bf5-ade2-9dc85570036c",
+    "height_m": 3.7
+   },
+   {
+    "id": "8c9923c2-635c-4dc8-b6fb-224f7d9d6506",
+    "height_m": 2.6
+   },
+   {
+    "id": "8cfc9c43-59e0-4e5e-bcad-1f96f7f2137f",
+    "height_m": 2.6
+   },
+   {
+    "id": "8d241c80-d719-4ff1-9ba8-9822fab2e9cd",
+    "height_m": 2.6
+   },
+   {
+    "id": "8d7737a4-7ee4-4b55-bd7e-ab3e78e1f682",
+    "height_m": 5.8
+   },
+   {
+    "id": "8d8aa265-81bd-48f8-b2a8-1ba9cf4a0a22",
+    "height_m": 2.6
+   },
+   {
+    "id": "8da729d5-6732-4e26-aa80-e5043d55eee9",
+    "height_m": 2.8
+   },
+   {
+    "id": "8dd6592a-0fb1-4b15-8fee-4fcb34569960",
+    "height_m": 3.8
+   },
+   {
+    "id": "8de542dc-ca9e-4f94-ad3c-f8fc3c540127",
+    "height_m": 2.6
+   },
+   {
+    "id": "8e21b106-4808-43a3-bafc-0aae7f0f7adb",
+    "height_m": 3.0
+   },
+   {
+    "id": "8e2c2e89-1737-411b-b232-bbfb55f1dbc1",
+    "height_m": 2.6
+   },
+   {
+    "id": "8e6033df-5efc-49d0-b255-9d9e8fa415f4",
+    "height_m": 2.6
+   },
+   {
+    "id": "8e88a828-3577-476a-a190-d20cb3e3a28c",
+    "height_m": 2.6
+   },
+   {
+    "id": "8f0601ce-445d-46ac-a9c4-30b6dd719dc3",
+    "height_m": 2.9
+   },
+   {
+    "id": "8f07c939-b6a2-4854-9363-127481596c62",
+    "height_m": 2.6
+   },
+   {
+    "id": "8f1d685c-4bee-4df2-88c9-06ba7a62b159",
+    "height_m": 2.7
+   },
+   {
+    "id": "8f237b02-a5b2-4a29-9f96-0aadcce3ea03",
+    "height_m": 4.9
+   },
+   {
+    "id": "8f985d5e-391d-4932-aa8b-ec8dd1b9c68a",
+    "height_m": 2.8
+   },
+   {
+    "id": "901cfd4c-b0fa-4a89-b8c7-a5a6da5f575a",
+    "height_m": 3.5
+   },
+   {
+    "id": "90243b4b-7f67-4a62-8f4b-f3972ec59440",
+    "height_m": 5.0
+   },
+   {
+    "id": "912b8b72-31d3-455a-a235-12c6af1539ad",
+    "height_m": 3.5
+   },
+   {
+    "id": "9136e9cd-d9d9-4c43-8946-215e718be8f8",
+    "height_m": 3.1
+   },
+   {
+    "id": "914b6e3a-5fdf-4447-a9e2-c0502ee7ce36",
+    "height_m": 2.6
+   },
+   {
+    "id": "91b78aac-88f8-4edf-8edc-9766b3f7cfd7",
+    "height_m": 2.6
+   },
+   {
+    "id": "92d02c3f-81c0-4054-aef8-8818c525c9a0",
+    "height_m": 2.6
+   },
+   {
+    "id": "9316e12f-a0dd-4b26-aec1-744e17ceab49",
+    "height_m": 3.7
+   },
+   {
+    "id": "932b574e-6e86-4617-93d5-3694c982c346",
+    "height_m": 6.5
+   },
+   {
+    "id": "939ff787-1567-4e77-9158-39244c2f2947",
+    "height_m": 4.0
+   },
+   {
+    "id": "943d2276-51b0-41a4-8df8-0974fae3cc1b",
+    "height_m": 2.6
+   },
+   {
+    "id": "9491dc67-88fc-4c71-ae1f-2ddb66c0cf11",
+    "height_m": 2.6
+   },
+   {
+    "id": "955aee16-7d61-431d-abba-dc112b3674e3",
+    "height_m": 2.6
+   },
+   {
+    "id": "95779f09-b471-473e-84b1-0d087853916d",
+    "height_m": 2.6
+   },
+   {
+    "id": "95a772a2-afdc-43ae-b9bb-586e5974dee0",
+    "height_m": 6.0
+   },
+   {
+    "id": "9620def5-b111-43f3-9d75-a2229aae1794",
+    "height_m": 2.6
+   },
+   {
+    "id": "965c55f7-8c65-4f34-8786-098b69b01ec5",
+    "height_m": 2.6
+   },
+   {
+    "id": "967604a5-99d6-4011-8c72-221223bf0f67",
+    "height_m": 2.6
+   },
+   {
+    "id": "9679631e-b319-4401-b48d-0e52ed38605a",
+    "height_m": 2.6
+   },
+   {
+    "id": "96c506fe-6b0a-4069-8ea8-f9744e3a4f5b",
+    "height_m": 2.8
+   },
+   {
+    "id": "974ee456-923d-4bd3-8871-065f56be2c1e",
+    "height_m": 2.8
+   },
+   {
+    "id": "975ab270-d975-47ff-aa6c-1dcd6cf1ce75",
+    "height_m": 5.0
+   },
+   {
+    "id": "9788654b-1c31-4575-b5d1-ade387297a42",
+    "height_m": 4.9
+   },
+   {
+    "id": "9791d766-c00c-4193-97c3-2e1b66841c2a",
+    "height_m": 2.6
+   },
+   {
+    "id": "9807b612-b696-4e8a-8888-d4112923ba6d",
+    "height_m": 2.6
+   },
+   {
+    "id": "9831d1b7-5662-4d17-81fb-937bf16ae5f5",
+    "height_m": 2.6
+   },
+   {
+    "id": "9855645e-7e9c-444f-b8d3-6b3dc94ed822",
+    "height_m": 2.6
+   },
+   {
+    "id": "98c0ac6b-beb1-4d6d-bef3-f19ee04e20bb",
+    "height_m": 3.5
+   },
+   {
+    "id": "98cd9eed-2d0d-4560-b8e9-325e2ff0cd1c",
+    "height_m": 2.8
+   },
+   {
+    "id": "98f35a9e-f504-4851-8b03-8675648486de",
+    "height_m": 2.6
+   },
+   {
+    "id": "98ffaa0e-d8c4-4f0c-8a9a-0b3655eccafd",
+    "height_m": 2.6
+   },
+   {
+    "id": "991ffa36-abe8-4693-84c0-b6fbf28c99f6",
+    "height_m": 2.6
+   },
+   {
+    "id": "9967c28c-3ead-4f23-8171-1658fec8a763",
+    "height_m": 2.6
+   },
+   {
+    "id": "996aeb51-d354-48e1-b79f-0cbde78c526e",
+    "height_m": 2.6
+   },
+   {
+    "id": "99948865-1300-46ca-8c89-a6c50edb5531",
+    "height_m": 2.6
+   },
+   {
+    "id": "99ef1d64-d81a-4351-9a5b-0560d46b6421",
+    "height_m": 2.6
+   },
+   {
+    "id": "99ff7a2f-418e-42d5-b5e1-8165dd0a34a3",
+    "height_m": 5.0
+   },
+   {
+    "id": "9a6ab611-0c8e-4afb-9161-efac67055ff0",
+    "height_m": 3.4
+   },
+   {
+    "id": "9a813ca7-804f-4a2e-92f5-df5615f11c75",
+    "height_m": 3.5
+   },
+   {
+    "id": "9a975b89-4aa0-43a5-901a-b64d432ece47",
+    "height_m": 2.6
+   },
+   {
+    "id": "9abfc4a1-dec6-422e-a591-c9a729882dde",
+    "height_m": 3.7
+   },
+   {
+    "id": "9af57d06-037b-444e-bc3a-78d93f64fd6d",
+    "height_m": 6.0
+   },
+   {
+    "id": "9b056a9d-8b95-4da5-baa0-13f4b68e01b8",
+    "height_m": 2.9
+   },
+   {
+    "id": "9b2fb468-eb4c-42a5-8130-3f85f78f5485",
+    "height_m": 2.7
+   },
+   {
+    "id": "9b5601e2-2584-4389-8677-8b002be5582d",
+    "height_m": 3.1
+   },
+   {
+    "id": "9bbbbc58-b356-4a3e-93e7-9fc3ef1a2e72",
+    "height_m": 6.0
+   },
+   {
+    "id": "9bd1ac1a-579f-4e34-8066-4bbd4b48db09",
+    "height_m": 2.6
+   },
+   {
+    "id": "9bfcaf6f-6dda-4c00-96ac-9653090eb5b9",
+    "height_m": 2.6
+   },
+   {
+    "id": "9c6817fc-9b29-4794-9c2d-4c725fec1bc7",
+    "height_m": 2.6
+   },
+   {
+    "id": "9ca4361e-d7e0-4450-8fc0-1e704d0ab6ef",
+    "height_m": 2.9
+   },
+   {
+    "id": "9d5056e8-b5f3-457e-bb14-3a10133b06d4",
+    "height_m": 2.7
+   },
+   {
+    "id": "9dc9bd61-77ef-48c9-b196-c6b774e468a6",
+    "height_m": 3.5
+   },
+   {
+    "id": "9df11341-f33c-4d78-8fd6-a5d6b129b205",
+    "height_m": 2.6
+   },
+   {
+    "id": "9e0b09e1-c467-4b96-95d6-92779381b261",
+    "height_m": 6.3
+   },
+   {
+    "id": "9e2d38b2-d752-4fb9-9784-ea1da919ed2f",
+    "height_m": 2.6
+   },
+   {
+    "id": "9e2f6a80-f6c7-44c9-9bb6-9a5744c267f1",
+    "height_m": 3.1
+   },
+   {
+    "id": "9fd04158-8e36-4863-ac8b-1c93ab9d9131",
+    "height_m": 2.6
+   },
+   {
+    "id": "9fe2dc41-dba5-4e80-85b0-35c18463b1fd",
+    "height_m": 3.5
+   },
+   {
+    "id": "9ff412f7-0321-4e5e-8c46-56e76a56ea31",
+    "height_m": 6.4
+   },
+   {
+    "id": "a00a09ef-50e2-4817-80d7-d8b21994fce9",
+    "height_m": 3.1
+   },
+   {
+    "id": "a0319fce-227e-43ab-8136-362992abbe8f",
+    "height_m": 2.6
+   },
+   {
+    "id": "a0d28000-6657-414c-ad2d-af07dfe50f59",
+    "height_m": 2.6
+   },
+   {
+    "id": "a119b545-0584-4950-a990-e03cd4272d8c",
+    "height_m": 3.0
+   },
+   {
+    "id": "a1f0a961-cd7f-4224-bae6-d29aab35effd",
+    "height_m": 2.6
+   },
+   {
+    "id": "a1fab5ad-c6bd-4f15-bb5c-f0c306caa19f",
+    "height_m": 2.6
+   },
+   {
+    "id": "a1fba712-8097-480a-8aa0-345306291709",
+    "height_m": 2.6
+   },
+   {
+    "id": "a2fd7c9a-66a9-4975-b8c2-7213c0bcb3a0",
+    "height_m": 3.1
+   },
+   {
+    "id": "a3282056-29d3-42ac-851f-3c36d87a9205",
+    "height_m": 2.6
+   },
+   {
+    "id": "a39ce591-0580-49a7-bd15-e78858ba65ab",
+    "height_m": 2.6
+   },
+   {
+    "id": "a3dfc93a-e867-44b5-a63a-fd718da0c286",
+    "height_m": 2.6
+   },
+   {
+    "id": "a431f8ec-a701-43b5-9ce1-c6e3d274d054",
+    "height_m": 6.5
+   },
+   {
+    "id": "a47a4130-5a28-48fc-9c0f-70d9491e0bfd",
+    "height_m": 2.6
+   },
+   {
+    "id": "a49153d7-3d23-4c98-a034-9807b1dabfb9",
+    "height_m": 2.6
+   },
+   {
+    "id": "a49793e7-2b6d-4104-92ed-6dad99d44337",
+    "height_m": 2.9
+   },
+   {
+    "id": "a4b59c6c-2818-4036-bb2a-68d2198eaf74",
+    "height_m": 2.6
+   },
+   {
+    "id": "a4f446f1-7b1c-4c83-87e3-1307dae686f8",
+    "height_m": 3.5
+   },
+   {
+    "id": "a505dd57-74ee-4986-bcd0-ec6c7d46f464",
+    "height_m": 2.6
+   },
+   {
+    "id": "a5086274-15b2-44ac-97fa-66f18787726e",
+    "height_m": 2.6
+   },
+   {
+    "id": "a52a589e-f5b7-4b41-80d3-4235577ac0a2",
+    "height_m": 2.6
+   },
+   {
+    "id": "a540912b-cf8f-4ad8-88ac-0761f34f0afd",
+    "height_m": 3.4
+   },
+   {
+    "id": "a5c9fced-e435-4e76-94a4-d81d6ebbc5d7",
+    "height_m": 6.2
+   },
+   {
+    "id": "a5f3ad8c-effc-4cf7-a1d9-7d844393a9b5",
+    "height_m": 2.6
+   },
+   {
+    "id": "a6c91623-4cd8-4e3a-88e1-a087fdb12cba",
+    "height_m": 5.9
+   },
+   {
+    "id": "a6e2b4f1-60e2-4908-8852-00c1882c2740",
+    "height_m": 5.9
+   },
+   {
+    "id": "a70ce1f1-3353-4b14-a3bc-59bdb31ec171",
+    "height_m": 5.8
+   },
+   {
+    "id": "a7c352ce-e0bc-4154-89e4-552e50b36d50",
+    "height_m": 5.1
+   },
+   {
+    "id": "a913c7c0-3109-4249-8a26-a2d0f6613f5b",
+    "height_m": 3.5
+   },
+   {
+    "id": "a96a81ab-5052-40a5-97fb-0021c769db80",
+    "height_m": 2.6
+   },
+   {
+    "id": "a9770f79-becf-4264-8c80-586a26cc2d69",
+    "height_m": 2.8
+   },
+   {
+    "id": "aaa1141d-2c95-491f-aedb-8e5c131acf6d",
+    "height_m": 2.6
+   },
+   {
+    "id": "aaf7149c-1821-431b-b6b9-8089d68fa04e",
+    "height_m": 2.8
+   },
+   {
+    "id": "ab522122-5bec-4f6b-bf3e-bc4f81bf525e",
+    "height_m": 2.8
+   },
+   {
+    "id": "ac161fcb-c806-4b7b-bf82-4b848d85f54f",
+    "height_m": 3.4
+   },
+   {
+    "id": "ac9e34eb-b4b6-4ff1-bf90-91f6112b5c4c",
+    "height_m": 2.6
+   },
+   {
+    "id": "ad65ae86-8c16-437e-81e8-eadf24270333",
+    "height_m": 2.6
+   },
+   {
+    "id": "ad7c9241-de80-4ac5-a663-08d9df6269f5",
+    "height_m": 2.6
+   },
+   {
+    "id": "ad8bfd85-ed12-49cc-bb0b-ab3340fb4c9c",
+    "height_m": 2.6
+   },
+   {
+    "id": "adf1484f-91a3-42cb-87a1-09cf76fca3a1",
+    "height_m": 2.6
+   },
+   {
+    "id": "ae3c41ba-6b2f-496f-b644-25e5689beee8",
+    "height_m": 2.6
+   },
+   {
+    "id": "aedeb2c3-1aa1-4473-a643-3be202f877f0",
+    "height_m": 3.1
+   },
+   {
+    "id": "af4b80c2-e7bd-4896-ab2f-fe10638dddac",
+    "height_m": 9.3
+   },
+   {
+    "id": "af9bfcc5-a256-4ae0-9958-10093eb51d76",
+    "height_m": 2.6
+   },
+   {
+    "id": "b08de5f5-1b97-48d4-bc3c-298cfa211817",
+    "height_m": 2.6
+   },
+   {
+    "id": "b0937aca-318b-4e26-9e81-bbc5685a7619",
+    "height_m": 2.9
+   },
+   {
+    "id": "b0bd5f8c-9a06-4096-b827-4a594ec5992a",
+    "height_m": 3.5
+   },
+   {
+    "id": "b0ce45a0-75fe-4dc2-9a8d-96e115ccf271",
+    "height_m": 2.6
+   },
+   {
+    "id": "b11ccbc6-21ad-4ba6-acc8-d9bea7583e73",
+    "height_m": 3.2
+   },
+   {
+    "id": "b12e1c64-3279-49f1-bf0f-ec5b218ac3ee",
+    "height_m": 6.1
+   },
+   {
+    "id": "b13cf946-a2d3-42c9-be2d-b27867c17c68",
+    "height_m": 4.9
+   },
+   {
+    "id": "b149d9f2-882f-402d-9f33-be04ce7ae8ad",
+    "height_m": 2.6
+   },
+   {
+    "id": "b15c08a1-19fa-4f99-baa9-aa0144f65524",
+    "height_m": 2.6
+   },
+   {
+    "id": "b15cfe97-f0b4-4a42-b1dd-5d47aff6a7d0",
+    "height_m": 2.6
+   },
+   {
+    "id": "b15e4d6e-bc75-43fc-88d3-61cefc99f6ea",
+    "height_m": 2.6
+   },
+   {
+    "id": "b1924429-7d97-4793-b806-1d14f167ae30",
+    "height_m": 2.6
+   },
+   {
+    "id": "b1bb8466-641c-4de5-adc6-3c4a085c91dc",
+    "height_m": 2.6
+   },
+   {
+    "id": "b2867a42-60a7-4629-b689-31690fb37dee",
+    "height_m": 2.6
+   },
+   {
+    "id": "b2a06fb1-a748-4370-ae98-5795a5e3da30",
+    "height_m": 5.8
+   },
+   {
+    "id": "b2b218c6-760e-4905-b577-42b660e68780",
+    "height_m": 2.6
+   },
+   {
+    "id": "b2d62984-b41b-458e-837d-ccb43b23da90",
+    "height_m": 2.7
+   },
+   {
+    "id": "b31370cb-0406-4794-a96d-b4df94145849",
+    "height_m": 3.0
+   },
+   {
+    "id": "b315b151-bbcc-444e-90eb-06939a47bfa7",
+    "height_m": 3.3
+   },
+   {
+    "id": "b31abb87-1881-408e-bd19-3eb56fb42ae9",
+    "height_m": 2.6
+   },
+   {
+    "id": "b3aae46f-fcd4-4ccf-870c-0cd589ee45ce",
+    "height_m": 2.6
+   },
+   {
+    "id": "b3f4a1d1-18d6-4283-b6c1-7b63dcaaeff9",
+    "height_m": 3.3
+   },
+   {
+    "id": "b3fcae97-f353-4923-afe0-4c31f4c91e4a",
+    "height_m": 6.0
+   },
+   {
+    "id": "b43d80ca-60db-4cc0-a8ae-a18ce46f8705",
+    "height_m": 5.0
+   },
+   {
+    "id": "b486471d-5922-4b22-bde7-39c94c0133f0",
+    "height_m": 2.6
+   },
+   {
+    "id": "b5062a98-24d1-4fde-9fc6-31fbe430d8d8",
+    "height_m": 2.9
+   },
+   {
+    "id": "b50a5a9f-aa73-4fd3-86de-fe6832e671e3",
+    "height_m": 2.8
+   },
+   {
+    "id": "b53d67b2-12b1-4364-b0a1-6f953e7df7a0",
+    "height_m": 2.7
+   },
+   {
+    "id": "b53e2fd6-6d07-4737-b8f9-6f6b83d3072e",
+    "height_m": 5.5
+   },
+   {
+    "id": "b566333a-7863-4d55-803e-12651bf62684",
+    "height_m": 2.6
+   },
+   {
+    "id": "b588a3eb-4f4f-4d7b-b1e9-e33ce7b5a2d9",
+    "height_m": 2.6
+   },
+   {
+    "id": "b5906c8f-2a23-470b-aa34-81a4e79d3189",
+    "height_m": 2.6
+   },
+   {
+    "id": "b5c0ca78-1ff8-43b6-914d-34fc192bcf00",
+    "height_m": 2.6
+   },
+   {
+    "id": "b5cc7cfe-bebf-430e-b988-7f5347959b65",
+    "height_m": 2.7
+   },
+   {
+    "id": "b5eca216-7a69-48ba-8ace-f6f508a8bcb5",
+    "height_m": 3.1
+   },
+   {
+    "id": "b61deb38-426f-4488-abbb-f2127bbce660",
+    "height_m": 4.8
+   },
+   {
+    "id": "b6fd99c0-fac5-420a-9baf-3b90a442ca89",
+    "height_m": 2.8
+   },
+   {
+    "id": "b74cf5c8-af74-40ae-a6fc-c9cbf3e1fb61",
+    "height_m": 2.6
+   },
+   {
+    "id": "b76c25fd-1132-401c-999c-33116a1fb02e",
+    "height_m": 2.7
+   },
+   {
+    "id": "b7ab562d-43f2-4e6f-b65b-f9b5f24cf734",
+    "height_m": 6.5
+   },
+   {
+    "id": "b7ea0a04-173f-473b-a9ef-35e3c7ecb466",
+    "height_m": 2.9
+   },
+   {
+    "id": "b8087bd5-4b8c-4466-b73e-070dffdf7909",
+    "height_m": 2.8
+   },
+   {
+    "id": "b8261fbe-d6d8-4714-b1db-d45bad52990a",
+    "height_m": 6.1
+   },
+   {
+    "id": "b87b0949-5f2f-4223-8317-fee1f7472284",
+    "height_m": 6.0
+   },
+   {
+    "id": "b8c6492c-20d4-489b-816e-37a9f835f4a1",
+    "height_m": 5.9
+   },
+   {
+    "id": "b8ef95cc-6dde-4b62-ae4b-e0e70ea883a9",
+    "height_m": 6.0
+   },
+   {
+    "id": "b8fd12ae-5ef1-4078-8242-9e04695296e5",
+    "height_m": 2.9
+   },
+   {
+    "id": "b97c867d-b87b-440b-8eec-72b5a7e55896",
+    "height_m": 2.6
+   },
+   {
+    "id": "b9d53045-6629-4978-a2a2-7e482048232d",
+    "height_m": 2.8
+   },
+   {
+    "id": "b9e9d298-1f5f-4f57-9263-f370a5b62d7a",
+    "height_m": 3.4
+   },
+   {
+    "id": "ba47a639-578d-4f92-8295-01e962ae647c",
+    "height_m": 2.6
+   },
+   {
+    "id": "ba6b8652-16b8-4302-98d2-faa4464daf8c",
+    "height_m": 3.5
+   },
+   {
+    "id": "ba9b2cf1-7cc5-41b2-a163-01e7dfc0e448",
+    "height_m": 3.5
+   },
+   {
+    "id": "babbf263-84d5-4e36-8e44-fc8e759d8d77",
+    "height_m": 2.6
+   },
+   {
+    "id": "bb573a45-fcd3-420f-847e-08626a924684",
+    "height_m": 4.9
+   },
+   {
+    "id": "bb72db60-dc5e-49f0-874c-feee86767a62",
+    "height_m": 2.6
+   },
+   {
+    "id": "bbf7157e-8b64-452b-ab21-94b1ca0f419d",
+    "height_m": 2.6
+   },
+   {
+    "id": "bc09c1ea-fbd0-4750-a798-d80eb4e3a7e4",
+    "height_m": 7.6
+   },
+   {
+    "id": "bccc7fc9-acd5-45cf-abac-775383e54f17",
+    "height_m": 3.0
+   },
+   {
+    "id": "bd18cde1-d1f6-4734-b5c1-085c60ec6ccf",
+    "height_m": 2.6
+   },
+   {
+    "id": "bd3f5fa5-5328-41ed-a691-a6dc8b95d898",
+    "height_m": 2.6
+   },
+   {
+    "id": "bd640696-2d58-4794-bc70-074b53ccc1e7",
+    "height_m": 5.9
+   },
+   {
+    "id": "bdb790f2-d772-42ae-973b-970da2458df0",
+    "height_m": 2.6
+   },
+   {
+    "id": "bdc4346e-c7eb-4ecb-9b83-93a4f4348a57",
+    "height_m": 2.9
+   },
+   {
+    "id": "bdf11669-6bdb-43f7-beb7-8fc2877fd206",
+    "height_m": 3.4
+   },
+   {
+    "id": "be90582b-1646-4ec9-b4b2-0865ab91265d",
+    "height_m": 2.8
+   },
+   {
+    "id": "bebdb6a7-cf88-49bc-823e-f6ae515b4d14",
+    "height_m": 4.9
+   },
+   {
+    "id": "bf5cdaf6-510a-48a9-8589-0834560364d4",
+    "height_m": 2.8
+   },
+   {
+    "id": "bf8736d6-87b4-4fe4-8a12-5ce934bd012f",
+    "height_m": 5.9
+   },
+   {
+    "id": "c02b88ae-83f8-4df7-aa37-82d66484542a",
+    "height_m": 2.8
+   },
+   {
+    "id": "c09282a0-7d10-40ca-a809-9f288e51e57c",
+    "height_m": 3.2
+   },
+   {
+    "id": "c0e23eb0-4986-4f02-b6ce-13c73474b2a7",
+    "height_m": 5.0
+   },
+   {
+    "id": "c0e62ef6-8b2b-40d6-aa10-27096fb5124d",
+    "height_m": 2.6
+   },
+   {
+    "id": "c0ecb10b-f0d2-43cc-9c21-0686ad96e8e0",
+    "height_m": 2.6
+   },
+   {
+    "id": "c113ad11-4cb2-47a4-9dc2-2113a39d919e",
+    "height_m": 2.6
+   },
+   {
+    "id": "c13cde93-db4d-46e5-a758-a158b336f6e5",
+    "height_m": 2.9
+   },
+   {
+    "id": "c1c06a67-496a-4b9a-a800-201d024ea69b",
+    "height_m": 5.0
+   },
+   {
+    "id": "c20c0052-8b23-4d79-971d-d4ae9e89e3a1",
+    "height_m": 3.5
+   },
+   {
+    "id": "c25f7377-a08e-4463-964f-d02323883708",
+    "height_m": 2.6
+   },
+   {
+    "id": "c2925084-d700-4d6a-874c-0d7984fe3bb8",
+    "height_m": 2.6
+   },
+   {
+    "id": "c2b21457-c601-47cb-b6aa-296ba66f31b2",
+    "height_m": 3.6
+   },
+   {
+    "id": "c37e7de1-0ecd-49c9-92ff-491c123d72af",
+    "height_m": 2.6
+   },
+   {
+    "id": "c40ede59-9ccc-4efa-a448-bcbb1cf27169",
+    "height_m": 3.4
+   },
+   {
+    "id": "c4379e64-d94d-4fa0-8b83-1c3b31dd54fd",
+    "height_m": 2.6
+   },
+   {
+    "id": "c46ee699-e4d5-46b1-a7c2-609c6008d134",
+    "height_m": 2.7
+   },
+   {
+    "id": "c5027123-8a21-4453-86ef-aa9382e98cc9",
+    "height_m": 2.9
+   },
+   {
+    "id": "c514912c-b601-4f15-a02b-7d14ae7a8c0a",
+    "height_m": 2.6
+   },
+   {
+    "id": "c54a5928-6717-4b41-845c-8bb8aaf328af",
+    "height_m": 3.1
+   },
+   {
+    "id": "c58ad426-7b70-413e-a126-ae3bc6a317d2",
+    "height_m": 3.9
+   },
+   {
+    "id": "c5b30177-4361-45ee-afc5-0cc5a6375ca7",
+    "height_m": 3.0
+   },
+   {
+    "id": "c5bb5ffd-72ec-4e1c-8c81-924652be7c0d",
+    "height_m": 2.6
+   },
+   {
+    "id": "c5e9a682-4fcd-421e-af19-95b9523fb7a8",
+    "height_m": 2.6
+   },
+   {
+    "id": "c60ea5d8-7ce7-40b9-9c2f-c52657627562",
+    "height_m": 2.6
+   },
+   {
+    "id": "c616ea71-bbdf-48e5-87ea-05d1f6443956",
+    "height_m": 2.8
+   },
+   {
+    "id": "c631f032-ce9d-4d7f-91d7-cacc0fa587f4",
+    "height_m": 2.9
+   },
+   {
+    "id": "c76b6047-6f66-4502-80ec-66b2a23de792",
+    "height_m": 6.0
+   },
+   {
+    "id": "c7ad52b1-ad66-49e2-add9-7c70440e5bc2",
+    "height_m": 4.6
+   },
+   {
+    "id": "c7c3ce2f-a9f1-4755-8f8a-81b4e0d18b82",
+    "height_m": 2.6
+   },
+   {
+    "id": "c7f7c4d9-8d68-46c5-b365-dd2b4d432aea",
+    "height_m": 2.6
+   },
+   {
+    "id": "c80aac0e-b689-4adc-a53a-1532e57492c3",
+    "height_m": 6.5
+   },
+   {
+    "id": "c82b67a5-f11b-48cd-89b5-5134614fcc99",
+    "height_m": 2.8
+   },
+   {
+    "id": "c8a71371-edc8-4f5a-b63f-27630cbe0a4f",
+    "height_m": 5.8
+   },
+   {
+    "id": "c8d78406-b78d-4cac-802c-7993538374ac",
+    "height_m": 2.6
+   },
+   {
+    "id": "c8f6c3ff-0f60-4354-b942-cf355697f879",
+    "height_m": 3.4
+   },
+   {
+    "id": "c9044a3d-0534-49f4-bb3e-666118faaa82",
+    "height_m": 2.9
+   },
+   {
+    "id": "c9e6b5fd-4c90-424b-97e7-69a047fe0f84",
+    "height_m": 2.6
+   },
+   {
+    "id": "ca047281-c558-4385-a113-d9e929c2f689",
+    "height_m": 2.6
+   },
+   {
+    "id": "ca2c9909-5c81-43ed-a72d-1a836b4ab873",
+    "height_m": 6.0
+   },
+   {
+    "id": "cab0a2d6-3e0b-436b-9763-9ade675311cf",
+    "height_m": 2.6
+   },
+   {
+    "id": "cacf8e6c-ec6f-4bc6-8089-990bf009dd7d",
+    "height_m": 2.8
+   },
+   {
+    "id": "cad88ade-acb7-4774-9043-b2e8ca720109",
+    "height_m": 2.8
+   },
+   {
+    "id": "cb3f09d2-26e7-490e-9821-05dd1857c615",
+    "height_m": 3.7
+   },
+   {
+    "id": "cb602030-35bf-4ee6-ae5c-8340caeec662",
+    "height_m": 5.8
+   },
+   {
+    "id": "cb635898-294b-4f37-8538-dc654746eeea",
+    "height_m": 2.6
+   },
+   {
+    "id": "cc1a7e9c-c1c0-42dc-ae12-80312a4d164c",
+    "height_m": 2.6
+   },
+   {
+    "id": "cc31a92b-3267-4f6c-b49d-7c4da74ae13a",
+    "height_m": 3.5
+   },
+   {
+    "id": "ccbf7674-bbe8-4da2-b28e-13e3171cff3e",
+    "height_m": 2.6
+   },
+   {
+    "id": "ccd8a7cb-f9d9-457b-90bf-95619e80fdc0",
+    "height_m": 3.1
+   },
+   {
+    "id": "cd2cf5ac-3908-40e1-afe4-9b2e480057cc",
+    "height_m": 2.7
+   },
+   {
+    "id": "cd4a0231-cdf5-4def-a5d9-ce6fc07884c6",
+    "height_m": 2.9
+   },
+   {
+    "id": "cdd3cd0a-70bc-470d-866d-d222e639708e",
+    "height_m": 2.9
+   },
+   {
+    "id": "ce22d478-3d3a-47ab-9597-1df6a2920293",
+    "height_m": 2.6
+   },
+   {
+    "id": "ce7eeabf-994b-4ed8-bf99-e39a67013a4f",
+    "height_m": 2.6
+   },
+   {
+    "id": "ced0cf8d-bc25-4477-847b-756e196186ad",
+    "height_m": 2.6
+   },
+   {
+    "id": "ced450a1-1679-4f83-9e4e-775ae825ede0",
+    "height_m": 6.3
+   },
+   {
+    "id": "cf1d376d-a1ab-4158-98dc-54a444ddf774",
+    "height_m": 2.7
+   },
+   {
+    "id": "d037eabf-87ab-4703-bd61-0ff7f10ba874",
+    "height_m": 2.6
+   },
+   {
+    "id": "d0ae3de1-d90c-4675-8e39-58d797546966",
+    "height_m": 6.5
+   },
+   {
+    "id": "d0b634e1-8b58-46a7-9201-6a8bd8ec88f9",
+    "height_m": 2.8
+   },
+   {
+    "id": "d245bebf-258d-446d-a18a-142fc670dd08",
+    "height_m": 3.1
+   },
+   {
+    "id": "d298b16f-2df1-4481-84a3-91a605314233",
+    "height_m": 4.3
+   },
+   {
+    "id": "d2ccd472-44d0-42c4-b222-1d02a1ccec82",
+    "height_m": 2.8
+   },
+   {
+    "id": "d2dd925b-9d21-4ed1-9492-c8b9012306a0",
+    "height_m": 2.6
+   },
+   {
+    "id": "d2f0d5a8-bf4c-4f54-bed1-5d7f5451d243",
+    "height_m": 2.6
+   },
+   {
+    "id": "d304e48a-1505-4483-a5c9-23c5cf42046d",
+    "height_m": 2.6
+   },
+   {
+    "id": "d358607d-2946-4bd8-b80a-278c968a1ca5",
+    "height_m": 2.7
+   },
+   {
+    "id": "d36cf0c3-1665-4cee-ae86-f9f761840c35",
+    "height_m": 3.1
+   },
+   {
+    "id": "d380a66d-882a-4578-be7f-475a541f944b",
+    "height_m": 2.6
+   },
+   {
+    "id": "d39bc409-e639-4920-92c1-69971a01295f",
+    "height_m": 6.0
+   },
+   {
+    "id": "d3c0bfc9-ce55-45e0-86e7-c95f4d4ac1cd",
+    "height_m": 2.6
+   },
+   {
+    "id": "d3e417a6-0f16-4b1b-a4cf-1f36dc207e31",
+    "height_m": 3.2
+   },
+   {
+    "id": "d3e43fe7-4ac6-4c8c-b84a-0c16b23966fa",
+    "height_m": 7.2
+   },
+   {
+    "id": "d48ceac9-8417-4abb-af6b-9eb8b4926ff2",
+    "height_m": 6.5
+   },
+   {
+    "id": "d57dd6a4-0d01-47bc-8781-858f56582167",
+    "height_m": 3.0
+   },
+   {
+    "id": "d59803c7-9292-490c-86b5-2787d4a5353c",
+    "height_m": 4.8
+   },
+   {
+    "id": "d61463ae-7167-4bd9-b81e-16f91d55fd00",
+    "height_m": 2.6
+   },
+   {
+    "id": "d6597add-7917-41d7-a9c6-6ac5dd1474fd",
+    "height_m": 2.7
+   },
+   {
+    "id": "d6749e67-4cc5-4298-969e-fa24abc4296e",
+    "height_m": 2.8
+   },
+   {
+    "id": "d6eaf12d-df79-4eb7-a821-f80aa0512a91",
+    "height_m": 2.6
+   },
+   {
+    "id": "d71d3953-5c9f-4f7b-8e0f-f78a8ff0fc38",
+    "height_m": 5.7
+   },
+   {
+    "id": "d74c572c-d789-48a0-be9e-1d8a797f7383",
+    "height_m": 3.0
+   },
+   {
+    "id": "d7feadac-52c8-406f-9fc8-f749eaca18c3",
+    "height_m": 7.0
+   },
+   {
+    "id": "d80a401d-a752-4d74-97dd-3d4788fc2347",
+    "height_m": 2.6
+   },
+   {
+    "id": "d80e1982-e525-4ef2-a836-25a861a90384",
+    "height_m": 5.9
+   },
+   {
+    "id": "d8932ee9-874f-4916-9f50-3010f569223e",
+    "height_m": 2.8
+   },
+   {
+    "id": "d8acfb78-3cae-435f-a258-76daef0db361",
+    "height_m": 3.9
+   },
+   {
+    "id": "d8af2530-c52f-41de-af4b-4f7aa037463f",
+    "height_m": 2.6
+   },
+   {
+    "id": "d905aee2-08f6-46ad-adc5-dd898583b408",
+    "height_m": 2.6
+   },
+   {
+    "id": "d996f812-dc51-4dc7-ae5c-8dcfbc77e42e",
+    "height_m": 4.8
+   },
+   {
+    "id": "d99c14ff-5799-4a08-9eb4-f0003859513e",
+    "height_m": 2.6
+   },
+   {
+    "id": "da527ff7-34bf-4bcc-8433-926806864cb3",
+    "height_m": 5.0
+   },
+   {
+    "id": "da6ab1c8-1664-445d-87d5-2a2c7b08c2cb",
+    "height_m": 2.7
+   },
+   {
+    "id": "dac71cbd-dae3-4500-8893-87ebd9549ef7",
+    "height_m": 2.6
+   },
+   {
+    "id": "db3398fc-b419-4bb8-8931-42135969682f",
+    "height_m": 2.6
+   },
+   {
+    "id": "db64c26f-7205-4c5a-9e6b-ac3371012a74",
+    "height_m": 2.8
+   },
+   {
+    "id": "db6d6d2f-198b-4297-8ac3-853f12245cc8",
+    "height_m": 6.0
+   },
+   {
+    "id": "dba41815-f70b-409e-82ac-cbd294be38be",
+    "height_m": 2.6
+   },
+   {
+    "id": "dba9bd99-82e3-47da-9de5-283625e94082",
+    "height_m": 3.4
+   },
+   {
+    "id": "dcbaca40-edb6-4dd8-a665-59019eaa33a8",
+    "height_m": 2.6
+   },
+   {
+    "id": "dcff6e96-6de5-4aa8-b160-78fcf07b4728",
+    "height_m": 2.7
+   },
+   {
+    "id": "dd1f7621-a1ff-4973-b0f2-4f03daaf7b2a",
+    "height_m": 2.6
+   },
+   {
+    "id": "dda572ba-9067-463f-9e8f-645287dc9410",
+    "height_m": 2.6
+   },
+   {
+    "id": "dddc4e41-f672-4974-96f1-97a36fb18189",
+    "height_m": 2.8
+   },
+   {
+    "id": "de17ad66-af83-49b7-ae68-45a9e8893d56",
+    "height_m": 3.0
+   },
+   {
+    "id": "de5f333d-8373-4952-bf27-db722a2c66ff",
+    "height_m": 2.9
+   },
+   {
+    "id": "de6dd5fc-0558-4129-9ca1-c93aefa38d7d",
+    "height_m": 5.0
+   },
+   {
+    "id": "de82c239-987d-4fcd-92d9-265d80b43e21",
+    "height_m": 5.0
+   },
+   {
+    "id": "df86255f-4864-490b-8d4d-25deb1da38bb",
+    "height_m": 4.9
+   },
+   {
+    "id": "dff6a94b-39fc-4dae-a2a0-039dcd78f0c1",
+    "height_m": 2.6
+   },
+   {
+    "id": "e01be58b-8322-47f7-a7c8-b6d3b0bbf9d3",
+    "height_m": 2.8
+   },
+   {
+    "id": "e0486a36-65c4-4298-8aef-c6ed4dce0221",
+    "height_m": 2.9
+   },
+   {
+    "id": "e0ac2462-5cb5-4766-a5af-600e6e382d8c",
+    "height_m": 2.6
+   },
+   {
+    "id": "e1893306-ba33-4caf-a6e1-41cd924eaa86",
+    "height_m": 4.9
+   },
+   {
+    "id": "e1b558c5-16f6-4682-a69c-41f89645c8bd",
+    "height_m": 5.9
+   },
+   {
+    "id": "e1dc1075-071c-4116-9731-06eebcf30d3c",
+    "height_m": 2.6
+   },
+   {
+    "id": "e22927a5-76a6-4a4b-9608-b8130fe75078",
+    "height_m": 2.9
+   },
+   {
+    "id": "e24253a9-48f1-4c64-9c5c-3922c4c3917c",
+    "height_m": 2.6
+   },
+   {
+    "id": "e2d0586b-985e-42e2-9d81-21d8d2941d62",
+    "height_m": 3.1
+   },
+   {
+    "id": "e349ee5c-065b-4963-a01c-159487e8b8bd",
+    "height_m": 3.2
+   },
+   {
+    "id": "e3605080-222c-4927-a829-7d6e6c9034ec",
+    "height_m": 2.6
+   },
+   {
+    "id": "e37b547e-59b7-4b48-97e8-87f0b98dd004",
+    "height_m": 2.6
+   },
+   {
+    "id": "e3f4a1dd-61ef-48b9-b43a-e18d5707a432",
+    "height_m": 2.6
+   },
+   {
+    "id": "e4369623-2df0-489e-a427-4809aefc95ef",
+    "height_m": 2.6
+   },
+   {
+    "id": "e43fa523-d245-4f23-ade5-23cf7bf1f72f",
+    "height_m": 2.6
+   },
+   {
+    "id": "e578097c-5416-40ab-bc05-654b5bf8ec90",
+    "height_m": 3.4
+   },
+   {
+    "id": "e5c2429a-87a2-4fe9-b5bf-ca7d7cbe552c",
+    "height_m": 5.9
+   },
+   {
+    "id": "e63f4999-1d10-44d1-9bc0-a4952f86968c",
+    "height_m": 3.7
+   },
+   {
+    "id": "e68e4e47-3ff1-4a29-bee8-f4d4a4bd2459",
+    "height_m": 2.9
+   },
+   {
+    "id": "e69e6d01-3a38-497f-b476-655739bbd397",
+    "height_m": 2.6
+   },
+   {
+    "id": "e6d592d6-ab75-4f75-9dc3-89cadd51c90d",
+    "height_m": 2.6
+   },
+   {
+    "id": "e702cee4-24c0-4525-a8f1-b5bd60437052",
+    "height_m": 3.3
+   },
+   {
+    "id": "e747cdfe-e8b2-4b99-af8e-e9a844a77e4e",
+    "height_m": 5.0
+   },
+   {
+    "id": "e7c0b084-94a0-4cdc-82a5-1f1722b36074",
+    "height_m": 6.5
+   },
+   {
+    "id": "e835e9aa-624e-420d-a4a2-e23d32fc5fe3",
+    "height_m": 2.6
+   },
+   {
+    "id": "e84df0ef-1132-4569-845c-c905b2b5ad12",
+    "height_m": 5.8
+   },
+   {
+    "id": "e8c0deb1-f92e-42c1-a5c2-ddfece70b0b4",
+    "height_m": 2.7
+   },
+   {
+    "id": "e8c3ea9b-9eaa-4ad2-9636-4bdad62adb8c",
+    "height_m": 4.6
+   },
+   {
+    "id": "e92bba60-5095-4a27-ada5-388a4452fceb",
+    "height_m": 3.5
+   },
+   {
+    "id": "e9e9d2db-5935-41fc-a761-9e9ee322a182",
+    "height_m": 2.6
+   },
+   {
+    "id": "eac994b8-d8eb-4a67-a7d0-7a70d65662ec",
+    "height_m": 3.5
+   },
+   {
+    "id": "ec6f23e6-3078-4fb1-8448-e87aa2189f62",
+    "height_m": 2.8
+   },
+   {
+    "id": "ec782cc1-dfc9-4398-9322-1fdbcd4e2329",
+    "height_m": 6.9
+   },
+   {
+    "id": "ecd878b0-035c-4168-8570-2b9fe0d63601",
+    "height_m": 5.9
+   },
+   {
+    "id": "ed923d2c-7da7-492a-b555-b813564391c1",
+    "height_m": 2.6
+   },
+   {
+    "id": "ed9f4a90-28c7-4904-8d96-93977cdd7697",
+    "height_m": 2.9
+   },
+   {
+    "id": "edadabb9-a539-40c4-99bb-567514c3f111",
+    "height_m": 3.1
+   },
+   {
+    "id": "ee138ac8-b1e0-4099-8ddc-8056c9632da7",
+    "height_m": 5.0
+   },
+   {
+    "id": "ee341a06-ffc4-4eca-ab33-45ace7889c92",
+    "height_m": 5.9
+   },
+   {
+    "id": "eed6f953-7a8e-45e5-9d80-f057f7077de8",
+    "height_m": 6.5
+   },
+   {
+    "id": "ef191378-614d-456d-a34a-c4550e591f5d",
+    "height_m": 2.6
+   },
+   {
+    "id": "ef27609c-d779-4894-8eb4-61a21e8f5f52",
+    "height_m": 5.9
+   },
+   {
+    "id": "ef656c13-5fb2-4c53-9d43-c74ee921e1df",
+    "height_m": 2.6
+   },
+   {
+    "id": "ef81d6e3-b4d9-4578-a5fa-e10f5e223b71",
+    "height_m": 2.9
+   },
+   {
+    "id": "ef911754-176d-4c4c-be09-97e8b9c46c02",
+    "height_m": 2.9
+   },
+   {
+    "id": "f00471d5-ce45-43e7-b0e5-90e04416e172",
+    "height_m": 2.6
+   },
+   {
+    "id": "f042f64d-29d9-43a5-ad2c-21e50e4d5be0",
+    "height_m": 2.6
+   },
+   {
+    "id": "f0540b3e-96a9-46c8-ab50-a72d5f75c298",
+    "height_m": 2.6
+   },
+   {
+    "id": "f09029c4-2950-4f76-85e3-19e516920f22",
+    "height_m": 2.6
+   },
+   {
+    "id": "f0bd0c55-40ba-4570-85e0-a2050e32c537",
+    "height_m": 5.8
+   },
+   {
+    "id": "f124cbdb-1a7b-44a6-8420-79be956638c4",
+    "height_m": 6.2
+   },
+   {
+    "id": "f13503c2-f18c-4663-9a33-b05c394b2afa",
+    "height_m": 2.6
+   },
+   {
+    "id": "f13922e6-60d4-4cff-80d1-4ef26e72be7f",
+    "height_m": 2.8
+   },
+   {
+    "id": "f201be0a-7975-456e-bdcd-de68f7fe59bd",
+    "height_m": 2.6
+   },
+   {
+    "id": "f204f924-4130-4e1a-bb11-de26ee784d07",
+    "height_m": 3.6
+   },
+   {
+    "id": "f2659858-2b84-4271-8a94-26e93061f89d",
+    "height_m": 2.7
+   },
+   {
+    "id": "f29d0c4b-abfd-4c26-a2b4-bd528f084ae1",
+    "height_m": 2.6
+   },
+   {
+    "id": "f2f0288e-c56c-4972-a214-d1197fc84514",
+    "height_m": 3.3
+   },
+   {
+    "id": "f323dc0c-9029-4a7a-8011-56b691d4d113",
+    "height_m": 5.6
+   },
+   {
+    "id": "f32916b4-fda5-4c6f-9005-975f94d33234",
+    "height_m": 2.6
+   },
+   {
+    "id": "f347b7cf-cdfb-42b6-8701-ef6132a8d1db",
+    "height_m": 6.0
+   },
+   {
+    "id": "f3481150-b659-48a7-b43e-4efc5251a0cb",
+    "height_m": 6.0
+   },
+   {
+    "id": "f35bc162-538f-462c-99ff-5ee6bd5634f5",
+    "height_m": 2.9
+   },
+   {
+    "id": "f3c56970-a64a-40fb-92f5-a036e9ba3958",
+    "height_m": 2.8
+   },
+   {
+    "id": "f3daa52a-16a9-4cc5-afb4-a5b03bbea697",
+    "height_m": 2.6
+   },
+   {
+    "id": "f45431bd-878d-4d66-8ecf-026ce51bd9bc",
+    "height_m": 2.6
+   },
+   {
+    "id": "f4c98380-a096-4376-9626-db6bc0edde40",
+    "height_m": 2.6
+   },
+   {
+    "id": "f5268e7e-afc3-4329-b90b-5b174b3acfa6",
+    "height_m": 2.6
+   },
+   {
+    "id": "f5426cb7-29fe-4265-aa02-3cffbf5764a6",
+    "height_m": 3.7
+   },
+   {
+    "id": "f549148c-93d0-4c4e-b1af-7dd03ce62422",
+    "height_m": 3.0
+   },
+   {
+    "id": "f5934a39-7485-4dc5-99a6-dbc3566f5443",
+    "height_m": 3.5
+   },
+   {
+    "id": "f616d17c-52f5-4810-996e-87286842f22e",
+    "height_m": 2.7
+   },
+   {
+    "id": "f6882204-9623-4e9a-b0b6-567adacf18ff",
+    "height_m": 6.2
+   },
+   {
+    "id": "f6da7702-20e7-4e39-b02c-54b56e0153be",
+    "height_m": 6.3
+   },
+   {
+    "id": "f6fe119c-44e5-4df7-8e6d-630e7a5dcae3",
+    "height_m": 4.9
+   },
+   {
+    "id": "f783ab20-a5cd-4409-81e4-0f9b6626d643",
+    "height_m": 5.9
+   },
+   {
+    "id": "f7a078b6-d31b-4b78-bf28-fccb2b892ea3",
+    "height_m": 2.6
+   },
+   {
+    "id": "f7e66255-772f-4552-932b-2583194cc609",
+    "height_m": 2.6
+   },
+   {
+    "id": "f8413792-f292-4b4a-804a-522e07bcedb6",
+    "height_m": 2.6
+   },
+   {
+    "id": "f84befb8-f553-40a5-8a10-c28d6bd036b0",
+    "height_m": 2.6
+   },
+   {
+    "id": "f8752dd3-9db1-4162-9588-9c52faa7d9c8",
+    "height_m": 2.6
+   },
+   {
+    "id": "f897be0f-28f8-4986-add0-6deab36ea388",
+    "height_m": 2.6
+   },
+   {
+    "id": "f8fbe87e-da7f-4f95-9a3c-f99f06bfb771",
+    "height_m": 3.0
+   },
+   {
+    "id": "fa143b75-bc3c-4d13-ad7c-dbf6c5659bf5",
+    "height_m": 2.6
+   },
+   {
+    "id": "fa168bf2-f19a-481b-a848-6fb610871fca",
+    "height_m": 4.8
+   },
+   {
+    "id": "fa16a2b7-0896-42bf-ae90-f209e9fe9f97",
+    "height_m": 2.8
+   },
+   {
+    "id": "fa19b522-8909-430a-bce9-dd01178083c7",
+    "height_m": 3.5
+   },
+   {
+    "id": "fa23dc22-3cfd-44c1-a9b8-4da8d8347042",
+    "height_m": 2.6
+   },
+   {
+    "id": "fa3f3278-bcc8-4afa-b66d-2d983093de84",
+    "height_m": 2.6
+   },
+   {
+    "id": "fa5b1c13-aa7a-4719-9442-4524d88e1f0d",
+    "height_m": 2.6
+   },
+   {
+    "id": "fa6e46f3-49e5-4d17-b258-87c3aa3b704c",
+    "height_m": 3.0
+   },
+   {
+    "id": "fb1d0654-104c-43ab-8d7c-e82613371dd0",
+    "height_m": 3.5
+   },
+   {
+    "id": "fb30f657-e94d-4aaa-9ba3-ec0a6ca961b6",
+    "height_m": 5.0
+   },
+   {
+    "id": "fb402653-7f74-41b1-9e2e-ba298044c4cd",
+    "height_m": 2.6
+   },
+   {
+    "id": "fb7aa71a-0568-4e90-95b9-6a16da609f82",
+    "height_m": 2.6
+   },
+   {
+    "id": "fb7cbdeb-b764-4b85-bef8-b0c6cacea99c",
+    "height_m": 2.6
+   },
+   {
+    "id": "fb85ab98-81c3-46ca-94a0-6d4246442c20",
+    "height_m": 2.6
+   },
+   {
+    "id": "fba45da1-ac9e-4c39-9ad0-fee855b5c9ae",
+    "height_m": 2.6
+   },
+   {
+    "id": "fbabb5c9-d6ae-432e-b340-fc782f20e0ad",
+    "height_m": 3.4
+   },
+   {
+    "id": "fbaebf3e-44f1-4a42-afbd-f931acaaad58",
+    "height_m": 6.0
+   },
+   {
+    "id": "fcc9f97b-0b95-4298-90c4-d2d73e8b2c9d",
+    "height_m": 4.8
+   },
+   {
+    "id": "fd9b249a-592f-4c95-a186-c4bdb89d8050",
+    "height_m": 3.1
+   },
+   {
+    "id": "fdc1b08c-9126-473c-ad64-21a652fab741",
+    "height_m": 3.5
+   },
+   {
+    "id": "fddcfe33-0004-4a9b-9865-ce4a45d9cdcb",
+    "height_m": 2.6
+   },
+   {
+    "id": "fdfbd86e-1a5d-4f55-abff-a4f3628eabe0",
+    "height_m": 5.9
+   },
+   {
+    "id": "fe064e3c-4341-43f5-9e7c-e77b4a0a4dd9",
+    "height_m": 4.9
+   },
+   {
+    "id": "fe5eede6-6d8e-4c5a-a485-0b0fbcc33c92",
+    "height_m": 3.7
+   },
+   {
+    "id": "fe8c6542-a6d9-49ef-916b-a8d7c97a6853",
+    "height_m": 2.6
+   },
+   {
+    "id": "ff1568c1-bf83-41ac-8774-fffda8460395",
+    "height_m": 3.7
+   },
+   {
+    "id": "ff80e033-4fd6-4bc1-9c7f-8fedd515ff16",
+    "height_m": 3.4
+   },
+   {
+    "id": "ff8eac76-c144-4597-8e34-32ce31b00b0d",
+    "height_m": 5.0
+   },
+   {
+    "id": "bc045a14-e761-4879-a4d2-3a2e89b70057",
+    "height_m": 18.3
+   },
+   {
+    "id": "2494293c-71de-4db0-93c4-cac4a2789970",
+    "height_m": 14.0
+   }
+  ],
+  "archetypes": [
+   {
+    "id": "d7feadac-52c8-406f-9fc8-f749eaca18c3",
+    "archetype": "pit_building"
+   },
+   {
+    "id": "bc045a14-e761-4879-a4d2-3a2e89b70057",
+    "archetype": "grandstand"
+   }
+  ]
+ },
+ "grandstands_auto": true,
+ "vegetation": {
+  "palms": false,
+  "forest": true,
+  "species": {
+   "fir": 0.55,
+   "spruce": 0.1,
+   "broadleaf": 0.35
+  }
+ },
+ "lamps": {
+  "enabled": false
+ },
+ "film": {
+  "openf1_weight": 0.9,
+  "clip_m": 9.0,
+  "keep_baked": false
+ },
+ "qa": {
+  "thresholds": {
+   "centerline_dev_mean_max_m": 1.5,
+   "centerline_dev_p95_max_m": 3.0,
+   "start_line_dev_max_m": 3.0,
+   "barrier_coverage_min": 0.9
+  },
+  "notes": "Permanent circuit: centreline vs OSM relation 13545573 (ref) mean < 1.5 m, p95 < 3 m; station 0 within 3 m of the OSM finish (control-line) node."
+ }
+}
