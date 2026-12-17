@@ -42,7 +42,7 @@ fi
 
 if [[ "$NEEDS_BUILD" -eq 1 ]]; then
   echo "Building optimize-replay helper…" >&2
-  swiftc -O -j "$(sysctl -n hw.ncpu)" -parse-as-library "${SOURCES[@]}" -o "$BIN"
+  swiftc -O -whole-module-optimization -num-threads "$(sysctl -n hw.ncpu)" -parse-as-library "${SOURCES[@]}" -o "$BIN"
 fi
 
 exec "$BIN" "$@"

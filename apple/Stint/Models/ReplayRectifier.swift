@@ -207,17 +207,19 @@ enum ReplayRectifier {
             if y < cMinY { cMinY = y }; if y > cMaxY { cMaxY = y }
             cIdx += circuitStride
         }
+        let circuitPts = circuitXY
+        let minX = cMinX, maxX = cMaxX, minY = cMinY, maxY = cMaxY
         let maxOffTrackSq = options.maxOffTrackDistanceMeters * options.maxOffTrackDistanceMeters
         let pad = options.maxOffTrackDistanceMeters
         func isOffTrack(_ point: GeoPoint) -> Bool {
             let x = (point.longitude - refLon) * lonMetersPerDeg
             let y = (point.latitude - refLat) * latMetersPerDeg
-            if x < cMinX - pad || x > cMaxX + pad || y < cMinY - pad || y > cMaxY + pad { return true }
-            let count = circuitXY.count
+            if x < minX - pad || x > maxX + pad || y < minY - pad || y > maxY + pad { return true }
+            let count = circuitPts.count
             guard count >= 2 else { return false }
             for idx in 0..<count {
-                let (ax, ay) = circuitXY[idx]
-                let (bx, by) = circuitXY[(idx + 1) % count]
+                let (ax, ay) = circuitPts[idx]
+                let (bx, by) = circuitPts[(idx + 1) % count]
                 let abx = bx - ax, aby = by - ay
                 let lenSq = abx * abx + aby * aby
                 let t = lenSq > 1e-9 ? min(1.0, max(0.0, ((x - ax) * abx + (y - ay) * aby) / lenSq)) : 0.0
@@ -242,9 +244,8 @@ enum ReplayRectifier {
             var maxTime: Double
         }
 
-        var stages: [Stage1] = []
-        stages.reserveCapacity(orderedRecordings.count)
-        for rec in orderedRecordings {
+        let stages: [Stage1] = ParallelExec.parallelMap(orderedRecordings.count) { recIdx in
+            let rec = orderedRecordings[recIdx]
             let cleanedDriver = cleanDriver(rec.driver)
             var invalidRemoved = 0
             var offTrackRemoved = 0
@@ -285,11 +286,11 @@ enum ReplayRectifier {
 
             let dist = totalDistanceMeters(deduped)
             let maxT = deduped.last?.time ?? 0
-            stages.append(Stage1(driver: cleanedDriver, recording: rec, samples: deduped,
-                                 inputCount: rec.samples.count, invalidRemoved: invalidRemoved,
-                                 duplicateTimestampsRemoved: duplicateTimestampsRemoved,
-                                 offTrackRemoved: offTrackRemoved, channelsSanitized: channelsSanitized,
-                                 totalDistance: dist, maxTime: maxT))
+            return Stage1(driver: cleanedDriver, recording: rec, samples: deduped,
+                          inputCount: rec.samples.count, invalidRemoved: invalidRemoved,
+                          duplicateTimestampsRemoved: duplicateTimestampsRemoved,
+                          offTrackRemoved: offTrackRemoved, channelsSanitized: channelsSanitized,
+                          totalDistance: dist, maxTime: maxT)
         }
 
         // 4. Compute field-level consensus: reference race duration, active distance, and whole-field stop windows (grid/red flag).
@@ -301,17 +302,23 @@ enum ReplayRectifier {
 
         // 5. Second pass: remove teleport spikes, repair mid-motion GPS freezes, collapse redundant stationary runs,
         //    stabilize stationary headings, and detect stuck/DNS/truncated drivers.
-        var finalRecordings: [DriverRecording] = []
-        var driverReports: [DriverReport] = []
-        var droppedDrivers: [String] = []
+        struct Stage2Result {
+            let recording: DriverRecording?
+            let report: DriverReport
+            let droppedDriver: String?
+            let issues: [Issue]
+        }
+        let immutableCircuit = cleanedCircuit
 
-        for var stage in stages {
+        let stage2Results: [Stage2Result] = ParallelExec.parallelMap(stages.count) { stageIdx in
+            var stage = stages[stageIdx]
             let drvID = stage.driver.id
+            var localIssues: [Issue] = []
+
             guard stage.samples.count >= 2 else {
-                droppedDrivers.append(drvID)
-                issues.append(Issue(severity: .warning, code: "driver-dropped-empty", driverID: drvID,
-                                    message: "Dropped \(drvID): fewer than 2 valid samples remaining."))
-                driverReports.append(DriverReport(
+                localIssues.append(Issue(severity: .warning, code: "driver-dropped-empty", driverID: drvID,
+                                         message: "Dropped \(drvID): fewer than 2 valid samples remaining."))
+                let rep = DriverReport(
                     driverID: drvID, inputSamples: stage.inputCount, outputSamples: 0,
                     totalDistanceMeters: stage.totalDistance, invalidSamplesRemoved: stage.invalidRemoved,
                     duplicateTimestampsRemoved: stage.duplicateTimestampsRemoved,
@@ -319,18 +326,18 @@ enum ReplayRectifier {
                     frozenSamplesRemoved: 0, stationarySamplesCollapsed: 0,
                     channelsSanitized: stage.channelsSanitized, headingsStabilized: 0,
                     unresolvedTeleports: 0, largeTimeGaps: 0, dropped: true,
-                    dropReason: "fewer-than-2-valid-samples", retiredAtTime: nil, truncatedFeed: true))
-                continue
+                    dropReason: "fewer-than-2-valid-samples", retiredAtTime: nil, truncatedFeed: true)
+                return Stage2Result(recording: nil, report: rep, droppedDriver: drvID, issues: localIssues)
             }
 
             var frozenSamplesRemoved = 0
             if options.repairFrozenMotionSegments {
                 // Retain the speed channel until after reconstructing long sequences
                 // of repeated positions. The short-freeze pass discards those ticks.
-                if let recovered = ReplayMotion.recoverSparseFixes(stage.samples, circuit: cleanedCircuit) {
+                if let recovered = ReplayMotion.recoverSparseFixes(stage.samples, circuit: immutableCircuit) {
                     stage.samples = recovered
-                    issues.append(Issue(severity: .info, code: "course-reconstruction", driverID: drvID,
-                                        message: "Estimated positions for \(drvID) using speed and successive circuit fixes."))
+                    localIssues.append(Issue(severity: .info, code: "course-reconstruction", driverID: drvID,
+                                             message: "Estimated positions for \(drvID) using speed and successive circuit fixes."))
                 }
                 let (cleaned, removed) = repairFrozenMotion(stage.samples,
                                                             maxFreezeSeconds: options.maxRepairableFreezeSeconds,
@@ -350,10 +357,9 @@ enum ReplayRectifier {
             // Recompute total distance after spike/freeze cleanup to identify truly stuck/DNS cars.
             let cleanedDistance = totalDistanceMeters(stage.samples)
             if options.dropNeverMovedDrivers && fieldRaced && cleanedDistance < options.minActiveDistanceMeters {
-                droppedDrivers.append(drvID)
-                issues.append(Issue(severity: .warning, code: "driver-dropped-stuck", driverID: drvID,
-                                    message: "Dropped \(drvID): car never moved (\(Int(cleanedDistance.rounded())) m total while field raced)."))
-                driverReports.append(DriverReport(
+                localIssues.append(Issue(severity: .warning, code: "driver-dropped-stuck", driverID: drvID,
+                                         message: "Dropped \(drvID): car never moved (\(Int(cleanedDistance.rounded())) m total while field raced)."))
+                let rep = DriverReport(
                     driverID: drvID, inputSamples: stage.inputCount, outputSamples: 0,
                     totalDistanceMeters: cleanedDistance, invalidSamplesRemoved: stage.invalidRemoved,
                     duplicateTimestampsRemoved: stage.duplicateTimestampsRemoved,
@@ -362,8 +368,8 @@ enum ReplayRectifier {
                     frozenSamplesRemoved: frozenSamplesRemoved, stationarySamplesCollapsed: 0,
                     channelsSanitized: stage.channelsSanitized, headingsStabilized: 0,
                     unresolvedTeleports: 0, largeTimeGaps: 0, dropped: true,
-                    dropReason: "never-moved-stuck-car", retiredAtTime: 0, truncatedFeed: false))
-                continue
+                    dropReason: "never-moved-stuck-car", retiredAtTime: 0, truncatedFeed: false)
+                return Stage2Result(recording: nil, report: rep, droppedDriver: drvID, issues: localIssues)
             }
 
             // Detect trailing retirement / permanently stuck car (outside field-wide red-flag/post-finish stops).
@@ -422,22 +428,22 @@ enum ReplayRectifier {
             let finalSpan = (stage.samples.last?.time ?? 0) - (stage.samples.first?.time ?? 0)
             let truncated = referenceDuration > 600 && finalSpan < referenceDuration * options.minCoverageFraction
             if truncated {
-                issues.append(Issue(severity: .warning, code: "truncated-feed", driverID: drvID,
-                                    message: "\(drvID) only covers \(Int(finalSpan)) s of \(Int(referenceDuration)) s session."))
+                localIssues.append(Issue(severity: .warning, code: "truncated-feed", driverID: drvID,
+                                         message: "\(drvID) only covers \(Int(finalSpan)) s of \(Int(referenceDuration)) s session."))
             }
             if let retiredAt {
-                issues.append(Issue(severity: .info, code: "driver-retired-or-stuck", driverID: drvID,
-                                    message: "\(drvID) stopped permanently at t=\(Int(retiredAt)) s."))
+                localIssues.append(Issue(severity: .info, code: "driver-retired-or-stuck", driverID: drvID,
+                                         message: "\(drvID) stopped permanently at t=\(Int(retiredAt)) s."))
             }
 
             let cleanedStints = cleanStints(stage.recording.stints)
             let cleanedStops = cleanPitStops(stage.recording.pitStops)
             let gridPos = stage.recording.gridPosition.flatMap { (1...24).contains($0) ? $0 : nil }
 
-            finalRecordings.append(DriverRecording(driver: stage.driver, samples: stage.samples,
-                                                   gridPosition: gridPos, stints: cleanedStints,
-                                                   pitStops: cleanedStops))
-            driverReports.append(DriverReport(
+            let rec = DriverRecording(driver: stage.driver, samples: stage.samples,
+                                      gridPosition: gridPos, stints: cleanedStints,
+                                      pitStops: cleanedStops)
+            let rep = DriverReport(
                 driverID: drvID, inputSamples: stage.inputCount, outputSamples: stage.samples.count,
                 totalDistanceMeters: cleanedDistance, invalidSamplesRemoved: stage.invalidRemoved,
                 duplicateTimestampsRemoved: stage.duplicateTimestampsRemoved,
@@ -447,7 +453,20 @@ enum ReplayRectifier {
                 stationarySamplesCollapsed: stationaryCollapsed,
                 channelsSanitized: stage.channelsSanitized, headingsStabilized: headingsStabilized,
                 unresolvedTeleports: unresolvedTeleports, largeTimeGaps: largeTimeGaps,
-                dropped: false, dropReason: nil, retiredAtTime: retiredAt, truncatedFeed: truncated))
+                dropped: false, dropReason: nil, retiredAtTime: retiredAt, truncatedFeed: truncated)
+            return Stage2Result(recording: rec, report: rep, droppedDriver: nil, issues: localIssues)
+        }
+
+        var finalRecordings: [DriverRecording] = []
+        finalRecordings.reserveCapacity(stage2Results.count)
+        var driverReports: [DriverReport] = []
+        driverReports.reserveCapacity(stage2Results.count)
+        var droppedDrivers: [String] = []
+        for res in stage2Results {
+            if let rec = res.recording { finalRecordings.append(rec) }
+            if let dropped = res.droppedDriver { droppedDrivers.append(dropped) }
+            driverReports.append(res.report)
+            issues.append(contentsOf: res.issues)
         }
 
         guard !finalRecordings.isEmpty else {

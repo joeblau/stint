@@ -602,62 +602,72 @@ struct ReplayMotion {
         rhsY: inout [Double]
     ) -> Bool {
         let bandStride = bw + 1
-        // In-place Cholesky factorization: A = U^T * U (stored in `upper`).
-        for i in 0..<n {
-            let diag = upper[i * bandStride]
-            guard diag.isFinite && diag > 1e-15 else { return false }
-            let lii = sqrt(diag)
-            upper[i * bandStride] = lii
-            let maxD = min(bw, n - 1 - i)
-            if maxD > 0 {
-                let inv = 1.0 / lii
-                for d in 1...maxD {
-                    upper[i * bandStride + d] *= inv
-                }
-                for d1 in 1...maxD {
-                    let row = i + d1
-                    let v1 = upper[i * bandStride + d1]
-                    for d2 in d1...maxD {
-                        upper[row * bandStride + (d2 - d1)] -= v1 * upper[i * bandStride + d2]
+        return upper.withUnsafeMutableBufferPointer { uBuf in
+            rhsX.withUnsafeMutableBufferPointer { rxBuf in
+                rhsY.withUnsafeMutableBufferPointer { ryBuf in
+                    // In-place Cholesky factorization: A = U^T * U (stored in `upper`).
+                    for i in 0..<n {
+                        let rowBase = i * bandStride
+                        let diag = uBuf[rowBase]
+                        guard diag.isFinite && diag > 1e-15 else { return false }
+                        let lii = sqrt(diag)
+                        uBuf[rowBase] = lii
+                        let maxD = min(bw, n - 1 - i)
+                        if maxD > 0 {
+                            let inv = 1.0 / lii
+                            for d in 1...maxD {
+                                uBuf[rowBase + d] *= inv
+                            }
+                            for d1 in 1...maxD {
+                                let dstBase = (i + d1) * bandStride
+                                let v1 = uBuf[rowBase + d1]
+                                for d2 in d1...maxD {
+                                    uBuf[dstBase + (d2 - d1)] -= v1 * uBuf[rowBase + d2]
+                                }
+                            }
+                        }
                     }
+                    // Forward substitution: U^T * Y = B
+                    for i in 0..<n {
+                        let rowBase = i * bandStride
+                        let inv = 1.0 / uBuf[rowBase]
+                        rxBuf[i] *= inv
+                        ryBuf[i] *= inv
+                        let xi = rxBuf[i], yi = ryBuf[i]
+                        let maxD = min(bw, n - 1 - i)
+                        if maxD > 0 {
+                            for d in 1...maxD {
+                                let u = uBuf[rowBase + d]
+                                rxBuf[i + d] -= u * xi
+                                ryBuf[i + d] -= u * yi
+                            }
+                        }
+                    }
+                    // Backward substitution: U * X = Y
+                    for i in stride(from: n - 1, through: 0, by: -1) {
+                        let rowBase = i * bandStride
+                        var sx = rxBuf[i]
+                        var sy = ryBuf[i]
+                        let maxD = min(bw, n - 1 - i)
+                        if maxD > 0 {
+                            for d in 1...maxD {
+                                let u = uBuf[rowBase + d]
+                                sx -= u * rxBuf[i + d]
+                                sy -= u * ryBuf[i + d]
+                            }
+                        }
+                        let inv = 1.0 / uBuf[rowBase]
+                        rxBuf[i] = sx * inv
+                        ryBuf[i] = sy * inv
+                    }
+                    return true
                 }
             }
         }
-        // Forward substitution: U^T * Y = B
-        for i in 0..<n {
-            let inv = 1.0 / upper[i * bandStride]
-            rhsX[i] *= inv
-            rhsY[i] *= inv
-            let xi = rhsX[i], yi = rhsY[i]
-            let maxD = min(bw, n - 1 - i)
-            if maxD > 0 {
-                for d in 1...maxD {
-                    let u = upper[i * bandStride + d]
-                    rhsX[i + d] -= u * xi
-                    rhsY[i + d] -= u * yi
-                }
-            }
-        }
-        // Backward substitution: U * X = Y
-        for i in stride(from: n - 1, through: 0, by: -1) {
-            var sx = rhsX[i]
-            var sy = rhsY[i]
-            let maxD = min(bw, n - 1 - i)
-            if maxD > 0 {
-                for d in 1...maxD {
-                    let u = upper[i * bandStride + d]
-                    sx -= u * rhsX[i + d]
-                    sy -= u * rhsY[i + d]
-                }
-            }
-            let inv = 1.0 / upper[i * bandStride]
-            rhsX[i] = sx * inv
-            rhsY[i] = sy * inv
-        }
-        return true
     }
 
     /// Evaluates the uniform quintic B-spline basis (degree 5, C⁴) for local `t` in `[0, 1]`.
+    @inline(__always)
     private static func quinticBasis(_ t: Double) -> (Double, Double, Double, Double, Double, Double) {
         let s = 1.0 - t
         let t2 = t * t, t3 = t2 * t, t4 = t3 * t, t5 = t4 * t
@@ -672,6 +682,7 @@ struct ReplayMotion {
     }
 
     /// Evaluates the first derivative of the uniform quintic B-spline basis wrt `t`.
+    @inline(__always)
     private static func quinticDerivBasis(_ t: Double) -> (Double, Double, Double, Double, Double, Double) {
         let s = 1.0 - t
         let t2 = t * t, t3 = t2 * t, t4 = t3 * t
@@ -700,37 +711,36 @@ struct ReplayMotion {
 
         let count = span.count
         var times = [Double]()
-        var sRaw = [Double]()
-        var vObs = [Double?]()
         var relXY = [SIMD2<Double>]()
         times.reserveCapacity(count)
-        sRaw.reserveCapacity(count)
-        vObs.reserveCapacity(count)
         relXY.reserveCapacity(count)
 
         let p0 = points[firstIdx]
         let d0 = distances[firstIdx]
-        for k in firstIdx...lastIdx {
-            times.append(samples[k].time - first.time)
-            sRaw.append(distances[k] - d0)
-            vObs.append(samples[k].speedKPH.map { $0 / 3.6 })
-            relXY.append(points[k] - p0)
-        }
 
-        // Stage 1: Zero-phase RTS smoother on longitudinal arc-length fusing speedKPH.
-        // Skip independent per-driver arc-length resampling on already-optimized collision-free
+        // Stage 1 & 2: Skip RTS arc-length resampling on already-optimized collision-free
         // trajectories so per-driver speed drift can never re-introduce car-to-car overlaps.
-        let sSmooth = optimizedTrajectory ? sRaw : Self.rtsSmoothArcLength(times: times, sObs: sRaw, vObs: vObs)
-
-        // Stage 2: Re-sample recorded spatial curve at the speed-consistent arc-lengths
-        // using curvature-aware circular arc interpolation between measured waypoints.
-        var obsXY = [SIMD2<Double>]()
-        var obsCurv = [Double]()
-        obsXY.reserveCapacity(count)
-        obsCurv.reserveCapacity(count)
+        let obsXY: [SIMD2<Double>]
         if optimizedTrajectory {
+            for k in firstIdx...lastIdx {
+                times.append(samples[k].time - first.time)
+                relXY.append(points[k] - p0)
+            }
             obsXY = relXY
         } else {
+            var sRaw = [Double]()
+            var vObs = [Double?]()
+            sRaw.reserveCapacity(count)
+            vObs.reserveCapacity(count)
+            for k in firstIdx...lastIdx {
+                times.append(samples[k].time - first.time)
+                sRaw.append(distances[k] - d0)
+                vObs.append(samples[k].speedKPH.map { $0 / 3.6 })
+                relXY.append(points[k] - p0)
+            }
+            let sSmooth = Self.rtsSmoothArcLength(times: times, sObs: sRaw, vObs: vObs)
+            var resampled = [SIMD2<Double>]()
+            resampled.reserveCapacity(count)
             var seg = 0
             for k in 0..<count {
                 let sk = sSmooth[k]
@@ -741,9 +751,12 @@ struct ReplayMotion {
                 let incoming = relXY[seg] - relXY[max(0, seg - 1)]
                 let outgoing = relXY[min(count - 1, seg + 2)] - relXY[seg + 1]
                 let pt = Self.arc(relXY[seg], relXY[seg + 1], incoming: incoming, outgoing: outgoing, fraction: f)
-                obsXY.append(pt)
+                resampled.append(pt)
             }
+            obsXY = resampled
         }
+        var obsCurv = [Double]()
+        obsCurv.reserveCapacity(count)
         // Estimate local curvature at each observation for adaptive corner apex fidelity.
         for k in 0..<count {
             let a = obsXY[max(0, k - 1)], b = obsXY[k], c = obsXY[min(count - 1, k + 1)]
@@ -767,146 +780,214 @@ struct ReplayMotion {
         var rhsX = [Double](repeating: 0, count: m)
         var rhsY = [Double](repeating: 0, count: m)
 
-        func addEntry(_ r: Int, _ c: Int, _ val: Double) {
-            let lo = min(r, c), hi = max(r, c)
-            let d = hi - lo
-            if d <= bw {
-                upper[lo * rowStride + d] += val
-            }
-        }
+        let maxU = Double(steps) - 1e-9
 
-        // Accumulate observation fidelity terms with curvature-adaptive weights.
-        for k in 0..<count {
-            let u = min(Double(steps) - 1e-9, max(0.0, times[k] / h))
-            let idx = min(steps - 1, Int(u))
-            let t = u - Double(idx)
-            let (b0, b1, b2, b3, b4, b5) = Self.quinticBasis(t)
-            let weights = [b0, b1, b2, b3, b4, b5]
-
-            // Map point-reflected boundary controls: P[-r] = 2*C[0] - C[r], P[n+r] = 2*C[n] - C[n-r].
-            var cIdx = [Int]()
-            var cVal = [Double]()
-            cIdx.reserveCapacity(6)
-            cVal.reserveCapacity(6)
-            func accum(_ j: Int, _ v: Double) {
-                if let pos = cIdx.firstIndex(of: j) {
-                    cVal[pos] += v
-                } else {
-                    cIdx.append(j)
-                    cVal.append(v)
-                }
-            }
-            for off in 0..<6 {
-                let rawJ = idx + off - 2
-                let w = weights[off]
-                if w == 0 { continue }
-                if rawJ < 0 {
-                    let mirror = min(m - 1, -rawJ)
-                    accum(0, 2.0 * w)
-                    accum(mirror, -w)
-                } else if rawJ >= m {
-                    let mirror = max(0, 2 * (m - 1) - rawJ)
-                    accum(m - 1, 2.0 * w)
-                    accum(mirror, -w)
-                } else {
-                    accum(rawJ, w)
-                }
-            }
-
-            // Pin start & end strongly; boost corner fidelity with curvature so apexes stay < 0.3 m.
-            // Already-optimized trajectories need tight fidelity so the spline follows the exact
-            // zero-collision path without corner-cutting into kerbs or neighboring cars.
-            let wk: Double
-            if k == 0 || k == count - 1 {
-                wk = 1e4
-            } else if optimizedTrajectory {
-                wk = 60.0 + min(220.0, obsCurv[k] * 1000.0)
-            } else {
-                wk = 1.0 + min(4.0, obsCurv[k] * 55.0)
-            }
-            let ox = obsXY[k].x, oy = obsXY[k].y
-            for a in 0..<cIdx.count {
-                let ia = cIdx[a], va = cVal[a]
-                rhsX[ia] += wk * va * ox
-                rhsY[ia] += wk * va * oy
-                for b in a..<cIdx.count {
-                    addEntry(ia, cIdx[b], wk * va * cVal[b])
-                }
-            }
-        }
-
-        // Boundary velocity fidelity: with point-reflected endpoints,
-        // B'(0) = (-11*C[0] + 10*C[1] + C[2]) / (12*h), and symmetrically at T.
-        // Anchoring departure & arrival slopes eliminates Gibbs ringing at span boundaries
-        // while preserving exact constant-velocity motion on entry and exit.
-        if m >= 3 {
-            let dtStart = times[1] - times[0]
-            if dtStart > 1e-4 {
-                let vStart = (obsXY[1] - obsXY[0]) / dtStart
-                if simd_length(vStart) <= 110.0 {
-                    let wv = 200.0 * h * h
-                    let coeff: [(Int, Double)] = [(0, -11.0 / (12.0 * h)), (1, 10.0 / (12.0 * h)), (2, 1.0 / (12.0 * h))]
-                    for a in 0..<3 {
-                        let (ia, va) = coeff[a]
-                        rhsX[ia] += wv * va * vStart.x
-                        rhsY[ia] += wv * va * vStart.y
-                        for b in a..<3 {
-                            let (ib, vb) = coeff[b]
-                            addEntry(ia, ib, wv * va * vb)
+        upper.withUnsafeMutableBufferPointer { uBuf in
+            rhsX.withUnsafeMutableBufferPointer { rxBuf in
+                rhsY.withUnsafeMutableBufferPointer { ryBuf in
+                    @inline(__always)
+                    func addEntry(_ r: Int, _ c: Int, _ val: Double) {
+                        let lo = min(r, c), hi = max(r, c)
+                        let d = hi - lo
+                        if d <= bw {
+                            uBuf[lo * rowStride + d] += val
                         }
                     }
-                }
-            }
-            let dtEnd = times[count - 1] - times[count - 2]
-            if dtEnd > 1e-4 {
-                let vEnd = (obsXY[count - 1] - obsXY[count - 2]) / dtEnd
-                if simd_length(vEnd) <= 110.0 {
-                    let wv = 200.0 * h * h
-                    let coeff: [(Int, Double)] = [(m - 3, -1.0 / (12.0 * h)), (m - 2, -10.0 / (12.0 * h)), (m - 1, 11.0 / (12.0 * h))]
-                    for a in 0..<3 {
-                        let (ia, va) = coeff[a]
-                        rhsX[ia] += wv * va * vEnd.x
-                        rhsY[ia] += wv * va * vEnd.y
-                        for b in a..<3 {
-                            let (ib, vb) = coeff[b]
-                            addEntry(ia, ib, wv * va * vb)
+
+                    // Accumulate observation fidelity terms with curvature-adaptive weights.
+                    for k in 0..<count {
+                        let u = min(maxU, max(0.0, times[k] / h))
+                        let idx = min(steps - 1, Int(u))
+                        let t = u - Double(idx)
+                        let (b0, b1, b2, b3, b4, b5) = Self.quinticBasis(t)
+
+                        // Pin start & end strongly; boost corner fidelity with curvature so apexes stay < 0.3 m.
+                        // Already-optimized trajectories need tight fidelity so the spline follows the exact
+                        // zero-collision path without corner-cutting into kerbs or neighboring cars.
+                        let wk: Double
+                        if k == 0 || k == count - 1 {
+                            wk = 1e4
+                        } else if optimizedTrajectory {
+                            wk = 60.0 + min(220.0, obsCurv[k] * 1000.0)
+                        } else {
+                            wk = 1.0 + min(4.0, obsCurv[k] * 55.0)
+                        }
+                        let ox = obsXY[k].x, oy = obsXY[k].y
+
+                        // Zero-allocation fast path for interior knots (~99.9% of samples):
+                        // all 6 basis controls [idx-2 ... idx+3] are distinct and strictly in bounds.
+                        if idx >= 2 && idx + 3 < m {
+                            let i0 = idx - 2
+                            let wb0 = wk * b0, wb1 = wk * b1, wb2 = wk * b2
+                            let wb3 = wk * b3, wb4 = wk * b4, wb5 = wk * b5
+
+                            rxBuf[i0] += wb0 * ox;     ryBuf[i0] += wb0 * oy
+                            rxBuf[i0 + 1] += wb1 * ox; ryBuf[i0 + 1] += wb1 * oy
+                            rxBuf[i0 + 2] += wb2 * ox; ryBuf[i0 + 2] += wb2 * oy
+                            rxBuf[i0 + 3] += wb3 * ox; ryBuf[i0 + 3] += wb3 * oy
+                            rxBuf[i0 + 4] += wb4 * ox; ryBuf[i0 + 4] += wb4 * oy
+                            rxBuf[i0 + 5] += wb5 * ox; ryBuf[i0 + 5] += wb5 * oy
+
+                            let r0 = i0 * 6
+                            uBuf[r0] += wb0 * b0;     uBuf[r0 + 1] += wb0 * b1; uBuf[r0 + 2] += wb0 * b2
+                            uBuf[r0 + 3] += wb0 * b3; uBuf[r0 + 4] += wb0 * b4; uBuf[r0 + 5] += wb0 * b5
+
+                            let r1 = r0 + 6
+                            uBuf[r1] += wb1 * b1;     uBuf[r1 + 1] += wb1 * b2; uBuf[r1 + 2] += wb1 * b3
+                            uBuf[r1 + 3] += wb1 * b4; uBuf[r1 + 4] += wb1 * b5
+
+                            let r2 = r0 + 12
+                            uBuf[r2] += wb2 * b2;     uBuf[r2 + 1] += wb2 * b3; uBuf[r2 + 2] += wb2 * b4
+                            uBuf[r2 + 3] += wb2 * b5
+
+                            let r3 = r0 + 18
+                            uBuf[r3] += wb3 * b3;     uBuf[r3 + 1] += wb3 * b4; uBuf[r3 + 2] += wb3 * b5
+
+                            let r4 = r0 + 24
+                            uBuf[r4] += wb4 * b4;     uBuf[r4 + 1] += wb4 * b5
+
+                            uBuf[r0 + 30] += wb5 * b5
+                        } else {
+                            let weights = [b0, b1, b2, b3, b4, b5]
+                            // Map point-reflected boundary controls: P[-r] = 2*C[0] - C[r], P[n+r] = 2*C[n] - C[n-r].
+                            var cIdx = [Int]()
+                            var cVal = [Double]()
+                            cIdx.reserveCapacity(6)
+                            cVal.reserveCapacity(6)
+                            func accum(_ j: Int, _ v: Double) {
+                                if let pos = cIdx.firstIndex(of: j) {
+                                    cVal[pos] += v
+                                } else {
+                                    cIdx.append(j)
+                                    cVal.append(v)
+                                }
+                            }
+                            for off in 0..<6 {
+                                let rawJ = idx + off - 2
+                                let w = weights[off]
+                                if w == 0 { continue }
+                                if rawJ < 0 {
+                                    let mirror = min(m - 1, -rawJ)
+                                    accum(0, 2.0 * w)
+                                    accum(mirror, -w)
+                                } else if rawJ >= m {
+                                    let mirror = max(0, 2 * (m - 1) - rawJ)
+                                    accum(m - 1, 2.0 * w)
+                                    accum(mirror, -w)
+                                } else {
+                                    accum(rawJ, w)
+                                }
+                            }
+                            for a in 0..<cIdx.count {
+                                let ia = cIdx[a], va = cVal[a]
+                                rxBuf[ia] += wk * va * ox
+                                ryBuf[ia] += wk * va * oy
+                                for b in a..<cIdx.count {
+                                    addEntry(ia, cIdx[b], wk * va * cVal[b])
+                                }
+                            }
                         }
                     }
-                }
-            }
-        }
 
-        // Minimum-jerk (3rd difference) regularization: preserves quadratic/constant-accel exactly!
-        let lamJerk = optimizedTrajectory ? 0.000008 : 0.0025
-        let scale3 = lamJerk / pow(h, 5)
-        let d3: [Double] = [-1, 3, -3, 1]
-        if m >= 4 {
-            for i in 0...(m - 4) {
-                for a in 0..<4 {
-                    for b in a..<4 {
-                        addEntry(i + a, i + b, scale3 * d3[a] * d3[b])
+                    // Boundary velocity fidelity: with point-reflected endpoints,
+                    // B'(0) = (-11*C[0] + 10*C[1] + C[2]) / (12*h), and symmetrically at T.
+                    // Anchoring departure & arrival slopes eliminates Gibbs ringing at span boundaries
+                    // while preserving exact constant-velocity motion on entry and exit.
+                    if m >= 3 {
+                        let dtStart = times[1] - times[0]
+                        if dtStart > 1e-4 {
+                            let vStart = (obsXY[1] - obsXY[0]) / dtStart
+                            if simd_length(vStart) <= 110.0 {
+                                let wv = 200.0 * h * h
+                                let coeff: [(Int, Double)] = [(0, -11.0 / (12.0 * h)), (1, 10.0 / (12.0 * h)), (2, 1.0 / (12.0 * h))]
+                                for a in 0..<3 {
+                                    let (ia, va) = coeff[a]
+                                    rxBuf[ia] += wv * va * vStart.x
+                                    ryBuf[ia] += wv * va * vStart.y
+                                    for b in a..<3 {
+                                        let (ib, vb) = coeff[b]
+                                        addEntry(ia, ib, wv * va * vb)
+                                    }
+                                }
+                            }
+                        }
+                        let dtEnd = times[count - 1] - times[count - 2]
+                        if dtEnd > 1e-4 {
+                            let vEnd = (obsXY[count - 1] - obsXY[count - 2]) / dtEnd
+                            if simd_length(vEnd) <= 110.0 {
+                                let wv = 200.0 * h * h
+                                let coeff: [(Int, Double)] = [(m - 3, -1.0 / (12.0 * h)), (m - 2, -10.0 / (12.0 * h)), (m - 1, 11.0 / (12.0 * h))]
+                                for a in 0..<3 {
+                                    let (ia, va) = coeff[a]
+                                    rxBuf[ia] += wv * va * vEnd.x
+                                    ryBuf[ia] += wv * va * vEnd.y
+                                    for b in a..<3 {
+                                        let (ib, vb) = coeff[b]
+                                        addEntry(ia, ib, wv * va * vb)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Minimum-jerk (3rd difference) regularization: preserves quadratic/constant-accel exactly!
+                    let lamJerk = optimizedTrajectory ? 0.000008 : 0.0025
+                    let scale3 = lamJerk / pow(h, 5)
+                    if m >= 4 {
+                        let c00 = scale3 * (-1.0) * (-1.0)
+                        let c01 = scale3 * (-1.0) * 3.0
+                        let c02 = scale3 * (-1.0) * (-3.0)
+                        let c03 = scale3 * (-1.0) * 1.0
+                        let c11 = scale3 * 3.0 * 3.0
+                        let c12 = scale3 * 3.0 * (-3.0)
+                        let c13 = scale3 * 3.0 * 1.0
+                        let c22 = scale3 * (-3.0) * (-3.0)
+                        let c23 = scale3 * (-3.0) * 1.0
+                        let c33 = scale3 * 1.0 * 1.0
+                        for i in 0...(m - 4) {
+                            let r0 = i * 6
+                            uBuf[r0] += c00;     uBuf[r0 + 1] += c01; uBuf[r0 + 2] += c02; uBuf[r0 + 3] += c03
+                            uBuf[r0 + 6] += c11; uBuf[r0 + 7] += c12; uBuf[r0 + 8] += c13
+                            uBuf[r0 + 12] += c22; uBuf[r0 + 13] += c23
+                            uBuf[r0 + 18] += c33
+                        }
+                    }
+
+                    // Light minimum-snap (4th difference) damping suppresses knot-frequency oscillation.
+                    let lamSnap = optimizedTrajectory ? 0.00000025 : 0.00006
+                    let scale4 = lamSnap / pow(h, 7)
+                    if m >= 5 {
+                        let s00 = scale4 * 1.0 * 1.0
+                        let s01 = scale4 * 1.0 * (-4.0)
+                        let s02 = scale4 * 1.0 * 6.0
+                        let s03 = scale4 * 1.0 * (-4.0)
+                        let s04 = scale4 * 1.0 * 1.0
+                        let s11 = scale4 * (-4.0) * (-4.0)
+                        let s12 = scale4 * (-4.0) * 6.0
+                        let s13 = scale4 * (-4.0) * (-4.0)
+                        let s14 = scale4 * (-4.0) * 1.0
+                        let s22 = scale4 * 6.0 * 6.0
+                        let s23 = scale4 * 6.0 * (-4.0)
+                        let s24 = scale4 * 6.0 * 1.0
+                        let s33 = scale4 * (-4.0) * (-4.0)
+                        let s34 = scale4 * (-4.0) * 1.0
+                        let s44 = scale4 * 1.0 * 1.0
+                        for i in 0...(m - 5) {
+                            let r0 = i * 6
+                            uBuf[r0] += s00;      uBuf[r0 + 1] += s01; uBuf[r0 + 2] += s02; uBuf[r0 + 3] += s03; uBuf[r0 + 4] += s04
+                            uBuf[r0 + 6] += s11;  uBuf[r0 + 7] += s12; uBuf[r0 + 8] += s13; uBuf[r0 + 9] += s14
+                            uBuf[r0 + 12] += s22; uBuf[r0 + 13] += s23; uBuf[r0 + 14] += s24
+                            uBuf[r0 + 18] += s33; uBuf[r0 + 19] += s34
+                            uBuf[r0 + 24] += s44
+                        }
+                    }
+
+                    // Tiny Tikhonov floor for guaranteed positive-definiteness on degenerate spans.
+                    for i in 0..<m {
+                        uBuf[i * 6] += 1e-8
                     }
                 }
             }
-        }
-
-        // Light minimum-snap (4th difference) damping suppresses knot-frequency oscillation.
-        let lamSnap = optimizedTrajectory ? 0.00000025 : 0.00006
-        let scale4 = lamSnap / pow(h, 7)
-        let d4: [Double] = [1, -4, 6, -4, 1]
-        if m >= 5 {
-            for i in 0...(m - 5) {
-                for a in 0..<5 {
-                    for b in a..<5 {
-                        addEntry(i + a, i + b, scale4 * d4[a] * d4[b])
-                    }
-                }
-            }
-        }
-
-        // Tiny Tikhonov floor for guaranteed positive-definiteness on degenerate spans.
-        for i in 0..<m {
-            upper[i * rowStride] += 1e-8
         }
 
         let solved = Self.solveBandedSPD(n: m, bw: bw, upper: &upper, rhsX: &rhsX, rhsY: &rhsY)
@@ -1051,7 +1132,13 @@ struct ReplayMotion {
                     continue
                 }
                 let old = rawAngles[i - 1]
-                let delta = atan2(sin(angle - old), cos(angle - old))
+                var delta = angle - old
+                if delta > .pi || delta <= -.pi {
+                    let twoPi = 2.0 * Double.pi
+                    delta = delta.addingProduct(-floor((delta + .pi) * (1.0 / twoPi)), twoPi)
+                    if delta > .pi { delta -= twoPi }
+                    else if delta <= -.pi { delta += twoPi }
+                }
                 let unwrapped = old + delta
                 rawAngles[i] = unwrapped
                 p[i].w = unwrapped
@@ -1113,12 +1200,22 @@ struct ReplayMotion {
             let i = min(Int(u), n - 1)
             let t = u - Double(i)
 
-            let c0 = control(i - 2)
-            let c1 = control(i - 1)
-            let c2 = control(i)
-            let c3 = control(i + 1)
-            let c4 = control(i + 2)
-            let c5 = control(i + 3)
+            let c0, c1, c2, c3, c4, c5: SIMD4<Double>
+            if i >= 2 && i + 3 <= n {
+                c0 = controls[i - 2]
+                c1 = controls[i - 1]
+                c2 = controls[i]
+                c3 = controls[i + 1]
+                c4 = controls[i + 2]
+                c5 = controls[i + 3]
+            } else {
+                c0 = control(i - 2)
+                c1 = control(i - 1)
+                c2 = control(i)
+                c3 = control(i + 1)
+                c4 = control(i + 2)
+                c5 = control(i + 3)
+            }
 
             let (b0, b1, b2, b3, b4, b5) = ReplayMotion.quinticBasis(t)
             let v = b0 * c0 + b1 * c1 + b2 * c2 + b3 * c3 + b4 * c4 + b5 * c5
@@ -1126,12 +1223,21 @@ struct ReplayMotion {
             let (d0, d1, d2, d3, d4, d5) = ReplayMotion.quinticDerivBasis(t)
             let yaw = (d0 * c0.w + d1 * c1.w + d2 * c2.w + d3 * c3.w + d4 * c4.w + d5 * c5.w) / dt
 
-            let lon = (origin.longitude + v.x / lonScale + 540).truncatingRemainder(dividingBy: 360) - 180
+            let rawLon = origin.longitude + v.x / lonScale
+            var lon = rawLon
+            if lon < -180.0 || lon >= 180.0 {
+                lon = lon.addingProduct(-floor((lon + 180.0) * (1.0 / 360.0)), 360.0)
+                if lon >= 180.0 { lon -= 360.0 }
+                else if lon < -180.0 { lon += 360.0 }
+            }
             let point = GeoPoint(latitude: origin.latitude + v.y / latScale, longitude: lon)
-            let degrees = (v.w * 180 / .pi).truncatingRemainder(dividingBy: 360)
+            let rawDeg = v.w * (180.0 / .pi)
+            var heading = rawDeg.addingProduct(-floor(rawDeg * (1.0 / 360.0)), 360.0)
+            if heading < 0.0 { heading += 360.0 }
+            if heading >= 360.0 { heading -= 360.0 }
             return Pose(
                 point: point,
-                heading: degrees < 0 ? degrees + 360 : degrees,
+                heading: heading,
                 distance: max(0, v.z),
                 yawRate: Float(yaw),
                 continuousRange: start...(start + Double(n) * dt)

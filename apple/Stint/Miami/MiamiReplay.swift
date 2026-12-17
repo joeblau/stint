@@ -298,6 +298,15 @@ struct MiamiRoad {
     let scale: SIMD2<Double>
     private var cells: [SIMD2<Int>: [Int]] = [:]
     private var pitCells: [SIMD2<Int>: [Int]] = [:]
+    /// Pre-deduplicated 3x3 cell neighborhood of pit segments (exact visitation order, zero Set<Int> per query).
+    private var pitNeighborhood: [SIMD2<Int>: [Int]] = [:]
+    /// Flat 2D grid of pre-merged 3x3 cell neighborhoods for O(1) dictionary-free station lookup.
+    private var cellGridMinX: Int = 0
+    private var cellGridMinZ: Int = 0
+    private var cellGridW: Int = 0
+    private var cellGridH: Int = 0
+    private var flatCellOffsets: [Int32] = []
+    private var flatCellStations: [Int32] = []
 
     /// Cars in the pit lane stay this close to the Pit.bin polyline.
     static let pitLateralLimit: Float = 0.45
@@ -484,10 +493,75 @@ struct MiamiRoad {
         for (i, p) in stations.enumerated() {
             cells[Self.cell(p.center), default: []].append(i)
         }
+        // Build flat 2D 3x3 station neighborhood grid when bounding box is compact (all real F1 circuits).
+        if !cells.isEmpty {
+            var minCX = Int.max, maxCX = Int.min, minCZ = Int.max, maxCZ = Int.min
+            for key in cells.keys {
+                if key.x < minCX { minCX = key.x }
+                if key.x > maxCX { maxCX = key.x }
+                if key.y < minCZ { minCZ = key.y }
+                if key.y > maxCZ { maxCZ = key.y }
+            }
+            minCX -= 1; maxCX += 1; minCZ -= 1; maxCZ += 1
+            let w = maxCX - minCX + 1
+            let h = maxCZ - minCZ + 1
+            if w > 0 && h > 0 && w * h <= 262_144 {
+                cellGridMinX = minCX
+                cellGridMinZ = minCZ
+                cellGridW = w
+                cellGridH = h
+                var offsets = [Int32](repeating: 0, count: w * h + 1)
+                var flat: [Int32] = []
+                flat.reserveCapacity(stations.count * 9)
+                for cz in minCZ...maxCZ {
+                    for cx in minCX...maxCX {
+                        let slot = (cz - minCZ) * w + (cx - minCX)
+                        offsets[slot] = Int32(flat.count)
+                        for dx in -1...1 {
+                            for dz in -1...1 {
+                                if let group = cells[SIMD2(cx + dx, cz + dz)] {
+                                    for st in group { flat.append(Int32(st)) }
+                                }
+                            }
+                        }
+                    }
+                }
+                offsets[w * h] = Int32(flat.count)
+                flatCellOffsets = offsets
+                flatCellStations = flat
+            }
+        }
         for k in 0..<(lanePoints.count-1) {
             let a = lanePoints[k], b = lanePoints[k+1]
             for key in Set([Self.cell(a), Self.cell(b), Self.cell((a+b)*0.5)]) {
                 pitCells[key, default: []].append(k)
+            }
+        }
+        // Precompute deduplicated 3x3 pit neighborhoods so nearestPit never allocates a Set<Int>.
+        if !pitCells.isEmpty {
+            var candidateKeys = Set<SIMD2<Int>>()
+            candidateKeys.reserveCapacity(pitCells.count * 9)
+            for key in pitCells.keys {
+                for x in -1...1 {
+                    for z in -1...1 {
+                        candidateKeys.insert(key &+ SIMD2(x, z))
+                    }
+                }
+            }
+            pitNeighborhood.reserveCapacity(candidateKeys.count)
+            for key in candidateKeys {
+                var seen = Set<Int>()
+                var merged: [Int] = []
+                for x in -1...1 {
+                    for z in -1...1 {
+                        if let list = pitCells[key &+ SIMD2(x, z)] {
+                            for k in list where seen.insert(k).inserted {
+                                merged.append(k)
+                            }
+                        }
+                    }
+                }
+                pitNeighborhood[key] = merged
             }
         }
 
@@ -698,21 +772,16 @@ struct MiamiRoad {
     /// Nearest point of the Pit.bin polyline in plan view: arc length, the point (with the
     /// polyline height) and the squared horizontal distance.
     func nearestPit(_ point: SIMD3<Float>) -> (arc: Float, point: SIMD3<Float>, distance2: Float)? {
-        let key = Self.cell(point)
+        guard let candidates = pitNeighborhood[Self.cell(point)] else { return nil }
         var best: (arc: Float, point: SIMD3<Float>, distance2: Float)?
-        var seen = Set<Int>()
-        for x in -1...1 {
-            for z in -1...1 {
-                for k in pitCells[key &+ SIMD2(x, z)] ?? [] where seen.insert(k).inserted {
-                    let a = pit[k], b = pit[k+1]
-                    let ab = SIMD2(b.x - a.x, b.z - a.z)
-                    let ap = SIMD2(point.x - a.x, point.z - a.z)
-                    let t = min(1, max(0, simd_dot(ap, ab) / max(1e-6, simd_length_squared(ab))))
-                    let d = simd_length_squared(ap - t * ab)
-                    if d < (best?.distance2 ?? .infinity) {
-                        best = (pitArc[k] + t * (pitArc[k+1] - pitArc[k]), a + t * (b - a), d)
-                    }
-                }
+        for k in candidates {
+            let a = pit[k], b = pit[k+1]
+            let ab = SIMD2(b.x - a.x, b.z - a.z)
+            let ap = SIMD2(point.x - a.x, point.z - a.z)
+            let t = min(1, max(0, simd_dot(ap, ab) / max(1e-6, simd_length_squared(ab))))
+            let d = simd_length_squared(ap - t * ab)
+            if d < (best?.distance2 ?? .infinity) {
+                best = (pitArc[k] + t * (pitArc[k+1] - pitArc[k]), a + t * (b - a), d)
             }
         }
         return best
@@ -750,37 +819,46 @@ struct MiamiRoad {
         let recorded = Float(car.heading) * .pi / 180
         let checkCrossing = !structures.crossoverBranches.isEmpty && (car.speedKPH ?? 0) > 10
         var directed: (station: Int, fraction: Float, distance: Float)?
-        for x in -1...1 {
-            for z in -1...1 {
-                guard let group = cells[key &+ SIMD2(x,z)] else { continue }
-                for i in group {
-                    // Locate the car between two shared cross-sections. Using
-                    // each tiny chord's own normal creates gaps and overlaps
-                    // at their joins, especially on the inside of a hairpin.
-                    let j = (i+1) % stations.count
-                    let a = point - stations[i].center
-                    let from = a.x*tangents[i].x + a.z*tangents[i].z
-                    guard from >= 0 else { continue }
-                    let b = point - stations[j].center
-                    let to = b.x*tangents[j].x + b.z*tangents[j].z
-                    guard to <= 0 else { continue }
-                    let t = from / max(0.0001, from-to)
-                    let v = a + t*(b-a)
-                    let distance = v.x*v.x + v.z*v.z
-                    if distance < best { best = distance; nearest = i; fraction = t }
-                    // At a figure-eight both roads can be equally close in plan.
-                    // Select the branch following the recorded heading, even on a
-                    // random seek. Continuous fixes can cut across the approach
-                    // by a road width. Keep the normal lateral clamp on that deck.
-                    if checkCrossing, distance < (directed?.distance ?? .infinity),
-                       structures.crossoverBranches.contains(where: { $0.contains(i, count: stations.count) }) {
-                        let width = stations[i].halfWidth
-                        let reach = width + 5 + (car.motionRange == nil ? 0 : 2 * width)
-                        let alignment = tangents[i].x * sin(recorded) - tangents[i].z * cos(recorded)
-                        if distance <= reach * reach && alignment > 0.85 {
-                            directed = (i, t, distance)
-                        }
-                    }
+        let stationCount = stations.count
+        @inline(__always)
+        func checkStation(_ i: Int) {
+            let j = (i + 1) % stationCount
+            let a = point - stations[i].center
+            let from = a.x * tangents[i].x + a.z * tangents[i].z
+            guard from >= 0 else { return }
+            let b = point - stations[j].center
+            let to = b.x * tangents[j].x + b.z * tangents[j].z
+            guard to <= 0 else { return }
+            let t = from / max(0.0001, from - to)
+            let v = a + t * (b - a)
+            let distance = v.x * v.x + v.z * v.z
+            if distance < best { best = distance; nearest = i; fraction = t }
+            if checkCrossing, distance < (directed?.distance ?? .infinity),
+               structures.crossoverBranches.contains(where: { $0.contains(i, count: stationCount) }) {
+                let width = stations[i].halfWidth
+                let reach = width + 5 + (car.motionRange == nil ? 0 : 2 * width)
+                let alignment = tangents[i].x * sin(recorded) - tangents[i].z * cos(recorded)
+                if distance <= reach * reach && alignment > 0.85 {
+                    directed = (i, t, distance)
+                }
+            }
+        }
+        if !flatCellOffsets.isEmpty {
+            let gx = key.x - cellGridMinX
+            let gz = key.y - cellGridMinZ
+            if gx >= 0 && gx < cellGridW && gz >= 0 && gz < cellGridH {
+                let slot = gz * cellGridW + gx
+                let sIdx = Int(flatCellOffsets[slot])
+                let eIdx = Int(flatCellOffsets[slot + 1])
+                for idx in sIdx..<eIdx {
+                    checkStation(Int(flatCellStations[idx]))
+                }
+            }
+        } else {
+            for x in -1...1 {
+                for z in -1...1 {
+                    guard let group = cells[key &+ SIMD2(x, z)] else { continue }
+                    for i in group { checkStation(i) }
                 }
             }
         }
@@ -847,7 +925,13 @@ struct MiamiRoad {
         let speed = Float(car.speedKPH ?? 0) / 3.6
         let blend = min(1, max(0, (speed - 2) / 8))
         let difference = recorded - atan2(forward.x, -forward.z)
-        let rawAngle = atan2(sin(difference), cos(difference))
+        var rawAngle = difference
+        if rawAngle > .pi || rawAngle <= -.pi {
+            let twoPi: Float = .pi * 2
+            rawAngle = rawAngle.addingProduct(-floor((rawAngle + .pi) * (1 / twoPi)), twoPi)
+            if rawAngle > .pi { rawAngle -= twoPi }
+            else if rawAngle <= -.pi { rawAngle += twoPi }
+        }
         let angle = inPit ? min(0.28, max(-0.28, rawAngle)) : rawAngle
         // Fade implausible GPS or spline headings out rather than snapping at a cutoff.
         let fitted = car.motionRange != nil
@@ -1049,22 +1133,259 @@ struct MiamiRoad {
         return true
     }
 
+    /// Lightweight value-type pose matching `MiamiRoad.locate` + `MiamiPose.position` bit-for-bit
+    /// for `trajectoryVersion >= 2` (lane == 0) collision/kerb verification, skipping rendering-only fields.
+    struct FastPose {
+        let center: SIMD3<Float>
+        let roadRight: SIMD3<Float>
+        let forward: SIMD3<Float>
+        var position: SIMD3<Float>
+        let width: Float
+        let line: Float
+        let speed: Float
+        var pitLateralAllowance: Float
+        let onCircuit: Bool
+        let inPit: Bool
+
+        static let empty = FastPose(
+            center: .zero, roadRight: SIMD3(1, 0, 0), forward: SIMD3(0, 0, -1),
+            position: .zero, width: 0, line: 0, speed: 0,
+            pitLateralAllowance: MiamiRoad.pitLateralLimit, onCircuit: false, inPit: false
+        )
+
+        @inline(__always)
+        static func computePosition(
+            center: SIMD3<Float>, roadRight: SIMD3<Float>, width: Float,
+            line: Float, inPit: Bool, pitLateralAllowance: Float
+        ) -> SIMD3<Float> {
+            let limit = inPit ? min(pitLateralAllowance, max(0, width - 0.96)) : max(0, width - 0.96)
+            let lateral = min(limit, max(-limit, line))
+            var p = center + roadRight * lateral
+            p.y += inPit ? 0.012 : 0.012 - abs(lateral) / max(1, width) * 0.058
+            return p
+        }
+    }
+
+    @inline(__always)
+    func rawXZ(_ point: GeoPoint) -> SIMD2<Double> {
+        SIMD2(point.longitude - origin.longitude, point.latitude - origin.latitude) * scale
+    }
+
+    func locateFast(
+        point geoPoint: GeoPoint,
+        heading: Double,
+        speedKPH: Double?,
+        yawRate: Float?,
+        fitted: Bool
+    ) -> FastPose {
+        let xy = SIMD2(geoPoint.longitude - origin.longitude, geoPoint.latitude - origin.latitude) * scale
+        let point = SIMD3<Float>(Float(xy.x), 0, Float(xy.y))
+        let key = Self.cell(point)
+        var best = Float.infinity
+        var nearest = 0
+        var fraction: Float = 0
+        let recorded = Float(heading) * .pi / 180
+        let checkCrossing = !structures.crossoverBranches.isEmpty && (speedKPH ?? 0) > 10
+        var directed: (station: Int, fraction: Float, distance: Float)?
+        let n = stations.count
+
+        if !flatCellOffsets.isEmpty {
+            let gx = key.x - cellGridMinX
+            let gz = key.y - cellGridMinZ
+            if gx >= 0 && gx < cellGridW && gz >= 0 && gz < cellGridH {
+                let slot = gz * cellGridW + gx
+                let sIdx = Int(flatCellOffsets[slot])
+                let eIdx = Int(flatCellOffsets[slot + 1])
+                if sIdx < eIdx {
+                    let found = stations.withUnsafeBufferPointer { stBuf -> (Float, Int, Float, (station: Int, fraction: Float, distance: Float)?) in
+                        tangents.withUnsafeBufferPointer { tanBuf in
+                            flatCellStations.withUnsafeBufferPointer { cellBuf in
+                                let px = point.x, pz = point.z
+                                var lBest = Float.infinity
+                                var lNearest = 0
+                                var lFraction: Float = 0
+                                var lDirected: (station: Int, fraction: Float, distance: Float)? = nil
+                                for idx in sIdx..<eIdx {
+                                    let i = Int(cellBuf[idx])
+                                    let si = stBuf[i].center
+                                    let ti = tanBuf[i]
+                                    let ax = px - si.x
+                                    let az = pz - si.z
+                                    let from = ax * ti.x + az * ti.z
+                                    if from < 0 { continue }
+                                    let j = i + 1 < n ? i + 1 : 0
+                                    let sj = stBuf[j].center
+                                    let tj = tanBuf[j]
+                                    let bx = px - sj.x
+                                    let bz = pz - sj.z
+                                    let to = bx * tj.x + bz * tj.z
+                                    if to > 0 { continue }
+                                    let t = from / max(0.0001, from - to)
+                                    let vx = ax + t * (bx - ax)
+                                    let vz = az + t * (bz - az)
+                                    let distance = vx * vx + vz * vz
+                                    if distance < lBest { lBest = distance; lNearest = i; lFraction = t }
+                                    if checkCrossing, distance < (lDirected?.distance ?? .infinity),
+                                       structures.crossoverBranches.contains(where: { $0.contains(i, count: n) }) {
+                                        let width = stBuf[i].halfWidth
+                                        let reach = width + 5 + (fitted ? 2 * width : 0)
+                                        let alignment = ti.x * sin(recorded) - ti.z * cos(recorded)
+                                        if distance <= reach * reach && alignment > 0.85 {
+                                            lDirected = (i, t, distance)
+                                        }
+                                    }
+                                }
+                                return (lBest, lNearest, lFraction, lDirected)
+                            }
+                        }
+                    }
+                    (best, nearest, fraction, directed) = found
+                }
+            }
+        } else {
+            for x in -1...1 {
+                for z in -1...1 {
+                    guard let group = cells[key &+ SIMD2(x, z)] else { continue }
+                    for i in group {
+                        let j = i + 1 < n ? i + 1 : 0
+                        let a = point - stations[i].center
+                        let ti = tangents[i]
+                        let from = a.x * ti.x + a.z * ti.z
+                        guard from >= 0 else { continue }
+                        let b = point - stations[j].center
+                        let tj = tangents[j]
+                        let to = b.x * tj.x + b.z * tj.z
+                        guard to <= 0 else { continue }
+                        let t = from / max(0.0001, from - to)
+                        let v = a + t * (b - a)
+                        let distance = v.x * v.x + v.z * v.z
+                        if distance < best { best = distance; nearest = i; fraction = t }
+                        if checkCrossing, distance < (directed?.distance ?? .infinity),
+                           structures.crossoverBranches.contains(where: { $0.contains(i, count: n) }) {
+                            let width = stations[i].halfWidth
+                            let reach = width + 5 + (fitted ? 2 * width : 0)
+                            let alignment = ti.x * sin(recorded) - ti.z * cos(recorded)
+                            if distance <= reach * reach && alignment > 0.85 {
+                                directed = (i, t, distance)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let directed {
+            (nearest, fraction, best) = directed
+        }
+        let nextSt = nearest + 1 < n ? nearest + 1 : 0
+        let a = stations[nearest]
+        let b = stations[nextSt]
+        var mid = a.center + fraction * (b.center - a.center)
+        var width = a.halfWidth + (b.halfWidth - a.halfWidth) * fraction
+        let d0 = tangents[nearest]
+        let d1 = tangents[nextSt]
+        var forward = simd_normalize(d0 + fraction * (d1 - d0))
+        var inPit = false
+        let widthPlus3 = width + 3
+        let racing = Float(speedKPH ?? 0) > Self.pitCaptureSpeedKPH && best < widthPlus3 * widthPlus3
+        let outside = best > width * width && !racing
+        let tunnel = circuit == .yasmarina && fitted && (speedKPH ?? 0) > 10
+        if pit.count > 1 && (outside || tunnel), let lane = nearestPit(point) {
+            let reach = pitHalfWidth + (fitted ? Self.pitGPSAllowance : 0)
+            var usePit = outside && lane.distance2 < min(reach * reach, best)
+            if tunnel && abs(lane.point.y - mid.y) > 4 && lane.distance2 < reach * reach {
+                let exit = pitDirection(at: lane.arc)
+                let travel = SIMD3(sin(recorded), Float.zero, -cos(recorded))
+                let difference = simd_dot(travel, exit) - simd_dot(travel, forward)
+                if simd_dot(exit, forward) < 0.82 || abs(difference) > 0.15 {
+                    usePit = difference > 0
+                }
+            }
+            if usePit {
+                mid = lane.point
+                best = lane.distance2
+                width = pitHalfWidth
+                forward = pitDirection(at: lane.arc)
+                inPit = true
+            }
+        }
+        let right = simd_normalize(SIMD3(-forward.z, 0, forward.x))
+        let widthPlus5 = width + 5
+        let onCircuit = inPit || directed != nil || best <= widthPlus5 * widthPlus5
+        let curvature = bend[nearest] + fraction * (bend[nextSt] - bend[nearest])
+        let speed = Float(speedKPH ?? 0) / 3.6
+        let blend = min(1, max(0, (speed - 2) / 8))
+        let difference = recorded - atan2(forward.x, -forward.z)
+        var rawAngle = difference
+        if rawAngle > .pi || rawAngle <= -.pi {
+            let twoPi: Float = .pi * 2
+            rawAngle = rawAngle.addingProduct(-floor((rawAngle + .pi) * (1 / twoPi)), twoPi)
+            if rawAngle > .pi { rawAngle -= twoPi }
+            else if rawAngle <= -.pi { rawAngle += twoPi }
+        }
+        let angle = inPit ? min(0.28, max(-0.28, rawAngle)) : rawAngle
+        let plausible = min(1, max(0, (1.05 - abs(angle)) / 0.48))
+        let confidence = fitted
+            ? (inPit ? blend * 0.45 : blend * plausible)
+            : (inPit ? 0 : blend * plausible)
+        let roadRate = inPit ? 0 : min(1.9, max(-1.9, speed * curvature))
+        let rate = roadRate + confidence * ((yawRate ?? roadRate) - roadRate)
+        let slip = 0.05 * tanh(speed * rate / 38) * blend
+        let bodyAngle = angle * confidence * (fitted ? 1 : 0.94) + slip
+        let axis = forward * cos(bodyAngle) + right * sin(bodyAngle)
+        let line = onCircuit ? simd_dot(point - mid, right) : 0
+        if onCircuit && !inPit { mid = SIMD3(point.x, mid.y, point.z) - right * line }
+        let center = onCircuit ? mid : point
+        let pos = FastPose.computePosition(
+            center: center, roadRight: right, width: width,
+            line: line, inPit: inPit, pitLateralAllowance: Self.pitLateralLimit
+        )
+        return FastPose(
+            center: center, roadRight: right, forward: axis, position: pos,
+            width: width, line: line, speed: speed,
+            pitLateralAllowance: Self.pitLateralLimit, onCircuit: onCircuit, inPit: inPit
+        )
+    }
+
+    /// Mirrors `MiamiRoad.place`'s pit-lane passing allowance expansion on `FastPose` arrays.
+    func applyPitAllowances(_ poses: inout [FastPose], valid: [Bool]) {
+        let count = poses.count
+        for i in 0..<count where valid[i] && poses[i].inPit {
+            let car = poses[i]
+            let expanded = min(Float(2.8), max(Self.pitLateralLimit, car.width - 0.96))
+            guard expanded > Self.pitLateralLimit else { continue }
+            for j in 0..<count where i != j && valid[j] && poses[j].inPit {
+                let delta = poses[j].center - car.center
+                guard simd_length_squared(delta) < 5625 else { continue }
+                if abs(car.line - poses[j].line) > 0.85 {
+                    poses[i].pitLateralAllowance = expanded
+                    poses[i].position = FastPose.computePosition(
+                        center: car.center, roadRight: car.roadRight, width: car.width,
+                        line: car.line, inPit: true, pitLateralAllowance: expanded
+                    )
+                    break
+                }
+            }
+        }
+    }
+
     func place(_ positions: [CarPosition]) -> [MiamiPose] {
         var poses = positions.map(locate)
         // In dense groups the recorded line can run all the way to the kerb.
         // Ease it toward the middle so inferred lanes still fit across the road.
         // Keep this independent of the camera and the direction of a seek.
-        for i in poses.indices where poses[i].onCircuit && !poses[i].inPit {
-            let car = poses[i]
-            var weight: Float = 0
-            for j in poses.indices where i != j && poses[j].onCircuit && !poses[j].inPit {
-                let delta = poses[j].center-car.center
-                let d2 = simd_length_squared(delta)
-                guard d2 < 144 else { continue }
-                let t = min(1,(12-sqrt(d2))/6)
-                weight = max(weight,t*t*(3-2*t)*min(1,abs(car.lane-poses[j].lane)))
+        if poses.contains(where: { $0.lane != 0 }) {
+            for i in poses.indices where poses[i].onCircuit && !poses[i].inPit {
+                let car = poses[i]
+                var weight: Float = 0
+                for j in poses.indices where i != j && poses[j].onCircuit && !poses[j].inPit {
+                    let delta = poses[j].center-car.center
+                    let d2 = simd_length_squared(delta)
+                    guard d2 < 144 else { continue }
+                    let t = min(1,(12-sqrt(d2))/6)
+                    weight = max(weight,t*t*(3-2*t)*min(1,abs(car.lane-poses[j].lane)))
+                }
+                poses[i].line *= 1 - 0.94*weight
             }
-            poses[i].line *= 1 - 0.94*weight
         }
         // When a pit-lane car passes a car stopped in its pit box, allow their
         // pre-separated pit-box offset within the surveyed pit-lane asphalt width

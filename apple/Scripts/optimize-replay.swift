@@ -416,14 +416,15 @@ func processTarget(
 
     do {
         if isPack {
-            let existing = try RacePackLock.read(from: url, verifyLock: true, refreshMotion: false)
-            let resolvedCID = existing.manifest.circuitID
+            let manifest = try RacePackLock.readManifest(from: url)
+            let resolvedCID = manifest.circuitID
             let road = loadSurveyedRoad(circuitID: resolvedCID, contentDir: contentDir, assetsDir: assetsDir)
-            let upToDate = existing.savedReplay.replay.trajectoryVersion == RaceTrajectoryOptimizer.currentVersion
-                && existing.manifest.roadSHA256 == road?.roadSHA256
-                && existing.manifest.lineSHA256 == road?.lineSHA256
+            let upToDate = manifest.trajectoryVersion == RaceTrajectoryOptimizer.currentVersion
+                && manifest.roadSHA256 == road?.roadSHA256
+                && manifest.lineSHA256 == road?.lineSHA256
 
             if mode == "audit" {
+                let existing = try RacePackLock.read(from: url, verifyLock: true, refreshMotion: false)
                 let metrics = try RaceTrajectoryOptimizer.audit(
                     existing.replay, circuitID: resolvedCID, road: road,
                     sampleStep: auditStep, useMotionInterpolation: motionAudit, options: options
@@ -449,6 +450,7 @@ func processTarget(
 
             if mode == "in-place" || outURL != nil {
                 if mode == "in-place" && outURL == nil && upToDate && !force {
+                    let existing = try RacePackLock.read(from: url, verifyLock: true, refreshMotion: false)
                     let currentMetrics = try RaceTrajectoryOptimizer.audit(
                         existing.replay, circuitID: resolvedCID, road: road,
                         sampleStep: auditStep, useMotionInterpolation: false, options: options
@@ -476,13 +478,8 @@ func processTarget(
                 }
 
                 let targetPackURL = outURL ?? url
-                if let outURL, outURL != url {
-                    let fm = FileManager.default
-                    if fm.fileExists(atPath: outURL.path) { try fm.removeItem(at: outURL) }
-                    try fm.copyItem(at: url, to: outURL)
-                }
                 let (pack, report) = try RaceTrajectoryOptimizer.optimizePack(
-                    at: targetPackURL, road: road, options: options
+                    from: url, to: outURL, road: road, options: options
                 )
                 if diagnostics {
                     printDiagnostics(replay: pack.replay, road: road, step: auditStep, options: options, useMotion: motionAudit)
@@ -510,16 +507,18 @@ func processTarget(
                 )
             } else {
                 // dry-run: read raw if available, rectify, optimize in memory
-                let rawSaved = try RacePackLock.readRawReplay(from: url)
+                let input = try RacePackLock.readForOptimization(from: url, verifyLock: true)
                 let sourceSaved: SavedRaceReplay
-                if let rawSaved {
+                if let rawSaved = input.rawReplay {
                     sourceSaved = try ReplayRectifier.rectifySaved(rawSaved).saved
+                } else if let fallback = input.fallbackSavedReplay {
+                    sourceSaved = try ReplayRectifier.rectifySaved(fallback).saved
                 } else {
-                    sourceSaved = try ReplayRectifier.rectifySaved(existing.savedReplay).saved
+                    throw ReplayError.invalid("Race pack is missing replay telemetry.")
                 }
                 let (optimizedSaved, report) = try RaceTrajectoryOptimizer.optimizeSaved(
-                    sourceSaved, road: road, overtakes: existing.extras.overtakes,
-                    weather: existing.extras.weather, options: options
+                    sourceSaved, road: road, overtakes: input.extras.overtakes,
+                    weather: input.extras.weather, options: options
                 )
                 if diagnostics {
                     printDiagnostics(replay: optimizedSaved.replay, road: road, step: auditStep, options: options, useMotion: motionAudit)
@@ -549,15 +548,14 @@ func processTarget(
         } else {
             // Standalone JSON file (SavedRaceReplay or RaceReplay).
             let data = try Data(contentsOf: url, options: .mappedIfSafe)
-            let decoder = JSONDecoder()
-            let saved = try? decoder.decode(SavedRaceReplay.self, from: data)
+            let saved = try? FastReplayJSON.decodeSavedReplay(from: data)
             let rawReplay: RaceReplay
             let resolvedCID: String?
             if let saved {
                 rawReplay = saved.replay
                 resolvedCID = saved.circuitID
             } else {
-                rawReplay = try decoder.decode(RaceReplay.self, from: data)
+                rawReplay = try JSONDecoder().decode(RaceReplay.self, from: data)
                 resolvedCID = circuitID
             }
             let road = loadSurveyedRoad(circuitID: resolvedCID, contentDir: contentDir, assetsDir: assetsDir)
@@ -624,8 +622,6 @@ func processTarget(
             var upgradedPackPath: String?
             if mode == "in-place" || outURL != nil {
                 let destination = outURL ?? url
-                let encoder = JSONEncoder()
-                encoder.outputFormatting = [.sortedKeys]
                 if var updatedSaved = saved {
                     updatedSaved.replay = optimized
                     // When upgrading legacy SavedRaceReplay JSONs (e.g., Baku, Lusail, Madrid) into locked
@@ -648,8 +644,10 @@ func processTarget(
                         )
                         upgradedPackPath = siblingPackURL.path
                     }
-                    try encoder.encode(updatedSaved).write(to: destination, options: .atomic)
+                    try FastReplayJSON.encode(updatedSaved).write(to: destination, options: .atomic)
                 } else {
+                    let encoder = JSONEncoder()
+                    encoder.outputFormatting = [.sortedKeys]
                     try encoder.encode(optimized).write(to: destination, options: .atomic)
                 }
             }
