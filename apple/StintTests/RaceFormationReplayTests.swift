@@ -66,7 +66,10 @@ final class RaceFormationReplayTests: XCTestCase {
                     guard ta.distance(at: time + 1) - ta.distance(at: time) > 10 else { continue }
                     overlapping += 1
                     overlapsByWindow[Int(time / 300), default: 0] += 1
-                    if abs(a.lateralOffset - b.lateralOffset) >= RaceFormation.laneWidth * 0.75 { separated += 1; continue }
+                    let lateralSeparation = replay.trajectoryVersion != nil
+                        ? abs((ta.lateral(at: time) + a.lateralOffset) - (tb.lateral(at: time) + b.lateralOffset))
+                        : abs(a.lateralOffset - b.lateralOffset)
+                    if lateralSeparation >= RaceFormation.laneWidth * 0.75 { separated += 1; continue }
                     failuresByWindow[Int(time / 300), default: 0] += 1
                     if time - (closeSince[pairID] ?? time) > 1.5 {
                         sustained += 1

@@ -693,6 +693,8 @@ struct RacePackManifest: Codable, Equatable, Sendable {
     let rectificationSummary: String?
     var trajectoryVersion: Int?
     var optimizationSummary: String?
+    var roadSHA256: String?
+    var lineSHA256: String?
 
     init(
         version: Int = 1,
@@ -711,7 +713,9 @@ struct RacePackManifest: Codable, Equatable, Sendable {
         rawReplaySHA256: String? = nil,
         rectificationSummary: String? = nil,
         trajectoryVersion: Int? = nil,
-        optimizationSummary: String? = nil
+        optimizationSummary: String? = nil,
+        roadSHA256: String? = nil,
+        lineSHA256: String? = nil
     ) {
         self.version = version
         self.circuitID = circuitID
@@ -730,6 +734,8 @@ struct RacePackManifest: Codable, Equatable, Sendable {
         self.rectificationSummary = rectificationSummary
         self.trajectoryVersion = trajectoryVersion
         self.optimizationSummary = optimizationSummary
+        self.roadSHA256 = roadSHA256
+        self.lineSHA256 = lineSHA256
     }
 }
 
@@ -836,6 +842,8 @@ enum RacePackLock {
         audioFiles: [String: Data] = [:],
         rectificationSummary: String? = nil,
         optimizationSummary: String? = nil,
+        roadSHA256: String? = nil,
+        lineSHA256: String? = nil,
         to bundleURL: URL
     ) throws -> RacePack {
         _ = try savedReplay.replay.validated()
@@ -890,7 +898,9 @@ enum RacePackLock {
             rawReplaySHA256: rawReplayHash,
             rectificationSummary: rectificationSummary,
             trajectoryVersion: savedReplay.replay.trajectoryVersion,
-            optimizationSummary: optimizationSummary
+            optimizationSummary: optimizationSummary,
+            roadSHA256: roadSHA256,
+            lineSHA256: lineSHA256
         )
         let manifestData = try manifestEncoder.encode(manifest)
 

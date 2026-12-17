@@ -185,8 +185,22 @@ public:
             const bool Proof = FParse::Param(FCommandLine::Get(), TEXT("StintProof"));
             Width = Proof ? 1280 : 2560;
             Height = Proof ? 540 : 1080;
-            Stride = Width * 4;
         }
+        else
+        {
+            uint32 RequestedWidth = 1600, RequestedHeight = 900;
+            FParse::Value(FCommandLine::Get(), TEXT("ResX="), RequestedWidth);
+            FParse::Value(FCommandLine::Get(), TEXT("ResY="), RequestedHeight);
+            const bool Valid = RequestedWidth >= 16 && RequestedWidth <= 7680 &&
+                RequestedHeight >= 9 && RequestedHeight <= 4320 &&
+                uint64(RequestedWidth) * 9 == uint64(RequestedHeight) * 16;
+            if (Valid)
+            {
+                Width = RequestedWidth;
+                Height = RequestedHeight;
+            }
+        }
+        Stride = Width * 4;
         Parent = getppid();
         const bool Mapped = State.Open(STDIN_FILENO, 4096) && Video.Open(STDOUT_FILENO, 16 + Stride * Height);
         dup2(STDERR_FILENO, STDOUT_FILENO);
@@ -373,9 +387,8 @@ void AStintMode::BeginPlay()
     bContactLog = FParse::Param(FCommandLine::Get(), TEXT("StintContactLog"));
     bWheelLog = FParse::Param(FCommandLine::Get(), TEXT("StintWheelLog"));
 
-    // Photorealistic TSR + Lumen (mesh SDF tracing) + VSM tuned for smooth 60-120 FPS on Apple Silicon!
-    // Starts at 72% TSR internal resolution (upscaled cleanly to 1600x900) and adapts dynamically; offline
-    // Film capture renders at 100%.
+    // Standard uses adaptive TSR + Lumen (mesh SDF tracing) + VSM. It starts at 72% internal resolution;
+    // Photoreal and offline Film capture render at 100% with the higher quality presets.
     auto Quality = Scalability::GetQualityLevels();
     Quality.ResolutionQuality = 72.f;
     Quality.AntiAliasingQuality = 2;
@@ -441,6 +454,14 @@ void AStintMode::BeginPlay()
         if (MaxHistory <= 0.f) SetCVarInt(TEXT("r.Lumen.ScreenProbeGather.Temporal"), 0);
     }
 
+    int32 RequestedPathSamples = 0;
+    const bool OfflineLighting = Bridge->Film ||
+        FParse::Value(FCommandLine::Get(), TEXT("StintPathSamples="), RequestedPathSamples);
+    if (bPhotoreal || OfflineLighting)
+    {
+        SetCVarInt(TEXT("r.Lumen.HardwareRayTracing.LightingMode"), OfflineLighting ? 2 : 0);
+        SetCVarInt(TEXT("r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing"), OfflineLighting ? 1 : 0);
+    }
     if (Bridge->Film || bPhotoreal)
     {
         SetCVarInt(TEXT("r.Lumen.Reflections.DownsampleFactor"), 1);
@@ -583,6 +604,32 @@ void AStintMode::BeginPlay()
         SetCVarInt(TEXT("r.PathTracing.VisibleLights"), 2);
         Viewport->EngineShowFlags.SetPathTracing(true);
         fprintf(stderr, "STINT_PATH enabled spp=%d\n", PathSamples);
+    }
+    if (bLookLog)
+    {
+        auto EffectiveInt = [](const TCHAR* Name) {
+            const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+            return Var ? Var->GetInt() : -1;
+        };
+        auto EffectiveFloat = [](const TCHAR* Name) {
+            const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Name);
+            return Var ? Var->GetFloat() : -1.f;
+        };
+        const auto EffectiveQuality = Scalability::GetQualityLevels();
+        fprintf(stderr, "STINT_QUALITY film=%d photoreal=%d cinema=%d screenPct=%.1f minPct=%.1f adaptive=%d "
+                "aa=%d shadows=%d giQuality=%d reflectionQuality=%d giMethod=%d reflectionMethod=%d "
+                "lumenHW=%d rtTextureLod=%d lumenLightingMode=%d meshSDF=%d aoMethod=%d contact=%d "
+                "ssrQuality=%d shortRangeAOHW=%d path=%d pathSPP=%d\n",
+                int32(Bridge->Film), int32(bPhotoreal), int32(CinemaLook),
+                EffectiveFloat(TEXT("r.ScreenPercentage")), MinScreenPct, int32(!Bridge->Film && !bPhotoreal),
+                EffectiveQuality.AntiAliasingQuality, EffectiveQuality.ShadowQuality,
+                EffectiveQuality.GlobalIlluminationQuality, EffectiveQuality.ReflectionQuality,
+                EffectiveInt(TEXT("r.DynamicGlobalIlluminationMethod")), EffectiveInt(TEXT("r.ReflectionMethod")),
+                EffectiveInt(TEXT("r.Lumen.HardwareRayTracing")), EffectiveInt(TEXT("r.RayTracing.UseTextureLod")),
+                EffectiveInt(TEXT("r.Lumen.HardwareRayTracing.LightingMode")), EffectiveInt(TEXT("r.Lumen.TraceMeshSDFs")),
+                EffectiveInt(TEXT("r.AmbientOcclusion.Method")), EffectiveInt(TEXT("r.ContactShadows")),
+                EffectiveInt(TEXT("r.SSR.Quality")), EffectiveInt(TEXT("r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing")),
+                int32(PathSamples > 0), EffectiveInt(TEXT("r.PathTracing.SamplesPerPixel")));
     }
     BindSurfaces();
     Lens = GetWorld()->SpawnActor<ACameraActor>();

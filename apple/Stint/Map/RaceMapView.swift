@@ -667,6 +667,24 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
         projectedPositions.removeAll(keepingCapacity: true)
         var poses: [CarSceneRenderer.Pose] = []
         poses.reserveCapacity(positions.count)
+
+        struct PendingCar {
+            let position: CarPosition
+            let rig: CarGeometry.Rig
+            let ring: SCNNode
+            let label: SCNNode
+            let point: CGPoint
+            let rightTangent: CGVector
+            let backTangent: CGVector
+            let metersToPixels: Double
+            let factor: Float
+            let yaw: Float
+        }
+        var pending: [PendingCar] = []
+        pending.reserveCapacity(positions.count)
+        var mapMarkers: [RaceFormation.MapMarker] = []
+        mapMarkers.reserveCapacity(positions.count)
+
         for position in positions {
             guard let rig = carRigs[position.id], let ring = rings[position.id], let label = labels[position.id] else { continue }
             var pose = CarSceneRenderer.Pose(id: position.id, rig: rig, ring: ring, label: label)
@@ -696,16 +714,42 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
             // Keep cars legible at circuit scale. This is an intentionally exaggerated model size.
             let factor = Float(max(5.5, metersToPixels) / metersToPixels * carScale)
             let yaw = Float((position.heading - mapHeading) * .pi / 180)
-            let unit = Float(metersToPixels)
-            let right = SIMD3(Float(rightTangent.dx), -Float(rightTangent.dy),
-                              sin(yaw) * sin(pitch) * unit) * factor
-            let back = SIMD3(Float(backTangent.dx), -Float(backTangent.dy),
-                             cos(yaw) * sin(pitch) * unit) * factor
-            let up = SIMD3<Float>(0, sin(pitch), cos(pitch)) * unit * factor
-            // Side-by-side placement is a display offset in car units, so it scales with the
-            // exaggerated model and keeps neighbors apart at every zoom level.
-            let lateral = CGFloat(position.lateralOffset) * CGFloat(factor)
-            let drawn = CGPoint(x: point.x + rightTangent.dx * lateral, y: point.y + rightTangent.dy * lateral)
+            pending.append(PendingCar(
+                position: position, rig: rig, ring: ring, label: label, point: point,
+                rightTangent: rightTangent, backTangent: backTangent,
+                metersToPixels: metersToPixels, factor: factor, yaw: yaw
+            ))
+            mapMarkers.append(RaceFormation.MapMarker(
+                id: position.id,
+                x: Double(point.x), y: Double(point.y),
+                rightX: Double(rightTangent.dx), rightY: Double(rightTangent.dy),
+                forwardX: Double(-backTangent.dx), forwardY: Double(-backTangent.dy),
+                metersToPixels: metersToPixels,
+                factor: Double(factor),
+                hasExplicitLateral: position.lateralOffset != 0
+            ))
+        }
+
+        let cartoShifts: [String: (dx: Double, dy: Double)] = session.replay?.trajectoryVersion != nil
+            ? RaceFormation.cartographicDisplacements(for: mapMarkers)
+            : [:]
+        for item in pending {
+            let position = item.position
+            var pose = CarSceneRenderer.Pose(id: position.id, rig: item.rig, ring: item.ring, label: item.label)
+            let unit = Float(item.metersToPixels)
+            let right = SIMD3(Float(item.rightTangent.dx), -Float(item.rightTangent.dy),
+                              sin(item.yaw) * sin(pitch) * unit) * item.factor
+            let back = SIMD3(Float(item.backTangent.dx), -Float(item.backTangent.dy),
+                             cos(item.yaw) * sin(pitch) * unit) * item.factor
+            let up = SIMD3<Float>(0, sin(pitch), cos(pitch)) * unit * item.factor
+            // Legacy replays use `lateralOffset`; optimized trajectories carry true GPS spacing and
+            // apply display-scale cartographic displacement when zoomed out (`factor > 1.05`).
+            let lateral = CGFloat(position.lateralOffset) * CGFloat(item.factor)
+            let shift = cartoShifts[position.id]
+            let drawn = CGPoint(
+                x: item.point.x + item.rightTangent.dx * lateral + CGFloat(shift?.dx ?? 0),
+                y: item.point.y + item.rightTangent.dy * lateral + CGFloat(shift?.dy ?? 0)
+            )
             projectedPositions[position.id] = drawn
             pose.transform = simd_float4x4(columns: (
                 SIMD4(right, 0), SIMD4(up, 0), SIMD4(back, 0),
@@ -714,7 +758,7 @@ final class RaceMapSurface: PlatformView, MKMapViewDelegate {
             pose.wheelRoll = position.wheelRoll
             pose.showLabel = showLabels
             // Keep the label above the actual model when zoomed all the way in.
-            let labelOffset = max(29 * Float(carScale), unit * factor * 3.2)
+            let labelOffset = max(29 * Float(carScale), unit * item.factor * 3.2)
             pose.labelPosition = SIMD3(Float(drawn.x), Float(height - drawn.y) + labelOffset, 100)
             poses.append(pose)
         }

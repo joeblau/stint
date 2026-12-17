@@ -163,4 +163,35 @@ final class RaceFormationTests: XCTestCase {
         let second = try XCTUnwrap(surface.projectedPositions["B"])
         XCTAssertGreaterThan(hypot(first.x - second.x, first.y - second.y), 10)
     }
+
+    func testCartographicDisplacementsPreserveMetricScaleAndSpreadZoomedOutPacks() throws {
+        // Two cars side-by-side 3 m apart in real GPS (A on left at x=-1.5, B on right at x=+1.5),
+        // plus solo car C 60 m ahead.
+        func markers(factor: Double) -> [RaceFormation.MapMarker] {
+            let pxPerM = 0.8
+            return [
+                .init(id: "A", x: -1.5 * pxPerM, y: 0, rightX: 1, rightY: 0, forwardX: 0, forwardY: -1,
+                      metersToPixels: pxPerM, factor: factor, hasExplicitLateral: false),
+                .init(id: "B", x: 1.5 * pxPerM, y: 0, rightX: 1, rightY: 0, forwardX: 0, forwardY: -1,
+                      metersToPixels: pxPerM, factor: factor, hasExplicitLateral: false),
+                .init(id: "C", x: 0, y: -60.0 * pxPerM, rightX: 1, rightY: 0, forwardX: 0, forwardY: -1,
+                      metersToPixels: pxPerM, factor: factor, hasExplicitLateral: false),
+            ]
+        }
+
+        // At 1:1 metric zoom (factor == 1.0), cartographic displacement collapses to zero.
+        let metric = RaceFormation.cartographicDisplacements(for: markers(factor: 1.0))
+        XCTAssertTrue(metric.isEmpty, "At 1:1 metric zoom, cars stay on exact GPS coordinates")
+
+        // At overview zoom (factor == 10.0), A and B fan out further apart preserving A-left / B-right homotopy,
+        // while solo car C stays untouched on the racing line!
+        let overview = RaceFormation.cartographicDisplacements(for: markers(factor: 10.0))
+        XCTAssertNil(overview["C"], "Solo car must not be displaced")
+        let dA = try XCTUnwrap(overview["A"])
+        let dB = try XCTUnwrap(overview["B"])
+        XCTAssertLessThan(dA.dx, -5.0, "Left car shifts further left at overview scale")
+        XCTAssertGreaterThan(dB.dx, 5.0, "Right car shifts further right at overview scale")
+        let finalSep = (1.5 * 0.8 + dB.dx) - (-1.5 * 0.8 + dA.dx)
+        XCTAssertGreaterThanOrEqual(finalSep, 2.4 * 0.8 * 10.0 - 1.0, "Overview separation keeps exaggerated markers legible")
+    }
 }

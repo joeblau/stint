@@ -243,6 +243,8 @@ UTexture2D* TerrainPhoto(const FString& Stem)
 // placement on playback, camera changes, backwards seeks or driver switches.
 void PlantScenery(AActor* Owner, const FString& Stem, const FQuat& Basis, UMaterialInterface* Grass)
 {
+    int32 PathSamples = 0;
+    const bool PathCapture = FParse::Value(FCommandLine::Get(), TEXT("StintPathSamples="), PathSamples);
     TArray<uint8> Data;
     const FString InstanceLayer = LiveSpa() && Stem == TEXT("Spafrancorchamps") ? TEXT("SpaArdennes") : LiveSeason() ? TEXT("Film") + Stem : Stem;
     const FString File = FPaths::ProjectContentDir() / TEXT("StintLand") / (InstanceLayer + TEXT(".bin"));
@@ -285,7 +287,7 @@ void PlantScenery(AActor* Owner, const FString& Stem, const FQuat& Basis, UMater
         Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Group->SetCanEverAffectNavigation(false);
         Group->SetCastShadow(!Tuft && !Far);
-        Group->SetVisibleInRayTracing(false);
+        Group->SetVisibleInRayTracing(PathCapture);
         // Thousands of alpha-card instances make mesh-SDF tracing expensive and add little occlusion.
         // Lumen keeps them in screen traces; trunks and canopies still cast VSM shadows.
         Group->SetAffectDistanceFieldLighting(false);
@@ -860,6 +862,10 @@ void AStintMode::SetLighting(bool Day)
         Air->SetDirectionalInscatteringStartDistance(2200.f);
         Air->SetDirectionalInscatteringColor(Day ? FLinearColor(.72f, .50f, .28f) :
                                              Grade == 1 ? FLinearColor(.30f, .15f, .06f) : FLinearColor(.040f, .062f, .110f));
+        // Night floodlights need a participating medium to produce beams. Keep the froxel range just beyond
+        // their 90 m attenuation radius; daytime venues retain the cheaper analytic height fog.
+        Air->SetVolumetricFog(!Day);
+        Air->SetVolumetricFogDistance(10000.f);
     }
     for (auto& Bulb : StreetLights) Bulb->SetVisibility(false);
     if (StreetGlass) StreetGlass->SetVectorParameterValue(TEXT("Radiance"),
@@ -1060,6 +1066,8 @@ void AStintMode::PlaceFloodlights(const FVector& Eye, const FVector& Forward)
             Light->SetCastShadows(Shadows);
             if (Shadows) { --Toggles; LastShadowSwap = Now; }
         }
+        // Only shadowed heads inject into volumetric fog: visible shafts without an unshadowed light per froxel.
+        Light->SetVolumetricScatteringIntensity(Light->CastShadows ? 1.f : 0.f);
     }
     for (int32 K = 0; K < StreetLights.Num(); ++K)
         if (StreetLights[K] && PoolLamp.IsValidIndex(K) && PoolLamp[K] < 0 && StreetLights[K]->IsVisible())

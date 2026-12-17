@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import simd
 
 /// A replay can contain rainfall without a cloud measurement. In that case
@@ -108,6 +109,7 @@ enum VenueCircuit: String, CaseIterable, Equatable {
     var roadResource: String { "\(stem)Road" }
     var pitResource: String { "\(stem)Pit" }
     var bankResource: String { "\(stem)Bank" }
+    var lineResource: String { "\(stem)Line" }
     var venueResource: String { "\(stem)Venue" }
     var instancesResource: String { "\(stem)Instances" }
     var rubberResource: String { "\(stem)Rubber" }
@@ -182,6 +184,16 @@ struct MiamiRoad {
     /// the transverse roll in radians, positive when the right edge is higher.
     struct Bank: Equatable {
         let left, right, angle: Float
+    }
+    /// One row of the canonical <Stem>Line.bin (stationCount * 20 bytes):
+    /// minimum-time racing-line offset (m), asymmetric [minOffset, maxOffset] track limits (m),
+    /// reference minimum-time speed (m/s), and racing-line curvature (1/m).
+    struct CanonicalLine: Equatable, Sendable {
+        let offset: Float
+        let minOffset: Float
+        let maxOffset: Float
+        let speedMPS: Float
+        let curvature: Float
     }
     /// Manifest structures a camera must stay out of, plus the venue's height ceiling.
     struct Structures {
@@ -268,6 +280,12 @@ struct MiamiRoad {
     let pitHalfWidth: Float
     /// Optional <Stem>Bank.bin rows, empty when the file is missing or does not match the road.
     let banks: [Bank]
+    /// Canonical <Stem>Line.bin rows from bake-racing-line.py, empty when absent or mismatched.
+    let canonicalLine: [CanonicalLine]
+    /// Lowercase hex SHA-256 of the loaded Road.bin bytes.
+    let roadSHA256: String
+    /// Lowercase hex SHA-256 of the loaded <Stem>Line.bin bytes, if present.
+    let lineSHA256: String?
     /// Arc length of each station from station 0, scaled to lapLengthMeters.
     let stationDistance: [Float]
     /// Metres from station 0 to the control line (manifest startLine). Zero on rolled roads.
@@ -347,6 +365,7 @@ struct MiamiRoad {
         let extras = try? JSONDecoder().decode(Extras.self, from: manifest)
         let data = try Data(contentsOf: binary)
         guard ref.stationCount > 2, data.count == ref.stationCount * 20 else { throw CocoaError(.fileReadCorruptFile) }
+        roadSHA256 = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         if let url = bundle.url(forResource: "VenueAcoustics", withExtension: "json"),
            let bytes = try? Data(contentsOf: url),
            let site = try? JSONDecoder().decode([String: Acoustics].self, from: bytes)[circuit.rawValue],
@@ -387,6 +406,21 @@ struct MiamiRoad {
             }
         } else {
             banks = []
+        }
+        // Canonical <Stem>Line.bin from bake-racing-line.py (same survey folder as Road.bin).
+        if let url = resource(circuit.lineResource, "bin"), let bytes = try? Data(contentsOf: url),
+           bytes.count == ref.stationCount * 20 {
+            lineSHA256 = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+            canonicalLine = bytes.withUnsafeBytes { buffer in
+                let v = buffer.bindMemory(to: Float.self)
+                return stride(from: 0, to: v.count, by: 5).map {
+                    CanonicalLine(offset: v[$0], minOffset: v[$0+1], maxOffset: v[$0+2],
+                                  speedMPS: v[$0+3], curvature: v[$0+4])
+                }
+            }
+        } else {
+            lineSHA256 = nil
+            canonicalLine = []
         }
         // Fallback for simulated laps and gaps in the recorded headings. Fit
         // a circle through three spaced points to suppress survey noise.
@@ -813,10 +847,14 @@ struct MiamiRoad {
         let speed = Float(car.speedKPH ?? 0) / 3.6
         let blend = min(1, max(0, (speed - 2) / 8))
         let difference = recorded - atan2(forward.x, -forward.z)
-        let angle = atan2(sin(difference), cos(difference))
-        // Fade implausible GPS headings out rather than snapping at a cutoff.
+        let rawAngle = atan2(sin(difference), cos(difference))
+        let angle = inPit ? min(0.28, max(-0.28, rawAngle)) : rawAngle
+        // Fade implausible GPS or spline headings out rather than snapping at a cutoff.
         let fitted = car.motionRange != nil
-        let confidence = fitted ? blend : inPit ? 0 : blend * min(1, max(0, (1.05 - abs(angle)) / 0.48))
+        let plausible = min(1, max(0, (1.05 - abs(angle)) / 0.48))
+        let confidence = fitted
+            ? (inPit ? blend * 0.45 : blend * plausible)
+            : (inPit ? 0 : blend * plausible)
         let roadRate = inPit ? 0 : min(1.9, max(-1.9, speed * curvature))
         let rate = roadRate + confidence * ((car.yawRate ?? roadRate) - roadRate)
         // Estimate a small tyre slip angle from signed lateral acceleration.
@@ -1029,15 +1067,16 @@ struct MiamiRoad {
             poses[i].line *= 1 - 0.94*weight
         }
         // When a pit-lane car passes a car stopped in its pit box, allow their
-        // pre-separated pit-box offset within the surveyed pit-lane asphalt width.
+        // pre-separated pit-box offset within the surveyed pit-lane asphalt width
+        // across MiamiMotion's full ±3 s smoothing horizon (`75 m` at 80 km/h).
         for i in poses.indices where poses[i].inPit {
             let car = poses[i]
-            let expanded = min(Float(2.8), max(Self.pitLateralLimit, car.width - 1.05))
+            let expanded = min(Float(2.8), max(Self.pitLateralLimit, car.width - 0.96))
             guard expanded > Self.pitLateralLimit else { continue }
             for j in poses.indices where i != j && poses[j].inPit {
                 let delta = poses[j].center - car.center
-                guard simd_length_squared(delta) < 196 else { continue }
-                if abs(car.line - poses[j].line) > 1.0 {
+                guard simd_length_squared(delta) < 5625 else { continue }
+                if abs(car.line - poses[j].line) > 0.85 {
                     poses[i].pitLateralAllowance = expanded
                     break
                 }
@@ -1323,12 +1362,22 @@ struct MiamiMotion {
             if grid[i-2]?[j].range != range { blend = min(blend, t) }
             if grid[i+3]?[j].range != range { blend = min(blend, s) }
             let weight = blend*blend*(3-2*blend)
-            let fitted = poses[j].position + delta * weight
+            var fitted = poses[j].position + delta * weight
             // The spline may cut a pit-lane bend or carry the track height across the pit
             // entry. Keep pit-lane cars on the Pit.bin polyline and its heights.
-            poses[j].fittedPosition = poses[j].inPit
-                ? road.snapToPit(fitted, limit: poses[j].pitLateralAllowance)
-                : fitted
+            if poses[j].inPit {
+                fitted = road.snapToPit(fitted, limit: poses[j].pitLateralAllowance)
+            } else {
+                // Keep MiamiMotion's 46 m/s² curvature smoothing from pulling a fast car across
+                // the asphalt edge into barriers/kerbs (stateless, seek-invariant).
+                let latShift = simd_dot(fitted - poses[j].center, poses[j].roadRight)
+                let maxLat = max(0, poses[j].width - 0.98)
+                if abs(latShift) > maxLat {
+                    let excess = abs(latShift) - maxLat
+                    fitted -= poses[j].roadRight * copysign(excess, latShift)
+                }
+            }
+            poses[j].fittedPosition = fitted
             // Smooth the camera boom in replay time, not with a per-frame
             // spring. Interpolate vectors to avoid a wrap through north.
             // First derivative of the same cubic basis used for placement.
@@ -1342,6 +1391,86 @@ struct MiamiMotion {
             let right = next.orientation*(4 - 6*s*s + 3*s*s*s) + after.orientation*(t*t*t)
             let current = SIMD4(poses[j].forward, poses[j].yawRate)
             poses[j].cameraMotion = current + ((left + right)/6 - current) * weight
+        }
+        // Stateless, seek-invariant proximity guard: when independent per-car curvature smoothing
+        // (`46 m/s²`) pulls two cars closer than their already collision-free ReplayMotion poses,
+        // smoothly fade each encroaching pair's spline displacement toward zero so 3D playback never
+        // re-introduces overlaps on sharp corners (zero effect on solo cars or lane-change tests).
+        if poses.count >= 2 {
+            var rawPositions = [SIMD3<Float>](repeating: .zero, count: poses.count)
+            for j in poses.indices {
+                let saved = poses[j].fittedPosition
+                poses[j].fittedPosition = nil
+                rawPositions[j] = poses[j].position
+                poses[j].fittedPosition = saved
+            }
+            @inline(__always)
+            func obbClearance(
+                _ posA: SIMD3<Float>, _ fwdA: SIMD3<Float>,
+                _ posB: SIMD3<Float>, _ fwdB: SIMD3<Float>,
+                halfL: Float, halfW: Float
+            ) -> Float {
+                let d = SIMD2<Float>(posB.x - posA.x, posB.z - posA.z)
+                let faRaw = SIMD2<Float>(fwdA.x, fwdA.z)
+                let fbRaw = SIMD2<Float>(fwdB.x, fwdB.z)
+                let faLen = simd_length(faRaw), fbLen = simd_length(fbRaw)
+                let fa = faLen > 1e-5 ? faRaw / faLen : SIMD2<Float>(0, -1)
+                let fb = fbLen > 1e-5 ? fbRaw / fbLen : SIMD2<Float>(0, -1)
+                let ra = SIMD2<Float>(-fa.y, fa.x)
+                let rb = SIMD2<Float>(-fb.y, fb.x)
+                var maxGap: Float = -.greatestFiniteMagnitude
+                for u in [fa, ra, fb, rb] {
+                    let dist = abs(simd_dot(d, u))
+                    let extA = halfL * abs(simd_dot(fa, u)) + halfW * abs(simd_dot(ra, u))
+                    let extB = halfL * abs(simd_dot(fb, u)) + halfW * abs(simd_dot(rb, u))
+                    maxGap = max(maxGap, dist - (extA + extB))
+                }
+                return maxGap
+            }
+            let origFitted = poses.map(\.fittedPosition)
+            // Fixed-point proximity guard (up to 4 passes): fading car A back toward its
+            // collision-free ReplayMotion pose can expose an overlap against a neighboring car B
+            // whose spline displacement hasn't faded yet; iterating ensures zero residual overlaps!
+            var fade = [Float](repeating: 1, count: poses.count)
+            for _ in 0..<4 {
+                var anyDrop = false
+                for i in poses.indices where poses[i].onCircuit {
+                    for j in (i + 1)..<poses.count where poses[j].onCircuit {
+                        guard abs(rawPositions[i].y - rawPositions[j].y) < 2.5 else { continue }
+                        let rawDelta = SIMD2<Float>(rawPositions[j].x - rawPositions[i].x, rawPositions[j].z - rawPositions[i].z)
+                        let rawDist = simd_length(rawDelta)
+                        let curI = poses[i].position, curJ = poses[j].position
+                        let fitDelta = SIMD2<Float>(curJ.x - curI.x, curJ.z - curI.z)
+                        let fitDist = simd_length(fitDelta)
+                        guard min(rawDist, fitDist) < 15.0 else { continue }
+                        // Check exact 2D SAT clearance with safety padding (halfL=3.02m, halfW=1.14m).
+                        let fitGap = obbClearance(curI, poses[i].forward, curJ, poses[j].forward, halfL: 3.02, halfW: 1.14)
+                        var keep: Float = 1.0
+                        if fitGap < 1.05 {
+                            let uBox = min(1, max(0, fitGap / 1.05))
+                            keep = min(keep, uBox * uBox * (3 - 2 * uBox))
+                        }
+                        if fitDist < min(8.5, rawDist - 0.02) {
+                            let uDist = min(1, max(0, (fitDist - 6.2) / 2.3))
+                            keep = min(keep, uDist * uDist * (3 - 2 * uDist))
+                        }
+                        if keep < fade[i] - 1e-4 {
+                            fade[i] = keep
+                            anyDrop = true
+                        }
+                        if keep < fade[j] - 1e-4 {
+                            fade[j] = keep
+                            anyDrop = true
+                        }
+                    }
+                }
+                if !anyDrop { break }
+                for j in poses.indices where fade[j] < 0.9999 {
+                    if let fit = origFitted[j] {
+                        poses[j].fittedPosition = rawPositions[j] + (fit - rawPositions[j]) * fade[j]
+                    }
+                }
+            }
         }
         return poses
     }

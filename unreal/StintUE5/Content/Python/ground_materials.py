@@ -193,12 +193,14 @@ float2 dGx = ddx(uG), dGy = ddy(uG), dPx = ddx(uP), dPy = ddy(uP);
                         nacc += wgt.x * (GLN.SampleGrad(GLNSampler, uL, dLx, dLy).xy * 2.0 - 1.0); }
     else acc += wgt.x;
     if (wgt.y > 0.02) { acc += wgt.y * GD.SampleGrad(GDSampler, uD, dDx, dDy).rgb / float3(0.419, 0.298, 0.196);
-                        nacc += wgt.y * (GLN.SampleGrad(GLNSampler, uD, dDx, dDy).xy * 2.0 - 1.0) * 0.8; }
+                        float2 nd = GDN.SampleGrad(GDNSampler, uD, dDx, dDy).xy * 2.0 - 1.0;
+                        nacc += wgt.y * float2(0.8 * nd.x + 0.6 * nd.y, -0.6 * nd.x + 0.8 * nd.y) * 0.8; }
     else acc += wgt.y;
     if (wgt.z > 0.02) acc += wgt.z * SA.SampleGrad(SASampler, uS, dSx, dSy).rgb / float3(0.224, 0.171, 0.107);
     else acc += wgt.z;
     if (wgt.w > 0.02) { acc += wgt.w * GR.SampleGrad(GRSampler, uG, dGx, dGy).rgb / float3(0.261, 0.254, 0.233);
-                        nacc += wgt.w * (GRN.SampleGrad(GRNSampler, uG, dGx, dGy).xy * 2.0 - 1.0); }
+                        float2 ng = GRN.SampleGrad(GRNSampler, uG, dGx, dGy).xy * 2.0 - 1.0;
+                        nacc += wgt.w * float2(0.8 * ng.x + 0.6 * ng.y, -0.6 * ng.x + 0.8 * ng.y); }
     else acc += wgt.w;
     if (paved > 0.02) acc += paved * AS.SampleGrad(ASSampler, uP, dPx, dPy).rgb / float3(0.092, 0.090, 0.086);
     else acc += paved;
@@ -231,17 +233,17 @@ def build_race_terrain():
                        Dist=node(ue.MaterialExpressionPixelDepth, -1300, -220), Rain=scalar("Wetness"),
                        Noise=tobj(surf("T_Noise"), Mk, -1300, -100),
                        GL=tobj(surf("T_GrassLeafy_D"), C, -1300, 20), GLN=tobj(surf("T_GrassLeafy_N"), N, -1300, 140),
-                       GD=tobj(surf("T_GrassDry_D"), C, -1300, 260), SA=tobj(surf("T_Sand_D"), C, -1300, 380),
-                       GR=tobj(surf("T_Gravel_D"), C, -1300, 500), GRN=tobj(surf("T_Gravel_N"), N, -1300, 620),
-                       AS=tobj(surf("T_AsphaltStreet_D"), C, -1300, 740))
+                       GD=tobj(surf("T_GrassDry_D"), C, -1300, 260), GDN=tobj(surf("T_GrassDry_N"), N, -1300, 380),
+                       SA=tobj(surf("T_Sand_D"), C, -1300, 500), GR=tobj(surf("T_Gravel_D"), C, -1300, 620),
+                       GRN=tobj(surf("T_Gravel_N"), N, -1300, 740), AS=tobj(surf("T_AsphaltStreet_D"), C, -1300, 860))
     finish_color(ter)
     link(ter, prop.MP_NORMAL, "NormalWS")
     link(node(ue.MaterialExpressionConstant, -240, 670, r=0.19), prop.MP_SPECULAR)
     save(checked=True)
 
 
-if not (have_surfaces("T_Noise", "T_GrassLeafy_D", "T_GrassLeafy_N", "T_GrassDry_D", "T_Sand_D", "T_Gravel_D",
-                      "T_Gravel_N", "T_AsphaltStreet_D") and guarded("M_RaceTerrain", build_race_terrain)):
+if not (have_surfaces("T_Noise", "T_GrassLeafy_D", "T_GrassLeafy_N", "T_GrassDry_D", "T_GrassDry_N", "T_Sand_D",
+                      "T_Gravel_D", "T_Gravel_N", "T_AsphaltStreet_D") and guarded("M_RaceTerrain", build_race_terrain)):
     guarded("M_RaceTerrain (previous shader)", _legacy_race_terrain)
 
 # Monaco's rock cuts and retaining walls can rise by more than ten metres
@@ -344,8 +346,8 @@ return float3(0.,0.,-13.*taper);
     ),
     prop.MP_WORLD_POSITION_OFFSET,
 )
-link(node(ue.MaterialExpressionConstant, -240, 240, r=0.91), prop.MP_ROUGHNESS)
-link(node(ue.MaterialExpressionConstant, -240, 410, r=0.13), prop.MP_SPECULAR)
+link(custom("return lerp(.91, .48, saturate(Rain));", 1, -240, 240, Rain=wet), prop.MP_ROUGHNESS)
+link(custom("return lerp(.13, .25, saturate(Rain));", 1, -240, 410, Rain=wet), prop.MP_SPECULAR)
 save()
 
 

@@ -8,7 +8,7 @@ A [photograph of the climb at Spa](https://www.speedweek.com/a/formel-1/belgien-
 
 ## Cities and replay quality
 
-On Mac, **Settings → 3D replay → Photoreal lighting** takes effect when the next replay opens. This setting holds the renderer at 100% of its 1600 × 900 output, with finer Lumen probes and full-resolution reflections. The helper requests hardware tracing when the GPU supports it. Other Macs keep software Lumen. The default mode adapts internal resolution to frame time. iPad continues to use Stint 3D.
+On Mac, **Settings → 3D replay → Photoreal lighting** takes effect when the next replay opens. This setting uses a 2560 × 1440 output at 100% internal resolution, with finer Lumen probes and full-resolution reflections. The helper requests hardware tracing when the GPU supports it. Other Macs keep software Lumen. Reflection hit lighting and hardware-traced short-range AO are reserved for offline Film/path captures after A/B measurement showed their interactive cost. Standard mode outputs 1600 × 900 and adapts internal resolution to frame time. iPad continues to use Stint 3D.
 
 The building generator projects exterior and courtyard rings together, clips them to the lane boundaries and uses mapped building parts for setbacks, towers and open lower floors. Manual height overrides take priority. Where survey data exists, roof heights use only classified building returns within the footprint. The survey cache keeps these returns separate from elevated decks and unclassified points. Survey infill is enabled in Monaco only. It excludes the harbour, low quays, mapped lots and the race corridor. IGN data dates from 2021–2024, so check recent construction against current imagery before relying on a silhouette.
 
@@ -16,7 +16,7 @@ At Port Hercule the waterfront models replace five mapped shells. Their setbacks
 
 The Nouvelle Chicane bypass runs below Beau Rivage. Its pavement and the ground beneath the apartment fronts use the lower street's grade in `venues/monaco.py`. The terrain fit keeps the upper road's embankment out of the bypass. Run `qa_geometry.py` on both the base and film set to check for steep jumps between vertices on paved escape lanes.
 
-The live race sets use Nanite on grandstands and barriers. Building façades and roof caps keep the source geometry so their edges stay together. Asphalt, resurfaced sections, pit lanes, kerbs and road markings retain a single full-resolution mesh with 32-bit UVs. The film and Spa importers verify the rendered asphalt and pit triangle counts against the GLB and publish the current replacement layers in `<Stem>Layers.txt`. Nearby crowds use fixed Mass entities in three poses with instanced meshes. Distant rows use the photo strips. Run `uv run unreal/Tools/bake-spectators.py` after baking the season sets and Spa and before importing details. The full build script runs this step.
+The live race sets use Nanite on grandstands and barriers. Building façades and roof caps keep the source geometry so their edges stay together. Asphalt, resurfaced sections, pit lanes, kerbs, runoff and road markings retain a single full-resolution mesh with 32-bit UVs. The film and Spa importers verify the rendered asphalt and pit triangle counts against the GLB and publish the current replacement layers in `<Stem>Layers.txt`. Nearby crowds use fixed Mass entities in three poses with instanced meshes. Distant rows use the photo strips. Run `uv run unreal/Tools/bake-spectators.py` after baking the season sets and Spa and before importing details. The full build script runs this step.
 
 Wheel rotation moves the circumferential tyre texture, with a continuous transition between sharp and filtered sidewalls. Geometry still follows steering and suspension. A separate depth-aware shutter protects the car, wheels and cockpit and rejects background taps through them. Camera cuts, pause and Reduce Motion close the shutter. Check the effect with moving replay packets because a single held camera pose cannot show temporal distortion.
 
@@ -31,11 +31,11 @@ uv run unreal/StintUE5/Scripts/trackshot.py monaco --compare --path-trace 64 \
 uv run unreal/StintUE5/Scripts/trackshot.py monaco --photoreal \
   --s 2020:onboard --s 2040:chase --out build/quai-replay
 uv run unreal/StintUE5/Scripts/benchmark_renderer.py monaco --photoreal \
-  --start-fraction .57 --duration 6 --out build/port-benchmark
+  --resolution 2560x1440 --start-fraction .57 --duration 6 --out build/port-benchmark
 uv run unreal/Tools/circuit_builder/qa/test_city.py
 ```
 
-The comparison writes matching Lumen and path-traced stills, camera metadata, renderer logs and side-by-side images. Path tracing needs a compatible GPU and cooked shaders. An unconfirmed path tracing run fails the capture.
+The comparison writes matching Lumen and path-traced stills, camera metadata, renderer logs and side-by-side images. Offline path captures include vegetation and spectator instances that interactive Lumen excludes from ray tracing, and chain-link materials use dithered opacity for path-traced stochastic coverage. Path tracing needs a compatible GPU and cooked shaders. An unconfirmed path tracing run fails the capture. Compare effective exposure and scene content as well as the matched capture metadata.
 
 ## How to judge a match
 

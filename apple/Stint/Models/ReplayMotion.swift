@@ -877,7 +877,7 @@ struct ReplayMotion {
         }
 
         // Minimum-jerk (3rd difference) regularization: preserves quadratic/constant-accel exactly!
-        let lamJerk = optimizedTrajectory ? 0.000003 : 0.0025
+        let lamJerk = optimizedTrajectory ? 0.000008 : 0.0025
         let scale3 = lamJerk / pow(h, 5)
         let d3: [Double] = [-1, 3, -3, 1]
         if m >= 4 {
@@ -891,7 +891,7 @@ struct ReplayMotion {
         }
 
         // Light minimum-snap (4th difference) damping suppresses knot-frequency oscillation.
-        let lamSnap = optimizedTrajectory ? 0.00000008 : 0.00006
+        let lamSnap = optimizedTrajectory ? 0.00000025 : 0.00006
         let scale4 = lamSnap / pow(h, 7)
         let d4: [Double] = [1, -4, 6, -4, 1]
         if m >= 5 {
@@ -1006,22 +1006,60 @@ struct ReplayMotion {
                 p[i].z = startOdometer + cum[i] * odoScale
             }
 
-            // Compute unwrapped tangent heading from the quintic control polygon.
+            // Compute unwrapped tangent heading from the exact quintic B-spline velocity at each knot:
+            // h * B'(t_i) = (-C[i-2] - 10*C[i-1] + 10*C[i+1] + C[i+2]) / 24 (immune to control-polygon ringing).
+            // Forward-scan past leading stationary knots so grid launches never start facing due North (`0 rad`).
+            @inline(__always)
+            func reflectedXY(_ j: Int) -> SIMD2<Double> {
+                if j < 0 {
+                    let mirror = min(n, -j)
+                    return 2 * p[0].lowHalf - p[mirror].lowHalf
+                }
+                if j > n {
+                    let mirror = max(0, 2 * n - j)
+                    return 2 * p[n].lowHalf - p[mirror].lowHalf
+                }
+                return p[j].lowHalf
+            }
+            @inline(__always)
+            func splineVelocity(_ i: Int) -> SIMD2<Double> {
+                (-reflectedXY(i - 2) - 10 * reflectedXY(i - 1) + 10 * reflectedXY(i + 1) + reflectedXY(i + 2)) / 24.0
+            }
+
+            var firstAngle = 0.0
+            var firstMoving = 0
             for i in 0...n {
-                let a = max(0, i - 1), b = min(n, i + 1)
-                let chord = p[b].lowHalf - p[a].lowHalf
-                let angle = simd_length_squared(chord) > 1e-9 ? atan2(chord.x, chord.y) : (i > 0 ? p[i - 1].w : 0)
-                if i == 0 {
-                    p[i].w = angle
+                let vel = splineVelocity(i)
+                if simd_length_squared(vel) > 1e-6 {
+                    firstAngle = atan2(vel.x, vel.y)
+                    firstMoving = i
+                    break
+                }
+            }
+            var rawAngles = [Double](repeating: firstAngle, count: n + 1)
+            for i in 0...n {
+                if i < firstMoving {
+                    p[i].w = firstAngle
+                    rawAngles[i] = firstAngle
                     continue
                 }
-                let old = p[i - 1].w
+                let vel = splineVelocity(i)
+                let angle = simd_length_squared(vel) > 1e-6 ? atan2(vel.x, vel.y) : (i > 0 ? rawAngles[i - 1] : firstAngle)
+                if i == firstMoving {
+                    p[i].w = angle
+                    rawAngles[i] = angle
+                    continue
+                }
+                let old = rawAngles[i - 1]
                 let delta = atan2(sin(angle - old), cos(angle - old))
-                p[i].w = old + delta
+                let unwrapped = old + delta
+                rawAngles[i] = unwrapped
+                p[i].w = unwrapped
             }
 
             // Zero-phase symmetric smoothing of unwrapped heading suppresses residual yaw jitter.
-            for _ in 0..<2 {
+            let smoothPasses = preservePath ? 1 : 2
+            for _ in 0..<smoothPasses {
                 var left = p[0].w
                 for i in 1..<n {
                     let current = p[i].w
@@ -1030,13 +1068,29 @@ struct ReplayMotion {
                 }
             }
 
-            // Clamp yaw rate to physically plausible F1 steering/grip limits.
-            for i in 1...n {
-                let old = p[i - 1].w
-                let delta = p[i].w - old
-                let speed = simd_distance(p[i - 1].lowHalf, p[i].lowHalf) / dt
-                let limit = min(1.9, 55.0 / max(1.0, speed)) * dt
-                p[i].w = old + min(limit, max(-limit, delta))
+            // Clamp yaw rate to physically plausible F1 steering/grip limits, while anchoring heading
+            // within a tight slip envelope around the actual velocity tangent so high-speed corners
+            // and tight hairpins can never accumulate persistent heading lag onto the next straight.
+            if !preservePath {
+                for i in 1...n {
+                    let old = p[i - 1].w
+                    let delta = p[i].w - old
+                    let speed = simd_distance(p[i - 1].lowHalf, p[i].lowHalf) / dt
+                    let limit = min(2.4, 62.0 / max(1.0, speed)) * dt
+                    var clamped = old + min(limit, max(-limit, delta))
+                    let slip = clamped - rawAngles[i]
+                    if abs(slip) > 0.24 {
+                        clamped = rawAngles[i] + copysign(0.24, slip)
+                    }
+                    p[i].w = clamped
+                }
+            } else {
+                for i in 0...n {
+                    let slip = p[i].w - rawAngles[i]
+                    if abs(slip) > 0.12 {
+                        p[i].w = rawAngles[i] + copysign(0.12, slip)
+                    }
+                }
             }
         }
 

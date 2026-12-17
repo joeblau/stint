@@ -501,7 +501,10 @@ return float4(nx, ny, sheen, isCarbon);
         ),
         prop.MP_BASE_COLOR,
     )
-    link(orm, prop.MP_METALLIC, "B")
+    link(
+        custom("return lerp(Packed.b, 0.0, Carbon.w);", 1, -300, -260, Packed=orm, Carbon=carbon),
+        prop.MP_METALLIC,
+    )
     link(
         custom(
             "float r = Packed.g; float rCarb = clamp(0.28 + 0.14 * (1.0 - Carbon.z), 0.18, 0.48); return lerp(r, rCarb, Carbon.w);",
@@ -509,6 +512,7 @@ return float4(nx, ny, sheen, isCarbon);
         ),
         prop.MP_ROUGHNESS,
     )
+    link(orm, prop.MP_AMBIENT_OCCLUSION, "R")
     link(
         custom(
             "return normalize(float3(Carbon.x, Carbon.y, 1.0));",
@@ -626,17 +630,6 @@ def build_harbor():
     material = begin("M_Harbor", ue.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
     material.set_editor_property("two_sided", False)
     material.set_editor_property("tangent_space_normal", False)
-    waves = custom(WATER_HLSL, 3, -700, 200,
-                   P=node(ue.MaterialExpressionWorldPosition, -1300, 0),
-                   Eye=node(ue.MaterialExpressionCameraPositionWS, -1300, 120),
-                   Nrm=node(ue.MaterialExpressionVertexNormalWS, -1300, 240),
-                   Time=node(ue.MaterialExpressionTime, -1300, 360),
-                   Chop=node(ue.MaterialExpressionScalarParameter, -1300, 480, parameter_name="Chop", default_value=1.0),
-                   W=tobj(surf("T_WaterN"), sampler.SAMPLERTYPE_NORMAL, -1300, 600))
-    link(waves, prop.MP_NORMAL)
-    link(node(ue.MaterialExpressionConstant3Vector, -400, -200, constant=ue.LinearColor(0.0, 0.0, 0.0, 1.0)), prop.MP_BASE_COLOR)
-    link(node(ue.MaterialExpressionScalarParameter, -400, -60, parameter_name="Roughness", default_value=0.045), prop.MP_ROUGHNESS)
-    link(node(ue.MaterialExpressionConstant, -400, 40, r=0.0), prop.MP_METALLIC)
     out = node(ue.MaterialExpressionSingleLayerWaterMaterialOutput, -200, 400)
     scat = node(ue.MaterialExpressionVectorParameter, -600, 360, parameter_name="Scattering",
                 default_value=ue.LinearColor(0.00005, 0.0003, 0.00035, 1.0))
@@ -651,6 +644,18 @@ def build_harbor():
     behind = node(ue.MaterialExpressionScalarParameter, -600, 800, parameter_name="BehindScale", default_value=0.3)
     if not edit.connect_material_expressions(behind, "", out, "ColorScaleBehindWater"):
         ue.log_warning("[Stint] M_Harbor: SLW output has no ColorScaleBehindWater pin")
+    waves = custom(WATER_HLSL, 3, -700, 200,
+                   P=node(ue.MaterialExpressionWorldPosition, -1300, 0),
+                   Eye=node(ue.MaterialExpressionCameraPositionWS, -1300, 120),
+                   Nrm=node(ue.MaterialExpressionVertexNormalWS, -1300, 240),
+                   Time=node(ue.MaterialExpressionTime, -1300, 360),
+                   Chop=node(ue.MaterialExpressionScalarParameter, -1300, 480, parameter_name="Chop", default_value=1.0),
+                   W=tobj(surf("T_WaterN"), sampler.SAMPLERTYPE_NORMAL, -1300, 600))
+    link(node(ue.MaterialExpressionConstant3Vector, -400, -200, constant=ue.LinearColor(0.0, 0.0, 0.0, 1.0)), prop.MP_BASE_COLOR)
+    link(waves, prop.MP_NORMAL)
+    link(node(ue.MaterialExpressionScalarParameter, -400, -60, parameter_name="Roughness", default_value=0.045), prop.MP_ROUGHNESS)
+    link(node(ue.MaterialExpressionConstant, -400, 40, r=0.0), prop.MP_METALLIC)
+    link(node(ue.MaterialExpressionConstant, -400, 180, r=0.5), prop.MP_SPECULAR)
     save(checked=True)
 
 
@@ -660,7 +665,7 @@ if not guarded("M_Harbor (single layer water)", build_harbor):
 
 # ---------------------------------------------------------------------------
 # M_ChainLink: 50 mm diamond debris fence, analytically box-filtered wires (no moire), posts and cables; fractional
-# coverage is dithered per frame so TSR resolves distant fence into a tinted veil instead of solid panels.
+# coverage uses UE-managed raster dithering and path-traced stochastic opacity instead of solid panels.
 # UVs of Temporary_Track_CatchFences: U = 4.546 m along, V = 2.46 m up.
 # ---------------------------------------------------------------------------
 FENCE_HLSL = r"""
@@ -688,9 +693,7 @@ cab = max(cab, saturate(1.0 - abs(mm.y - 1.25) / max(0.008, yfw)) * 0.8);
 cab = max(cab, saturate(1.0 - abs(mm.y - 2.42) / max(0.012, yfw)));
 float solid = max(pp, cab);
 float alpha = max(meshCov, solid);
-float2 px2 = Parameters.SvPosition.xy + (float)View.StateFrameIndexMod8 * float2(32.665, 11.815);
-float ign = frac(52.9829189 * frac(dot(px2, float2(0.06711056, 0.00583715))));
-Mask = alpha - ign + 0.5;
+Mask = alpha;
 Solid = solid;
 return lerp(float3(0.46, 0.47, 0.48), float3(0.34, 0.35, 0.36), solid) * (0.85 + 0.3 * frac(sin(dot(floor(px), float2(12.9898, 78.233))) * 43758.5453));
 """
@@ -701,6 +704,7 @@ def build_chain_link():
     material = begin("M_ChainLink", ue.MaterialShadingModel.MSM_DEFAULT_LIT)
     material.set_editor_property("blend_mode", ue.BlendMode.BLEND_MASKED)
     material.set_editor_property("opacity_mask_clip_value", 0.5)
+    material.set_editor_property("dither_opacity_mask", True)
     fence = custom_multi(FENCE_HLSL, 3, -600, 0, {"Mask": 1, "Solid": 1},
                          UV=node(ue.MaterialExpressionTextureCoordinate, -1100, -200),
                          Nw=node(ue.MaterialExpressionVertexNormalWS, -1100, 0),

@@ -476,4 +476,148 @@ final class RaceTrajectoryOptimizerTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(report.after).totalBoxOverlaps, 0)
         XCTAssertGreaterThan(try XCTUnwrap(report.after).onRacingLineFraction, 0.90)
     }
+
+    func testCanonicalLineAndRoadSHA256StampingAcrossAll23Circuits() throws {
+        for circuit in VenueCircuit.allCases {
+            let road = try MiamiRoad(circuit: circuit)
+            XCTAssertEqual(road.canonicalLine.count, road.stations.count, "\(circuit.rawValue) must load canonical Line.bin")
+            XCTAssertEqual(road.roadSHA256.count, 64, "\(circuit.rawValue) roadSHA256 must be 64-hex SHA-256")
+            XCTAssertEqual(road.lineSHA256?.count, 64, "\(circuit.rawValue) lineSHA256 must be 64-hex SHA-256")
+            let guide = RacingLine(road: road, simulated: true)
+            for i in stride(from: 0, to: road.stations.count, by: max(1, road.stations.count / 25)) {
+                XCTAssertEqual(guide.offset(station: i, fraction: 0), road.canonicalLine[i].offset, accuracy: 0.001,
+                               "\(circuit.rawValue) station \(i) must follow canonical Line.bin directly")
+            }
+        }
+
+        // Verify optimizePack stamps both roadSHA256 and lineSHA256 into RacePackManifest.
+        let road = try MiamiRoad(circuit: .monza)
+        let rec = roadRecording("LEC", number: 16, road: road, duration: 12) { t in 200.0 + 55.0 * t }
+        let rawReplay = try RaceReplay(version: 1, title: "Monza Hash Test", circuit: circuitOutline(from: road), recordings: [rec]).validated()
+        let rawSaved = SavedRaceReplay(version: 1, circuitID: "monza", year: 2026, sessionKey: 99999, downloadedAt: Date(), replay: rawReplay)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("stint-hash-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let bundleURL = dir.appendingPathComponent("2026-monza.stintpack", isDirectory: true)
+        _ = try RacePackLock.write(savedReplay: rawSaved, rawReplay: nil, raceName: "Monza", to: bundleURL)
+
+        let (pack, report) = try RaceTrajectoryOptimizer.optimizePack(at: bundleURL, road: road)
+        XCTAssertTrue(report.usedCanonicalLine)
+        XCTAssertEqual(pack.manifest.trajectoryVersion, RaceTrajectoryOptimizer.currentVersion)
+        XCTAssertEqual(pack.manifest.roadSHA256, road.roadSHA256)
+        XCTAssertEqual(pack.manifest.lineSHA256, road.lineSHA256)
+        // Untouched raw replay was automatically archived into raw_replay.json!
+        let archivedRaw = try XCTUnwrap(RacePackLock.readRawReplay(from: bundleURL))
+        XCTAssertNil(archivedRaw.replay.trajectoryVersion)
+    }
+
+    func testHMMViterbiMapMatcherRejectsHighSpeedPitWallSnap() throws {
+        // High-speed car passing adjacent to Monza's pit lane at 290 km/h with a brief lateral GPS glitch
+        // near the pit wall must remain on the main racing line (never snap onto Pit.bin).
+        let road = try MiamiRoad(circuit: .monza)
+        let pitMid = road.pit[road.pit.count / 2]
+        // Find nearest main station to pitMid.
+        let nearSt = try XCTUnwrap(road.stations.indices.min { a, b in
+            simd_distance_squared(road.stations[a].center, pitMid) < simd_distance_squared(road.stations[b].center, pitMid)
+        })
+        let pitSideS = Double(road.stationDistance[nearSt])
+        let rec = roadRecording("VER", number: 1, road: road, duration: 16) { t in
+            pitSideS - 320.0 + 80.0 * t
+        } lateralAt: { t in
+            // 1.5 s GPS spike right across the pit wall around t = 4 s.
+            abs(t - 4.0) < 0.75 ? -9.5 : 0.0
+        } speedKPHAt: { _ in 290.0 }
+
+        let raw = try RaceReplay(version: 1, title: "Monza Pit Wall", circuit: circuitOutline(from: road), recordings: [rec]).validated()
+        let (optimized, report) = try RaceTrajectoryOptimizer.optimize(raw, circuitID: "monza", road: road)
+        let after = try XCTUnwrap(report.after)
+        XCTAssertEqual(after.offTrackMovingSamples, 0)
+        XCTAssertGreaterThan(after.onRacingLineFraction, 0.97)
+        // Confirm through MiamiRoad that the car never jumps into the pit lane.
+        let prepared = optimized.preparingMotion()
+        for k in 0...64 {
+            let pose = road.locate(prepared.recordings[0].position(at: Double(k) * 0.25))
+            XCTAssertFalse(pose.inPit, "High-speed main-straight car must never snap into pit lane at t=\(Double(k) * 0.25)")
+        }
+    }
+
+    func testThreeCarPackHomotopyAndLocalCBSMinimizesLongitudinalShift() throws {
+        // Three cars packed closely together on Austin's wide straight: local CBS + multilayer lattice
+        // must fan them out side-by-side cleanly with 0 overlaps (in BOTH ReplayMotion & MiamiMotion)
+        // and tightly bounded longitudinal shift!
+        let road = try MiamiRoad(circuit: .austin)
+        let n = road.stations.count
+        var bestStart = 0, bestLen = 0, curStart = 0, curLen = 0
+        for i in 0..<n {
+            if abs(road.bend[i]) < 0.006 && road.stations[i].halfWidth >= 6.5 {
+                if curLen == 0 { curStart = i }
+                curLen += 1
+                if curLen > bestLen { bestLen = curLen; bestStart = curStart }
+            } else {
+                curLen = 0
+            }
+        }
+        let s0 = Double(road.stationDistance[bestStart]) + 20.0
+        let a = roadRecording("HAM", number: 1, road: road, duration: 11, gridPosition: 1) { t in s0 + 50.0 * t } lateralAt: { _ in -2.2 }
+        let b = roadRecording("VER", number: 2, road: road, duration: 11, gridPosition: 2) { t in s0 - 1.5 + 50.2 * t } lateralAt: { _ in 0.0 }
+        let c = roadRecording("NOR", number: 3, road: road, duration: 11, gridPosition: 3) { t in s0 - 3.0 + 50.4 * t } lateralAt: { _ in 2.2 }
+        let raw = try RaceReplay(version: 1, title: "Austin 3-Wide", circuit: circuitOutline(from: road), recordings: [a, b, c]).validated()
+
+        let (optimized, report) = try RaceTrajectoryOptimizer.optimize(raw, circuitID: "austin", road: road)
+        XCTAssertEqual(try XCTUnwrap(report.after).totalBoxOverlaps, 0)
+        XCTAssertEqual(try XCTUnwrap(report.after).offTrackMovingSamples, 0)
+        XCTAssertLessThan(report.maxLongitudinalShiftMeters, 5.0, "Wide 3-car pack should fan out laterally without large longitudinal shift")
+
+        // Verify 0 overlaps through MiamiMotion too!
+        let prepared = optimized.preparingMotion()
+        let timing = RaceTiming(replay: prepared)
+        let formation = RaceFormation(replay: prepared, timing: timing)
+        var miamiMotion = MiamiMotion()
+        let sampleAt: (Double) -> [CarPosition] = { t in
+            formation.place(prepared.recordings.map { $0.position(at: t) }, at: t)
+        }
+        var maxSpread: Float = 0
+        for tick in 0...(11 * 20) {
+            let t = Double(tick) / 20.0
+            let poses = miamiMotion.poses(at: t, road: road, sample: sampleAt)
+            let lines = poses.map(\.line)
+            if let lo = lines.min(), let hi = lines.max() { maxSpread = max(maxSpread, hi - lo) }
+            for i in 0..<poses.count {
+                for j in (i + 1)..<poses.count {
+                    let delta = SIMD2<Float>(poses[j].position.x - poses[i].position.x, poses[j].position.z - poses[i].position.z)
+                    let fwd = simd_normalize(SIMD2<Float>(poses[i].forward.x, poses[i].forward.z))
+                    let rgt = SIMD2<Float>(-fwd.y, fwd.x)
+                    XCTAssertFalse(abs(simd_dot(delta, fwd)) < 5.5 && abs(simd_dot(delta, rgt)) < 1.95,
+                                   "MiamiMotion overlap at t=\(t)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(maxSpread, 4.5, "3-wide pack must fan out cleanly across track width")
+    }
+
+    func testWetLineSoftPriorRespectsCorroboratedWetTelemetry() throws {
+        // Sustained smooth off-line wet trajectory (~3 m off dry rubber) is softly respected when rainfall > 0.15,
+        // while the exact same recording snaps strictly to the dry canonical racing line when rainfall == 0.
+        let road = try MiamiRoad(circuit: .silverstone)
+        let guide = RacingLine(road: road, simulated: true)
+        let rec = roadRecording("HAM", number: 1, road: road, duration: 20, gridPosition: 1) { t in
+            400.0 + 45.0 * t
+        } lateralAt: { t in
+            let s = 400.0 + 45.0 * t
+            let st = Int((s / Double(road.lapLengthMeters) * Double(road.stations.count)).rounded()) % road.stations.count
+            let r = Double(guide.offset(station: st, fraction: 0))
+            // Clean smooth wet line shifted 2.8 m off the dry racing line toward centerline/opposite side.
+            return r >= 0 ? r - 2.8 : r + 2.8
+        }
+        let raw = try RaceReplay(version: 1, title: "Silverstone Wet", circuit: circuitOutline(from: road), recordings: [rec]).validated()
+        let (_, dryReport) = try RaceTrajectoryOptimizer.optimize(raw, circuitID: "silverstone", road: road, weather: [])
+        let wetWeather = [WeatherSample(time: 0, airTemperature: 15, trackTemperature: 20, humidity: 90, pressure: 1008, windSpeed: 4, windDirection: 180, rainfall: 0.9)]
+        let (_, wetReport) = try RaceTrajectoryOptimizer.optimize(raw, circuitID: "silverstone", road: road, weather: wetWeather)
+
+        let dryErr = try XCTUnwrap(dryReport.after).meanRacingLineErrorMeters
+        let wetErr = try XCTUnwrap(wetReport.after).meanRacingLineErrorMeters
+        XCTAssertLessThan(dryErr, 0.12, "Dry solo car must hug canonical dry racing line")
+        XCTAssertGreaterThan(wetErr, 0.65, "Corroborated wet-line telemetry must softly pull Layer 0 off the dry rubber")
+        XCTAssertEqual(try XCTUnwrap(wetReport.after).offTrackMovingSamples, 0)
+    }
 }

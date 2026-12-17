@@ -5,7 +5,9 @@
 #include "Engine/World.h"
 #include "MassEntitySubsystem.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Serialization/MemoryReader.h"
 #include <cstdio>
@@ -82,6 +84,8 @@ void AStintMode::SeatSpectators(UStaticMeshComponent* Detail, const FString& Ste
             FVector(Person.Position),FVector(1.,1.,Person.Height));
     }
     const int32 Range = bPhotoreal ? 11000 : 5800;
+    int32 PathSamples = 0;
+    const bool PathCapture = FParse::Value(FCommandLine::Get(), TEXT("StintPathSamples="), PathSamples);
     for (int32 Pose=0; Pose<3; ++Pose)
     {
         auto* Group = NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
@@ -92,7 +96,7 @@ void AStintMode::SeatSpectators(UStaticMeshComponent* Detail, const FString& Ste
         Group->SetCanEverAffectNavigation(false);
         Group->SetCastShadow(false);
         Group->SetAffectDistanceFieldLighting(false);
-        Group->SetVisibleInRayTracing(false);
+        Group->SetVisibleInRayTracing(PathCapture);
         Group->InstancingRandomSeed = 2026 + Pose;
         Group->SetCullDistances(Range,Range);
         Group->AddInstances(Poses[Pose],false,false,false);

@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0256,
+  "bankSHA256": "64dbe414aaa6d6be26ad992b75727aeb552740a928262295ac5186180cb6dbfa",
+  "centerlineLapTimeS": 97.48,
+  "circuit": "budapest",
+  "dRaceRangeM": [
+    -4.827,
+    6.137
+  ],
+  "elapsedS": 9.56,
+  "gainVsCenterlineS": 16.865,
+  "gainVsMinCurvS": 1.495,
+  "kerbStripsMatched": 24,
+  "kerbsSource": "telemetry/geometry/tracks2026/budapest.kerbs.json",
+  "lapLengthM": 4371.9,
+  "leftKerbFraction": 0.241,
+  "lineSHA256": "352679b2a25158d530bfdc80ca70a2c46f0074f13b2ceceb2cc0baa3a7d51ccd",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 82.111,
+  "minTimeLapTimeS": 80.616,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/BudapestRoad.bin",
+  "roadSHA256": "29bf1a2f5575f228bab6eb2b12aca1ff3ce6060aa696b07832780328f7fa041e",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2186,
+  "street": false,
+  "vMaxKmh": 320.3,
+  "vMinKmh": 71.9,
+  "version": 1
+}

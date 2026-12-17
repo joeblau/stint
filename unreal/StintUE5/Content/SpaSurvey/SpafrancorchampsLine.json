@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0126,
+  "bankSHA256": "fbcc12a2dc1e0dbcff7173f113d41ee5f6d9c118d9fc00831639e11a9c2090c3",
+  "centerlineLapTimeS": 149.582,
+  "circuit": "spafrancorchamps",
+  "dRaceRangeM": [
+    -4.073,
+    4.958
+  ],
+  "elapsedS": 14.29,
+  "gainVsCenterlineS": 45.547,
+  "gainVsMinCurvS": 1.884,
+  "kerbStripsMatched": 20,
+  "kerbsSource": "telemetry/geometry/tracks2026/spa.kerbs.json",
+  "lapLengthM": 6999.42,
+  "leftKerbFraction": 0.113,
+  "lineSHA256": "a30a4b51cbbc836d606a8e714eac42c32345c1e8860488030261d059d0625a68",
+  "maxBankDeg": 3.8,
+  "minCurvLapTimeS": 105.919,
+  "minTimeLapTimeS": 104.035,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/SpaSurvey/SpafrancorchampsRoad.bin",
+  "roadSHA256": "34b08fd00d05c0b775e2dd9662c180eb92d7940520d44f732f2c98d2b9347384",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 3501,
+  "street": false,
+  "vMaxKmh": 334.8,
+  "vMinKmh": 41.0,
+  "version": 1
+}

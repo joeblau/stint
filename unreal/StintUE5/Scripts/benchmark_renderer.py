@@ -50,10 +50,30 @@ def driver_code(code: str) -> int:
     return (b[0] << 16) | (b[1] << 8) | b[2]
 
 
+def validate_resolution(width: int, height: int) -> tuple[int, int]:
+    if not (16 <= width <= 7680 and 9 <= height <= 4320 and width * 9 == height * 16):
+        raise ValueError("resolution must be 16:9 between 16x9 and 7680x4320")
+    return width, height
+
+
+def parse_resolution(value: str) -> tuple[int, int]:
+    try:
+        width, height = (int(part) for part in value.lower().split("x"))
+        return validate_resolution(width, height)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("resolution must be WIDTHxHEIGHT, 16:9, between 16x9 and 7680x4320") from exc
+
+
+def video_bytes(width: int, height: int) -> int:
+    validate_resolution(width, height)
+    return 16 + width * height * 4
+
+
 class IOSurfaceHelper:
     """Minimal macOS IOSurface C-API wrapper via ctypes for testing zero-copy STV2 end-to-end."""
 
-    def __init__(self) -> None:
+    def __init__(self, width: int = W, height: int = H) -> None:
+        self.width, self.height = validate_resolution(width, height)
         self.cf = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
         self.ios = ctypes.CDLL("/System/Library/Frameworks/IOSurface.framework/IOSurface")
         self.cf.CFDictionaryCreateMutable.restype = ctypes.c_void_p
@@ -85,8 +105,8 @@ class IOSurfaceHelper:
         for _ in range(count):
             d = self.cf.CFDictionaryCreateMutable(None, 0, self.kCFTypeDictionaryKeyCallBacks, self.kCFTypeDictionaryValueCallBacks)
             for k, val in [
-                (b"IOSurfaceWidth", W),
-                (b"IOSurfaceHeight", H),
+                (b"IOSurfaceWidth", self.width),
+                (b"IOSurfaceHeight", self.height),
                 (b"IOSurfaceBytesPerElement", 4),
                 (b"IOSurfacePixelFormat", 0x42475241),
             ]:
@@ -112,8 +132,8 @@ class IOSurfaceHelper:
         try:
             addr = self.ios.IOSurfaceGetBaseAddress(surf_ref)
             bpr = int(self.ios.IOSurfaceGetBytesPerRow(surf_ref))
-            buf = (ctypes.c_uint8 * (bpr * H)).from_address(addr)
-            arr = np.frombuffer(buf, dtype=np.uint8).reshape(H, bpr)[:, : W * 4].reshape(H, W, 4)
+            buf = (ctypes.c_uint8 * (bpr * self.height)).from_address(addr)
+            arr = np.frombuffer(buf, dtype=np.uint8).reshape(self.height, bpr)[:, : self.width * 4].reshape(self.height, self.width, 4)
             return arr[:, :, [2, 1, 0]].copy()  # BGRA -> RGB
         finally:
             self.ios.IOSurfaceUnlock(surf_ref, 1, None)
@@ -167,11 +187,65 @@ def quality_flags(photoreal: bool) -> list[str]:
     return ["-StintPhotoreal" if photoreal else "-noraytracing"]
 
 
-def launch_command(cid: str, look: str) -> list[str]:
+def cvar_flags(cvars: str | None) -> list[str]:
+    return [f"-StintCVars={cvars}"] if cvars else []
+
+
+def log_values(line: str, prefix: str) -> dict[str, int | float | str]:
+    values: dict[str, int | float | str] = {}
+    for token in line.removeprefix(prefix).split():
+        key, separator, value = token.partition("=")
+        if not separator:
+            continue
+        try:
+            values[key] = float(value) if "." in value else int(value)
+        except ValueError:
+            values[key] = value
+    return values
+
+
+def renderer_diagnostics(log_path: Path) -> dict:
+    """Read the quality and GPU timing evidence emitted by -StintLookLog."""
+    quality: dict[str, int | float | str] = {}
+    effective_quality: dict[str, int | float | str] = {}
+    gpu_windows = []
+    for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.startswith("STINT_LOOK gi "):
+            quality = log_values(line, "STINT_LOOK gi ")
+        elif line.startswith("STINT_QUALITY "):
+            effective_quality = log_values(line, "STINT_QUALITY ")
+        elif line.startswith("STINT_GPU "):
+            values = log_values(line, "STINT_GPU ")
+            if {"p50", "p90", "screenPct"} <= values.keys():
+                gpu_windows.append({
+                    "p50Ms": float(values["p50"]),
+                    "p90Ms": float(values["p90"]),
+                    "screenPercentage": float(values["screenPct"]),
+                })
+    if not quality:
+        lumen_mode = "unconfirmed"
+    elif quality.get("hardwareLumen") == 1:
+        lumen_mode = "hardware"
+    elif quality.get("method") == 1:
+        lumen_mode = "software"
+    elif quality.get("method") == 0:
+        lumen_mode = "disabled"
+    else:
+        lumen_mode = "unconfirmed"
+    return {
+        "lumenMode": lumen_mode,
+        "quality": quality,
+        "effectiveQuality": effective_quality,
+        "gpuFrameTimeWindows": gpu_windows,
+    }
+
+
+def launch_command(cid: str, look: str, width: int = W, height: int = H) -> list[str]:
+    validate_resolution(width, height)
     stem = cid[0].upper() + cid[1:]
     map_path = f"/Game/Maps/L_{stem}GP"
     return [str(STAGE_APP), "-RenderOffscreen", "-Windowed", "-ForceRes", "-NoSplash", "-NoSound",
-            "-NoTextureStreaming", "-Unattended", f"-ResX={W}", f"-ResY={H}", "-StintBridge",
+            "-NoTextureStreaming", "-Unattended", f"-ResX={width}", f"-ResY={height}", "-StintBridge",
             f"-StintMap={map_path}"] + look_args(look)
 
 
@@ -242,7 +316,11 @@ def replay_frames(path: Path) -> bytes:
 
 def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosurface: bool = True,
                       display_hz: int = 120, wetness: float = 0.0, start_fraction: float | None = None,
-                      capture: bytes | None = None, look: str | None = None, photoreal: bool = False) -> dict:
+                      capture: bytes | None = None, look: str | None = None, photoreal: bool = False,
+                      width: int = W, height: int = H, cvars: str | None = None) -> dict:
+    width, height = validate_resolution(width, height)
+    mapping_bytes = video_bytes(width, height)
+    runtime_flags = quality_flags(photoreal) + cvar_flags(cvars)
     if capture is not None:
         display_hz = 60
         duration_s = len(capture) / (4096 * display_hz)
@@ -255,8 +333,10 @@ def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosu
     n = len(center)
     manifest = json.loads(road_paths(cid, look)[1].read_text())
     is_night = bool((manifest.get("lighting") or {}).get("night", False))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    log_path = out_dir / f"{cid}_renderer.log"
 
-    ios = IOSurfaceHelper() if use_iosurface else None
+    ios = IOSurfaceHelper(width, height) if use_iosurface else None
     surf_refs, surf_ids = ios.create_ring(3) if ios else ([], [0, 0, 0])
 
     with tempfile.TemporaryDirectory(prefix=f"stint-bench-{cid}-") as td:
@@ -265,18 +345,18 @@ def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosu
         s_fd = os.open(s_path, os.O_RDWR | os.O_CREAT, 0o600)
         v_fd = os.open(v_path, os.O_RDWR | os.O_CREAT, 0o600)
         os.ftruncate(s_fd, 4096)
-        os.ftruncate(v_fd, VIDEO_BYTES)
+        os.ftruncate(v_fd, mapping_bytes)
         s_mm = mmap.mmap(s_fd, 4096)
-        v_mm = mmap.mmap(v_fd, VIDEO_BYTES)
+        v_mm = mmap.mmap(v_fd, mapping_bytes)
 
         env = os.environ.copy()
         env["STINT_UE5_MAP"] = map_path
-        with open(s_path, "r+b") as f_in, open(v_path, "r+b") as f_out:
+        with open(s_path, "r+b") as f_in, open(v_path, "r+b") as f_out, open(log_path, "wb") as log:
             proc = subprocess.Popen(
-                launch_command(cid, look) + quality_flags(photoreal),
+                launch_command(cid, look, width, height) + runtime_flags + ["-StintLookLog"],
                 stdin=f_in,
                 stdout=f_out,
-                stderr=subprocess.DEVNULL,
+                stderr=log,
                 env=env,
             )
             try:
@@ -386,7 +466,6 @@ def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosu
                     time.sleep(0.002)
 
                 # Capture representative high-res screenshots for visual inspection!
-                out_dir.mkdir(parents=True, exist_ok=True)
                 shots = _signature_shots(cid, center, fwd, n)
                 captured = []
                 for sname, s_station, mode_id, custom_eye, custom_tgt, sfov in shots:
@@ -424,7 +503,7 @@ def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosu
                     if magic == 0x53545632 and ios is not None:
                         rgb = ios.read_rgb(surf_refs[slot_or_w % 3])
                     else:
-                        raw_px = np.frombuffer(v_mm[16 : 16 + W * H * 4], dtype=np.uint8).reshape(H, W, 4)
+                        raw_px = np.frombuffer(v_mm[16 : 16 + width * height * 4], dtype=np.uint8).reshape(height, width, 4)
                         rgb = raw_px[:, :, [2, 1, 0]].copy()
                     fcntl.flock(v_fd, fcntl.LOCK_UN)
                     img_path = out_dir / f"{cid}_{sname}.jpg"
@@ -450,10 +529,17 @@ def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosu
 
     ft = np.asarray(frame_times, dtype=np.float64)
     fps = float(len(ft) / duration_s) if len(ft) else 0.0
+    diagnostics = renderer_diagnostics(log_path)
     res = {
         "circuitID": cid,
         "look": look,
-        "launchFlags": look_args(look) + quality_flags(photoreal),
+        "launchFlags": look_args(look) + runtime_flags,
+        "resolution": [width, height],
+        "rendererLog": str(log_path),
+        "lumenMode": diagnostics["lumenMode"],
+        "renderQuality": diagnostics["quality"],
+        "effectiveQuality": diagnostics["effectiveQuality"],
+        "gpuFrameTimeWindows": diagnostics["gpuFrameTimeWindows"],
         "motion": "replay" if capture is not None else "synthetic",
         "targetHz": display_hz,
         "durationSeconds": duration_s,
@@ -470,7 +556,8 @@ def benchmark_circuit(cid: str, out_dir: Path, duration_s: float = 6.0, use_iosu
     }
     print(
         f"[Bench:{cid}] {'IOSurface(STV2)' if zero_copy_seen else 'mmap(STV1)'} | "
-        f"{res['deliveredFPS']} FPS | p50={res['p50Ms']}ms p95={res['p95Ms']}ms p99={res['p99Ms']}ms | RSS={res['rssMB']} MB"
+        f"{res['deliveredFPS']} FPS | p50={res['p50Ms']}ms p95={res['p95Ms']}ms p99={res['p99Ms']}ms | RSS={res['rssMB']} MB | "
+        f"Lumen={res['lumenMode']}"
     )
     return res
 
@@ -507,6 +594,8 @@ def main() -> None:
     parser.add_argument("circuits", nargs="*", default=["monaco", "miami"])
     parser.add_argument("--out", default=str(ROOT / "build/benchmarks/v2"))
     parser.add_argument("--duration", type=float, default=6.0)
+    parser.add_argument("--resolution", type=parse_resolution, default=(W, H), metavar="WIDTHxHEIGHT",
+                        help="Output resolution, 16:9 from 16x9 through 7680x4320 (default: 1600x900)")
     parser.add_argument("--wetness", type=float, default=0.0, help="Dry (0) through heavy rain (1)")
     parser.add_argument("--start-fraction", type=float, help="Start the moving test at this fraction of a lap")
     parser.add_argument("--replay-frames", type=Path, help="Use a 60 Hz Stint packet file for the timed run, with its original duration and weather")
@@ -518,6 +607,8 @@ def main() -> None:
     looks.add_argument("--plain", dest="look", action="store_const", const="plain",
                        help="Old behaviour: no cinema flag, Assets road")
     parser.add_argument("--photoreal", action="store_true", help="Measure full-resolution replays with hardware Lumen where available")
+    parser.add_argument("--cvars", metavar="NAME=VALUE,...",
+                        help="Comma-separated Unreal overrides passed as -StintCVars for controlled A/B tests")
     args = parser.parse_args()
     capture = None
     if args.replay_frames:
@@ -535,7 +626,8 @@ def main() -> None:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     results = [benchmark_circuit(cid, out_dir, duration_s=args.duration, wetness=args.wetness,
-                                 start_fraction=args.start_fraction, capture=capture, look=args.look, photoreal=args.photoreal) for cid in args.circuits]
+                                 start_fraction=args.start_fraction, capture=capture, look=args.look, photoreal=args.photoreal,
+                                 width=args.resolution[0], height=args.resolution[1], cvars=args.cvars) for cid in args.circuits]
     (out_dir / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
 
 

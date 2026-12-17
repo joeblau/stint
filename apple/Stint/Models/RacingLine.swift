@@ -10,13 +10,26 @@ struct RacingLine {
     private let simulated: Bool
     private let knots: [Float]
     private let stationsPerKnot: Float
+    private let useDirectStations: Bool
 
     init(road: MiamiRoad, simulated: Bool) {
         self.road = road
         self.simulated = simulated
-        // The road bake has roughly two metres between stations. Use a coarser
-        // periodic spline so the guide cannot chase individual survey points.
         let n = road.stations.count
+        if road.canonicalLine.count == n, n >= 3 {
+            // Consume the canonical offline minimum-time / QP racing line directly so
+            // playback and the painted Unreal rubber groove share the exact same curve.
+            useDirectStations = true
+            stationsPerKnot = 1
+            knots = (0..<n).map { i in
+                let maxSafe = max(0, road.stations[i].halfWidth - 1.30)
+                return max(-maxSafe, min(maxSafe, road.canonicalLine[i].offset))
+            }
+            return
+        }
+        useDirectStations = false
+        // Fallback when no canonical <Stem>Line.bin is bundled: solve minimum-curvature box-QP
+        // on a coarser periodic spline without artificial 4.5 m / 0.18/|k| caps.
         let count = max(3, n / 3)
         let stride = Double(n) / Double(count)
         stationsPerKnot = Float(stride)
@@ -27,68 +40,171 @@ struct RacingLine {
         for i in 0..<count {
             let j = Int((Double(i) * stride).rounded()) % n
             var width = Float.infinity
-            // A cubic basis is nonnegative and spans two knots in either direction.
-            // Reserve half the car plus a safety margin at every affected section.
             for k in -radius...radius {
                 width = min(width, road.stations[((j + k) % n + n) % n].halfWidth)
             }
-            let bend = Double(road.bend[j])
-            bends.append(bend)
-            limits.append(max(0, min(Double(width) - 1.30, 4.5, 0.18 / max(abs(bend), 0.001))))
+            bends.append(Double(road.bend[j]))
+            limits.append(max(0, Double(width) - 1.30))
         }
         knots = Self.solve(curvature: bends, limits: limits, spacing: spacing).map(Float.init)
     }
 
-    /// Integrate squared curvature over the displaced path. Its first-order
-    /// residual is (k + d'' + k²d) sqrt(1 - kd) ≈ k + d'' + 0.5 k²d.
-    /// Also penalize distance travelled to keep tight turns from going wide.
-    /// The last and first knots are neighbours, so the seam is an ordinary turn.
+    /// Exact cyclic active-set minimum-curvature box-QP over symmetric bounds `[-limits[i], +limits[i]]`.
     static func solve(curvature: [Double], limits: [Double], spacing h: Double) -> [Double] {
+        let minLimits = limits.map { -$0 }
+        return solve(curvature: curvature, minLimits: minLimits, maxLimits: limits, spacing: h)
+    }
+
+    /// Exact cyclic active-set minimum-curvature box-QP over asymmetric bounds `[minLimits[i], maxLimits[i]]`.
+    /// Minimizes 0.5 * ||M d + c||^2 + 0.5 * w1 * ||D1 d||^2 + 0.5 * w0 * ||d||^2 + l^T d
+    /// where M d + c approximates displaced curvature (k + d'' + 0.5 k^2 d) * h^2.
+    static func solve(
+        curvature: [Double],
+        minLimits: [Double],
+        maxLimits: [Double],
+        spacing h: Double
+    ) -> [Double] {
         let n = curvature.count
         let zero = [Double](repeating: 0, count: n)
-        guard n >= 3, limits.count == n, h > 0, h.isFinite,
-            curvature.allSatisfy(\.isFinite), limits.allSatisfy({ $0.isFinite && $0 >= 0 })
+        guard n >= 3, minLimits.count == n, maxLimits.count == n, h > 0, h.isFinite,
+            curvature.allSatisfy(\.isFinite),
+            minLimits.allSatisfy(\.isFinite),
+            maxLimits.allSatisfy(\.isFinite)
         else { return zero }
+        let lo = (0..<n).map { min(minLimits[$0], maxLimits[$0]) }
+        let hi = (0..<n).map { max(minLimits[$0], maxLimits[$0]) }
         let bend = curvature.map { max(-0.65, min(0.65, $0 * h)) }
-        let diagonal = bend.map { 0.5 * $0 * $0 - 2 }
-        var result = zero
-        var extrapolated = zero
-        var residual = zero
-        var next = zero
-        // Accelerated projected gradient. The second-difference operator has norm
-        // <= 4, so 1/17 is a conservative step including the two penalties.
-        for pass in 0..<180 {
+        let diag = bend.map { 0.5 * $0 * $0 - 2.0 }
+        let c = bend.map { h * $0 }
+        let wSmooth = 0.08
+        let wCenter = 0.0005
+        let wLen = -0.025
+
+        // Apply H * x = M^T (M x) + wSmooth * D1^T D1 x + wCenter * x
+        var mx = [Double](repeating: 0, count: n)
+        @inline(__always)
+        func applyH(_ x: [Double], into out: inout [Double]) {
+            for i in 0..<n {
+                let a = i == 0 ? n - 1 : i - 1
+                let b = i + 1 == n ? 0 : i + 1
+                mx[i] = x[a] + diag[i] * x[i] + x[b]
+            }
+            for i in 0..<n {
+                let a = i == 0 ? n - 1 : i - 1
+                let b = i + 1 == n ? 0 : i + 1
+                out[i] = mx[a] + diag[i] * mx[i] + mx[b]
+                    + wSmooth * (2.0 * x[i] - x[a] - x[b])
+                    + wCenter * x[i]
+            }
+        }
+
+        // Linear RHS: H x = rhs, where rhs = -(M^T c + wLen * c)
+        var rhs = [Double](repeating: 0, count: n)
+        var diagH = [Double](repeating: 1, count: n)
+        for i in 0..<n {
+            let a = i == 0 ? n - 1 : i - 1
+            let b = i + 1 == n ? 0 : i + 1
+            rhs[i] = -(c[a] + diag[i] * c[i] + c[b] + wLen * c[i])
+            diagH[i] = max(1e-6, 2.0 + diag[i] * diag[i] + 2.0 * wSmooth + wCenter)
+        }
+        if rhs.allSatisfy({ abs($0) < 1e-15 }) {
+            return (0..<n).map { max(lo[$0], min(hi[$0], 0.0)) }
+        }
+
+        var x = [Double](repeating: 0, count: n)
+        for i in 0..<n { x[i] = max(lo[i], min(hi[i], 0.0)) }
+        var atLo = [Bool](repeating: false, count: n)
+        var atHi = [Bool](repeating: false, count: n)
+        var hx = [Double](repeating: 0, count: n)
+        var r = [Double](repeating: 0, count: n)
+        var z = [Double](repeating: 0, count: n)
+        var p = [Double](repeating: 0, count: n)
+        var hp = [Double](repeating: 0, count: n)
+
+        // Primal active-set loop with exact symmetric diagonal-preconditioned CG on free variables.
+        for _ in 0..<32 {
             if Task.isCancelled { return zero }
             for i in 0..<n {
-                let a = i == 0 ? n - 1 : i - 1
-                let b = i + 1 == n ? 0 : i + 1
-                residual[i] = h * bend[i] + extrapolated[a] + diagonal[i] * extrapolated[i] + extrapolated[b]
+                if atLo[i] { x[i] = lo[i] }
+                else if atHi[i] { x[i] = hi[i] }
             }
-            var change = 0.0
+            applyH(x, into: &hx)
+            var rz = 0.0
+            var maxFreeRes = 0.0
             for i in 0..<n {
-                let a = i == 0 ? n - 1 : i - 1
-                let b = i + 1 == n ? 0 : i + 1
-                let d = extrapolated[i]
-                // Length varies as -k*d + 0.5*(d')². Combine its slope cost
-                // with additional smoothing and a weak centring preference.
-                let smooth = 0.12 * (2 * d - extrapolated[a] - extrapolated[b]) + 0.002 * d
-                let length = -0.032 * h * bend[i]
-                let gradient = residual[a] + diagonal[i] * residual[i] + residual[b] + smooth + length
-                next[i] = max(-limits[i], min(limits[i], d - gradient / 17))
-                change = max(change, abs(next[i] - result[i]))
+                if atLo[i] || atHi[i] {
+                    r[i] = 0; z[i] = 0; p[i] = 0
+                } else {
+                    let ri = rhs[i] - hx[i]
+                    r[i] = ri
+                    z[i] = ri / diagH[i]
+                    p[i] = z[i]
+                    rz += ri * z[i]
+                    maxFreeRes = max(maxFreeRes, abs(ri))
+                }
             }
-            let momentum = Double(pass) / Double(pass + 3)
-            for i in 0..<n { extrapolated[i] = next[i] + momentum * (next[i] - result[i]) }
-            swap(&result, &next)
-            if change < 0.00005 { break }
+
+            if maxFreeRes > 1e-11 {
+                let maxCG = min(800, max(240, 5 * n))
+                for _ in 0..<maxCG {
+                    applyH(p, into: &hp)
+                    var php = 0.0
+                    for i in 0..<n where !atLo[i] && !atHi[i] {
+                        php += p[i] * hp[i]
+                    }
+                    guard php > 1e-24 else { break }
+                    let alpha = rz / php
+                    var rzNew = 0.0
+                    var rMax = 0.0
+                    for i in 0..<n where !atLo[i] && !atHi[i] {
+                        x[i] += alpha * p[i]
+                        let ri = r[i] - alpha * hp[i]
+                        r[i] = ri
+                        let zi = ri / diagH[i]
+                        z[i] = zi
+                        rzNew += ri * zi
+                        rMax = max(rMax, abs(ri))
+                    }
+                    if rMax < 1e-11 { break }
+                    let beta = rzNew / max(rz, 1e-30)
+                    for i in 0..<n where !atLo[i] && !atHi[i] {
+                        p[i] = z[i] + beta * p[i]
+                    }
+                    rz = rzNew
+                }
+            }
+
+            var newLo = atLo
+            var newHi = atHi
+            for i in 0..<n where !atLo[i] && !atHi[i] {
+                if x[i] < lo[i] { newLo[i] = true; x[i] = lo[i] }
+                else if x[i] > hi[i] { newHi[i] = true; x[i] = hi[i] }
+            }
+            applyH(x, into: &hx)
+            for i in 0..<n {
+                let grad = hx[i] - rhs[i]
+                if atLo[i] && grad < -1e-9 { newLo[i] = false }
+                if atHi[i] && grad > 1e-9 { newHi[i] = false }
+            }
+            if newLo == atLo && newHi == atHi { break }
+            atLo = newLo
+            atHi = newHi
         }
-        return result
+        for i in 0..<n { x[i] = max(lo[i], min(hi[i], x[i])) }
+        return x
     }
 
     func offset(station: Int, fraction: Float) -> Float {
+        let n = knots.count
+        guard n > 0 else { return 0 }
+        if useDirectStations {
+            let i = ((station % n) + n) % n
+            let j = (i + 1) % n
+            let f = max(0, min(1, fraction))
+            return knots[i] + (knots[j] - knots[i]) * f
+        }
         let x = (Float(station) + fraction) / stationsPerKnot
         let i = Int(x)
-        let n = knots.count
         let t = x - Float(i)
         let s = 1 - t
         let a = knots[(i + n - 1) % n]

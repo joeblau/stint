@@ -10,7 +10,7 @@ SOLIDS = ("Temporary_Track_Barriers_",
           "Permanent_Track_PitWall", "Permanent_Grandstand", "Temporary_Grandstand")
 SURFACES = ("Track_Asphalt", "Track_Kerbs", "Track_PitLane", "Track_StartGrid",
             "Track_WhiteLines", "Track_Markings", "Track_Drainage", "Track_Aprons",
-            "Track_TurquoiseAprons", "Track_StreetAprons", "Track_EscapeLanes")
+            "Track_TurquoiseAprons", "Track_StreetAprons", "Track_EscapeLanes", "Runoff_")
 
 
 def is_race_surface(name):

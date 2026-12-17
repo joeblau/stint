@@ -25,7 +25,7 @@ import simd
 /// 6. Reconstruct clean geographic coordinates and tangent headings at every driver sample
 ///    (preserving all telemetry channels and `movingStartDelay`), and stamp `trajectoryVersion`.
 enum RaceTrajectoryOptimizer {
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     struct Options: Equatable, Sendable {
         /// Physical F1 chassis length in meters (2026 concept ~5.4–5.5 m).
@@ -33,7 +33,7 @@ enum RaceTrajectoryOptimizer {
         /// Physical F1 chassis width in meters (wheel-to-wheel ~1.9–2.0 m).
         var carWidth: Double = 2.0
         /// Extra longitudinal buffer enforced by the solver so spline interpolation at 60/120 Hz
-        /// never encroaches on the physical chassis length.
+        /// (both `ReplayMotion` and `MiamiMotion`) never encroaches on the physical chassis length.
         var longitudinalClearance: Double = 1.05
         /// Extra lateral buffer enforced by the solver between side-by-side cars.
         var lateralClearance: Double = 0.75
@@ -63,6 +63,9 @@ enum RaceTrajectoryOptimizer {
         var insertGapSamples: Bool = true
         /// Whether to compute before/after audit metrics in the returned report.
         var computeAuditMetrics: Bool = true
+        /// Run closed-loop verification against `ReplayMotion` + `MiamiMotion` when a surveyed
+        /// `MiamiRoad` is provided, surgically repairing any spline-induced overlaps or kerb cuts.
+        var verifyPlaybackSplines: Bool = true
 
         var solverLength: Double { carLength + longitudinalClearance }
         var solverWidth: Double { carWidth + lateralClearance }
@@ -93,6 +96,9 @@ enum RaceTrajectoryOptimizer {
         let inputSamples: Int
         let outputSamples: Int
         let usedSurveyedRoad: Bool
+        let usedCanonicalLine: Bool
+        let roadSHA256: String?
+        let lineSHA256: String?
         let passingEncounters: Int
         let longitudinalAdjustments: Int
         let maxLongitudinalShiftMeters: Double
@@ -127,6 +133,7 @@ enum RaceTrajectoryOptimizer {
         circuitID: String? = nil,
         road: MiamiRoad? = nil,
         overtakes: [OvertakeEvent] = [],
+        weather: [WeatherSample] = [],
         options: Options = .default
     ) throws -> (replay: RaceReplay, report: Report) {
         let validated = try replay.validated()
@@ -145,7 +152,11 @@ enum RaceTrajectoryOptimizer {
                 title: out.title, circuitID: circuitID, trajectoryVersion: currentVersion,
                 drivers: count, inputSamples: validated.recordings.reduce(0) { $0 + $1.samples.count },
                 outputSamples: validated.recordings.reduce(0) { $0 + $1.samples.count },
-                usedSurveyedRoad: resolvedRoad != nil, passingEncounters: 0,
+                usedSurveyedRoad: resolvedRoad != nil,
+                usedCanonicalLine: frame.usedCanonicalLine,
+                roadSHA256: frame.roadSHA256,
+                lineSHA256: frame.lineSHA256,
+                passingEncounters: 0,
                 longitudinalAdjustments: 0, maxLongitudinalShiftMeters: 0,
                 before: beforeAudit, after: beforeAudit
             )
@@ -155,10 +166,11 @@ enum RaceTrajectoryOptimizer {
         let dt = max(0.05, options.gridStepSeconds)
         let tickCount = max(2, Int(ceil(duration / dt)) + 1)
 
-        // Stage 1: Prepare clean base motion per driver and project onto the unified 5 Hz timeline.
-        var sim = TimelineState(
+        // Stage 1: Project raw fixes onto the unified 5 Hz timeline using the 2-branch HMM Viterbi map matcher.
+        let sim = TimelineState(
             replay: validated,
             frame: frame,
+            weather: weather,
             dt: dt,
             tickCount: tickCount,
             options: options
@@ -171,20 +183,20 @@ enum RaceTrajectoryOptimizer {
         sim.resolveStationaryGridOverlaps(options: options)
         try Task.checkCancellation()
 
-        // Stage 3: Detect passing / overtaking / wheel-to-wheel encounters and choose persistent sides.
+        // Stage 3: Detect passing / overtaking / wheel-to-wheel encounters and choose persistent homotopy sides.
         let encounters = sim.detectPassingEncounters(overtakes: overtakes, options: options)
         try Task.checkCancellation()
 
-        // Stage 4: Build smooth racing-line-anchored lateral trajectories (glued to `d_race` except when passing).
+        // Stage 4: Build smooth racing-line-anchored multilayer lattice trajectories with homotopy locking.
         sim.solveLateralTrajectories(encounters: encounters, options: options)
         try Task.checkCancellation()
 
-        // Stage 5: Coupled exact 2D SAT OBB collision resolution (lateral for passes, longitudinal for trains/hairpins/pits/grid).
+        // Stage 5: Coupled exact 2D SAT OBB zero-overlap solver (lateral-first local CBS + monotone braking waves).
         let (lonAdjustments, maxLonShift) = sim.resolveAllCollisions(encounters: encounters, options: options)
         try Task.checkCancellation()
 
         // Stage 6: Reconstruct geographic `PositionSample`s preserving telemetry, timestamps, and start delays.
-        let optimizedRecordings = sim.reconstructRecordings(from: validated, options: options)
+        var optimizedRecordings = sim.reconstructRecordings(from: validated, options: options)
         var optimized = RaceReplay(
             version: validated.version,
             title: validated.title,
@@ -195,6 +207,36 @@ enum RaceTrajectoryOptimizer {
             trajectoryVersion: currentVersion
         )
         optimized = try optimized.validated()
+
+        // Stage 7: Closed-loop verification against `ReplayMotion` (`preparingMotion()` -> `MiamiRoad.place`).
+        // Surgically repairs the tiny fraction (< 0.05%) of ticks where C⁴ quintic B-spline
+        // interpolation or pit-taper boundary transitions introduce a residual overlap or kerb cut.
+        var extraLonAdj = 0
+        var finalMaxLonShift = maxLonShift
+        if let resolvedRoad, options.verifyPlaybackSplines {
+            let (refinedRecs, addedAdj, refinedMaxShift) = try sim.refineAgainstPlaybackSplines(
+                recordings: optimizedRecordings,
+                baseReplay: validated,
+                road: resolvedRoad,
+                currentMaxLonShift: finalMaxLonShift,
+                options: options
+            )
+            extraLonAdj = addedAdj
+            finalMaxLonShift = refinedMaxShift
+            if addedAdj > 0 {
+                optimizedRecordings = refinedRecs
+                optimized = RaceReplay(
+                    version: validated.version,
+                    title: validated.title,
+                    circuit: validated.circuit,
+                    recordings: optimizedRecordings,
+                    totalLaps: validated.totalLaps,
+                    startDate: validated.startDate,
+                    trajectoryVersion: currentVersion
+                )
+                optimized = try optimized.validated()
+            }
+        }
 
         let afterAudit = options.computeAuditMetrics
             ? audit(optimized, frame: frame, options: options)
@@ -210,9 +252,12 @@ enum RaceTrajectoryOptimizer {
             inputSamples: inputSamples,
             outputSamples: outputSamples,
             usedSurveyedRoad: resolvedRoad != nil,
+            usedCanonicalLine: frame.usedCanonicalLine,
+            roadSHA256: frame.roadSHA256,
+            lineSHA256: frame.lineSHA256,
             passingEncounters: encounters.count,
-            longitudinalAdjustments: lonAdjustments,
-            maxLongitudinalShiftMeters: maxLonShift,
+            longitudinalAdjustments: lonAdjustments + extraLonAdj,
+            maxLongitudinalShiftMeters: finalMaxLonShift,
             before: beforeAudit,
             after: afterAudit
         )
@@ -223,6 +268,7 @@ enum RaceTrajectoryOptimizer {
         _ saved: SavedRaceReplay,
         road: MiamiRoad? = nil,
         overtakes: [OvertakeEvent] = [],
+        weather: [WeatherSample] = [],
         options: Options = .default
     ) throws -> (saved: SavedRaceReplay, report: Report) {
         let (replay, report) = try optimize(
@@ -230,6 +276,7 @@ enum RaceTrajectoryOptimizer {
             circuitID: saved.circuitID,
             road: road,
             overtakes: overtakes,
+            weather: weather,
             options: options
         )
         let updated = SavedRaceReplay(
@@ -258,8 +305,8 @@ enum RaceTrajectoryOptimizer {
         let preservedRaw = rawSaved ?? (existing.savedReplay.replay.trajectoryVersion == nil ? existing.savedReplay : nil)
         let sourceSaved: SavedRaceReplay
         let rectificationSummary: String?
-        if let rawSaved {
-            let (rectified, rectReport) = try ReplayRectifier.rectifySaved(rawSaved)
+        if let sourceRaw = preservedRaw {
+            let (rectified, rectReport) = try ReplayRectifier.rectifySaved(sourceRaw)
             sourceSaved = rectified
             rectificationSummary = rectReport.summary
         } else {
@@ -271,6 +318,7 @@ enum RaceTrajectoryOptimizer {
             sourceSaved,
             road: road,
             overtakes: existing.extras.overtakes,
+            weather: existing.extras.weather,
             options: options
         )
 
@@ -292,6 +340,8 @@ enum RaceTrajectoryOptimizer {
             audioFiles: audioFiles,
             rectificationSummary: rectificationSummary,
             optimizationSummary: report.summary,
+            roadSHA256: report.roadSHA256,
+            lineSHA256: report.lineSHA256,
             to: bundleURL
         )
         return (updatedPack, report)
@@ -402,7 +452,20 @@ enum RaceTrajectoryOptimizer {
                 let car = recs[i].position(at: t)
                 let p = frame.geoToXZ(car.point)
                 let proj = frame.project(p, headingDeg: car.heading, hintStation: hints[i])
-                let spd = car.speedKPH ?? 0
+                let spd: Double
+                if let measured = car.speedKPH {
+                    spd = measured
+                } else {
+                    let t0 = max(availableFrom[i], t - 0.5)
+                    let t1 = min(endTimes[i], t + 0.5)
+                    if t1 > t0 + 0.05 {
+                        let p0 = frame.geoToXZ(recs[i].position(at: t0).point)
+                        let p1 = frame.geoToXZ(recs[i].position(at: t1).point)
+                        spd = min(370.0, simd_distance(p0, p1) / (t1 - t0) * 3.6)
+                    } else {
+                        spd = 0
+                    }
+                }
                 let isMoving = spd > 6.0
                 let pitProj = frame.projectPit(p)
                 let pitStopActive = recs[i].pitStops?.contains { t >= $0.entryTime - 2 && t <= $0.exitTime + 2 } ?? false
@@ -609,7 +672,13 @@ private struct TrackFrame {
 
     let racingLineKnots: [Double]
     let stationsPerKnot: Double
+    let canonicalOffsets: [Double]?
+    let minLimits: [Double]
+    let maxLimits: [Double]
     let usedSurveyedRoad: Bool
+    let usedCanonicalLine: Bool
+    let roadSHA256: String?
+    let lineSHA256: String?
     let cumulativeTurnDeg: [Double]
 
     init(replay: RaceReplay, road: MiamiRoad?, options: RaceTrajectoryOptimizer.Options) throws {
@@ -617,9 +686,15 @@ private struct TrackFrame {
         var rawElevations: [Double] = []
         var rawHalfWidths: [Double] = []
         var rawCrossovers: [Bool] = []
+        var loadedRoadSHA: String?
+        var loadedLineSHA: String?
+        var loadedCanonical: [MiamiRoad.CanonicalLine] = []
 
         if let road, road.stations.count >= 3 {
             usedSurveyedRoad = true
+            loadedRoadSHA = road.roadSHA256
+            loadedLineSHA = road.lineSHA256
+            loadedCanonical = road.canonicalLine
             origin = road.origin
             lonScale = abs(road.scale.x)
             latScale = abs(road.scale.y)
@@ -770,28 +845,50 @@ private struct TrackFrame {
         }
         pitGrid = pitMap
 
-        // Optimal minimum-curvature racing line (periodic cubic B-spline using `RacingLine.solve`).
-        let knotCount = max(3, n / 3)
-        let strideVal = Double(n) / Double(knotCount)
-        stationsPerKnot = strideVal
-        let spacing = lapLength / Double(knotCount)
-        let widthRadius = Int(ceil(2.0 * strideVal)) + 1
-        var bends: [Double] = []
-        var limits: [Double] = []
-        bends.reserveCapacity(knotCount)
-        limits.reserveCapacity(knotCount)
-        for i in 0..<knotCount {
-            let j = Int((Double(i) * strideVal).rounded()) % n
-            var minW = Double.infinity
-            for offset in -widthRadius...widthRadius {
-                let idx = ((j + offset) % n + n) % n
-                if rawHalfWidths[idx] < minW { minW = rawHalfWidths[idx] }
+        roadSHA256 = loadedRoadSHA
+        lineSHA256 = loadedLineSHA
+
+        // Canonical minimum-time/QP racing line + asymmetric track boundaries when <Stem>Line.bin is bundled;
+        // otherwise fall back to exact banded minimum-curvature box-QP via `RacingLine.solve`.
+        if loadedCanonical.count == n {
+            usedCanonicalLine = true
+            canonicalOffsets = loadedCanonical.map { Double($0.offset) }
+            minLimits = (0..<n).map { i in
+                let cap = max(0.0, safeHW[i] - 1.24)
+                return max(-cap, min(0.0, Double(loadedCanonical[i].minOffset)))
             }
-            let k = curvs[j]
-            bends.append(k)
-            limits.append(max(0.0, min(minW - options.racingLineMargin, 4.5, 0.18 / max(abs(k), 0.001))))
+            maxLimits = (0..<n).map { i in
+                let cap = max(0.0, safeHW[i] - 1.24)
+                return min(cap, max(0.0, Double(loadedCanonical[i].maxOffset)))
+            }
+            racingLineKnots = canonicalOffsets!
+            stationsPerKnot = 1.0
+        } else {
+            usedCanonicalLine = false
+            canonicalOffsets = nil
+            minLimits = (0..<n).map { -max(0.0, safeHW[$0] - options.edgeMargin) }
+            maxLimits = (0..<n).map { max(0.0, safeHW[$0] - options.edgeMargin) }
+            let knotCount = max(3, n / 3)
+            let strideVal = Double(n) / Double(knotCount)
+            stationsPerKnot = strideVal
+            let spacing = lapLength / Double(knotCount)
+            let widthRadius = Int(ceil(2.0 * strideVal)) + 1
+            var bends: [Double] = []
+            var limits: [Double] = []
+            bends.reserveCapacity(knotCount)
+            limits.reserveCapacity(knotCount)
+            for i in 0..<knotCount {
+                let j = Int((Double(i) * strideVal).rounded()) % n
+                var minW = Double.infinity
+                for offset in -widthRadius...widthRadius {
+                    let idx = ((j + offset) % n + n) % n
+                    if rawHalfWidths[idx] < minW { minW = rawHalfWidths[idx] }
+                }
+                bends.append(curvs[j])
+                limits.append(max(0.0, minW - options.racingLineMargin))
+            }
+            racingLineKnots = RacingLine.solve(curvature: bends, limits: limits, spacing: spacing)
         }
-        racingLineKnots = RacingLine.solve(curvature: bends, limits: limits, spacing: spacing)
     }
 
     private static func shouldReverseDirection(
@@ -887,6 +984,13 @@ private struct TrackFrame {
     }
 
     func racingLineOffset(station: Int, fraction: Double) -> Double {
+        if let direct = canonicalOffsets, !direct.isEmpty {
+            let n = direct.count
+            let i = ((station % n) + n) % n
+            let j = (i + 1) % n
+            let f = min(1.0, max(0.0, fraction))
+            return direct[i] + (direct[j] - direct[i]) * f
+        }
         let x = (Double(station) + fraction) / stationsPerKnot
         let i = Int(floor(x))
         let n = racingLineKnots.count
@@ -928,10 +1032,97 @@ private struct TrackFrame {
         return safeHalfWidths[i] + (safeHalfWidths[j] - safeHalfWidths[i]) * f
     }
 
+    /// Asymmetric drivable bounds `[min, max]` in meters at `s` (negative = left, positive = right).
+    /// Respects kerb-riding bounds from `<Stem>Line.bin` while keeping `dRace(s)` strictly feasible
+    /// and staying comfortably inside `MiamiPose`'s `halfWidth - 0.96 m` clamp.
+    @inline(__always)
+    func safeBounds(at s: Double, edgeMargin: Double) -> (min: Double, max: Double) {
+        let (i, f) = stationAndFraction(for: s)
+        let n = centers.count
+        let j = (i + 1) % n
+        let k = abs(curvatures[i] + (curvatures[j] - curvatures[i]) * f)
+        if usedCanonicalLine {
+            let curvCushion = min(0.42, k * 4.8)
+            let hwSafe = safeHalfWidths[i] + (safeHalfWidths[j] - safeHalfWidths[i]) * f
+            let passMargin = max(edgeMargin, 1.36) + curvCushion * 0.65
+            let hardPass = max(0.0, hwSafe - passMargin)
+            let loRaw = minLimits[i] + (minLimits[j] - minLimits[i]) * f
+            let hiRaw = maxLimits[i] + (maxLimits[j] - maxLimits[i]) * f
+            let r = racingLineOffset(station: i, fraction: f)
+            let hardRace = max(0.0, hwSafe - 1.30 - curvCushion * 0.35)
+            let rClamped = min(hardRace, max(-hardRace, r))
+            let lo = min(rClamped, max(-hardPass, min(0.0, loRaw)))
+            let hi = max(rClamped, min(hardPass, max(0.0, hiRaw)))
+            return (min(0.0, lo), max(0.0, hi))
+        }
+        let curvCushion = min(0.42, k * 4.8)
+        let lim = max(0.0, safeHalfWidth(at: s) - edgeMargin - curvCushion)
+        return (-lim, lim)
+    }
+
     @inline(__always)
     func safeLimit(at s: Double, edgeMargin: Double) -> Double {
-        let curvCushion = min(0.42, abs(curvature(at: s)) * 6.5)
-        return max(0.0, safeHalfWidth(at: s) - edgeMargin - curvCushion)
+        let b = safeBounds(at: s, edgeMargin: edgeMargin)
+        return min(-b.min, b.max)
+    }
+
+    @inline(__always)
+    func clampLateral(_ value: Double, at s: Double, edgeMargin: Double) -> Double {
+        let b = safeBounds(at: s, edgeMargin: edgeMargin)
+        return min(b.max, max(b.min, value))
+    }
+
+    /// Returns up to `maxCandidates` topologically distinct main-track branch projections around `point`
+    /// (separated by at least 35 stations along the loop) for 2-branch HMM Viterbi map matching.
+    func projectBranches(
+        _ point: SIMD2<Double>,
+        maxCandidates: Int = 4
+    ) -> [(station: Int, s: Double, lateral: Double, y: Double, distSq: Double, tangent: SIMD2<Double>)] {
+        let n = centers.count
+        let key = Self.cellKey(point)
+        var raw: [(station: Int, frac: Double, distSq: Double)] = []
+        raw.reserveCapacity(32)
+        var seen = Set<Int>()
+        for dx in -1...1 {
+            for dz in -1...1 {
+                guard let bucket = grid[key &+ SIMD2(dx, dz)] else { continue }
+                for i in bucket where seen.insert(i).inserted {
+                    let j = (i + 1) % n
+                    let a = centers[i], ab = centers[j] - a
+                    let lenSq = simd_length_squared(ab)
+                    let t = lenSq > 1e-9 ? min(1.0, max(0.0, simd_dot(point - a, ab) / lenSq)) : 0.0
+                    let dSq = simd_distance_squared(point, a + ab * t)
+                    raw.append((i, t, dSq))
+                }
+            }
+        }
+        if raw.isEmpty {
+            var bestI = 0, bestF = 0.0, bestD2 = Double.infinity
+            for i in 0..<n {
+                let j = (i + 1) % n
+                let a = centers[i], ab = centers[j] - a
+                let lenSq = simd_length_squared(ab)
+                let t = lenSq > 1e-9 ? min(1.0, max(0.0, simd_dot(point - a, ab) / lenSq)) : 0.0
+                let dSq = simd_distance_squared(point, a + ab * t)
+                if dSq < bestD2 { bestD2 = dSq; bestI = i; bestF = t }
+            }
+            raw.append((bestI, bestF, bestD2))
+        }
+        raw.sort { $0.distSq < $1.distSq }
+        var branches: [(station: Int, s: Double, lateral: Double, y: Double, distSq: Double, tangent: SIMD2<Double>)] = []
+        branches.reserveCapacity(maxCandidates)
+        let minSep = min(35, max(6, n / 12))
+        for item in raw {
+            let distinct = branches.allSatisfy { b in
+                let diff = abs(item.station - b.station)
+                return min(diff, n - diff) >= minSep
+            }
+            guard distinct else { continue }
+            let fin = finishProjection(point: point, station: item.station, frac: item.frac, distSq: item.distSq)
+            branches.append((fin.station, fin.s, fin.lateral, fin.y, fin.distSq, tangents[item.station]))
+            if branches.count >= maxCandidates { break }
+        }
+        return branches
     }
 
     func curvature(at s: Double) -> Double {
@@ -1154,7 +1345,7 @@ private struct TrackFrame {
 
 // MARK: - Unified Timeline Solver
 
-private struct TimelineState {
+private final class TimelineState {
     enum CarMode: UInt8 {
         case inactive        // Before delayed first fix, past recording end, or parked far off-track
         case racing          // Moving on main circuit
@@ -1170,6 +1361,9 @@ private struct TimelineState {
         let defender: Int
         /// Sign of `d[high] - d[low]`: `+1` means `high` runs to the right of `low`.
         let sideForHigh: Int
+        /// Discrete homotopy confidence: `3.0` (official overtake / confirmed pass),
+        /// `2.0` (corroborated side-by-side GPS), `1.0` (pack compression / launch).
+        let confidence: Double
         let leadInStart: Int
         let coreStart: Int
         let coreEnd: Int
@@ -1197,11 +1391,30 @@ private struct TimelineState {
     var rawXZ: [[SIMD2<Double>]]
     var rawHeading: [[Double]]
     var passingMask: [[Bool]]
+    var rainfall: [Double]
     var raceMoveStartTick: Int = 0
+    /// Off-circuit park coordinate appended when a retired driver's recording terminates > 45 s
+    /// before the race finishes while the field keeps racing (prevents clamping on the racing line).
+    var retiredParkPoint: [SIMD2<Double>?]
+
+    private struct HMMCandidate {
+        enum Branch: UInt8 { case main, pit, offTrack }
+        let branch: Branch
+        let station: Int
+        let s: Double
+        let lateral: Double
+        let y: Double
+        let distSq: Double
+        let mainDistSq: Double
+        let tangent: SIMD2<Double>
+        let pitArc: Double
+        let emissionCost: Double
+    }
 
     init(
         replay: RaceReplay,
         frame: TrackFrame,
+        weather: [WeatherSample] = [],
         dt: Double,
         tickCount: Int,
         options: RaceTrajectoryOptimizer.Options
@@ -1226,128 +1439,308 @@ private struct TimelineState {
         rawXZ = Array(repeating: Array(repeating: .zero, count: tickCount), count: count)
         rawHeading = Array(repeating: Array(repeating: 0, count: tickCount), count: count)
         passingMask = Array(repeating: Array(repeating: false, count: tickCount), count: count)
+        retiredParkPoint = Array(repeating: nil, count: count)
+
+        // Precompute per-tick rainfall (0..1) from race-pack weather stream for wet-line prior.
+        var rainSeries = [Double](repeating: 0, count: tickCount)
+        if !weather.isEmpty {
+            let extras = RacePackExtras(weather: weather)
+            for k in 0..<tickCount {
+                rainSeries[k] = extras.weather(at: Double(k) * dt)?.rainfall ?? 0
+            }
+        }
+        rainfall = rainSeries
 
         let L = frame.lapLength
+        let pitReachSq = pow(frame.pitHalfWidth + 14.0, 2)
+        let pitNearSq = pow(frame.pitHalfWidth + 4.8, 2)
 
         for i in 0..<count {
-            // Sample rectified recordings directly rather than running `ReplayMotion.rtsSmoothArcLength`,
-            // which fuses wheel `speedKPH` and can warp cars by >100 m when OpenF1's `car_data` stream
-            // freezes (e.g. Suzuka 2026 frozen `speedKPH` while GPS keeps moving cleanly).
+            // 2-Branch Hidden Markov Model (HMM) map matcher with Viterbi decoding:
+            // Hidden states = topologically distinct main-track branches (including both decks of
+            // figure-8 crossovers like Suzuka and both legs of hairpins) + Pit.bin + off-track parked.
             let baseRec = replay.recordings[i]
             let pitStops = baseRec.pitStops ?? []
-            var hint: Int?
             var rawProjS = [Double](repeating: 0, count: tickCount)
-            var rawProjStation = [Int](repeating: 0, count: tickCount)
-            var rawProjDistSq = [Double](repeating: 0, count: tickCount)
 
-            // Pass 1: Project each tick and perform initial mode classification (pit vs main track vs inactive).
+            var candsByTick = [[HMMCandidate]](repeating: [], count: tickCount)
+            var inDeclaredPitTick = [Bool](repeating: false, count: tickCount)
+            var activeTicks: [Int] = []
+            activeTicks.reserveCapacity(tickCount)
+
+            // Pass 1: Build HMM candidate observations and emission negative log-likelihoods.
             for k in 0..<tickCount {
                 let t = Double(k) * dt
                 guard t >= availableFrom[i], t <= endTimes[i] else {
                     mode[i][k] = .inactive
                     continue
                 }
+                activeTicks.append(k)
                 let car = baseRec.position(at: t)
                 let p = frame.geoToXZ(car.point)
                 rawXZ[i][k] = p
                 rawHeading[i][k] = car.heading
-                let kph = car.speedKPH ?? 0
-                speedMPS[i][k] = kph / 3.6
-
-                var proj = frame.project(p, headingDeg: car.heading, hintStation: hint)
-                var hw = frame.halfWidths[proj.station]
-                let pitProj = frame.projectPit(p)
-                let inPitStopWindow = pitStops.contains { t >= $0.entryTime - 2.0 && t <= $0.exitTime + 2.0 }
-
-                // Prevent figure-eight crossover deck snaps (Suzuka) on consecutive on-track ticks.
-                if k > 0 && mode[i][k - 1] == .racing, let prevHint = hint {
-                    let prevS = rawProjS[k - 1]
-                    let rawDelta = TrackFrame.wrappedDelta(proj.s - prevS, length: L)
-                    if rawDelta < -4.0 || rawDelta > 45.0 {
-                        let local = frame.projectLocalOnly(p, hintStation: prevHint, localWindow: 40)
-                        let localDelta = TrackFrame.wrappedDelta(local.s - prevS, length: L)
-                        if localDelta >= -4.0 && localDelta <= 45.0 && local.distSq < pow(frame.halfWidths[local.station] + 24.0, 2) {
-                            proj = local
-                            hw = frame.halfWidths[proj.station]
-                        }
-                    }
-                }
-
-                // Pit lane classification: require pit-lane speed (< 115 km/h) or a declared pit stop
-                // (plus Yas Marina underpass tunnel) so grid launches / wide corners never snap over the pit wall.
-                // At pit-exit merge tapers where `Pit.bin` already runs inside the main track's `halfWidth`,
-                // hand off cleanly to `.racing` so `MiamiRoad.locate` and `audit` agree 100%.
-                var isPit = false
-                if let pitProj {
-                    let nearPitEnd = (pitProj.arc >= frame.pitLength - 2.5 && proj.distSq < pow(hw + 2.5, 2))
-                        || (pitProj.arc >= frame.pitLength - 42.0 && proj.distSq < hw * hw)
-                    let racingOnMain = kph > 115.0 && proj.distSq < pow(hw + 3.5, 2)
-                    let outsideMain = proj.distSq > hw * hw && !racingOnMain && !nearPitEnd
-                    let pitReach = frame.pitHalfWidth + 4.8
-                    if outsideMain && pitProj.distSq < min(pitReach * pitReach, proj.distSq) {
-                        isPit = true
-                    } else if inPitStopWindow && pitProj.distSq < pitReach * pitReach && kph < 115.0 && !nearPitEnd {
-                        isPit = true
-                    } else if abs(pitProj.y - proj.y) > 4.0 && pitProj.distSq < pitReach * pitReach && kph > 10.0 {
-                        // Underpass/tunnel crossing (e.g., Yas Marina pit exit under main track).
-                        let rad = car.heading * .pi / 180.0
-                        let travel = SIMD2(sin(rad), -cos(rad))
-                        let mainTan = frame.tangents[proj.station]
-                        let diff = simd_dot(travel, pitProj.tangent) - simd_dot(travel, mainTan)
-                        if simd_dot(pitProj.tangent, mainTan) < 0.82 || abs(diff) > 0.15 {
-                            isPit = diff > 0
-                        }
-                    }
-                }
-
-                rawProjS[k] = proj.s
-                rawProjStation[k] = proj.station
-                rawProjDistSq[k] = proj.distSq
-                dRaw[i][k] = proj.lateral
-
-                if isPit, let pitProj {
-                    mode[i][k] = .pitLane
-                    pitArc[i][k] = pitProj.arc
-                    pitLat[i][k] = 0
-                    hint = nil
-                } else if proj.distSq > pow(hw + 14.0, 2) && kph < 12.0 {
-                    // Parked far off-circuit (e.g., garage/escape road).
-                    mode[i][k] = .inactive
-                    hint = nil
+                let rawKPH: Double
+                if let measured = car.speedKPH {
+                    rawKPH = measured
                 } else {
-                    hint = proj.station
-                    mode[i][k] = kph < 6.0 ? .stationary : .racing
-                }
-            }
-
-            // Pass 2: Run-level pit hysteresis BEFORE unwrapping `sBase` so rejected pit captures
-            // (e.g. grid launches beside the pit wall) NEVER freeze `sBase` or corrupt `lapIndex`!
-            var k = 0
-            while k < tickCount {
-                guard mode[i][k] == .pitLane else { k += 1; continue }
-                var endK = k
-                while endK < tickCount && mode[i][endK] == .pitLane { endK += 1 }
-                let runTicks = endK - k
-                let tStart = Double(k) * dt
-                let tEnd = Double(endK - 1) * dt
-                let inDeclaredPit = pitStops.contains { tEnd >= $0.entryTime - 3.0 && tStart <= $0.exitTime + 3.0 }
-                let startsFromGridOrGarage = (k == 0 || mode[i][k - 1] == .inactive)
-                let speeds = (k..<endK).map { speedMPS[i][$0] }.sorted()
-                let medianSpeed = speeds.isEmpty ? 0.0 : speeds[speeds.count / 2]
-                let entersNearStart = pitArc[i][k] < 110.0
-                let exitsNearEnd = frame.pitLength > 1.0 && pitArc[i][endK - 1] > frame.pitLength - 110.0
-                let isGenuinePit = inDeclaredPit
-                    || (startsFromGridOrGarage && medianSpeed < 26.5)
-                    || (Double(runTicks) * dt >= 3.5 && medianSpeed < 26.5 && (entersNearStart || exitsNearEnd))
-                if !isGenuinePit {
-                    for m in k..<endK {
-                        mode[i][m] = speedMPS[i][m] < 1.67 ? .stationary : .racing
+                    let t0 = max(availableFrom[i], t - 0.5)
+                    let t1 = min(endTimes[i], t + 0.5)
+                    if t1 > t0 + 0.05 {
+                        let p0 = frame.geoToXZ(baseRec.position(at: t0).point)
+                        let p1 = frame.geoToXZ(baseRec.position(at: t1).point)
+                        let v = simd_distance(p0, p1) / (t1 - t0)
+                        rawKPH = min(370.0, v * 3.6)
+                    } else {
+                        rawKPH = 0
                     }
                 }
-                k = endK
+                let kph = rawKPH
+                speedMPS[i][k] = kph / 3.6
+                let rad = car.heading * .pi / 180.0
+                let travel = SIMD2(sin(rad), -cos(rad))
+                let inPitStop = pitStops.contains { t >= $0.entryTime - 2.0 && t <= $0.exitTime + 2.0 }
+                inDeclaredPitTick[k] = inPitStop
+
+                let branches = frame.projectBranches(p, maxCandidates: 4)
+                let bestMain = branches[0]
+                let bestHW = frame.halfWidths[bestMain.station]
+                let pitProj = frame.projectPit(p)
+
+                var tickCands: [HMMCandidate] = []
+                tickCands.reserveCapacity(6)
+
+                let pitClose = pitProj.map { $0.distSq < pitNearSq } ?? false
+                let multiBranch = branches.count > 1 || pitClose
+                for b in branches {
+                    let hw = frame.halfWidths[b.station]
+                    let dist = sqrt(b.distSq)
+                    let excess = max(0.0, dist - (hw + 0.5))
+                    var emit = (excess / 2.2) * (excess / 2.2)
+                    // Apply heading alignment only where branch topology is ambiguous (crossovers,
+                    // parallel sections, or pit-wall proximity) so a brief backwards OpenF1 heading
+                    // glitch on an unambiguous track leg cannot kick a car onto Pit.bin.
+                    if kph > 15.0 && (multiBranch || frame.crossoverMask[b.station]) {
+                        let align = simd_dot(travel, b.tangent)
+                        emit += 3.2 * max(0.0, 1.0 - align)
+                    }
+                    if inPitStop && kph < 105.0 && pitClose {
+                        emit += 5.5
+                    }
+                    tickCands.append(HMMCandidate(
+                        branch: .main, station: b.station, s: b.s, lateral: b.lateral,
+                        y: b.y, distSq: b.distSq, mainDistSq: b.distSq,
+                        tangent: b.tangent, pitArc: 0, emissionCost: emit
+                    ))
+                }
+
+                if let pitProj, frame.pitLength > 1.0, pitProj.distSq < pitReachSq {
+                    let isTunnel = abs(pitProj.y - bestMain.y) > 4.0
+                    let insideMainAsphalt = bestMain.distSq <= bestHW * bestHW && !isTunnel
+                    let nearPitEnd = (pitProj.arc >= frame.pitLength - 2.5 && bestMain.distSq < pow(bestHW + 2.5, 2))
+                        || (pitProj.arc >= frame.pitLength - 42.0 && bestMain.distSq < bestHW * bestHW)
+                    let dist = sqrt(pitProj.distSq)
+                    let excess = max(0.0, dist - (frame.pitHalfWidth + 0.4))
+                    let clearlyOutsideMain = bestMain.distSq > pow(bestHW + 3.0, 2)
+                    var emit = 0.25 + (excess / 1.8) * (excess / 1.8)
+                    if kph > 10.0 {
+                        let align = simd_dot(travel, pitProj.tangent)
+                        emit += 4.0 * max(0.0, 1.0 - align)
+                    }
+                    // Align with `MiamiRoad.locate`: high-speed cars inside/adjacent to the main-track
+                    // corridor (`<= hw + 4.5 m`) never snap over the pit wall, while cars on a physically
+                    // separated pit entry/exit lane (e.g., Yas Marina's 20–27 m-separated 220 km/h pit exit
+                    // or Miami's 19 m-separated 160 km/h pit entry) stay cleanly on Pit.bin!
+                    let wellOutsideMain = bestMain.distSq > pow(bestHW + 4.5, 2)
+                    let miamiMainCapture = !isTunnel && kph > 158.0 && bestMain.distSq <= pow(bestHW + 3.15, 2)
+                    let speedCap = wellOutsideMain ? 320.0 : (clearlyOutsideMain ? 165.0 : 115.0)
+                    if kph > speedCap {
+                        let over = (kph - speedCap) / 8.0
+                        emit += over * over
+                    }
+                    if nearPitEnd || insideMainAsphalt || miamiMainCapture {
+                        emit += 36.0
+                    } else if inPitStop && kph < 115.0 && pitProj.distSq < pitNearSq {
+                        emit -= 4.0
+                    } else if bestMain.distSq <= pow(bestHW + 1.0, 2) && kph > 115.0 {
+                        emit += 28.0
+                    } else if wellOutsideMain && pitProj.distSq < pitNearSq {
+                        emit -= 3.5
+                    } else if clearlyOutsideMain && pitProj.distSq < pitNearSq && kph < 185.0 {
+                        emit -= 2.5
+                    }
+                    if !insideMainAsphalt {
+                        tickCands.append(HMMCandidate(
+                            branch: .pit, station: bestMain.station, s: bestMain.s, lateral: bestMain.lateral,
+                            y: pitProj.y, distSq: pitProj.distSq, mainDistSq: bestMain.distSq,
+                            tangent: pitProj.tangent, pitArc: pitProj.arc, emissionCost: emit
+                        ))
+                    }
+                }
+
+                // Off-track / garage-parked state when stationary far outside both road corridors.
+                if kph < 12.0 && bestMain.distSq > pow(bestHW + 14.0, 2) && !pitClose {
+                    tickCands.append(HMMCandidate(
+                        branch: .offTrack, station: bestMain.station, s: bestMain.s, lateral: bestMain.lateral,
+                        y: bestMain.y, distSq: bestMain.distSq, mainDistSq: bestMain.distSq,
+                        tangent: bestMain.tangent, pitArc: 0, emissionCost: 0.1
+                    ))
+                }
+
+                candsByTick[k] = tickCands
             }
 
-            // Pass 3: Unwrap longitudinal progress `sBase` using the FINAL confirmed modes.
+            // Pass 2: Viterbi forward DP + backward trace across all active ticks.
+            if !activeTicks.isEmpty {
+                let mActive = activeTicks.count
+                var dp = [[Double]](repeating: [], count: mActive)
+                var backptr = [[Int]](repeating: [], count: mActive)
+                let firstK = activeTicks[0]
+                let firstCands = candsByTick[firstK]
+                dp[0] = firstCands.map { cand in
+                    var c = cand.emissionCost
+                    // Avoid starting a grid car in `.pit` due to 1–2 ticks of opening GPS scatter near the pit wall;
+                    // a genuine pit-lane starter (e.g. Miami HAD, stationary > 10 m off main track for many seconds)
+                    // easily overcomes this initial prior across subsequent ticks.
+                    if cand.branch == .pit && !inDeclaredPitTick[firstK] {
+                        let startKPH = speedMPS[i][firstK] * 3.6
+                        let farOffMain = cand.mainDistSq > pow(frame.halfWidths[cand.station] + 6.0, 2)
+                        if startKPH > 15.0 || !farOffMain { c += 18.0 }
+                    }
+                    return c
+                }
+                backptr[0] = [Int](repeating: -1, count: firstCands.count)
+
+                for aIdx in 1..<mActive {
+                    let prevK = activeTicks[aIdx - 1]
+                    let curK = activeTicks[aIdx]
+                    let prevCands = candsByTick[prevK]
+                    let curCands = candsByTick[curK]
+                    let stepDT = Double(curK - prevK) * dt
+                    let gpsDisp = simd_distance(rawXZ[i][curK], rawXZ[i][prevK])
+                    let avgSpd = 0.5 * (speedMPS[i][prevK] + speedMPS[i][curK])
+                    let expectedDisp = avgSpd * stepDT
+                    let maxPlausibleStep = max(35.0, expectedDisp * 2.2 + 22.0)
+                    let curKPH = speedMPS[i][curK] * 3.6
+                    let inPitWin = inDeclaredPitTick[curK] || inDeclaredPitTick[prevK]
+
+                    var curDP = [Double](repeating: Double.infinity, count: curCands.count)
+                    var curBP = [Int](repeating: 0, count: curCands.count)
+
+                    for cIdx in 0..<curCands.count {
+                        let cur = curCands[cIdx]
+                        var bestScore = Double.infinity
+                        var bestPrev = 0
+                        for pIdx in 0..<prevCands.count {
+                            let prev = prevCands[pIdx]
+                            let trans: Double
+                            switch (prev.branch, cur.branch) {
+                            case (.main, .main):
+                                let dsNet = TrackFrame.wrappedDelta(cur.s - prev.s, length: L)
+                                var cost = abs(dsNet - gpsDisp) / 4.0
+                                if avgSpd > 4.0 && dsNet < -2.5 {
+                                    cost += 16.0 + abs(dsNet) * 2.0
+                                }
+                                if abs(dsNet) > maxPlausibleStep {
+                                    cost += 70.0 + abs(dsNet) * 0.25
+                                }
+                                if abs(cur.y - prev.y) > 3.8 && gpsDisp < 25.0 {
+                                    cost += 55.0
+                                }
+                                trans = cost
+                            case (.pit, .pit):
+                                let dArc = cur.pitArc - prev.pitArc
+                                var cost = abs(dArc - gpsDisp) / 3.5
+                                if avgSpd > 2.5 && dArc < -2.0 {
+                                    cost += 14.0 + abs(dArc) * 2.0
+                                }
+                                trans = cost
+                            case (.main, .pit):
+                                let nearEntry = cur.pitArc < 145.0
+                                let deckJump = abs(cur.y - prev.y) > 3.8
+                                let curOutsideMain = cur.mainDistSq > pow(frame.halfWidths[cur.station] + 2.5, 2)
+                                if deckJump {
+                                    trans = 85.0
+                                } else if nearEntry {
+                                    if curKPH < 120.0 || (curOutsideMain && cur.distSq < pitNearSq && curKPH < 205.0) {
+                                        trans = 2.5
+                                    } else {
+                                        trans = 26.0
+                                    }
+                                } else if inPitWin && cur.pitArc < 165.0 && curKPH < 115.0 {
+                                    trans = 5.0
+                                } else {
+                                    // Solid pit wall between main straight and pit lane.
+                                    trans = 90.0
+                                }
+                            case (.pit, .main):
+                                let nearExit = frame.pitLength <= 1.0 || prev.pitArc > frame.pitLength - 115.0
+                                let deckJump = abs(cur.y - prev.y) > 3.8
+                                let racingCleanlyOnMain = curKPH > 110.0 && cur.mainDistSq <= pow(frame.halfWidths[cur.station], 2)
+                                if deckJump {
+                                    trans = 85.0
+                                } else if nearExit {
+                                    trans = 2.0
+                                } else if racingCleanlyOnMain {
+                                    // Recover immediately if opening grid scatter put a main-straight car in `.pit`.
+                                    trans = 14.0
+                                } else {
+                                    trans = 90.0
+                                }
+                            case (.offTrack, .offTrack):
+                                trans = 0.0
+                            default:
+                                trans = 6.0
+                            }
+                            let score = dp[aIdx - 1][pIdx] + trans + cur.emissionCost
+                            if score < bestScore {
+                                bestScore = score
+                                bestPrev = pIdx
+                            }
+                        }
+                        curDP[cIdx] = bestScore
+                        curBP[cIdx] = bestPrev
+                    }
+                    dp[aIdx] = curDP
+                    backptr[aIdx] = curBP
+                }
+
+                // Backtrack globally optimal Viterbi branch sequence.
+                var chosen = [Int](repeating: 0, count: mActive)
+                var bestEnd = 0
+                var bestEndScore = Double.infinity
+                for cIdx in 0..<dp[mActive - 1].count {
+                    if dp[mActive - 1][cIdx] < bestEndScore {
+                        bestEndScore = dp[mActive - 1][cIdx]
+                        bestEnd = cIdx
+                    }
+                }
+                chosen[mActive - 1] = bestEnd
+                if mActive >= 2 {
+                    for aIdx in stride(from: mActive - 1, through: 1, by: -1) {
+                        chosen[aIdx - 1] = backptr[aIdx][chosen[aIdx]]
+                    }
+                }
+
+                for aIdx in 0..<mActive {
+                    let k = activeTicks[aIdx]
+                    let state = candsByTick[k][chosen[aIdx]]
+                    rawProjS[k] = state.s
+                    dRaw[i][k] = state.lateral
+                    switch state.branch {
+                    case .main:
+                        mode[i][k] = speedMPS[i][k] < 1.67 ? .stationary : .racing
+                    case .pit:
+                        mode[i][k] = .pitLane
+                        pitArc[i][k] = state.pitArc
+                        pitLat[i][k] = 0
+                    case .offTrack:
+                        mode[i][k] = .inactive
+                    }
+                }
+            }
+
+            // Pass 3: Unwrap longitudinal progress `sBase` using the Viterbi-confirmed branch sequence.
             var lapIndex = 0
             var prevTrackS: Double?
             var prevUnwrappedS = 0.0
@@ -1401,8 +1794,53 @@ private struct TimelineState {
                 s[i][tick] = cleanS
             }
 
+            // Pass 4: Repair hairpin cut-locus projection jumps (e.g., Spa La Source / Monaco Fairmont)
+            // AND high-speed OpenF1 GPS teleport spikes (e.g., Spa Eau Rouge / Kemmel Straight 100–200 m
+            // jumps in a single tick) using speed-weighted monotone interpolation across the jump bracket.
+            var k = 1
+            while k < tickCount - 1 {
+                guard mode[i][k] == .racing && mode[i][k - 1] == .racing else { k += 1; continue }
+                let ds = sBase[i][k] - sBase[i][k - 1]
+                let refSpd = max(5.0, max(speedMPS[i][k - 1], speedMPS[i][k]))
+                let curv = max(abs(frame.curvature(at: sBase[i][k - 1])), abs(frame.curvature(at: sBase[i][k])))
+                let jumpLimit = curv > 0.020 ? max(8.0, refSpd * dt * 1.65 + 2.0) : max(18.0, refSpd * dt * 1.85 + 5.0)
+                if ds > jumpLimit && ds < 360.0 {
+                    // Find clean entry & exit bracket around the discontinuity (`±5` ticks), stepping back
+                    // across any preceding frozen-GPS plateau (e.g. Hungaroring quantized 3–6 s jumps) directly
+                    // along Road.bin's canonical arc-length `sBase`.
+                    var left = max(0, k - 5)
+                    while left > 1 && mode[i][left - 1] == .racing
+                        && speedMPS[i][left - 1] > 8.0
+                        && (sBase[i][left] - sBase[i][left - 1]) < 0.15
+                        && (k - left) < 40 {
+                        left -= 1
+                    }
+                    while left < k - 1 && mode[i][left] != .racing { left += 1 }
+                    var right = min(tickCount - 1, k + 5)
+                    while right > k && mode[i][right] != .racing { right -= 1 }
+                    if right > left + 1 && sBase[i][right] > sBase[i][left] {
+                        let spanS = sBase[i][right] - sBase[i][left]
+                        var cumW = [Double](repeating: 0, count: right - left + 1)
+                        for idx in 1..<(right - left + 1) {
+                            let v = max(4.0, 0.5 * (speedMPS[i][left + idx - 1] + speedMPS[i][left + idx]))
+                            cumW[idx] = cumW[idx - 1] + v
+                        }
+                        let totalW = max(1e-6, cumW.last!)
+                        for idx in 1..<(right - left) {
+                            let smoothS = sBase[i][left] + spanS * (cumW[idx] / totalW)
+                            sBase[i][left + idx] = smoothS
+                            s[i][left + idx] = smoothS
+                        }
+                        k = right + 1
+                        continue
+                    }
+                }
+                k += 1
+            }
+
             // Ensure speed-based stationary vs racing and `speedMPS` agree with actual spatial movement
-            // (protects samples with missing `speedKPH` or frozen OpenF1 `car_data` streams like Suzuka 2026).
+            // (protects samples with missing `speedKPH` or frozen OpenF1 `car_data` streams like
+            // Suzuka/Budapest/Miami where a stopped/retired car continues transmitting 10–60 km/h).
             for tick in 0..<tickCount where mode[i][tick] == .stationary || mode[i][tick] == .racing {
                 let a = max(0, tick - 2)
                 let b = min(tickCount - 1, tick + 2)
@@ -1410,11 +1848,18 @@ private struct TimelineState {
                     let moved = abs(s[i][b] - s[i][a])
                     let span = Double(b - a) * dt
                     let impliedSpeed = moved / max(dt, span)
-                    if mode[i][tick] == .stationary && impliedSpeed > 3.0 {
+                    let wa = max(0, tick - 12), wb = min(tickCount - 1, tick + 12)
+                    let longMoved = (wb > wa && mode[i][wa] != .inactive && mode[i][wb] != .inactive)
+                        ? abs(s[i][wb] - s[i][wa])
+                        : moved
+                    let longSpan = Double(max(1, wb - wa)) * dt
+                    let longSpeed = longMoved / longSpan
+                    if mode[i][tick] == .stationary && impliedSpeed > 1.35 {
                         mode[i][tick] = .racing
                         if speedMPS[i][tick] < 1.0 { speedMPS[i][tick] = impliedSpeed }
-                    } else if mode[i][tick] == .racing && impliedSpeed < 0.5 && speedMPS[i][tick] < 1.0 {
+                    } else if mode[i][tick] == .racing && ((impliedSpeed < 0.5 && speedMPS[i][tick] < 1.0) || (longSpan >= 3.0 && longSpeed < 0.35 && impliedSpeed < 0.5)) {
                         mode[i][tick] = .stationary
+                        speedMPS[i][tick] = 0
                     } else if mode[i][tick] == .racing && abs(speedMPS[i][tick] - impliedSpeed) > 12.0 && impliedSpeed < 110.0 {
                         speedMPS[i][tick] = impliedSpeed
                     }
@@ -1423,7 +1868,7 @@ private struct TimelineState {
         }
     }
 
-    mutating func classifyRetiredAndGridStates(options: RaceTrajectoryOptimizer.Options) {
+    func classifyRetiredAndGridStates(options: RaceTrajectoryOptimizer.Options) {
         // 1. Identify when the field begins racing (first tick where >= 30% of active cars are moving).
         var moveStart = 0
         for k in 0..<tickCount {
@@ -1452,42 +1897,125 @@ private struct TimelineState {
             fieldRacing[k] = activeCount >= 2 && Double(movingCount) / Double(activeCount) >= 0.45
         }
 
-        // 3. Detect cars that permanently stop on the main track while the field continues racing
-        //    for > 45 s (OpenF1 ghost transponder after an on-track retirement) and pull them onto the shoulder.
+        // 3. Detect cars that permanently stop (or stall with frozen OpenF1 speedKPH, or whose telemetry
+        //    recording ends early after a mid-race DNF) while the field continues racing for > 45 s, and
+        //    park them cleanly outside EVERY leg of Road.bin and Pit.bin (never landing on an adjacent leg!).
+        func safeOffCircuitSpot(
+            origin: SIMD2<Double>,
+            right: SIMD2<Double>,
+            baseHalfWidth: Double,
+            preferredSide: Double,
+            minDistance: Double = 14.0
+        ) -> SIMD2<Double> {
+            let sides: [Double] = [preferredSide, -preferredSide]
+            let margins: [Double] = minDistance >= 55.0
+                ? [60.0, 85.0, 120.0, 170.0, 240.0]
+                : [14.0, 22.0, 35.0, 55.0, 85.0, 130.0]
+            var bestCand = origin + right * (preferredSide * (baseHalfWidth + margins[0]))
+            var bestClearance = -Double.infinity
+            for margin in margins {
+                for side in sides {
+                    let cand = origin + right * (side * (baseHalfWidth + margin))
+                    if simd_distance(cand, origin) < minDistance { continue }
+                    let mainProj = frame.project(cand, headingDeg: nil, hintStation: nil)
+                    let mainClear = sqrt(mainProj.distSq) - frame.halfWidths[mainProj.station]
+                    let pitClear: Double
+                    if let pitProj = frame.projectPit(cand) {
+                        pitClear = sqrt(pitProj.distSq) - frame.pitHalfWidth
+                    } else {
+                        pitClear = 100.0
+                    }
+                    let clear = min(mainClear - 13.5, pitClear - 8.5)
+                    if mainClear > 13.5 && pitClear > 8.5 {
+                        return cand
+                    }
+                    if clear > bestClearance {
+                        bestClearance = clear
+                        bestCand = cand
+                    }
+                }
+            }
+            return bestCand
+        }
+
         let retiredThresholdTicks = Int(45.0 / dt)
+        let moveWindow = max(5, Int((3.0 / dt).rounded()))
+        let raceDurationSec = Double(max(0, tickCount - 1)) * dt
         for i in 0..<count {
             var lastMoving = -1
             for k in stride(from: tickCount - 1, through: 0, by: -1) {
-                if mode[i][k] == .racing && speedMPS[i][k] > 4.0 {
+                let m = mode[i][k]
+                guard m == .racing || m == .pitLane else { continue }
+                let prevK = max(0, k - moveWindow)
+                let movedTrack = (m == .racing && mode[i][prevK] == .racing) ? abs(s[i][k] - s[i][prevK]) : 0.0
+                let movedPit = (m == .pitLane && mode[i][prevK] == .pitLane) ? abs(pitArc[i][k] - pitArc[i][prevK]) : 0.0
+                let spatialSpd = max(movedTrack, movedPit) / max(dt, Double(k - prevK) * dt)
+                if spatialSpd > 2.0 || (k < moveWindow && speedMPS[i][k] > 3.5) {
                     lastMoving = k
                     break
                 }
             }
-            guard lastMoving >= 0, lastMoving + retiredThresholdTicks < tickCount else { continue }
-            // Verify the field continued racing after this car stopped.
+            let effectiveLastMoving: Int
+            if lastMoving >= 0 {
+                effectiveLastMoving = lastMoving
+            } else {
+                // DNS / never-moved car: check after the race launch window.
+                effectiveLastMoving = min(tickCount - 1, raceMoveStartTick + Int((5.0 / dt).rounded()))
+            }
+            guard effectiveLastMoving + retiredThresholdTicks < tickCount else { continue }
+            let endedEarly = endTimes[i] < raceDurationSec - 45.0
+            // Verify the field continued racing while this car remained stalled or absent after early DNF.
             var racingTicksAfter = 0
-            for k in (lastMoving + 1)..<tickCount where fieldRacing[k] && mode[i][k] == .stationary {
-                racingTicksAfter += 1
+            var stoppedInPitCount = 0
+            let endK = min(tickCount - 1, max(0, Int((endTimes[i] / dt).rounded())))
+            let stopK = min(endK, min(tickCount - 1, effectiveLastMoving + 1))
+            let anchorS = s[i][stopK]
+            let anchorPit = pitArc[i][stopK]
+            for k in (effectiveLastMoving + 1)..<tickCount where fieldRacing[k] {
+                let m = mode[i][k]
+                if Double(k) * dt > endTimes[i] {
+                    racingTicksAfter += 1
+                } else if m == .stationary || (m == .racing && abs(s[i][k] - anchorS) < 12.0) {
+                    racingTicksAfter += 1
+                } else if m == .pitLane && (speedMPS[i][k] < 1.5 || abs(pitArc[i][k] - anchorPit) < 6.0) {
+                    racingTicksAfter += 1
+                    stoppedInPitCount += 1
+                }
             }
             guard racingTicksAfter >= retiredThresholdTicks else { continue }
-            let stopK = min(tickCount - 1, lastMoving + 1)
-            let stopS = s[i][stopK]
-            let hw = frame.halfWidth(at: stopS)
-            let raceD = frame.racingLineOffset(at: stopS)
-            // Park safely outside `MiamiRoad.locate`'s `hw + 5.0` on-circuit corridor
-            // (so 3D playback never clamps a retired car back onto the racing asphalt),
-            // choosing the side away from the racing line and away from `Pit.bin`.
-            var pullSide: Double = raceD >= 0 ? -1.0 : 1.0
-            let candA = frame.evaluate(s: stopS, lateral: pullSide * (hw + 6.5)).xz
-            let candB = frame.evaluate(s: stopS, lateral: -pullSide * (hw + 6.5)).xz
-            if let pitA = frame.projectPit(candA), let pitB = frame.projectPit(candB), pitA.distSq < pitB.distSq, pitA.distSq < pow(frame.pitHalfWidth + 6.0, 2) {
-                pullSide = -pullSide
+            let minParkDist = endedEarly ? 60.0 : 14.0
+            let parkXZ: SIMD2<Double>
+            if stoppedInPitCount >= retiredThresholdTicks / 2 && mode[i][stopK] == .pitLane {
+                let stopPitArc = pitArc[i][stopK]
+                let pPit = frame.evaluatePit(at: stopPitArc, lateral: 0)
+                let candA = pPit.xz + pPit.right * (frame.pitHalfWidth + 14.0)
+                let candB = pPit.xz - pPit.right * (frame.pitHalfWidth + 14.0)
+                let mainA = frame.project(candA, headingDeg: nil, hintStation: nil)
+                let mainB = frame.project(candB, headingDeg: nil, hintStation: nil)
+                let prefSide: Double = mainA.distSq >= mainB.distSq ? 1.0 : -1.0
+                parkXZ = safeOffCircuitSpot(
+                    origin: pPit.xz, right: pPit.right,
+                    baseHalfWidth: frame.pitHalfWidth, preferredSide: prefSide, minDistance: minParkDist
+                )
+            } else {
+                let stopS = s[i][stopK]
+                let hw = frame.halfWidth(at: stopS)
+                let raceD = frame.racingLineOffset(at: stopS)
+                let prefSide: Double = raceD >= 0 ? -1.0 : 1.0
+                let stopEval = frame.evaluate(s: stopS, lateral: 0)
+                parkXZ = safeOffCircuitSpot(
+                    origin: stopEval.xz, right: stopEval.right,
+                    baseHalfWidth: hw, preferredSide: prefSide, minDistance: minParkDist
+                )
             }
-            let shoulderD = pullSide * (hw + 6.5)
-            for k in (lastMoving + 1)..<tickCount where mode[i][k] == .stationary {
+            let parkProj = frame.project(parkXZ, headingDeg: nil, hintStation: nil)
+            for k in (effectiveLastMoving + 1)..<tickCount where mode[i][k] != .inactive {
                 mode[i][k] = .retiredShoulder
-                d[i][k] = shoulderD
-                s[i][k] = stopS
+                s[i][k] = parkProj.s
+                d[i][k] = parkProj.lateral
+            }
+            if endedEarly {
+                retiredParkPoint[i] = parkXZ
             }
         }
     }
@@ -1528,24 +2056,28 @@ private struct TimelineState {
                 // Collect raw battle trigger ticks for pair (i, j).
                 var triggerStart: Int?
                 var triggerLast = -1
-                var spans: [(start: Int, end: Int, crossing: Bool, explicitAttacker: Int?)] = []
+                var spans: [(start: Int, end: Int, crossing: Bool, explicitAttacker: Int?, confidence: Double)] = []
                 var spanHadCrossing = false
                 var spanExplicitAttacker: Int?
+                var spanConfidence = 1.0
                 var prevBothRacing = false
                 var prevGap = 0.0
                 var consecutiveClose = 0
+                var consecutiveOverlap = 0
 
                 for k in 0..<tickCount {
                     let bothRacing = mode[i][k] == .racing && mode[j][k] == .racing
                     if !bothRacing {
                         prevBothRacing = false
                         consecutiveClose = 0
+                        consecutiveOverlap = 0
                         continue
                     }
                     let yDiff = abs(frame.evaluate(s: s[i][k], lateral: 0).y - frame.evaluate(s: s[j][k], lateral: 0).y)
                     if yDiff >= 2.5 {
                         prevBothRacing = false
                         consecutiveClose = 0
+                        consecutiveOverlap = 0
                         continue
                     }
                     let gap = TrackFrame.wrappedDelta(s[j][k] - s[i][k], length: L)
@@ -1553,18 +2085,26 @@ private struct TimelineState {
                     let midS = s[i][k]
                     let curv = abs(frame.curvature(at: midS))
                     let avgSpeed = 0.5 * (speedMPS[i][k] + speedMPS[j][k])
-                    let roomForTwo = 2.0 * frame.safeLimit(at: midS, edgeMargin: options.edgeMargin) >= options.solverWidth + 0.12
+                    let bounds = frame.safeBounds(at: midS, edgeMargin: options.edgeMargin)
+                    let corridorWidth = bounds.max - bounds.min
+                    let roomForTwo = corridorWidth >= options.solverWidth + 0.10
                     let isHairpin = curv > 0.022 || avgSpeed < 14.0
 
-                    if absGap < 3.6 {
+                    if absGap < 4.2 {
                         consecutiveClose += 1
                     } else {
                         consecutiveClose = 0
+                    }
+                    if absGap < options.solverLength - 0.55 {
+                        consecutiveOverlap += 1
+                    } else {
+                        consecutiveOverlap = 0
                     }
 
                     var isTrigger = false
                     var crossed = false
                     var att: Int?
+                    var trigConfidence = 1.0
 
                     if prevBothRacing && prevGap * gap <= 0 && abs(gap - prevGap) < 45.0 {
                         // Confirm this is a genuine pass (not 1-tick GPS jitter in a slow train):
@@ -1594,17 +2134,21 @@ private struct TimelineState {
                                 isTrigger = true
                                 crossed = true
                                 att = candAtt
+                                trigConfidence = hasOfficial ? 3.5 : 3.0
                             }
                         }
                     } else if consecutiveClose >= 2 && !isHairpin && roomForTwo && abs(dRaw[i][k] - dRaw[j][k]) > 1.5 {
                         isTrigger = true
+                        trigConfidence = 2.0
                     } else if k >= raceMoveStartTick && k <= launchPackEnd && absGap < 5.0 && !isHairpin && curv < 0.012 && roomForTwo {
                         isTrigger = true
+                        trigConfidence = 1.5
                     } else if absGap < 12.0 && roomForTwo && !pairOvertakes.isEmpty {
                         if let match = pairOvertakes.first(where: { abs($0.tick - k) <= Int(6.0 / dt) }) {
                             isTrigger = true
                             crossed = true
                             att = match.attacker
+                            trigConfidence = 3.5
                         }
                     }
 
@@ -1617,23 +2161,26 @@ private struct TimelineState {
                                 triggerLast = k
                                 if crossed { spanHadCrossing = true }
                                 if spanExplicitAttacker == nil { spanExplicitAttacker = att }
+                                spanConfidence = max(spanConfidence, trigConfidence)
                             } else {
-                                spans.append((start, triggerLast, spanHadCrossing, spanExplicitAttacker))
+                                spans.append((start, triggerLast, spanHadCrossing, spanExplicitAttacker, spanConfidence))
                                 triggerStart = k
                                 triggerLast = k
                                 spanHadCrossing = crossed
                                 spanExplicitAttacker = att
+                                spanConfidence = trigConfidence
                             }
                         } else {
                             triggerStart = k
                             triggerLast = k
                             spanHadCrossing = crossed
                             spanExplicitAttacker = att
+                            spanConfidence = trigConfidence
                         }
                     }
                 }
                 if let start = triggerStart {
-                    spans.append((start, triggerLast, spanHadCrossing, spanExplicitAttacker))
+                    spans.append((start, triggerLast, spanHadCrossing, spanExplicitAttacker, spanConfidence))
                 }
 
                 for span in spans {
@@ -1659,7 +2206,7 @@ private struct TimelineState {
                     let attacker = span.explicitAttacker ?? (probeGap >= 0 ? i : j)
                     let defender = attacker == i ? j : i
 
-                    // Decide persistent side (`sideForHigh`: +1 if `j` runs to the right of `i`).
+                    // Decide persistent discrete homotopy side (`sideForHigh`: +1 if `j` runs to the right of `i`).
                     let sideForHigh: Int
                     if let mem = pairMemory[pairKey], coreStart - mem.endTick <= memoryTicks {
                         sideForHigh = mem.sideForHigh
@@ -1667,9 +2214,9 @@ private struct TimelineState {
                         let midK = (coreStart + coreEnd) / 2
                         let midS = s[defender][midK]
                         let r = frame.racingLineOffset(at: midS)
-                        let lim = frame.safeLimit(at: midS, edgeMargin: options.edgeMargin)
-                        let roomRight = lim - r
-                        let roomLeft = r + lim
+                        let b = frame.safeBounds(at: midS, edgeMargin: options.edgeMargin)
+                        let roomRight = b.max - r
+                        let roomLeft = r - b.min
                         let corner = frame.upcomingCorner(from: midS)
 
                         let attackerSide: Int
@@ -1684,7 +2231,7 @@ private struct TimelineState {
                             }
                         } else if abs(roomRight - roomLeft) > 0.6 {
                             // Straightaway: attacker takes whichever side of the racing line has more room
-                            // so the defender can stay right on the racing line.
+                            // so the defender can stay right on Layer 0 (`d_race`).
                             attackerSide = roomRight >= roomLeft ? 1 : -1
                         } else {
                             let rawLatDelta = dRaw[attacker][midK] - dRaw[defender][midK]
@@ -1714,8 +2261,8 @@ private struct TimelineState {
 
                     allEncounters.append(Encounter(
                         low: i, high: j, attacker: attacker, defender: defender,
-                        sideForHigh: sideForHigh, leadInStart: leadIn,
-                        coreStart: coreStart, coreEnd: coreEnd, leadOutEnd: leadOut
+                        sideForHigh: sideForHigh, confidence: span.confidence,
+                        leadInStart: leadIn, coreStart: coreStart, coreEnd: coreEnd, leadOutEnd: leadOut
                     ))
                 }
             }
@@ -1723,28 +2270,112 @@ private struct TimelineState {
         return allEncounters
     }
 
-    // MARK: - Stage 4: Racing-Line-Anchored Smooth Lateral Solver
+    // MARK: - Stage 4: Multilayer Lattice Lateral Solver with Acyclic Homotopy Locking
 
-    mutating func solveLateralTrajectories(
+    func solveLateralTrajectories(
         encounters: [Encounter],
         options: RaceTrajectoryOptimizer.Options
     ) {
         let L = frame.lapLength
 
-        // Initialize every `.racing` tick strictly on the optimal racing line `d_race(s)`.
-        // Stationary cars start near their clamped recorded lateral (resolved cleanly in Stage 5).
+        // Layer 0 anchor `dAnchor[i][k]` = canonical racing line `d_race(s)`, softly blended toward
+        // `dRaw` ONLY when a sustained low-jitter lateral deviation is corroborated by wet weather
+        // (`rainfall > 0.15`) or a closely trailing rival (`6..18 m` behind, defensive line).
+        var dAnchor = Array(repeating: Array(repeating: 0.0, count: tickCount), count: count)
+        var softPriorMask = Array(repeating: Array(repeating: false, count: tickCount), count: count)
+
+        // Identify per-tick close trailing rival (`6..18 m` behind on same elevation deck).
+        var hasTrailingRival = Array(repeating: Array(repeating: false, count: tickCount), count: count)
+        for k in 0..<tickCount {
+            for i in 0..<count where mode[i][k] == .racing {
+                let yi = frame.evaluate(s: s[i][k], lateral: 0).y
+                for j in 0..<count where j != i && mode[j][k] == .racing {
+                    let gapAhead = TrackFrame.wrappedDelta(s[i][k] - s[j][k], length: L)
+                    guard gapAhead >= 6.0 && gapAhead <= 18.0 else { continue }
+                    let yj = frame.evaluate(s: s[j][k], lateral: 0).y
+                    if abs(yi - yj) < 2.5 {
+                        hasTrailingRival[i][k] = true
+                        break
+                    }
+                }
+            }
+        }
+
+        // Initialize Layer 0 (`dAnchor`) and base `d` inside asymmetric track boundaries `[b.min, b.max]`.
+        let minHoldTicks = max(6, Int((1.6 / dt).rounded()))
+        let priorRampTicks = max(2, Int((0.8 / dt).rounded()))
         for i in 0..<count {
+            var smoothRaw = [Double](repeating: 0, count: tickCount)
+            var rawStd = [Double](repeating: Double.infinity, count: tickCount)
+            var corroborated = [Bool](repeating: false, count: tickCount)
+
             for k in 0..<tickCount {
                 switch mode[i][k] {
                 case .racing:
-                    let lim = frame.safeLimit(at: s[i][k], edgeMargin: options.edgeMargin)
-                    d[i][k] = min(lim, max(-lim, frame.racingLineOffset(at: s[i][k])))
+                    let r = frame.clampLateral(frame.racingLineOffset(at: s[i][k]), at: s[i][k], edgeMargin: options.edgeMargin)
+                    dAnchor[i][k] = r
+                    d[i][k] = r
+                    // 5-tick moving mean & standard deviation of `dRaw`.
+                    var sum = 0.0
+                    var sumSq = 0.0
+                    var cnt = 0
+                    for m in max(0, k - 2)...min(tickCount - 1, k + 2) where mode[i][m] == .racing {
+                        let v = dRaw[i][m]
+                        sum += v
+                        sumSq += v * v
+                        cnt += 1
+                    }
+                    if cnt >= 3 {
+                        let mean = sum / Double(cnt)
+                        let variance = max(0.0, sumSq / Double(cnt) - mean * mean)
+                        smoothRaw[k] = mean
+                        rawStd[k] = sqrt(variance)
+                        let b = frame.safeBounds(at: s[i][k], edgeMargin: options.edgeMargin)
+                        let isWet = k < rainfall.count && rainfall[k] > 0.15
+                        let isDefensive = hasTrailingRival[i][k]
+                        if (isWet || isDefensive)
+                            && rawStd[k] < 0.65
+                            && mean >= b.min + 0.30 && mean <= b.max - 0.30
+                            && abs(mean - r) > 1.35 {
+                            corroborated[k] = true
+                        }
+                    }
                 case .stationary:
-                    let lim = frame.safeLimit(at: s[i][k], edgeMargin: options.edgeMargin)
-                    d[i][k] = min(lim, max(-lim, dRaw[i][k]))
+                    let clamped = frame.clampLateral(dRaw[i][k], at: s[i][k], edgeMargin: options.edgeMargin)
+                    dAnchor[i][k] = clamped
+                    d[i][k] = clamped
                 case .pitLane, .inactive, .retiredShoulder:
                     break
                 }
+            }
+
+            // Apply soft wet/defensive prior only over sustained spans (`>= minHoldTicks`).
+            var k = 0
+            while k < tickCount {
+                guard corroborated[k] else { k += 1; continue }
+                var end = k
+                while end < tickCount && corroborated[end] { end += 1 }
+                if end - k >= minHoldTicks {
+                    let wStart = max(0, k - priorRampTicks)
+                    let wEnd = min(tickCount - 1, end - 1 + priorRampTicks)
+                    for m in wStart...wEnd where mode[i][m] == .racing {
+                        let rampW: Double
+                        if m < k {
+                            rampW = Self.smoothstep(Double(m - wStart) / Double(max(1, k - wStart)))
+                        } else if m >= end {
+                            rampW = Self.smoothstep(Double(wEnd - m) / Double(max(1, wEnd - (end - 1))))
+                        } else {
+                            rampW = 1.0
+                        }
+                        let blend = 0.55 * rampW
+                        let target = frame.clampLateral(smoothRaw[min(end - 1, max(k, m))], at: s[i][m], edgeMargin: options.edgeMargin)
+                        let shifted = frame.clampLateral(dAnchor[i][m] + blend * (target - dAnchor[i][m]), at: s[i][m], edgeMargin: options.edgeMargin)
+                        dAnchor[i][m] = shifted
+                        d[i][m] = shifted
+                        softPriorMask[i][m] = true
+                    }
+                }
+                k = end
             }
         }
 
@@ -1756,7 +2387,8 @@ private struct TimelineState {
             }
         }
 
-        // Track whether tick (i, k) is part of an active passing/battle window (only these may deviate from `d_race`).
+        // Track whether tick (i, k) is part of an active passing/battle window (only these or corroborated
+        // wet/defensive windows may deviate from `d_race`).
         passingMask = Array(repeating: Array(repeating: false, count: tickCount), count: count)
         var coreMask = Array(repeating: Array(repeating: false, count: tickCount), count: count)
 
@@ -1765,7 +2397,7 @@ private struct TimelineState {
             guard !encIndices.isEmpty else { continue }
 
             // Collect adjacency & encounter weights for cars active at tick k.
-            var adj: [Int: [(other: Int, sideForOther: Int, weight: Double, isCore: Bool, isAttacker: Bool)]] = [:]
+            var adj: [Int: [(other: Int, sideForOther: Int, weight: Double, isCore: Bool, isAttacker: Bool, confidence: Double)]] = [:]
             var participants: Set<Int> = []
 
             for eIdx in encIndices {
@@ -1795,8 +2427,8 @@ private struct TimelineState {
                     coreMask[enc.low][k] = true
                     coreMask[enc.high][k] = true
                 }
-                adj[enc.low, default: []].append((enc.high, enc.sideForHigh, w, isCore, enc.attacker == enc.low))
-                adj[enc.high, default: []].append((enc.low, -enc.sideForHigh, w, isCore, enc.attacker == enc.high))
+                adj[enc.low, default: []].append((enc.high, enc.sideForHigh, w, isCore, enc.attacker == enc.low, enc.confidence))
+                adj[enc.high, default: []].append((enc.low, -enc.sideForHigh, w, isCore, enc.attacker == enc.high, enc.confidence))
             }
 
             // Process each connected component of battling cars at tick k.
@@ -1820,32 +2452,103 @@ private struct TimelineState {
                     let att = edge.isAttacker ? a : b
                     let attSide = (att == b) ? edge.sideForOther : -edge.sideForOther
 
-                    let rDef = frame.racingLineOffset(at: s[def][k])
-                    let rAtt = frame.racingLineOffset(at: s[att][k])
-                    let lim = min(
-                        frame.safeLimit(at: s[def][k], edgeMargin: options.edgeMargin),
-                        frame.safeLimit(at: s[att][k], edgeMargin: options.edgeMargin)
-                    )
-                    let maxSpan = 2.0 * lim
+                    let rDef = dAnchor[def][k]
+                    let rAtt = dAnchor[att][k]
+                    let bDef = frame.safeBounds(at: s[def][k], edgeMargin: options.edgeMargin)
+                    let bAtt = frame.safeBounds(at: s[att][k], edgeMargin: options.edgeMargin)
+                    let lo = max(bDef.min, bAtt.min)
+                    let hi = min(bDef.max, bAtt.max)
+                    let maxSpan = max(0.0, hi - lo)
                     let sep = min(options.preferredPassSpacing, max(min(options.solverWidth, maxSpan), maxSpan * 0.48))
 
-                    // Keep the defender anchored on `d_race` whenever track width lets the attacker pass cleanly!
+                    // Layer 0 goes to the defender whenever asymmetric road width lets the attacker sit on Layer ±1!
                     let dAttFull: Double
                     let dDefFull: Double
                     if attSide > 0 {
-                        dAttFull = min(lim, rDef + sep)
-                        dDefFull = max(-lim, dAttFull - sep)
+                        dAttFull = min(hi, max(lo, rDef + sep))
+                        dDefFull = max(lo, min(hi, dAttFull - sep))
                     } else {
-                        dAttFull = max(-lim, rDef - sep)
-                        dDefFull = min(lim, dAttFull + sep)
+                        dAttFull = max(lo, min(hi, rDef - sep))
+                        dDefFull = min(hi, max(lo, dAttFull + sep))
                     }
-                    d[def][k] = rDef + edge.weight * (dDefFull - rDef)
-                    d[att][k] = rAtt + edge.weight * (dAttFull - rAtt)
+                    d[def][k] = frame.clampLateral(rDef + edge.weight * (dDefFull - rDef), at: s[def][k], edgeMargin: options.edgeMargin)
+                    d[att][k] = frame.clampLateral(rAtt + edge.weight * (dAttFull - rAtt), at: s[att][k], edgeMargin: options.edgeMargin)
                 } else {
-                    // Multi-car pack (3+ cars): pack longitudinally conflicting cars side-by-side up to
-                    // track capacity `maxAbreast`, preserving left-to-right side consistency and anchoring
-                    // leaders closest to `d_race`. Excess trailing cars stay on `d_race` and are spaced
-                    // longitudinally in Stage 5.
+                    // Multi-car pack (3+ cars):
+                    // Step 4a: Lock an ACYCLIC discrete left-to-right homotopy DAG across the component
+                    // (breaking any 3-car cycle on the lowest-confidence edge) before assigning lattice layers!
+                    struct DirEdge { let left: Int; let right: Int; let conf: Double; var active: Bool }
+                    var dirEdges: [DirEdge] = []
+                    let compSet = Set(component)
+                    var seenPairs = Set<Int>()
+                    for u in component {
+                        for edge in adj[u] ?? [] where compSet.contains(edge.other) {
+                            let loC = min(u, edge.other), hiC = max(u, edge.other)
+                            let pKey = loC * count + hiC
+                            guard seenPairs.insert(pKey).inserted else { continue }
+                            let leftCar = edge.sideForOther > 0 ? u : edge.other
+                            let rightCar = edge.sideForOther > 0 ? edge.other : u
+                            dirEdges.append(DirEdge(left: leftCar, right: rightCar, conf: edge.confidence, active: true))
+                        }
+                    }
+
+                    // Kahn topological sort with cycle breaking on lowest-confidence edge.
+                    func topoSort() -> [Int] {
+                        var inDeg: [Int: Int] = Dictionary(uniqueKeysWithValues: component.map { ($0, 0) })
+                        var outMap: [Int: [Int]] = [:]
+                        for e in dirEdges where e.active {
+                            inDeg[e.right, default: 0] += 1
+                            outMap[e.left, default: []].append(e.right)
+                        }
+                        var ready = component.filter { (inDeg[$0] ?? 0) == 0 }
+                        func readyOrder(_ a: Int, _ b: Int) -> Bool {
+                            let pa = k > 0 ? d[a][k - 1] : dRaw[a][k]
+                            let pb = k > 0 ? d[b][k - 1] : dRaw[b][k]
+                            if abs(pa - pb) > 0.15 { return pa < pb }
+                            return a < b
+                        }
+                        ready.sort(by: readyOrder)
+                        var result: [Int] = []
+                        while !ready.isEmpty {
+                            let u = ready.removeFirst()
+                            result.append(u)
+                            for v in outMap[u] ?? [] {
+                                inDeg[v, default: 0] -= 1
+                                if inDeg[v] == 0 {
+                                    ready.append(v)
+                                    ready.sort(by: readyOrder)
+                                }
+                            }
+                        }
+                        return result
+                    }
+
+                    var topoOrder = topoSort()
+                    while topoOrder.count < component.count {
+                        let resolvedSet = Set(topoOrder)
+                        var dropIdx: Int?
+                        var dropScore = Double.infinity
+                        for idx in dirEdges.indices where dirEdges[idx].active {
+                            let e = dirEdges[idx]
+                            guard !resolvedSet.contains(e.left) && !resolvedSet.contains(e.right) else { continue }
+                            let score = e.conf * 100.0 + abs(dRaw[e.left][k] - dRaw[e.right][k])
+                            if score < dropScore {
+                                dropScore = score
+                                dropIdx = idx
+                            }
+                        }
+                        guard let idx = dropIdx else { break }
+                        dirEdges[idx].active = false
+                        topoOrder = topoSort()
+                    }
+                    // Append any stray nodes deterministically.
+                    let inTopo = Set(topoOrder)
+                    for c in component where !inTopo.contains(c) { topoOrder.append(c) }
+                    var homotopyRank: [Int: Int] = [:]
+                    for (rank, c) in topoOrder.enumerated() { homotopyRank[c] = rank }
+
+                    // Step 4b: Assign multilayer lattice slots anchored to Layer 0 (`dAnchor`) inside asymmetric
+                    // track boundaries `[lo, hi]`, prioritizing longitudinally frontmost cars up to `maxAbreast`.
                     let ordered = component.sorted { lhs, rhs in
                         let ds = TrackFrame.wrappedDelta(s[lhs][k] - s[rhs][k], length: L)
                         if abs(ds) > 0.25 { return ds > 0 }
@@ -1859,102 +2562,98 @@ private struct TimelineState {
                     }
 
                     for car in ordered {
-                        let rCar = frame.racingLineOffset(at: s[car][k])
-                        let lim = frame.safeLimit(at: s[car][k], edgeMargin: options.edgeMargin)
-                        let maxAbreast = max(1, Int(floor((2.0 * lim) / options.solverWidth)) + 1)
+                        let rCar = dAnchor[car][k]
+                        let bCar = frame.safeBounds(at: s[car][k], edgeMargin: options.edgeMargin)
+                        let corridorW = max(0.0, bCar.max - bCar.min)
+                        let maxAbreast = max(1, Int(floor(corridorW / options.solverWidth)) + 1)
 
-                        // Only conflict with already-placed cars that are longitudinally close.
                         let partners = ordered.filter { other in
                             guard other != car, placedFull[other] != nil else { return false }
                             let gap = abs(TrackFrame.wrappedDelta(s[car][k] - s[other][k], length: L))
                             if gap < 8.5 { return true }
                             return (adj[car] ?? []).contains { $0.other == other && $0.isCore }
                         }
-                        if partners.isEmpty {
-                            placedFull[car] = min(lim, max(-lim, rCar))
-                            continue
-                        }
-                        if partners.count >= maxAbreast {
-                            // Road is too narrow for another car abreast -> stay on racing line;
-                            // Stage 5 will space this trailing car cleanly longitudinally!
-                            placedFull[car] = min(lim, max(-lim, rCar))
+                        if partners.isEmpty || partners.count >= maxAbreast {
+                            placedFull[car] = rCar
                             continue
                         }
 
-                        // Find nearest longitudinally conflicting partner as anchor.
+                        // Keep already-placed leaders anchored whenever `car` fits cleanly on its
+                        // locked acyclic homotopy side; only repack the clique if `car` cannot fit
+                        // beside `partners` inside `[lo, hi]` (prevents 3 m tick-to-tick repacking
+                        // jumps whenever a 3rd car enters/exits the 8.5 m proximity radius!).
                         let anchor = partners.min {
                             abs(TrackFrame.wrappedDelta(s[car][k] - s[$0][k], length: L)) <
                             abs(TrackFrame.wrappedDelta(s[car][k] - s[$1][k], length: L))
                         }!
-                        let preferredSide: Int
-                        if let edge = adj[anchor]?.first(where: { $0.other == car }) {
-                            preferredSide = edge.sideForOther
-                        } else if k > 0 && abs(d[car][k - 1] - d[anchor][k - 1]) > 0.5 {
-                            preferredSide = d[car][k - 1] >= d[anchor][k - 1] ? 1 : -1
-                        } else {
-                            preferredSide = rCar <= 0 ? 1 : -1
-                        }
+                        let rankCar = homotopyRank[car] ?? car
+                        let rankAnchor = homotopyRank[anchor] ?? anchor
+                        let preferredSide = rankCar >= rankAnchor ? 1 : -1
 
-                        let cliqueCount = partners.count + 1
-                        let sep = min(options.preferredPassSpacing, max(options.solverWidth, (2.0 * lim) / Double(max(1, cliqueCount - 1)) * 0.92))
+                        var lo = bCar.min
+                        var hi = bCar.max
+                        for m in partners {
+                            let bm = frame.safeBounds(at: s[m][k], edgeMargin: options.edgeMargin)
+                            lo = max(lo, bm.min)
+                            hi = min(hi, bm.max)
+                        }
+                        let usableW = max(0.0, hi - lo)
+                        let mCount = partners.count + 1
+                        let sep = min(options.preferredPassSpacing, max(options.solverWidth, usableW / Double(max(1, mCount - 1)) * 0.92))
                         let anchorD = placedFull[anchor]!
-
-                        // Try preferred side, then opposite side, then repack the local clique cleanly within [-lim, +lim].
                         let candA = anchorD + Double(preferredSide) * sep
-                        let candB = anchorD - Double(preferredSide) * sep
+
                         func fits(_ x: Double) -> Bool {
-                            x >= -lim && x <= lim && partners.allSatisfy { abs(x - placedFull[$0]!) >= options.solverWidth - 0.05 }
+                            x >= bCar.min && x <= bCar.max && partners.allSatisfy { abs(x - placedFull[$0]!) >= options.solverWidth - 0.05 }
                         }
+
                         if fits(candA) {
                             placedFull[car] = candA
-                        } else if fits(candB) {
-                            placedFull[car] = candB
                         } else {
-                            // Repack this conflicting clique evenly inside [-lim, +lim] preserving relative order.
-                            var clique = partners + [car]
-                            clique.sort { u, v in
-                                let du = u == car ? candA : placedFull[u]!
-                                let dv = v == car ? candA : placedFull[v]!
-                                if abs(du - dv) > 1e-4 { return du < dv }
-                                return u < v
+                            // Never invert the locked homotopy order (`candB`); repack the clique
+                            // strictly in locked acyclic homotopy order inside `[lo, hi]` so cars
+                            // never swap sides when longitudinal lead changes near a track edge!
+                            // using the L2-optimal Layer-0-anchored block shift inside `[lo, hi]`.
+                            let clique = (partners + [car]).sorted { (homotopyRank[$0] ?? $0) < (homotopyRank[$1] ?? $1) }
+                            let span = min(usableW, Double(mCount - 1) * sep)
+                            let step = mCount > 1 ? span / Double(mCount - 1) : 0.0
+                            var optimalLeftSum = 0.0
+                            for (rIdx, member) in clique.enumerated() {
+                                optimalLeftSum += dAnchor[member][k] - Double(rIdx) * step
                             }
-                            let span = min(2.0 * lim, Double(clique.count - 1) * sep)
-                            let targetCenter = min(lim - span * 0.5, max(-lim + span * 0.5, rCar))
-                            let leftEdge = targetCenter - span * 0.5
-                            let step = clique.count > 1 ? span / Double(clique.count - 1) : 0
-                            for (slotIdx, member) in clique.enumerated() {
-                                placedFull[member] = leftEdge + Double(slotIdx) * step
+                            let leftEdge = min(hi - span, max(lo, optimalLeftSum / Double(mCount)))
+                            for (rIdx, member) in clique.enumerated() {
+                                placedFull[member] = leftEdge + Double(rIdx) * step
                             }
                         }
                     }
 
                     for car in ordered {
-                        let rCar = frame.racingLineOffset(at: s[car][k])
+                        let rCar = dAnchor[car][k]
                         let w = maxWeight[car] ?? 0
                         let full = placedFull[car] ?? rCar
-                        let lim = frame.safeLimit(at: s[car][k], edgeMargin: options.edgeMargin)
-                        d[car][k] = min(lim, max(-lim, rCar + w * (full - rCar)))
+                        d[car][k] = frame.clampLateral(rCar + w * (full - rCar), at: s[car][k], edgeMargin: options.edgeMargin)
                     }
                 }
             }
         }
 
-        // Smooth lateral transitions in passing windows & launch transition (bounded lateral speed & accel)
-        // while keeping pure non-passing racing ticks strictly glued to `d_race(s)`.
+        // Smooth lateral transitions in passing windows & launch/pit transitions (bounded lateral speed & accel)
+        // while keeping pure non-passing dry racing ticks strictly glued to Layer 0 (`d_race(s)`).
         let maxDelta = options.maxLateralSpeedMPS * dt
         let maxSecondDiff = options.maxLateralAccelMPS2 * dt * dt
         let transitionMarginTicks = Int((1.5 / dt).rounded())
 
         for i in 0..<count {
-            // Compute deviation from racing line `deltaD[k] = d[i][k] - d_race(s[i][k])`.
+            // Compute deviation from Layer 0 anchor `deltaD[k] = d[i][k] - dAnchor[i][k]`.
             var deltaD = [Double](repeating: 0, count: tickCount)
             var isAdjustable = [Bool](repeating: false, count: tickCount)
 
             for k in 0..<tickCount {
                 if mode[i][k] == .racing {
-                    let r = frame.racingLineOffset(at: s[i][k])
+                    let r = dAnchor[i][k]
                     deltaD[k] = d[i][k] - r
-                    if passingMask[i][k] {
+                    if passingMask[i][k] || softPriorMask[i][k] {
                         for m in max(0, k - transitionMarginTicks)...min(tickCount - 1, k + transitionMarginTicks) {
                             if mode[i][m] == .racing { isAdjustable[m] = true }
                         }
@@ -1963,8 +2662,8 @@ private struct TimelineState {
                     if k > 0 && (mode[i][k - 1] == .stationary || mode[i][k - 1] == .pitLane) {
                         let blendLen = Int((2.5 / dt).rounded())
                         let startDelta = mode[i][k - 1] == .stationary ? (d[i][k - 1] - r) : (dRaw[i][k] - r)
-                        let lim = frame.safeLimit(at: s[i][k], edgeMargin: options.edgeMargin)
-                        let clampedStart = min(lim - r, max(-lim - r, startDelta))
+                        let b = frame.safeBounds(at: s[i][k], edgeMargin: options.edgeMargin)
+                        let clampedStart = min(b.max - r, max(b.min - r, startDelta))
                         for offset in 0..<blendLen where k + offset < tickCount && mode[i][k + offset] == .racing {
                             let u = Double(offset) / Double(blendLen)
                             let w = 1.0 - Self.smoothstep(u)
@@ -1978,8 +2677,8 @@ private struct TimelineState {
                     if k + 1 < tickCount && mode[i][k + 1] == .pitLane {
                         let blendLen = Int((2.5 / dt).rounded())
                         let endDelta = dRaw[i][k] - r
-                        let lim = frame.safeLimit(at: s[i][k], edgeMargin: options.edgeMargin)
-                        let clampedEnd = min(lim - r, max(-lim - r, endDelta))
+                        let b = frame.safeBounds(at: s[i][k], edgeMargin: options.edgeMargin)
+                        let clampedEnd = min(b.max - r, max(b.min - r, endDelta))
                         for offset in 0..<blendLen where k - offset >= 0 && mode[i][k - offset] == .racing {
                             let u = Double(offset) / Double(blendLen)
                             let w = 1.0 - Self.smoothstep(u)
@@ -1992,13 +2691,13 @@ private struct TimelineState {
                 }
             }
 
-            // Smooth `deltaD` across adjustable windows (never moving pure non-passing ticks off 0,
-            // and never shrinking core side-by-side passing deltas below their target!).
+            // Smooth `deltaD` across adjustable windows: never move pure non-passing ticks off 0,
+            // never shrink core side-by-side holds passively, and ALWAYS enforce bounded lateral
+            // velocity (`speedCapDelta`) so no car can ever snap 3 m sideways in a single tick!
             for _ in 0..<18 {
                 var changed = false
                 for k in 1..<(tickCount - 1) where mode[i][k] == .racing && isAdjustable[k] {
                     guard mode[i][k - 1] == .racing && mode[i][k + 1] == .racing else { continue }
-                    // Velocity limit on transitions (skip shrinking core pass hold).
                     if !coreMask[i][k] {
                         let avg = 0.25 * deltaD[k - 1] + 0.5 * deltaD[k] + 0.25 * deltaD[k + 1]
                         if abs(avg - deltaD[k]) > 1e-4 {
@@ -2008,9 +2707,18 @@ private struct TimelineState {
                     }
                     let speedCapDelta = min(maxDelta, max(1.2, speedMPS[i][k] * 0.18) * dt)
                     let stepPrev = deltaD[k] - deltaD[k - 1]
-                    if abs(stepPrev) > speedCapDelta + 1e-4 && !coreMask[i][k] {
-                        deltaD[k] = deltaD[k - 1] + copysign(speedCapDelta, stepPrev)
-                        changed = true
+                    if abs(stepPrev) > speedCapDelta + 1e-4 {
+                        if coreMask[i][k] {
+                            // Limit extreme sideways kinks even inside core passes (without collapsing steady holds).
+                            let hardCap = max(speedCapDelta, maxDelta * 1.25)
+                            if abs(stepPrev) > hardCap + 1e-4 {
+                                deltaD[k] = deltaD[k - 1] + copysign(hardCap, stepPrev)
+                                changed = true
+                            }
+                        } else {
+                            deltaD[k] = deltaD[k - 1] + copysign(speedCapDelta, stepPrev)
+                            changed = true
+                        }
                     }
                     let bend = deltaD[k - 1] - 2.0 * deltaD[k] + deltaD[k + 1]
                     if abs(bend) > maxSecondDiff + 1e-4 && !coreMask[i][k] {
@@ -2022,12 +2730,11 @@ private struct TimelineState {
             }
 
             for k in 0..<tickCount where mode[i][k] == .racing {
-                let r = frame.racingLineOffset(at: s[i][k])
-                let lim = frame.safeLimit(at: s[i][k], edgeMargin: options.edgeMargin)
+                let r = dAnchor[i][k]
                 if isAdjustable[k] {
-                    d[i][k] = min(lim, max(-lim, r + deltaD[k]))
+                    d[i][k] = frame.clampLateral(r + deltaD[k], at: s[i][k], edgeMargin: options.edgeMargin)
                 } else {
-                    d[i][k] = min(lim, max(-lim, r))
+                    d[i][k] = r
                 }
             }
         }
@@ -2035,7 +2742,7 @@ private struct TimelineState {
 
     // MARK: - Stage 5: Coupled Exact 2D SAT OBB Zero-Overlap Solver
 
-    mutating func resolveAllCollisions(
+    func resolveAllCollisions(
         encounters: [Encounter],
         options: RaceTrajectoryOptimizer.Options
     ) -> (adjustments: Int, maxShiftMeters: Double) {
@@ -2071,24 +2778,34 @@ private struct TimelineState {
         @inline(__always)
         func refreshLateral(_ car: Int, at k: Int) {
             guard mode[car][k] == .racing else { return }
-            let lim = frame.safeLimit(at: s[car][k], edgeMargin: options.edgeMargin)
             if !passingMask[car][k] {
-                d[car][k] = min(lim, max(-lim, frame.racingLineOffset(at: s[car][k])))
+                d[car][k] = frame.clampLateral(frame.racingLineOffset(at: s[car][k]), at: s[car][k], edgeMargin: options.edgeMargin)
             } else {
-                d[car][k] = min(lim, max(-lim, d[car][k]))
+                d[car][k] = frame.clampLateral(d[car][k], at: s[car][k], edgeMargin: options.edgeMargin)
             }
+        }
+
+        @inline(__always)
+        func effectiveHalfExtents(at sVal: Double) -> (hl: Double, hw: Double) {
+            let absK = abs(frame.curvature(at: sVal))
+            // On tight hairpins / 90° street corners (`|k| > 0.018`), ReplayMotion & MiamiMotion's
+            // cubic B-splines pull adjacent cars ~0.3–0.5 m closer across the chord; add curvature-
+            // proportional padding so 60 Hz CCD stays 100% collision-free without widening straights.
+            let pad = absK > 0.018 ? min(0.50, (absK - 0.018) * 10.0) : 0.0
+            return (solverHL + pad, solverHW + pad * 0.65)
         }
 
         @inline(__always)
         func overlapsAny(_ car: Int, against others: ArraySlice<Int>, at k: Int) -> Bool {
             let eCar = evaluateCar(car, at: k)
+            let ext = effectiveHalfExtents(at: s[car][k])
             for other in others {
                 let eOther = evaluateCar(other, at: k)
                 guard abs(eCar.y - eOther.y) < 2.5 else { continue }
                 if OBB2D.overlaps(
                     centerA: eCar.xz, forwardA: eCar.fwd,
                     centerB: eOther.xz, forwardB: eOther.fwd,
-                    halfLength: solverHL, halfWidth: solverHW
+                    halfLength: ext.hl, halfWidth: ext.hw
                 ) {
                     return true
                 }
@@ -2195,13 +2912,14 @@ private struct TimelineState {
                                 let eAhead = evaluateCar(ahead, at: k)
                                 let eCar = evaluateCar(car, at: k)
                                 guard abs(eAhead.y - eCar.y) < 2.5 else { continue }
-                                let broadR = options.solverLength + 2.5
+                                let broadR = options.solverLength + 3.2
                                 guard simd_distance_squared(eAhead.xz, eCar.xz) < broadR * broadR else { continue }
+                                let ext = effectiveHalfExtents(at: s[ahead][k])
                                 guard let pen = OBB2D.penetration(
                                     centerA: eAhead.xz, forwardA: eAhead.fwd,
                                     centerB: eCar.xz, forwardB: eCar.fwd,
                                     roadForward: eAhead.roadTan, roadRight: eAhead.roadRight,
-                                    halfLength: solverHL, halfWidth: solverHW
+                                    halfLength: ext.hl, halfWidth: ext.hw
                                 ) else { continue }
 
                                 spatialConflicts += 1
@@ -2213,86 +2931,115 @@ private struct TimelineState {
                                     continue
                                 }
 
-                                let limAhead = frame.safeLimit(at: s[ahead][k], edgeMargin: options.edgeMargin)
-                                let limCar = frame.safeLimit(at: s[car][k], edgeMargin: options.edgeMargin)
-                                let sharedLim = min(limAhead, limCar)
+                                let bAhead = frame.safeBounds(at: s[ahead][k], edgeMargin: options.edgeMargin)
+                                let bCar = frame.safeBounds(at: s[car][k], edgeMargin: options.edgeMargin)
+                                let sharedLo = max(bAhead.min, bCar.min)
+                                let sharedHi = min(bAhead.max, bCar.max)
+                                let sharedWidth = sharedHi - sharedLo
                                 let passSide = activePassSide(ahead, car, at: k)
                                 let passingStopped = (mode[ahead][k] == .stationary && mode[car][k] == .racing)
                                     || (mode[ahead][k] == .racing && mode[car][k] == .stationary)
-                                let canTryLateral = (passSide != nil || passingStopped)
-                                    && (2.0 * sharedLim >= options.solverWidth + 0.08)
+                                let isSharpHairpin = abs(frame.curvature(at: s[car][k])) > 0.025 && speedMPS[car][k] < 13.0
+                                let packWide = !isSharpHairpin && pen.lon > 1.8 && sharedWidth >= options.solverWidth + 0.35
+                                let canTryLateral = (passSide != nil || passingStopped || packWide)
+                                    && (sharedWidth >= options.solverWidth + 0.08)
 
-                                // Case 2: Try clean lateral separation within `[-safeLim, +safeLim]` ONLY for
-                                // active passes or passing stopped obstacles, AND never exceeding bounded lateral
-                                // velocity (eliminates sideways yaw spikes and tick-to-tick lateral zigzags!).
+                                // Case 2: Lateral-first Local Conflict-Based Search (CBS) inside asymmetric track
+                                // boundaries `[b.min, b.max]`. Evaluates both discrete homotopy branches (`+1`/`-1`)
+                                // and solo vs reciprocal 65%/35% split, ALWAYS enforcing bounded lateral velocity
+                                // (`lateralSmooth`) without mutating future ticks so convergence is strictly monotone
+                                // and cars never snap sideways.
                                 if canTryLateral {
-                                    let dir: Double
+                                    let prefDir: Int
                                     if let ps = passSide {
-                                        dir = Double(ps)
-                                    } else if abs(d[car][k] - d[ahead][k]) > 0.1 {
-                                        dir = d[car][k] >= d[ahead][k] ? 1.0 : -1.0
+                                        prefDir = ps
+                                    } else if abs(d[car][k] - d[ahead][k]) > 0.12 {
+                                        prefDir = d[car][k] >= d[ahead][k] ? 1 : -1
                                     } else {
-                                        dir = d[ahead][k] <= 0 ? 1.0 : -1.0
+                                        let rMid = frame.racingLineOffset(at: s[car][k])
+                                        prefDir = (bCar.max - rMid) >= (rMid - bCar.min) ? 1 : -1
                                     }
                                     let origDCar = d[car][k]
                                     let origDAhead = d[ahead][k]
-                                    let needed = pen.lat + 0.14
+                                    let rCar = frame.racingLineOffset(at: s[car][k])
+                                    let rAhead = frame.racingLineOffset(at: s[ahead][k])
+                                    let needed = pen.lat + 0.16
+                                    let aheadCanMove = mode[ahead][k] == .racing && mode[car][k] == .racing
 
                                     func lateralSmooth(_ idxCar: Int, candidateD: Double) -> Bool {
                                         guard k > 0 && mode[idxCar][k] == .racing && mode[idxCar][k - 1] == .racing else { return true }
                                         return abs(candidateD - d[idxCar][k - 1]) <= maxLatStep
                                     }
 
-                                    // First try moving only `car` (keeping `ahead` untouched on its line).
-                                    let soloDCar = min(limCar, max(-limCar, origDCar + dir * needed))
-                                    if lateralSmooth(car, candidateD: soloDCar) {
-                                        d[car][k] = soloDCar
-                                        if !overlapsAny(car, against: placedAhead, at: k) {
-                                            passingMask[car][k] = true
-                                            continue
-                                        }
+                                    struct CBSBranch {
+                                        let dCar: Double
+                                        let dAhead: Double
+                                        let movedAhead: Bool
+                                        let cost: Double
                                     }
 
-                                    // Next try sharing the shift with `ahead` (only if `ahead` stays smooth & clear of `0..<prevIdx`).
-                                    var newDCar = origDCar + dir * needed * 0.65
-                                    var newDAhead = origDAhead - dir * needed * 0.35
-                                    if newDCar < -limCar {
-                                        newDAhead = min(limAhead, newDAhead + (-limCar - newDCar))
-                                        newDCar = -limCar
-                                    } else if newDCar > limCar {
-                                        newDAhead = max(-limAhead, newDAhead - (newDCar - limCar))
-                                        newDCar = limCar
-                                    }
-                                    if newDAhead < -limAhead {
-                                        newDCar = min(limCar, newDCar + (-limAhead - newDAhead))
-                                        newDAhead = -limAhead
-                                    } else if newDAhead > limAhead {
-                                        newDCar = max(-limCar, newDCar - (newDAhead - limAhead))
-                                        newDAhead = limAhead
-                                    }
-                                    if lateralSmooth(car, candidateD: newDCar) && lateralSmooth(ahead, candidateD: newDAhead) {
-                                        d[car][k] = newDCar
-                                        d[ahead][k] = newDAhead
-                                        let aheadClear = prevIdx == 0 || !overlapsAny(ahead, against: cluster[0..<prevIdx], at: k)
-                                        if aheadClear && !overlapsAny(car, against: placedAhead, at: k) {
-                                            passingMask[car][k] = true
-                                            passingMask[ahead][k] = true
-                                            continue
-                                        }
-                                    }
+                                    var bestBranch: CBSBranch?
+                                    let branchDirs: [Int] = (passSide != nil && !passingStopped) ? [prefDir] : [prefDir, -prefDir]
 
-                                    // Try opposite side for `car` if passing a stopped obstacle.
-                                    if passingStopped {
-                                        d[ahead][k] = origDAhead
-                                        let oppD = min(limCar, max(-limCar, origDCar - dir * needed))
-                                        if lateralSmooth(car, candidateD: oppD) {
-                                            d[car][k] = oppD
+                                    for dirInt in branchDirs {
+                                        let dir = Double(dirInt)
+                                        let lockBonus = (passSide == dirInt) ? -8.0 : 0.0
+
+                                        // Sub-branch A: move only `car` (keeps `ahead` anchored on its line).
+                                        let soloDCar = min(bCar.max, max(bCar.min, origDCar + dir * needed))
+                                        if lateralSmooth(car, candidateD: soloDCar) {
+                                            d[car][k] = soloDCar
+                                            d[ahead][k] = origDAhead
                                             if !overlapsAny(car, against: placedAhead, at: k) {
-                                                passingMask[car][k] = true
-                                                continue
+                                                let c = (soloDCar - rCar) * (soloDCar - rCar) + lockBonus
+                                                if bestBranch == nil || c < bestBranch!.cost {
+                                                    bestBranch = CBSBranch(dCar: soloDCar, dAhead: origDAhead, movedAhead: false, cost: c)
+                                                }
+                                            }
+                                        }
+
+                                        // Sub-branch B: reciprocal 65%/35% split between `car` and `ahead`.
+                                        if aheadCanMove {
+                                            var newDCar = origDCar + dir * needed * 0.65
+                                            var newDAhead = origDAhead - dir * needed * 0.35
+                                            if newDCar < bCar.min {
+                                                newDAhead = min(bAhead.max, newDAhead + (bCar.min - newDCar))
+                                                newDCar = bCar.min
+                                            } else if newDCar > bCar.max {
+                                                newDAhead = max(bAhead.min, newDAhead - (newDCar - bCar.max))
+                                                newDCar = bCar.max
+                                            }
+                                            if newDAhead < bAhead.min {
+                                                newDCar = min(bCar.max, newDCar + (bAhead.min - newDAhead))
+                                                newDAhead = bAhead.min
+                                            } else if newDAhead > bAhead.max {
+                                                newDCar = max(bCar.min, newDCar - (newDAhead - bAhead.max))
+                                                newDAhead = bAhead.max
+                                            }
+                                            if lateralSmooth(car, candidateD: newDCar) && lateralSmooth(ahead, candidateD: newDAhead) {
+                                                d[car][k] = newDCar
+                                                d[ahead][k] = newDAhead
+                                                let aheadClear = prevIdx == 0 || !overlapsAny(ahead, against: cluster[0..<prevIdx], at: k)
+                                                if aheadClear && !overlapsAny(car, against: placedAhead, at: k) {
+                                                    let c = (newDCar - rCar) * (newDCar - rCar)
+                                                        + 1.35 * (newDAhead - rAhead) * (newDAhead - rAhead)
+                                                        + 0.4 + lockBonus
+                                                    if bestBranch == nil || c < bestBranch!.cost {
+                                                        bestBranch = CBSBranch(dCar: newDCar, dAhead: newDAhead, movedAhead: true, cost: c)
+                                                    }
+                                                }
                                             }
                                         }
                                     }
+
+                                    if let chosen = bestBranch {
+                                        d[car][k] = chosen.dCar
+                                        d[ahead][k] = chosen.dAhead
+                                        passingMask[car][k] = true
+                                        if chosen.movedAhead { passingMask[ahead][k] = true }
+                                        continue
+                                    }
+
                                     // Lateral space exhausted -> revert and resolve strictly longitudinally.
                                     d[car][k] = origDCar
                                     d[ahead][k] = origDAhead
@@ -2309,11 +3056,12 @@ private struct TimelineState {
                                         let blocker = cluster[checkIdx]
                                         let bEval = evaluateCar(blocker, at: k)
                                         guard abs(curEval.y - bEval.y) < 2.5 else { continue }
+                                        let bExt = effectiveHalfExtents(at: s[blocker][k])
                                         guard let bPen = OBB2D.penetration(
                                             centerA: bEval.xz, forwardA: bEval.fwd,
                                             centerB: curEval.xz, forwardB: curEval.fwd,
                                             roadForward: bEval.roadTan, roadRight: bEval.roadRight,
-                                            halfLength: solverHL, halfWidth: solverHW
+                                            halfLength: bExt.hl, halfWidth: bExt.hw
                                         ) else { continue }
                                         let curv = frame.curvature(at: s[car][k])
                                         let radiusScale = max(0.38, 1.0 - curv * d[car][k])
@@ -2379,22 +3127,23 @@ private struct TimelineState {
                             let pI = evaluateCarSubTick(i, k0: k - 1, frac: frac, edgeMargin: options.edgeMargin)
                             let pJ = evaluateCarSubTick(j, k0: k - 1, frac: frac, edgeMargin: options.edgeMargin)
                             guard abs(pI.y - pJ.y) < 2.5 else { continue }
+                            let subExt = effectiveHalfExtents(at: pI.s)
                             guard let pen = OBB2D.penetration(
                                 centerA: pI.xz, forwardA: pI.fwd,
                                 centerB: pJ.xz, forwardB: pJ.fwd,
                                 roadForward: pI.roadTan, roadRight: pI.roadRight,
-                                halfLength: solverHL, halfWidth: solverHW
+                                halfLength: subExt.hl, halfWidth: subExt.hw
                             ) else { continue }
 
                             midTickConflicts += 1
                             let sI = pI.s, dI = pI.d
                             let sJ = pJ.s, dJ = pJ.d
-                            let limMid = min(
-                                frame.safeLimit(at: sI, edgeMargin: options.edgeMargin),
-                                frame.safeLimit(at: sJ, edgeMargin: options.edgeMargin)
-                            )
+                            let bI = frame.safeBounds(at: sI, edgeMargin: options.edgeMargin)
+                            let bJ = frame.safeBounds(at: sJ, edgeMargin: options.edgeMargin)
+                            let sharedMidW = min(bI.max, bJ.max) - max(bI.min, bJ.min)
                             let passSide = activePassSide(i, j, at: k)
-                            if (passSide != nil || crossing) && (2.0 * limMid >= options.solverWidth + 0.10) {
+                            let subHairpin = abs(frame.curvature(at: sI)) > 0.025 && speedMPS[i][k] < 13.0
+                            if !subHairpin && (passSide != nil || crossing) && (sharedMidW >= options.solverWidth + 0.10) {
                                 // Smooth dynamic passing corridor (ramp over ±5 ticks so heading never spikes!).
                                 let dirInt: Int
                                 if let ps = passSide {
@@ -2403,7 +3152,7 @@ private struct TimelineState {
                                     dirInt = dJ >= dI ? 1 : -1
                                 } else {
                                     let rMid = frame.racingLineOffset(at: sI)
-                                    dirInt = rMid <= 0 ? 1 : -1
+                                    dirInt = (bI.max - rMid) >= (rMid - bI.min) ? 1 : -1
                                 }
                                 let dir = Double(dirInt)
                                 let need = pen.lat + 0.22
@@ -2424,15 +3173,15 @@ private struct TimelineState {
                                     } else {
                                         w = Self.smoothstep(Double(wEnd - tick) / Double(max(1, wEnd - k)))
                                     }
-                                    let limI = frame.safeLimit(at: s[i][tick], edgeMargin: options.edgeMargin)
-                                    let limJ = frame.safeLimit(at: s[j][tick], edgeMargin: options.edgeMargin)
+                                    let biT = frame.safeBounds(at: s[i][tick], edgeMargin: options.edgeMargin)
+                                    let bjT = frame.safeBounds(at: s[j][tick], edgeMargin: options.edgeMargin)
                                     let deltaShift = need * w
                                     var di = d[i][tick] - dir * deltaShift * 0.5
                                     var dj = d[j][tick] + dir * deltaShift * 0.5
-                                    if di < -limI { dj = min(limJ, dj + (-limI - di)); di = -limI }
-                                    else if di > limI { dj = max(-limJ, dj - (di - limI)); di = limI }
-                                    if dj < -limJ { di = min(limI, di + (-limJ - dj)); dj = -limJ }
-                                    else if dj > limJ { di = max(-limI, di - (dj - limJ)); dj = limJ }
+                                    if di < biT.min { dj = min(bjT.max, dj + (biT.min - di)); di = biT.min }
+                                    else if di > biT.max { dj = max(bjT.min, dj - (di - biT.max)); di = biT.max }
+                                    if dj < bjT.min { di = min(biT.max, di + (bjT.min - dj)); dj = bjT.min }
+                                    else if dj > bjT.max { di = max(biT.min, di - (dj - bjT.max)); dj = bjT.max }
                                     d[i][tick] = di
                                     d[j][tick] = dj
                                     passingMask[i][tick] = true
@@ -2483,14 +3232,16 @@ private struct TimelineState {
         }
 
         // 5D. Final reverse-time mixed-road 2D SAT verification (pit-lane merges with main track + final guarantee).
-        enforceFinalZeroOverlapGuarantee(options: options)
+        var dummyDrivers = Set<Int>()
+        var dummyTicks = Set<Int>()
+        enforceFinalZeroOverlapGuarantee(options: options, dirtyDrivers: &dummyDrivers, dirtyTicks: &dummyTicks, maxPasses: 32)
 
         return (totalLonAdjustments, maxLonShift)
     }
 
     /// Forward smooth recovery pass: limits catch-up rate out of a negative longitudinal shift so
     /// trailing cars accelerate smoothly back toward `sBase` instead of snapping forward.
-    private mutating func applySmoothForwardRecovery(options: RaceTrajectoryOptimizer.Options) -> Int {
+    private func applySmoothForwardRecovery(options: RaceTrajectoryOptimizer.Options) -> Int {
         let maxRecoveryShiftStep = 4.2 * dt
         var changes = 0
         for i in 0..<count {
@@ -2503,11 +3254,10 @@ private struct TimelineState {
                     let clamped = max(s[i][k - 1] + 0.02, recoveryCap)
                     if clamped < s[i][k] - 1e-4 {
                         s[i][k] = clamped
-                        let lim = frame.safeLimit(at: s[i][k], edgeMargin: options.edgeMargin)
                         if !passingMask[i][k] {
-                            d[i][k] = min(lim, max(-lim, frame.racingLineOffset(at: s[i][k])))
+                            d[i][k] = frame.clampLateral(frame.racingLineOffset(at: s[i][k]), at: s[i][k], edgeMargin: options.edgeMargin)
                         } else {
-                            d[i][k] = min(lim, max(-lim, d[i][k]))
+                            d[i][k] = frame.clampLateral(d[i][k], at: s[i][k], edgeMargin: options.edgeMargin)
                         }
                         changes += 1
                     }
@@ -2520,7 +3270,7 @@ private struct TimelineState {
     /// Cleanly spaces overlapping standing-start grid cars in realistic 2-wide staggered slots
     /// and blends any initial longitudinal shift gently after lights out so trailing grid cars
     /// never catapult into cars ahead.
-    mutating func resolveStationaryGridOverlaps(options: RaceTrajectoryOptimizer.Options) {
+    func resolveStationaryGridOverlaps(options: RaceTrajectoryOptimizer.Options) {
         let L = frame.lapLength
         let solverHL = options.solverLength * 0.5
         let solverHW = options.solverWidth * 0.5
@@ -2665,12 +3415,12 @@ private struct TimelineState {
         }
     }
 
-    private mutating func resolveMidRaceStationaryOverlaps(options: RaceTrajectoryOptimizer.Options) {
+    private func resolveMidRaceStationaryOverlaps(options: RaceTrajectoryOptimizer.Options) {
         let L = frame.lapLength
         let solverHL = options.solverLength * 0.5
         let solverHW = options.solverWidth * 0.5
 
-        for k in 1..<tickCount {
+        for k in 0..<tickCount {
             var stopped: [Int] = []
             for i in 0..<count where mode[i][k] == .stationary {
                 stopped.append(i)
@@ -2684,7 +3434,7 @@ private struct TimelineState {
             }
             for idx in 1..<stopped.count {
                 let car = stopped[idx]
-                for _ in 0..<12 {
+                for _ in 0..<24 {
                     let eCar = evaluateCar(car, at: k)
                     var maxPush = 0.0
                     for prevIdx in 0..<idx {
@@ -2707,42 +3457,43 @@ private struct TimelineState {
         }
     }
 
-    private mutating func resolvePitLaneCollisions(options: RaceTrajectoryOptimizer.Options) {
+    private func resolvePitLaneCollisions(options: RaceTrajectoryOptimizer.Options) {
         guard frame.pitLength > 1.0 else { return }
         let minLatGap = options.solverWidth
         let solverHL = options.solverLength * 0.5
         let solverHW = options.solverWidth * 0.5
-        let maxPitLat = max(0.0, min(2.8, frame.pitHalfWidth - 1.05))
-        let canPassBox = 2.0 * maxPitLat >= minLatGap
-        let boxOffset = min(maxPitLat, (minLatGap + 0.30) * 0.68)
-        let laneOffset = -min(maxPitLat, max(0.0, (minLatGap + 0.30) - boxOffset))
+        let maxPitLat = max(0.0, min(2.8, frame.pitHalfWidth - 0.98))
+        let canPassBox = 2.0 * maxPitLat >= minLatGap + 0.15
+        let targetSep = min(2.0 * maxPitLat, minLatGap + 0.55)
+        let boxOffset = min(maxPitLat, targetSep * 0.65)
+        let laneOffset = -min(maxPitLat, max(0.0, targetSep - boxOffset))
 
-        // 1. Place any car stopped or crawling into/out of a pit box (< 5.0 m/s) cleanly in its
-        //    pit-box bay whenever a faster pit car approaches within 28 m, and smoothly guide passing
-        //    cars into the fast lane well ahead of the pit box so there are zero mid-tick side jumps!
+        // 1. Place any car stopped in its pit box (< 2.2 m/s) cleanly in its pit-box bay whenever
+        //    a faster pit car approaches within 42 m, and smoothly guide passing cars into the fast
+        //    lane well ahead of the pit box so there are zero mid-tick side jumps!
         if canPassBox {
             for stopped in 0..<count {
                 var k = 0
                 while k < tickCount {
-                    guard mode[stopped][k] == .pitLane && speedMPS[stopped][k] < 5.0 else { k += 1; continue }
+                    guard mode[stopped][k] == .pitLane && speedMPS[stopped][k] < 2.2 else { k += 1; continue }
                     var endK = k
-                    while endK < tickCount && mode[stopped][endK] == .pitLane && speedMPS[stopped][endK] < 5.0 {
+                    while endK < tickCount && mode[stopped][endK] == .pitLane && speedMPS[stopped][endK] < 2.2 {
                         endK += 1
                     }
                     var anyPasser = false
                     for tick in k..<endK {
                         let boxArc = pitArc[stopped][tick]
-                        for other in 0..<count where other != stopped && mode[other][tick] == .pitLane && speedMPS[other][tick] >= speedMPS[stopped][tick] + 3.5 {
+                        for other in 0..<count where other != stopped && mode[other][tick] == .pitLane && speedMPS[other][tick] >= speedMPS[stopped][tick] + 2.0 {
                             let dist = abs(pitArc[other][tick] - boxArc)
-                            if dist < 28.0 {
+                            if dist < 42.0 {
                                 anyPasser = true
-                                let w = dist <= 12.0 ? 1.0 : Self.smoothstep((28.0 - dist) / 16.0)
+                                let w = dist <= 22.0 ? 1.0 : Self.smoothstep((42.0 - dist) / 20.0)
                                 pitLat[other][tick] = min(pitLat[other][tick], laneOffset * w)
                             }
                         }
                     }
                     if anyPasser {
-                        let ramp = max(2, Int((1.2 / dt).rounded()))
+                        let ramp = max(3, Int((1.6 / dt).rounded()))
                         for tick in k..<endK {
                             pitLat[stopped][tick] = boxOffset
                         }
@@ -2762,7 +3513,7 @@ private struct TimelineState {
         }
 
         // 2. Reverse-time exact 2D SAT front-to-back pit queue solver + backward monotonicity + sub-tick check.
-        for _ in 0..<10 {
+        for _ in 0..<20 {
             var anyPitFix = false
             for k in stride(from: tickCount - 1, through: 0, by: -1) {
                 var pitCars: [Int] = []
@@ -2857,159 +3608,331 @@ private struct TimelineState {
         }
     }
 
-    private mutating func enforceFinalZeroOverlapGuarantee(options: RaceTrajectoryOptimizer.Options) {
+    private func enforceFinalZeroOverlapGuarantee(
+        options: RaceTrajectoryOptimizer.Options,
+        dirtyDrivers: inout Set<Int>,
+        dirtyTicks: inout Set<Int>,
+        maxPasses: Int = 10,
+        restrictToTicks: Set<Int>? = nil
+    ) {
         let L = frame.lapLength
         let solverHL = options.solverLength * 0.5
         let solverHW = options.solverWidth * 0.5
+        let broadRSq = pow(hypot(solverHL + 0.55, solverHW + 0.35) * 2.0 + 0.5, 2)
 
-        for k in stride(from: tickCount - 1, through: 0, by: -1) {
-            var activeIndices: [Int] = []
-            activeIndices.reserveCapacity(count)
-            for i in 0..<count where mode[i][k] != .inactive {
-                activeIndices.append(i)
-            }
-            guard activeIndices.count >= 2 else { continue }
+        // Reverse-time exact 2D SAT verification with curvature-aware padding so ReplayMotion &
+        // MiamiMotion cubic B-splines stay collision-free through sharp hairpins as well.
+        @inline(__always)
+        func finalExtents(at sVal: Double) -> (hl: Double, hw: Double) {
+            let absK = abs(frame.curvature(at: sVal))
+            let pad = absK > 0.018 ? min(0.50, (absK - 0.018) * 10.0) : 0.0
+            return (solverHL + pad, solverHW + pad * 0.65)
+        }
 
-            for _ in 0..<16 {
-                var anyOverlap = false
-                for aIdx in 0..<activeIndices.count {
-                    let i = activeIndices[aIdx]
-                    for bIdx in (aIdx + 1)..<activeIndices.count {
-                        let j = activeIndices[bIdx]
-                        let eI = evaluateCar(i, at: k)
-                        let eJ = evaluateCar(j, at: k)
-                        guard abs(eI.y - eJ.y) < 2.5 else { continue }
-                        guard let pen = OBB2D.penetration(
-                            centerA: eI.xz, forwardA: eI.fwd,
-                            centerB: eJ.xz, forwardB: eJ.fwd,
-                            roadForward: eI.roadTan, roadRight: eI.roadRight,
-                            halfLength: solverHL, halfWidth: solverHW
-                        ) else { continue }
+        var activeTickFilter = restrictToTicks
 
-                        anyOverlap = true
-                        let mI = mode[i][k], mJ = mode[j][k]
-                        if mI == .retiredShoulder || mJ == .retiredShoulder {
-                            let ret = mI == .retiredShoulder ? i : j
-                            let other = ret == i ? j : i
-                            let dir: Double = d[ret][k] >= d[other][k] ? 1.0 : -1.0
-                            d[ret][k] += dir * (pen.lat + 0.5)
-                        } else if mI == .pitLane && mJ == .pitLane {
-                            let front = pitArc[i][k] >= pitArc[j][k] ? i : j
-                            let back = front == i ? j : i
-                            let push = pen.lon + 0.30
-                            if pitArc[back][k] >= push {
-                                pitArc[back][k] -= push
-                            } else {
-                                pitArc[front][k] = min(frame.pitLength, pitArc[front][k] + push)
-                            }
-                        } else if mI == .pitLane || mJ == .pitLane {
-                            let pitCar = mI == .pitLane ? i : j
-                            let mainCar = pitCar == i ? j : i
-                            let delta = eI.xz - eJ.xz
-                            let signPitBehind = simd_dot(mI == .pitLane ? delta : -delta, eI.roadTan) <= 0
-                            if signPitBehind && pitArc[pitCar][k] > pen.lon + 0.35 {
-                                pitArc[pitCar][k] -= (pen.lon + 0.35)
-                            } else {
-                                let lim = frame.safeLimit(at: s[mainCar][k], edgeMargin: options.edgeMargin)
-                                let pitPos = evaluateCar(pitCar, at: k).xz
-                                let mainEval = evaluateCar(mainCar, at: k)
-                                let awayDir: Double = simd_dot(mainEval.xz - pitPos, mainEval.roadRight) >= 0 ? 1.0 : -1.0
-                                d[mainCar][k] = min(lim, max(-lim, d[mainCar][k] + awayDir * (pen.lat + 0.30)))
-                                let reI = evaluateCar(i, at: k)
-                                let reJ = evaluateCar(j, at: k)
-                                if OBB2D.overlaps(
-                                    centerA: reI.xz, forwardA: reI.fwd,
-                                    centerB: reJ.xz, forwardB: reJ.fwd,
-                                    halfLength: solverHL, halfWidth: solverHW
-                                ) {
-                                    if pitArc[pitCar][k] >= pen.lon + 0.35 {
-                                        pitArc[pitCar][k] -= (pen.lon + 0.35)
-                                    } else {
-                                        s[mainCar][k] -= (pen.lon + 0.35)
-                                    }
-                                }
-                            }
-                        } else {
-                            // Main-track vs main-track fallback: push ONLY `back` backward (preserving leader & monotonicity).
-                            let gap = TrackFrame.wrappedDelta(s[j][k] - s[i][k], length: L)
-                            let back = gap >= 0 ? i : j
-                            let curv = frame.curvature(at: s[back][k])
-                            let scale = max(0.38, 1.0 - curv * d[back][k])
-                            let push = max(0.35, (pen.lon + 0.25) / scale)
-                            s[back][k] -= push
-                            let limBack = frame.safeLimit(at: s[back][k], edgeMargin: options.edgeMargin)
-                            if mode[back][k] == .racing && !passingMask[back][k] {
-                                d[back][k] = min(limBack, max(-limBack, frame.racingLineOffset(at: s[back][k])))
-                            } else {
-                                d[back][k] = min(limBack, max(-limBack, d[back][k]))
-                            }
-                        }
-                    }
+        for _ in 0..<maxPasses {
+            var passFixed = false
+            for k in stride(from: tickCount - 1, through: 0, by: -1) {
+                if let filter = activeTickFilter, !filter.contains(k) { continue }
+                var activeIndices: [Int] = []
+                activeIndices.reserveCapacity(count)
+                for i in 0..<count where mode[i][k] != .inactive {
+                    activeIndices.append(i)
                 }
-                if !anyOverlap { break }
-            }
+                guard activeIndices.count >= 2 else { continue }
 
-            // Also verify exact PCHIP sub-ticks (`0.25, 0.50, 0.75`) between `k - 1` and `k` so
-            // any 4 Hz / 60 Hz audit sample between 5 Hz ticks has ZERO physical overlap!
-            if k > 0 {
-                for _ in 0..<8 {
-                    var subHit = false
-                    for aIdx in 0..<activeIndices.count {
-                        let i = activeIndices[aIdx]
-                        guard (mode[i][k - 1] == .racing || mode[i][k - 1] == .stationary)
-                            && (mode[i][k] == .racing || mode[i][k] == .stationary) else { continue }
-                        for bIdx in (aIdx + 1)..<activeIndices.count {
-                            let j = activeIndices[bIdx]
-                            guard (mode[j][k - 1] == .racing || mode[j][k - 1] == .stationary)
-                                && (mode[j][k] == .racing || mode[j][k] == .stationary) else { continue }
-                            let g0 = TrackFrame.wrappedDelta(s[j][k - 1] - s[i][k - 1], length: L)
-                            let g1 = TrackFrame.wrappedDelta(s[j][k] - s[i][k], length: L)
-                            if min(abs(g0), abs(g1)) > 20.0 && g0 * g1 > 0 { continue }
-                            for frac in [0.25, 0.50, 0.75] {
-                                let pI = evaluateCarSubTick(i, k0: k - 1, frac: frac, edgeMargin: options.edgeMargin)
-                                let pJ = evaluateCarSubTick(j, k0: k - 1, frac: frac, edgeMargin: options.edgeMargin)
-                                guard abs(pI.y - pJ.y) < 2.5 else { continue }
+                // Sort front-to-back along the lap so multi-car queues (e.g., 22-car Lap 1 chicanes)
+                // resolve topologically in 1–2 iterations instead of cascading in arbitrary driver order.
+                let refS = s[activeIndices[0]][k]
+                activeIndices.sort { lhs, rhs in
+                    let lPit = mode[lhs][k] == .pitLane
+                    let rPit = mode[rhs][k] == .pitLane
+                    if lPit != rPit { return !lPit }
+                    if lPit { return pitArc[lhs][k] > pitArc[rhs][k] }
+                    let dl = TrackFrame.wrappedDelta(s[lhs][k] - refS, length: L)
+                    let dr = TrackFrame.wrappedDelta(s[rhs][k] - refS, length: L)
+                    if abs(dl - dr) > 1e-4 { return dl > dr }
+                    return lhs < rhs
+                }
+
+                var evalCache = activeIndices.map { evaluateCar($0, at: k) }
+
+                @inline(__always)
+                func resolveTickK() -> Bool {
+                    var fixedHere = false
+                    for _ in 0..<40 {
+                        var anyOverlap = false
+                        for aIdx in 0..<activeIndices.count {
+                            let i = activeIndices[aIdx]
+                            for bIdx in (aIdx + 1)..<activeIndices.count {
+                                let j = activeIndices[bIdx]
+                                let eI = evalCache[aIdx]
+                                let eJ = evalCache[bIdx]
+                                guard abs(eI.y - eJ.y) < 2.5 else { continue }
+                                guard simd_distance_squared(eI.xz, eJ.xz) < broadRSq else { continue }
+                                let fExt = (mode[i][k] == .pitLane || mode[j][k] == .pitLane)
+                                    ? (hl: solverHL, hw: solverHW)
+                                    : finalExtents(at: s[i][k])
                                 guard let pen = OBB2D.penetration(
-                                    centerA: pI.xz, forwardA: pI.fwd,
-                                    centerB: pJ.xz, forwardB: pJ.fwd,
-                                    roadForward: pI.roadTan, roadRight: pI.roadRight,
-                                    halfLength: solverHL, halfWidth: solverHW
+                                    centerA: eI.xz, forwardA: eI.fwd,
+                                    centerB: eJ.xz, forwardB: eJ.fwd,
+                                    roadForward: eI.roadTan, roadRight: eI.roadRight,
+                                    halfLength: fExt.hl, halfWidth: fExt.hw
                                 ) else { continue }
-                                subHit = true
-                                let back = (abs(g0) > 1e-4 ? (g0 > 0 ? i : j) : (g1 >= 0 ? i : j))
-                                let curv = frame.curvature(at: s[back][k])
-                                let scale = max(0.38, 1.0 - curv * d[back][k])
-                                let push = max(0.45, (pen.lon + 0.30) / scale)
-                                s[back][k] -= push
-                                let limBack = frame.safeLimit(at: s[back][k], edgeMargin: options.edgeMargin)
-                                if mode[back][k] == .racing && !passingMask[back][k] {
-                                    d[back][k] = min(limBack, max(-limBack, frame.racingLineOffset(at: s[back][k])))
+
+                                anyOverlap = true
+                                fixedHere = true
+                                dirtyTicks.insert(k)
+                                let mI = mode[i][k], mJ = mode[j][k]
+                                if mI == .retiredShoulder || mJ == .retiredShoulder {
+                                    let ret = mI == .retiredShoulder ? i : j
+                                    let other = ret == i ? j : i
+                                    let dir: Double = d[ret][k] >= d[other][k] ? 1.0 : -1.0
+                                    d[ret][k] += dir * (pen.lat + 0.5)
+                                    dirtyDrivers.insert(ret)
+                                    evalCache[ret == i ? aIdx : bIdx] = evaluateCar(ret, at: k)
+                                } else if mI == .pitLane && mJ == .pitLane {
+                                    let front = pitArc[i][k] >= pitArc[j][k] ? i : j
+                                    let back = front == i ? j : i
+                                    let push = pen.lon + 0.30
+                                    if pitArc[back][k] >= push {
+                                        pitArc[back][k] -= push
+                                        dirtyDrivers.insert(back)
+                                        evalCache[back == i ? aIdx : bIdx] = evaluateCar(back, at: k)
+                                    } else {
+                                        pitArc[front][k] = min(frame.pitLength, pitArc[front][k] + push)
+                                        dirtyDrivers.insert(front)
+                                        evalCache[front == i ? aIdx : bIdx] = evaluateCar(front, at: k)
+                                    }
+                                } else if mI == .pitLane || mJ == .pitLane {
+                                    let pitCar = mI == .pitLane ? i : j
+                                    let mainCar = pitCar == i ? j : i
+                                    let delta = eI.xz - eJ.xz
+                                    let signPitBehind = simd_dot(mI == .pitLane ? delta : -delta, eI.roadTan) <= 0
+                                    if signPitBehind && pitArc[pitCar][k] > pen.lon + 0.35 {
+                                        pitArc[pitCar][k] -= (pen.lon + 0.35)
+                                        dirtyDrivers.insert(pitCar)
+                                        evalCache[pitCar == i ? aIdx : bIdx] = evaluateCar(pitCar, at: k)
+                                    } else {
+                                        let pitPos = evaluateCar(pitCar, at: k).xz
+                                        let mainEval = evaluateCar(mainCar, at: k)
+                                        let awayDir: Double = simd_dot(mainEval.xz - pitPos, mainEval.roadRight) >= 0 ? 1.0 : -1.0
+                                        d[mainCar][k] = frame.clampLateral(d[mainCar][k] + awayDir * (pen.lat + 0.30), at: s[mainCar][k], edgeMargin: options.edgeMargin)
+                                        dirtyDrivers.insert(mainCar)
+                                        let reI = evaluateCar(i, at: k)
+                                        let reJ = evaluateCar(j, at: k)
+                                        if OBB2D.overlaps(
+                                            centerA: reI.xz, forwardA: reI.fwd,
+                                            centerB: reJ.xz, forwardB: reJ.fwd,
+                                            halfLength: solverHL, halfWidth: solverHW
+                                        ) {
+                                            if pitArc[pitCar][k] >= pen.lon + 0.35 {
+                                                pitArc[pitCar][k] -= (pen.lon + 0.35)
+                                                dirtyDrivers.insert(pitCar)
+                                            } else {
+                                                s[mainCar][k] -= (pen.lon + 0.35)
+                                                dirtyDrivers.insert(mainCar)
+                                            }
+                                        }
+                                        evalCache[aIdx] = evaluateCar(i, at: k)
+                                        evalCache[bIdx] = evaluateCar(j, at: k)
+                                    }
                                 } else {
-                                    d[back][k] = min(limBack, max(-limBack, d[back][k]))
+                                    // If a moving car encounters a parked `.stationary` car on a wide track
+                                    // (e.g. post-finish parc fermé or red-flag queue), route the moving car
+                                    // smoothly around the parked car laterally so it never chases the crossing.
+                                    let passingParked = (mI == .racing && mJ == .stationary) || (mJ == .racing && mI == .stationary)
+                                    if passingParked {
+                                        let passer = mI == .racing ? i : j
+                                        let parked = passer == i ? j : i
+                                        let bPass = frame.safeBounds(at: s[passer][k], edgeMargin: options.edgeMargin)
+                                        let dir: Double = (bPass.max - d[parked][k]) >= (d[parked][k] - bPass.min) ? 1.0 : -1.0
+                                        let targetD = min(bPass.max, max(bPass.min, d[parked][k] + dir * (options.solverWidth + 0.35)))
+                                        if abs(targetD - d[parked][k]) >= options.solverWidth + 0.05 && abs(d[passer][k] - targetD) > 0.05 {
+                                            let savedD = d[passer][k]
+                                            d[passer][k] = frame.clampLateral(targetD, at: s[passer][k], edgeMargin: options.edgeMargin)
+                                            let ePassNew = evaluateCar(passer, at: k)
+                                            let ePark = evalCache[parked == i ? aIdx : bIdx]
+                                            if !OBB2D.overlaps(
+                                                centerA: ePassNew.xz, forwardA: ePassNew.fwd,
+                                                centerB: ePark.xz, forwardB: ePark.fwd,
+                                                halfLength: fExt.hl, halfWidth: fExt.hw
+                                            ) {
+                                                let wLo = max(0, k - 4), wHi = min(tickCount - 1, k + 4)
+                                                for m in wLo...wHi where m != k && mode[passer][m] == .racing {
+                                                    let w = Self.smoothstep(1.0 - Double(abs(m - k)) / 4.0)
+                                                    d[passer][m] = frame.clampLateral(d[passer][m] + (targetD - d[passer][m]) * w, at: s[passer][m], edgeMargin: options.edgeMargin)
+                                                    passingMask[passer][m] = true
+                                                    activeTickFilter?.insert(m)
+                                                }
+                                                passingMask[passer][k] = true
+                                                dirtyDrivers.insert(passer)
+                                                evalCache[passer == i ? aIdx : bIdx] = ePassNew
+                                                continue
+                                            }
+                                            d[passer][k] = savedD
+                                        }
+                                    }
+                                    // Main-track vs main-track fallback: push ONLY `back` backward (preserving leader & monotonicity).
+                                    let gap = TrackFrame.wrappedDelta(s[j][k] - s[i][k], length: L)
+                                    let back = gap >= 0 ? i : j
+                                    let curv = frame.curvature(at: s[back][k])
+                                    let scale = max(0.38, 1.0 - curv * d[back][k])
+                                    let push = max(0.35, (pen.lon + 0.25) / scale)
+                                    s[back][k] -= push
+                                    if mode[back][k] == .racing && !passingMask[back][k] {
+                                        d[back][k] = frame.clampLateral(frame.racingLineOffset(at: s[back][k]), at: s[back][k], edgeMargin: options.edgeMargin)
+                                    } else {
+                                        d[back][k] = frame.clampLateral(d[back][k], at: s[back][k], edgeMargin: options.edgeMargin)
+                                    }
+                                    dirtyDrivers.insert(back)
+                                    evalCache[back == i ? aIdx : bIdx] = evaluateCar(back, at: k)
                                 }
-                                break
                             }
                         }
+                        if !anyOverlap { break }
                     }
-                    if !subHit { break }
+                    return fixedHere
                 }
 
-                // Preserve forward monotonicity onto `k - 1` if any car was nudged backward at tick `k`.
-                for i in activeIndices {
-                    if mode[i][k] == .racing && mode[i][k - 1] == .racing && s[i][k - 1] > s[i][k] - 0.02 {
-                        let minFloor = (k >= 2 && mode[i][k - 2] == .stationary) ? s[i][k - 2] : -Double.infinity
-                        s[i][k - 1] = max(minFloor, s[i][k] - 0.02)
-                        let lim = frame.safeLimit(at: s[i][k - 1], edgeMargin: options.edgeMargin)
-                        if !passingMask[i][k - 1] {
-                            d[i][k - 1] = min(lim, max(-lim, frame.racingLineOffset(at: s[i][k - 1])))
-                        } else {
-                            d[i][k - 1] = min(lim, max(-lim, d[i][k - 1]))
+                if resolveTickK() { passFixed = true }
+
+                // Verify exact PCHIP sub-ticks (`0.20, 0.40, 0.60, 0.80`) between `k - 1` and `k` so
+                // any 60 Hz CCD sample through ReplayMotion / MiamiMotion has ZERO physical overlap!
+                if k > 0 {
+                    var anySubFix = false
+                    for _ in 0..<10 {
+                        var subHit = false
+                        for aIdx in 0..<activeIndices.count {
+                            let i = activeIndices[aIdx]
+                            guard (mode[i][k - 1] == .racing || mode[i][k - 1] == .stationary)
+                                && (mode[i][k] == .racing || mode[i][k] == .stationary) else { continue }
+                            for bIdx in (aIdx + 1)..<activeIndices.count {
+                                let j = activeIndices[bIdx]
+                                guard (mode[j][k - 1] == .racing || mode[j][k - 1] == .stationary)
+                                    && (mode[j][k] == .racing || mode[j][k] == .stationary) else { continue }
+                                let g0 = TrackFrame.wrappedDelta(s[j][k - 1] - s[i][k - 1], length: L)
+                                let g1 = TrackFrame.wrappedDelta(s[j][k] - s[i][k], length: L)
+                                if min(abs(g0), abs(g1)) > 22.0 && g0 * g1 > 0 { continue }
+                                for frac in [0.20, 0.40, 0.60, 0.80] {
+                                    let pI = evaluateCarSubTick(i, k0: k - 1, frac: frac, edgeMargin: options.edgeMargin)
+                                    let pJ = evaluateCarSubTick(j, k0: k - 1, frac: frac, edgeMargin: options.edgeMargin)
+                                    guard abs(pI.y - pJ.y) < 2.5 else { continue }
+                                    let subExt = finalExtents(at: pI.s)
+                                    guard let pen = OBB2D.penetration(
+                                        centerA: pI.xz, forwardA: pI.fwd,
+                                        centerB: pJ.xz, forwardB: pJ.fwd,
+                                        roadForward: pI.roadTan, roadRight: pI.roadRight,
+                                        halfLength: subExt.hl, halfWidth: subExt.hw
+                                    ) else { continue }
+                                    subHit = true
+                                    anySubFix = true
+                                    passFixed = true
+                                    dirtyTicks.insert(k)
+                                    // ONLY laterally bypass a parked `.stationary` car being passed by a `.racing` car
+                                    // (never shove two racing cars sideways here where Stage 5 CBS already locked homotopy).
+                                    let crossing = g0 * g1 <= 0 && abs(g1 - g0) > 1e-3
+                                    let passingParked = (mode[i][k] == .racing && mode[j][k] == .stationary)
+                                        || (mode[j][k] == .racing && mode[i][k] == .stationary)
+                                    let bI = frame.safeBounds(at: pI.s, edgeMargin: options.edgeMargin)
+                                    let bJ = frame.safeBounds(at: pJ.s, edgeMargin: options.edgeMargin)
+                                    let sharedW = min(bI.max, bJ.max) - max(bI.min, bJ.min)
+                                    if crossing && passingParked && sharedW >= options.solverWidth + 0.15 {
+                                        let passer = mode[i][k] == .racing ? i : j
+                                        let parked = passer == i ? j : i
+                                        let bPass = frame.safeBounds(at: s[passer][k], edgeMargin: options.edgeMargin)
+                                        let dir: Double = (bPass.max - d[parked][k]) >= (d[parked][k] - bPass.min) ? 1.0 : -1.0
+                                        let targetD = min(bPass.max, max(bPass.min, d[parked][k] + dir * (options.solverWidth + 0.35)))
+                                        if abs(targetD - d[parked][k]) >= options.solverWidth + 0.05 {
+                                            let wLo = max(0, k - 4), wHi = min(tickCount - 1, k + 4)
+                                            for m in wLo...wHi where mode[passer][m] == .racing {
+                                                let w = (m == k - 1 || m == k) ? 1.0 : Self.smoothstep(1.0 - Double(min(abs(m - (k - 1)), abs(m - k))) / 4.0)
+                                                d[passer][m] = frame.clampLateral(d[passer][m] + (targetD - d[passer][m]) * w, at: s[passer][m], edgeMargin: options.edgeMargin)
+                                                passingMask[passer][m] = true
+                                                activeTickFilter?.insert(m)
+                                            }
+                                            dirtyDrivers.insert(passer)
+                                            evalCache[passer == i ? aIdx : bIdx] = evaluateCar(passer, at: k)
+                                            break
+                                        }
+                                    }
+                                    let back = (abs(g0) > 1e-4 ? (g0 > 0 ? i : j) : (g1 >= 0 ? i : j))
+                                    let front = back == i ? j : i
+                                    let curv = frame.curvature(at: s[back][k])
+                                    let scale = max(0.38, 1.0 - curv * d[back][k])
+                                    if crossing {
+                                        let targetGap = (options.solverLength + 0.45) / scale
+                                        let curGap = TrackFrame.wrappedDelta(s[front][k] - s[back][k], length: L)
+                                        if curGap < targetGap {
+                                            s[back][k] -= (targetGap - curGap)
+                                        } else {
+                                            s[back][k] -= max(0.45, (pen.lon + 0.30) / scale)
+                                        }
+                                    } else {
+                                        let push = max(0.45, (pen.lon + 0.30) / scale)
+                                        s[back][k] -= push
+                                    }
+                                    if mode[back][k] == .racing && !passingMask[back][k] {
+                                        d[back][k] = frame.clampLateral(frame.racingLineOffset(at: s[back][k]), at: s[back][k], edgeMargin: options.edgeMargin)
+                                    } else {
+                                        d[back][k] = frame.clampLateral(d[back][k], at: s[back][k], edgeMargin: options.edgeMargin)
+                                    }
+                                    dirtyDrivers.insert(back)
+                                    evalCache[back == i ? aIdx : bIdx] = evaluateCar(back, at: k)
+                                    break
+                                }
+                            }
                         }
-                    } else if mode[i][k] == .pitLane && mode[i][k - 1] == .pitLane && pitArc[i][k - 1] > pitArc[i][k] {
-                        pitArc[i][k - 1] = pitArc[i][k]
+                        if !subHit { break }
+                    }
+                    if anySubFix {
+                        _ = resolveTickK()
+                    }
+
+                    // Preserve strict forward monotonicity onto `k - 1` across `.racing` and `.stationary`
+                    // ticks without triggering runaway multi-hundred-tick braking cascades (Stage 5 already
+                    // solved smooth braking lead-ins; this final pass is a pure monotone contraction).
+                    for i in activeIndices {
+                        let mCur = mode[i][k], mPrev = mode[i][k - 1]
+                        if mCur == .racing && mPrev == .racing {
+                            let baseStep = max(0.0, sBase[i][k] - sBase[i][k - 1])
+                            let minStep = min(0.25, max(0.03, baseStep * 0.25))
+                            let minFloor = (k >= 2 && mode[i][k - 2] == .stationary) ? s[i][k - 2] : -Double.infinity
+                            let cap = max(minFloor, s[i][k] - minStep)
+                            if s[i][k - 1] > cap + 1e-4 {
+                                s[i][k - 1] = cap
+                                if !passingMask[i][k - 1] {
+                                    d[i][k - 1] = frame.clampLateral(frame.racingLineOffset(at: s[i][k - 1]), at: s[i][k - 1], edgeMargin: options.edgeMargin)
+                                } else {
+                                    d[i][k - 1] = frame.clampLateral(d[i][k - 1], at: s[i][k - 1], edgeMargin: options.edgeMargin)
+                                }
+                                dirtyDrivers.insert(i)
+                                dirtyTicks.insert(k - 1)
+                                activeTickFilter?.insert(k - 1)
+                                passFixed = true
+                            }
+                        } else if (mCur == .stationary || mPrev == .stationary)
+                                    && (mCur == .stationary || mCur == .racing)
+                                    && (mPrev == .stationary || mPrev == .racing)
+                                    && s[i][k - 1] > s[i][k] + 0.05 {
+                            s[i][k - 1] = s[i][k]
+                            d[i][k - 1] = frame.clampLateral(d[i][k - 1], at: s[i][k - 1], edgeMargin: options.edgeMargin)
+                            dirtyDrivers.insert(i)
+                            dirtyTicks.insert(k - 1)
+                            activeTickFilter?.insert(k - 1)
+                            passFixed = true
+                        } else if mCur == .pitLane && mPrev == .pitLane && pitArc[i][k - 1] > pitArc[i][k] {
+                            pitArc[i][k - 1] = pitArc[i][k]
+                            dirtyDrivers.insert(i)
+                            dirtyTicks.insert(k - 1)
+                            activeTickFilter?.insert(k - 1)
+                            passFixed = true
+                        }
                     }
                 }
             }
+            if !passFixed { break }
         }
     }
 
@@ -3032,8 +3955,7 @@ private struct TimelineState {
             let sV = canCubic ? Self.pchip(s[i][km1], s[i][k0], s[i][k1], s[i][kp2], t: u) : s[i][k0] + (s[i][k1] - s[i][k0]) * u
             var dV = canCubic ? Self.pchip(d[i][km1], d[i][k0], d[i][k1], d[i][kp2], t: u) : d[i][k0] + (d[i][k1] - d[i][k0]) * u
             if m0 != .retiredShoulder && m1 != .retiredShoulder {
-                let lim = frame.safeLimit(at: sV, edgeMargin: edgeMargin)
-                dV = min(lim, max(-lim, dV))
+                dV = frame.clampLateral(dV, at: sV, edgeMargin: edgeMargin)
             }
             let p = frame.evaluate(s: sV, lateral: dV)
             return (sV, dV, p.xz, p.y, p.tangent, p.right)
@@ -3094,12 +4016,18 @@ private struct TimelineState {
 
     func reconstructRecordings(
         from replay: RaceReplay,
-        options: RaceTrajectoryOptimizer.Options
+        options: RaceTrajectoryOptimizer.Options,
+        onlyDrivers: Set<Int>? = nil,
+        existing: [DriverRecording]? = nil
     ) -> [DriverRecording] {
         var result: [DriverRecording] = []
         result.reserveCapacity(count)
 
         for i in 0..<count {
+            if let onlyDrivers, let existing, !onlyDrivers.contains(i), i < existing.count {
+                result.append(existing[i])
+                continue
+            }
             let rec = replay.recordings[i]
             let delay = rec.movingStartDelay
             let origSamples = rec.samples
@@ -3118,14 +4046,28 @@ private struct TimelineState {
                 if options.insertGapSamples, idx > 0, outSamples.count < 195_000 {
                     let prev = origSamples[idx - 1]
                     let gapDT = sample.time - prev.time
-                    if gapDT > 0.16 && prev.time >= delay {
+                    if gapDT > 0.09 && prev.time >= delay {
                         let kMid = min(tickCount - 1, max(0, Int(((prev.time + gapDT * 0.5) / dt).rounded())))
                         let mMid = mode[i][kMid]
                         if gapDT < 4.0 && (mMid == .racing || mMid == .pitLane) {
                             let absCurv = mMid == .racing ? abs(frame.curvature(at: s[i][kMid])) : 0.0
                             let isSharpCorner = absCurv > 0.020
-                            let triggerGap = isSharpCorner ? 0.16 : 0.22
-                            let targetStep = isSharpCorner ? 0.14 : 0.19
+                            let k0Span = min(tickCount - 1, max(0, Int((prev.time / dt).rounded())))
+                            let k1Span = min(tickCount - 1, max(0, Int((sample.time / dt).rounded())))
+                            let distSpan = mMid == .racing ? abs(s[i][k1Span] - s[i][k0Span]) : 0.0
+                            let isPassing = passingMask[i][kMid] || passingMask[i][k0Span] || passingMask[i][k1Span]
+                            let triggerGap: Double
+                            let targetStep: Double
+                            if isSharpCorner {
+                                triggerGap = 0.09; targetStep = 0.08
+                            } else if distSpan > 10.0 && absCurv > 0.005 {
+                                triggerGap = 0.11; targetStep = 0.09
+                            } else if isPassing || mMid == .pitLane || absCurv > 0.003 {
+                                triggerGap = 0.22; targetStep = 0.19
+                            } else {
+                                // Solo dry/straightaway cruising on Layer 0 needs far fewer redundant knots.
+                                triggerGap = 0.65; targetStep = 0.50
+                            }
                             if gapDT > triggerGap {
                                 let steps = Int(ceil(gapDT / targetStep))
                                 if steps >= 2 {
@@ -3242,6 +4184,30 @@ private struct TimelineState {
             // Recompute clean tangent headings along moving spans and stabilize stationary headings.
             recomputeHeadings(&outSamples)
 
+            // If this driver retired early (`endTime < raceDuration - 45 s` while field raced on),
+            // append two stationary off-circuit park samples separated by > 60 m (`isDiscontinuity == true`)
+            // so `DriverRecording.position(at:)` / `ReplayMotion` cleanly takes the car off-circuit
+            // instead of leaving a ghost obstacle clamped on the racing line for the rest of the race.
+            if let parkXZ = retiredParkPoint[i], let last = outSamples.last, last.time + 0.50 < replay.duration {
+                let parkGeo = frame.xzToGeo(parkXZ)
+                for dtPark in [0.10, 0.30] {
+                    outSamples.append(PositionSample(
+                        time: last.time + dtPark,
+                        latitude: parkGeo.latitude,
+                        longitude: parkGeo.longitude,
+                        heading: last.heading,
+                        speedKPH: 0,
+                        racePosition: last.racePosition,
+                        gapToLeader: last.gapToLeader,
+                        throttle: 0,
+                        brake: 0,
+                        drs: nil,
+                        gear: 0,
+                        rpm: 0
+                    ))
+                }
+            }
+
             result.append(DriverRecording(
                 driver: rec.driver,
                 samples: outSamples,
@@ -3251,6 +4217,357 @@ private struct TimelineState {
             ))
         }
         return result
+    }
+
+    // MARK: - Stage 7: Closed-Loop `ReplayMotion` Spline Refinement
+
+    /// Evaluates the reconstructed trajectories through `ReplayMotion` (`preparingMotion()` ->
+    /// `RaceFormation.place` -> `MiamiRoad.place`) at 5 Hz plus adaptive 20 Hz sub-stepping when cars
+    /// are close, surgically repairing any residual spline-induced OBB overlaps or kerb/pit-taper
+    /// excursions (`|line| > hw - 0.96`) and rebuilding only affected drivers.
+    func refineAgainstPlaybackSplines(
+        recordings: [DriverRecording],
+        baseReplay: RaceReplay,
+        road: MiamiRoad,
+        currentMaxLonShift: Double,
+        options: RaceTrajectoryOptimizer.Options
+    ) throws -> (recordings: [DriverRecording], addedAdjustments: Int, maxLonShift: Double) {
+        var currentRecs = recordings
+        var addedAdj = 0
+        var maxLon = currentMaxLonShift
+        let L = frame.lapLength
+        let duration = baseReplay.duration
+        guard count >= 1, duration > 0 else { return (currentRecs, 0, maxLon) }
+
+        let driverToIndex = Dictionary(uniqueKeysWithValues: driverIDs.enumerated().map { ($1, $0) })
+        // Check with a modest safety margin (+0.14 m length, +0.06 m width) over physical chassis
+        // so 60 Hz CCD sub-ticks remain collision-free without crowding 3-wide packs into braking!
+        let checkHL = (options.carLength + 0.14) * 0.5
+        let checkHW = (options.carWidth + 0.06) * 0.5
+        let broadRSq = pow(hypot(checkHL, checkHW) * 2.0 + 3.0, 2)
+        let evalStep = dt // 0.20 s (5 Hz) + adaptive 60 Hz sub-steps on close intervals
+        let evalTicks = max(1, Int(floor(duration / evalStep)) + 1)
+        var scanTicks: [Int]? = nil // `nil` scans full race (round 0); subsequent rounds scan dirty windows only
+
+        for round in 0..<6 {
+            try Task.checkCancellation()
+            let candidateReplay = RaceReplay(
+                version: baseReplay.version,
+                title: baseReplay.title,
+                circuit: baseReplay.circuit,
+                recordings: currentRecs,
+                totalLaps: baseReplay.totalLaps,
+                startDate: baseReplay.startDate,
+                trajectoryVersion: RaceTrajectoryOptimizer.currentVersion
+            )
+            let prepared = candidateReplay.preparingMotion()
+            let timing = RaceTiming(replay: prepared)
+            let formation = RaceFormation(replay: prepared, timing: timing)
+            let sampleAt: (Double) -> [CarPosition] = { t in
+                formation.place(prepared.recordings.map { $0.position(at: t) }, at: t)
+            }
+
+            var dirtyDrivers = Set<Int>()
+            var dirtyTickSet = Set<Int>()
+            var offTrackHits: [(car: Int, k: Int, line: Double, hw: Double)] = []
+            var overlapHits: [(a: Int, b: Int, k: Int, lonPen: Double, latPen: Double)] = []
+
+            func scanPoses(_ poses: [MiamiPose], at t: Double, recordOffTrack: Bool) {
+                let k = min(tickCount - 1, max(0, Int((t / dt).rounded())))
+                for idxA in 0..<poses.count {
+                    let p = poses[idxA]
+                    guard p.onCircuit, let i = driverToIndex[p.id], t >= availableFrom[i] else { continue }
+                    if recordOffTrack && !p.inPit && p.speed > Float(6.0 / 3.6) && abs(p.line) > p.width - 0.99 {
+                        let onPitApron: Bool
+                        if let pitFix = road.nearestPit(p.position) {
+                            let apronReach = road.pitHalfWidth + 4.5
+                            onPitApron = abs(pitFix.point.y - p.position.y) < 3.5 && pitFix.distance2 <= apronReach * apronReach
+                        } else {
+                            onPitApron = false
+                        }
+                        if !onPitApron {
+                            offTrackHits.append((i, k, Double(p.line), Double(p.width)))
+                            dirtyTickSet.insert(k)
+                        }
+                    }
+                    for idxB in (idxA + 1)..<poses.count {
+                        let q = poses[idxB]
+                        guard q.onCircuit, let j = driverToIndex[q.id], t >= availableFrom[j] else { continue }
+                        guard abs(p.position.y - q.position.y) < 2.5 else { continue }
+                        let ca = SIMD2<Double>(Double(p.position.x), Double(p.position.z))
+                        let cb = SIMD2<Double>(Double(q.position.x), Double(q.position.z))
+                        guard simd_distance_squared(ca, cb) < broadRSq else { continue }
+                        let faRaw = SIMD2<Double>(Double(p.forward.x), Double(p.forward.z))
+                        let fbRaw = SIMD2<Double>(Double(q.forward.x), Double(q.forward.z))
+                        let faLen = simd_length(faRaw), fbLen = simd_length(fbRaw)
+                        let fa = faLen > 1e-6 ? faRaw / faLen : SIMD2<Double>(0, -1)
+                        let fb = fbLen > 1e-6 ? fbRaw / fbLen : SIMD2<Double>(0, -1)
+                        let ra = SIMD2<Double>(-fa.y, fa.x)
+                        if let pen = OBB2D.penetration(
+                            centerA: ca, forwardA: fa,
+                            centerB: cb, forwardB: fb,
+                            roadForward: fa, roadRight: ra,
+                            halfLength: checkHL, halfWidth: checkHW
+                        ) {
+                            overlapHits.append((i, j, k, pen.lon, pen.lat))
+                            dirtyTickSet.insert(k)
+                        }
+                    }
+                }
+            }
+
+            let ticksToScan = scanTicks ?? Array(0..<evalTicks)
+            for tick in ticksToScan {
+                let t = min(duration, Double(tick) * evalStep)
+                let replayPoses = road.place(sampleAt(t))
+                scanPoses(replayPoses, at: t, recordOffTrack: true)
+
+                // Adaptive 20 Hz sub-stepping across `(t, t + 0.20)` ONLY for cars within 11.5 m of a rival
+                // (avoids locating unaffected solo cars, running 5x faster while checking exact close pairs!).
+                if tick + 1 < evalTicks {
+                    var closeCarIndices = Set<Int>()
+                    for a in 0..<replayPoses.count where replayPoses[a].onCircuit {
+                        for b in (a + 1)..<replayPoses.count where replayPoses[b].onCircuit {
+                            if abs(replayPoses[a].position.y - replayPoses[b].position.y) >= 2.5 { continue }
+                            let dx = Double(replayPoses[b].position.x - replayPoses[a].position.x)
+                            let dz = Double(replayPoses[b].position.z - replayPoses[a].position.z)
+                            if dx * dx + dz * dz < 11.5 * 11.5 {
+                                if let ia = driverToIndex[replayPoses[a].id] { closeCarIndices.insert(ia) }
+                                if let ib = driverToIndex[replayPoses[b].id] { closeCarIndices.insert(ib) }
+                            }
+                        }
+                    }
+                    if !closeCarIndices.isEmpty {
+                        let sortedClose = closeCarIndices.sorted()
+                        // 60 Hz sub-stepping (12 sub-steps across 0.20 s) on close pairs ONLY.
+                        for sub in 1...11 {
+                            let tSub = min(duration, t + evalStep * Double(sub) / 12.0)
+                            let subCars = sortedClose.map { prepared.recordings[$0].position(at: tSub) }
+                            let subPoses = subCars.map { road.locate($0) }
+                            scanPoses(subPoses, at: tSub, recordOffTrack: false)
+                        }
+                    }
+                }
+            }
+
+            if offTrackHits.isEmpty && overlapHits.isEmpty {
+                break
+            }
+
+            // 1. Repair spline kerb/edge & pit-taper excursions smoothly inward across `±2` ticks.
+            var seenOff = Set<Int>()
+            for hit in offTrackHits {
+                let key = hit.k * count + hit.car
+                guard seenOff.insert(key).inserted else { continue }
+                let i = hit.car
+                let excess = abs(hit.line) - (hit.hw - 1.25)
+                guard excess > 0 else { continue }
+                let pull = min(2.2, excess + 0.35)
+                let sign: Double = hit.line >= 0 ? -1.0 : 1.0
+                let wStart = max(0, hit.k - 2)
+                let wEnd = min(tickCount - 1, hit.k + 2)
+                for m in wStart...wEnd {
+                    if mode[i][m] == .pitLane {
+                        let pPit = frame.evaluatePit(at: pitArc[i][m], lateral: pitLat[i][m])
+                        let proj = frame.project(pPit.xz, headingDeg: Self.headingDeg(from: pPit.tangent), hintStation: nil)
+                        let mainHW = frame.halfWidths[proj.station]
+                        let spdKPH = speedMPS[i][m] * 3.6
+                        let capturedAsMain = abs(pPit.y - proj.y) <= 4.0 && (
+                            proj.distSq <= pow(mainHW + 0.60, 2)
+                            || (spdKPH > 150.0 && proj.distSq <= pow(mainHW + 3.4, 2))
+                        )
+                        if m == hit.k || capturedAsMain {
+                            let refS = (m > 0 && mode[i][m - 1] == .racing) ? s[i][m - 1]
+                                : ((m + 1 < tickCount && mode[i][m + 1] == .racing) ? s[i][m + 1] : s[i][m])
+                            let unwrapped = refS + TrackFrame.wrappedDelta(proj.s - refS, length: L)
+                            mode[i][m] = .racing
+                            s[i][m] = unwrapped
+                            d[i][m] = frame.clampLateral(proj.lateral, at: unwrapped, edgeMargin: options.edgeMargin)
+                            passingMask[i][m] = true
+                        }
+                    } else if mode[i][m] == .racing {
+                        let w = m == hit.k ? 1.0 : Self.smoothstep(1.0 - Double(abs(m - hit.k)) / 3.0)
+                        d[i][m] = frame.clampLateral(d[i][m] + sign * pull * w, at: s[i][m], edgeMargin: options.edgeMargin)
+                        passingMask[i][m] = true
+                    }
+                }
+                dirtyDrivers.insert(i)
+                addedAdj += 1
+            }
+
+            // 2. Repair spline-level overlaps (deduplicated per `(pair, k)`).
+            var seenOverlap = Set<Int>()
+            for hit in overlapHits {
+                let lo = min(hit.a, hit.b), hi = max(hit.a, hit.b)
+                let dedup = (hit.k * count + lo) * count + hi
+                guard seenOverlap.insert(dedup).inserted else { continue }
+                let i = hit.a, j = hit.b, k = hit.k
+                let mI = mode[i][k], mJ = mode[j][k]
+                if mI == .inactive || mJ == .inactive { continue }
+
+                if mI == .pitLane && mJ == .pitLane {
+                    let front = pitArc[i][k] >= pitArc[j][k] ? i : j
+                    let back = front == i ? j : i
+                    let push = min(3.2, max(0.55, hit.lonPen + 0.45))
+                    let wStart = max(0, k - 1), wEnd = min(tickCount - 1, k + 1)
+                    for m in wStart...wEnd where mode[back][m] == .pitLane {
+                        if pitArc[back][m] >= push {
+                            pitArc[back][m] -= push
+                        } else {
+                            let deficit = push - pitArc[back][m]
+                            pitArc[back][m] = 0
+                            if mode[front][m] == .pitLane {
+                                pitArc[front][m] = min(frame.pitLength, pitArc[front][m] + deficit)
+                                dirtyDrivers.insert(front)
+                            }
+                        }
+                    }
+                    for m in stride(from: wEnd, through: 1, by: -1) {
+                        guard mode[back][m] == .pitLane && mode[back][m - 1] == .pitLane else { continue }
+                        if pitArc[back][m - 1] > pitArc[back][m] {
+                            pitArc[back][m - 1] = pitArc[back][m]
+                            dirtyTickSet.insert(m - 1)
+                        } else if m < wStart {
+                            break
+                        }
+                    }
+                    dirtyDrivers.insert(back)
+                    addedAdj += 1
+                    continue
+                }
+                if mI == .pitLane || mJ == .pitLane {
+                    let pitCar = mI == .pitLane ? i : j
+                    let mainCar = pitCar == i ? j : i
+                    let ePit = evaluateCar(pitCar, at: k)
+                    let eMain = evaluateCar(mainCar, at: k)
+                    let mainBehind = simd_dot(eMain.xz - ePit.xz, eMain.roadTan) <= 0
+                    let push = min(3.2, max(0.65, hit.lonPen + 0.50))
+                    let wStart = max(0, k - 2), wEnd = min(tickCount - 1, k + 2)
+                    if mainBehind && mode[mainCar][k] == .racing {
+                        for m in wStart...wEnd where mode[mainCar][m] == .racing {
+                            let w = m == k ? 1.0 : 0.65
+                            s[mainCar][m] -= push * w
+                            if !passingMask[mainCar][m] {
+                                d[mainCar][m] = frame.clampLateral(frame.racingLineOffset(at: s[mainCar][m]), at: s[mainCar][m], edgeMargin: options.edgeMargin)
+                            } else {
+                                d[mainCar][m] = frame.clampLateral(d[mainCar][m], at: s[mainCar][m], edgeMargin: options.edgeMargin)
+                            }
+                        }
+                        dirtyDrivers.insert(mainCar)
+                    } else {
+                        for m in wStart...wEnd {
+                            if mode[pitCar][m] == .pitLane {
+                                pitArc[pitCar][m] = max(0, pitArc[pitCar][m] - push)
+                            } else if mode[pitCar][m] == .racing {
+                                s[pitCar][m] -= push
+                            }
+                        }
+                        dirtyDrivers.insert(pitCar)
+                    }
+                    addedAdj += 1
+                    continue
+                }
+
+                let gap = TrackFrame.wrappedDelta(s[j][k] - s[i][k], length: L)
+                let back = gap >= 0 ? i : j
+                let front = back == i ? j : i
+                let bBack = frame.safeBounds(at: s[back][k], edgeMargin: options.edgeMargin)
+                let bFront = frame.safeBounds(at: s[front][k], edgeMargin: options.edgeMargin)
+                let canSpreadLat = round < 4
+                    && abs(gap) < 3.8
+                    && mode[back][k] == .racing && mode[front][k] == .racing
+                    && abs(d[back][k] - d[front][k]) > 0.9
+                    && (min(bBack.max, bFront.max) - max(bBack.min, bFront.min)) >= options.solverWidth + 0.35
+
+                if canSpreadLat {
+                    let dir: Double = d[back][k] >= d[front][k] ? 1.0 : -1.0
+                    let need = min(1.2, hit.latPen + 0.35)
+                    let wStart = max(0, k - 2), wEnd = min(tickCount - 1, k + 2)
+                    for m in wStart...wEnd {
+                        let w = m == k ? 1.0 : Self.smoothstep(1.0 - Double(abs(m - k)) / 3.0)
+                        if mode[back][m] == .racing {
+                            d[back][m] = frame.clampLateral(d[back][m] + dir * need * 0.6 * w, at: s[back][m], edgeMargin: options.edgeMargin)
+                            passingMask[back][m] = true
+                        }
+                        if mode[front][m] == .racing {
+                            d[front][m] = frame.clampLateral(d[front][m] - dir * need * 0.4 * w, at: s[front][m], edgeMargin: options.edgeMargin)
+                            passingMask[front][m] = true
+                        }
+                    }
+                    dirtyDrivers.insert(back)
+                    dirtyDrivers.insert(front)
+                    addedAdj += 1
+                } else {
+                    let curv = frame.curvature(at: s[back][k])
+                    let scale = max(0.38, 1.0 - curv * d[back][k])
+                    let push = min(3.2, max(0.65, (hit.lonPen + 0.45) / scale))
+                    if mode[back][k] == .stationary {
+                        let wStart = max(0, k - 2), wEnd = min(tickCount - 1, k + 2)
+                        for m in wStart...wEnd where mode[back][m] == .stationary {
+                            s[back][m] -= push
+                            d[back][m] = frame.clampLateral(d[back][m], at: s[back][m], edgeMargin: options.edgeMargin)
+                        }
+                    } else {
+                        let wStart = max(0, k - 1), wEnd = min(tickCount - 1, k + 1)
+                        for m in wStart...wEnd where mode[back][m] == .racing {
+                            let w = m == k ? 1.0 : 0.65
+                            s[back][m] -= push * w
+                            if !passingMask[back][m] {
+                                d[back][m] = frame.clampLateral(frame.racingLineOffset(at: s[back][m]), at: s[back][m], edgeMargin: options.edgeMargin)
+                            } else {
+                                d[back][m] = frame.clampLateral(d[back][m], at: s[back][m], edgeMargin: options.edgeMargin)
+                            }
+                            maxLon = max(maxLon, abs(s[back][m] - sBase[back][m]))
+                        }
+                        for m in stride(from: wEnd, through: 1, by: -1) {
+                            guard mode[back][m] == .racing && mode[back][m - 1] == .racing else { continue }
+                            let baseStep = max(0.0, sBase[back][m] - sBase[back][m - 1])
+                            let minStep = min(0.25, max(0.03, baseStep * 0.25))
+                            let cap = s[back][m] - minStep
+                            if s[back][m - 1] > cap + 1e-4 {
+                                s[back][m - 1] = cap
+                                if !passingMask[back][m - 1] {
+                                    d[back][m - 1] = frame.clampLateral(frame.racingLineOffset(at: s[back][m - 1]), at: s[back][m - 1], edgeMargin: options.edgeMargin)
+                                } else {
+                                    d[back][m - 1] = frame.clampLateral(d[back][m - 1], at: s[back][m - 1], edgeMargin: options.edgeMargin)
+                                }
+                                maxLon = max(maxLon, abs(s[back][m - 1] - sBase[back][m - 1]))
+                                dirtyTickSet.insert(m - 1)
+                            } else if m < wStart {
+                                break
+                            }
+                        }
+                    }
+                    dirtyDrivers.insert(back)
+                    addedAdj += 1
+                }
+            }
+
+            if dirtyDrivers.isEmpty { break }
+            enforceFinalZeroOverlapGuarantee(
+                options: options,
+                dirtyDrivers: &dirtyDrivers,
+                dirtyTicks: &dirtyTickSet,
+                maxPasses: 20,
+                restrictToTicks: nil
+            )
+            currentRecs = reconstructRecordings(
+                from: baseReplay,
+                options: options,
+                onlyDrivers: dirtyDrivers,
+                existing: currentRecs
+            )
+            // Build narrow dirty scan window (`±18` ticks = `±3.6 s`) for fast subsequent convergence rounds.
+            var expanded = Set<Int>()
+            for k in dirtyTickSet {
+                let lo = max(0, k - 18)
+                let hi = min(evalTicks - 1, k + 18)
+                for m in lo...hi { expanded.insert(m) }
+            }
+            scanTicks = expanded.sorted()
+        }
+
+        return (currentRecs, addedAdj, maxLon)
     }
 
     private func sampleGeoAndHeading(
@@ -3284,8 +4601,7 @@ private struct TimelineState {
                 let sVal = s[i][k0] + stepS * f
                 var dVal = d[i][k0]
                 if m0 != .retiredShoulder {
-                    let lim = frame.safeLimit(at: sVal, edgeMargin: edgeMargin)
-                    dVal = min(lim, max(-lim, dVal))
+                    dVal = frame.clampLateral(dVal, at: sVal, edgeMargin: edgeMargin)
                 }
                 let p = frame.evaluate(s: sVal, lateral: dVal)
                 return (frame.xzToGeo(p.xz), Self.headingDeg(from: p.tangent))
@@ -3306,8 +4622,7 @@ private struct TimelineState {
                 let sVal = s[i][k1] - stepS * (1.0 - f)
                 var dVal = d[i][k1]
                 if m1 != .retiredShoulder {
-                    let lim = frame.safeLimit(at: sVal, edgeMargin: edgeMargin)
-                    dVal = min(lim, max(-lim, dVal))
+                    dVal = frame.clampLateral(dVal, at: sVal, edgeMargin: edgeMargin)
                 }
                 let p = frame.evaluate(s: sVal, lateral: dVal)
                 return (frame.xzToGeo(p.xz), Self.headingDeg(from: p.tangent))
@@ -3319,6 +4634,22 @@ private struct TimelineState {
             let arc = pitArc[i][k0] + (pitArc[i][k1] - pitArc[i][k0]) * f
             let lat = pitLat[i][k0] + (pitLat[i][k1] - pitLat[i][k0]) * f
             let p = frame.evaluatePit(at: arc, lateral: lat)
+            let spdKPH = (speedMPS[i][k0] + (speedMPS[i][k1] - speedMPS[i][k0]) * f) * 3.6
+            // Mirror `MiamiRoad.locate`'s exact main-track capture rule: whenever a pit-entry or
+            // pit-exit taper lies inside main asphalt (or within `hw + 3.25 m` above 152 kph, such as
+            // Yas Marina's fast pit-exit merge), clamp cleanly inside safeBounds so 3D playback never
+            // classifies a pit car as off-track main asphalt.
+            let mainCheck = frame.project(p.xz, headingDeg: Self.headingDeg(from: p.tangent), hintStation: nil)
+            let mainHW = frame.halfWidths[mainCheck.station]
+            let capturedAsMain = abs(p.y - mainCheck.y) <= 4.0 && (
+                mainCheck.distSq <= pow(mainHW + 0.50, 2)
+                || (spdKPH > 152.0 && mainCheck.distSq <= pow(mainHW + 3.30, 2))
+            )
+            if capturedAsMain {
+                let safeD = frame.clampLateral(mainCheck.lateral, at: mainCheck.s, edgeMargin: edgeMargin)
+                let clamped = frame.evaluate(s: mainCheck.s, lateral: safeD)
+                return (frame.xzToGeo(clamped.xz), Self.headingDeg(from: clamped.tangent))
+            }
             return (frame.xzToGeo(p.xz), Self.headingDeg(from: p.tangent))
         }
         if (m0 == .racing || m0 == .stationary || m0 == .retiredShoulder)
@@ -3338,15 +4669,15 @@ private struct TimelineState {
                 dVal = d[i][k0] + (d[i][k1] - d[i][k0]) * f
             }
             if m0 != .retiredShoulder && m1 != .retiredShoulder {
-                let lim = frame.safeLimit(at: sVal, edgeMargin: edgeMargin)
-                dVal = min(lim, max(-lim, dVal))
+                dVal = frame.clampLateral(dVal, at: sVal, edgeMargin: edgeMargin)
             }
             var p = frame.evaluate(s: sVal, lateral: dVal)
             // Verify against direct track-segment projection so sharp-hairpin tangent differences
-            // can never place a moving car past `halfWidth - 1.10`.
+            // and ReplayMotion/MiamiMotion spline rounding can never place a moving car past `halfWidth - 0.96`.
             if m0 != .retiredShoulder && m1 != .retiredShoulder {
                 let check = frame.project(p.xz, headingDeg: Self.headingDeg(from: p.tangent), hintStation: nil)
-                let hardLim = max(0.0, frame.halfWidths[check.station] - 1.12)
+                let curvPad = min(0.45, abs(frame.curvatures[check.station]) * 6.0)
+                let hardLim = max(0.0, frame.halfWidths[check.station] - 1.24 - curvPad)
                 if abs(check.lateral) > hardLim {
                     let excess = abs(check.lateral) - hardLim
                     dVal -= copysign(excess + 0.04, dVal)
@@ -3371,18 +4702,26 @@ private struct TimelineState {
             let sStart = m0 == .pitLane ? sPitUnwrapped : s[i][k0]
             let sEnd = m1 == .pitLane ? sPitUnwrapped : s[i][k1]
             let sMid = sStart + (sEnd - sStart) * f
-            let dPitLim = frame.safeLimit(at: sPitUnwrapped, edgeMargin: edgeMargin)
-            let dPitClamped = min(dPitLim, max(-dPitLim, projPit.lateral))
+            let dPitClamped = frame.clampLateral(projPit.lateral, at: sPitUnwrapped, edgeMargin: edgeMargin)
             let dStart = m0 == .pitLane ? dPitClamped : d[i][k0]
             let dEnd = m1 == .pitLane ? dPitClamped : d[i][k1]
-            let limMid = frame.safeLimit(at: sMid, edgeMargin: edgeMargin)
-            let dMid = min(limMid, max(-limMid, dStart + (dEnd - dStart) * f))
+            let dMid = frame.clampLateral(dStart + (dEnd - dStart) * f, at: sMid, edgeMargin: edgeMargin)
             let p = frame.evaluate(s: sMid, lateral: dMid)
             // Keep exact pit point on the pit-dominant side if still cleanly inside Pit.bin.
             let pitSide = (m0 == .pitLane && f < 0.35) || (m1 == .pitLane && f > 0.65)
             if pitSide {
                 let pPit = frame.evaluatePit(at: pitArc[i][pitK], lateral: pitLat[i][pitK])
-                return (frame.xzToGeo(pPit.xz), Self.headingDeg(from: pPit.tangent))
+                let pitOnMain = frame.project(pPit.xz, headingDeg: Self.headingDeg(from: pPit.tangent), hintStation: nil)
+                let mainHW = frame.halfWidths[pitOnMain.station]
+                let spdKPH = (speedMPS[i][k0] + (speedMPS[i][k1] - speedMPS[i][k0]) * f) * 3.6
+                let capturedAsMain = abs(pPit.y - pitOnMain.y) <= 4.0 && (
+                    pitOnMain.distSq <= pow(mainHW + 0.50, 2)
+                    || (spdKPH > 152.0 && pitOnMain.distSq <= pow(mainHW + 3.30, 2))
+                )
+                // Only emit the Pit.bin coordinate if `MiamiRoad.locate` will genuinely classify it as `inPit`.
+                if !capturedAsMain {
+                    return (frame.xzToGeo(pPit.xz), Self.headingDeg(from: pPit.tangent))
+                }
             }
             return (frame.xzToGeo(p.xz), Self.headingDeg(from: p.tangent))
         }

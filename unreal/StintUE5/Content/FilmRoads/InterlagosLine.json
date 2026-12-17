@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0246,
+  "bankSHA256": "41c448bac1fe61994059eff5d14a3174c9a913413da230b7439a6a29cbf9c555",
+  "centerlineLapTimeS": 82.145,
+  "circuit": "interlagos",
+  "dRaceRangeM": [
+    -6.638,
+    5.365
+  ],
+  "elapsedS": 5.87,
+  "gainVsCenterlineS": 12.352,
+  "gainVsMinCurvS": 1.15,
+  "kerbStripsMatched": 20,
+  "kerbsSource": "telemetry/geometry/tracks2026/sao-paulo.kerbs.json",
+  "lapLengthM": 4295.94,
+  "leftKerbFraction": 0.15,
+  "lineSHA256": "6738673946d3669e8938bbd5b8251474c29eca2aa7b888aca0eca32c5ac2bf62",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 70.943,
+  "minTimeLapTimeS": 69.793,
+  "rightKerbFraction": 0.013,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/InterlagosRoad.bin",
+  "roadSHA256": "1d22a5eb713223a2d7a1ea18702a7208bd6b485dda28ea9e123ef18019cb7921",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2147,
+  "street": false,
+  "vMaxKmh": 329.8,
+  "vMinKmh": 64.1,
+  "version": 1
+}

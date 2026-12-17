@@ -229,19 +229,42 @@ def main() -> None:
 
 def write_pairs(out: Path) -> None:
     from PIL import Image, ImageDraw
-    def shots(folder):
-        return json.loads((out/folder/"shots_meta.json").read_text())["shots"]
-    for live, reference in zip(shots("lumen"), shots("path"), strict=True):
-        if any(live[k] != reference[k] for k in ("eye","target","fov","station")):
+
+    def capture(folder):
+        return json.loads((out/folder/"shots_meta.json").read_text())
+
+    live_capture, reference_capture = capture("lumen"), capture("path")
+    for key in ("circuit", "look", "renderer", "road", "origin", "photoreal",
+                "sunPitch", "sunYaw", "wetness", "resolution"):
+        if live_capture.get(key) != reference_capture.get(key):
+            raise ValueError(f"{key} changed between captures")
+    live_flags = [flag for flag in live_capture["flags"] if not flag.startswith("-StintPathSamples=")]
+    reference_flags = [flag for flag in reference_capture["flags"] if not flag.startswith("-StintPathSamples=")]
+    if live_flags != reference_flags:
+        raise ValueError("Renderer or exposure flags changed between captures")
+    if live_capture["pathSamples"] != 0 or reference_capture["pathSamples"] < 1:
+        raise ValueError("Comparison requires Lumen and path-traced captures")
+
+    for live, reference in zip(live_capture["shots"], reference_capture["shots"], strict=True):
+        if any(live[k] != reference[k] for k in ("eye", "target", "fov", "station", "camera")):
             raise ValueError("Camera changed between captures")
         with Image.open(live["file"]) as a, Image.open(reference["file"]) as b:
-            pair = Image.new("RGB",(a.width+b.width, a.height+28), "#111820")
-            pair.paste(a,(0,28))
-            pair.paste(b,(a.width,28))
+            if a.size != b.size:
+                raise ValueError(f"Image resolution changed between captures: {a.size} vs {b.size}")
+            if list(a.size) != live_capture["resolution"]:
+                raise ValueError(f"Image resolution {a.size} does not match capture metadata {live_capture['resolution']}")
+            pair = Image.new("RGB", (a.width+b.width, a.height+28), "#111820")
+            pair.paste(a, (0, 28))
+            pair.paste(b, (a.width, 28))
             draw = ImageDraw.Draw(pair)
-            draw.text((8,6),"Lumen",fill="white",font_size=15)
-            draw.text((a.width+8,6),"Path tracer",fill="white",font_size=15)
-            pair.save(out/Path(live["file"]).name,quality=95)
+            draw.text((8, 6), "Lumen", fill="white", font_size=15)
+            draw.text((a.width+8, 6), "Path tracer", fill="white", font_size=15)
+            pair.save(out/Path(live["file"]).name, quality=95)
+
+
+def path_trace_confirmed(log: bytes, samples: int) -> bool:
+    confirmation = f"STINT_PATH enabled spp={samples}".encode()
+    return any(line.strip() == confirmation for line in log.splitlines())
 
 
 def render(args, ap):
@@ -259,6 +282,7 @@ def render(args, ap):
     map_path = f"/Game/Maps/L_{stem}GP"
     command = br.launch_command(cid, look)
     command.extend(br.quality_flags(args.photoreal))
+    command.append("-StintLookLog")
     if args.path_trace:
         command.append(f"-StintPathSamples={args.path_trace}")
     if args.sun_pitch is not None:
@@ -381,8 +405,8 @@ def render(args, ap):
                             raw = np.frombuffer(v_mm[16:16 + W * H * 4], dtype=np.uint8).reshape(H, W, 4)
                             rgb = raw[:, :, [2, 1, 0]].copy()
                         fcntl.flock(v_fd, fcntl.LOCK_UN)
-                        if args.path_trace and b"STINT_PATH enabled" not in (out/"renderer.log").read_bytes():
-                            raise RuntimeError("Path tracing was not confirmed by the renderer")
+                        if args.path_trace and not path_trace_confirmed((out/"renderer.log").read_bytes(), args.path_trace):
+                            raise RuntimeError(f"Path tracing at {args.path_trace} samples/pixel was not confirmed by the renderer")
                         path = out / f"{name}.jpg"
                         Image.fromarray(rgb, mode="RGB").save(path, quality=90)
                         saved.append(str(path))
@@ -402,11 +426,12 @@ def render(args, ap):
         fcntl.flock(lock_fd, fcntl.LOCK_UN)
         os.close(lock_fd)
     (out / "shots.json").write_text(json.dumps(saved, indent=2))
-    (out / "shots_meta.json").write_text(json.dumps({"circuit": cid, "look": look, "flags": command[1:],
-                                                      "road": str(road_path), "origin": lap.origin_note,
-                                                      "settle": args.settle, "photoreal": args.photoreal,
+    (out / "shots_meta.json").write_text(json.dumps({"circuit": cid, "look": look, "renderer": command[0],
+                                                      "flags": command[1:], "road": str(road_path), "origin": lap.origin_note,
+                                                      "resolution": [W, H], "settle": args.settle, "photoreal": args.photoreal,
                                                       "pathSamples": args.path_trace, "sunPitch": args.sun_pitch,
-                                                      "sunYaw": args.sun_yaw, "shots": meta_out}, indent=2, default=float))
+                                                      "sunYaw": args.sun_yaw, "wetness": args.wetness,
+                                                      "shots": meta_out}, indent=2, default=float))
 
 
 if __name__ == "__main__":

@@ -19,51 +19,51 @@ targets:
       - path: Stint
         excludes: ["Resources/Car/*.obj"]
       - path: ../unreal/Assets/miami
-        includes: [MiamiVenue.glb, MiamiCockpit.glb, MiamiInstances.json, MiamiRoad.bin, MiamiPit.bin, MiamiBank.bin, miami-track-manifest.json, MiamiSky.hdr, MiamiRubber.jpg]
+        includes: [MiamiVenue.glb, MiamiCockpit.glb, MiamiInstances.json, MiamiRoad.bin, MiamiPit.bin, MiamiBank.bin, MiamiLine.bin, miami-track-manifest.json, MiamiSky.hdr, MiamiRubber.jpg]
       - path: ../unreal/Assets/monaco
-        includes: [MonacoVenue.glb, MonacoInstances.json, MonacoRoad.bin, MonacoPit.bin, MonacoBank.bin, monaco-track-manifest.json, MonacoRubber.jpg]
+        includes: [MonacoVenue.glb, MonacoInstances.json, MonacoRoad.bin, MonacoPit.bin, MonacoBank.bin, MonacoLine.bin, monaco-track-manifest.json, MonacoRubber.jpg]
       - path: ../unreal/Assets/melbourne
-        includes: [MelbourneInstances.json, MelbourneRoad.bin, MelbournePit.bin, MelbourneBank.bin, melbourne-track-manifest.json]
+        includes: [MelbourneInstances.json, MelbourneRoad.bin, MelbournePit.bin, MelbourneBank.bin, MelbourneLine.bin, melbourne-track-manifest.json]
       - path: ../unreal/Assets/shanghai
-        includes: [ShanghaiInstances.json, ShanghaiRoad.bin, ShanghaiPit.bin, ShanghaiBank.bin, shanghai-track-manifest.json]
+        includes: [ShanghaiInstances.json, ShanghaiRoad.bin, ShanghaiPit.bin, ShanghaiBank.bin, ShanghaiLine.bin, shanghai-track-manifest.json]
       - path: ../unreal/Assets/suzuka
-        includes: [SuzukaInstances.json, SuzukaRoad.bin, SuzukaPit.bin, SuzukaBank.bin, suzuka-track-manifest.json]
+        includes: [SuzukaInstances.json, SuzukaRoad.bin, SuzukaPit.bin, SuzukaBank.bin, SuzukaLine.bin, suzuka-track-manifest.json]
       - path: ../unreal/Assets/montreal
-        includes: [MontrealInstances.json, MontrealRoad.bin, MontrealPit.bin, MontrealBank.bin, montreal-track-manifest.json]
+        includes: [MontrealInstances.json, MontrealRoad.bin, MontrealPit.bin, MontrealBank.bin, MontrealLine.bin, montreal-track-manifest.json]
       - path: ../unreal/Assets/barcelona
-        includes: [BarcelonaInstances.json, BarcelonaRoad.bin, BarcelonaPit.bin, BarcelonaBank.bin, barcelona-track-manifest.json]
+        includes: [BarcelonaInstances.json, BarcelonaRoad.bin, BarcelonaPit.bin, BarcelonaBank.bin, BarcelonaLine.bin, barcelona-track-manifest.json]
       - path: ../unreal/Assets/spielberg
-        includes: [SpielbergInstances.json, SpielbergRoad.bin, SpielbergPit.bin, SpielbergBank.bin, spielberg-track-manifest.json]
+        includes: [SpielbergInstances.json, SpielbergRoad.bin, SpielbergPit.bin, SpielbergBank.bin, SpielbergLine.bin, spielberg-track-manifest.json]
       - path: ../unreal/Assets/silverstone
-        includes: [SilverstoneInstances.json, SilverstoneRoad.bin, SilverstonePit.bin, SilverstoneBank.bin, silverstone-track-manifest.json]
+        includes: [SilverstoneInstances.json, SilverstoneRoad.bin, SilverstonePit.bin, SilverstoneBank.bin, SilverstoneLine.bin, silverstone-track-manifest.json]
       - path: ../unreal/Assets/spafrancorchamps
-        includes: [SpafrancorchampsInstances.json, SpafrancorchampsRoad.bin, SpafrancorchampsPit.bin, SpafrancorchampsBank.bin, spafrancorchamps-track-manifest.json]
+        includes: [SpafrancorchampsInstances.json, SpafrancorchampsRoad.bin, SpafrancorchampsPit.bin, SpafrancorchampsBank.bin, SpafrancorchampsLine.bin, spafrancorchamps-track-manifest.json]
       - path: ../unreal/Assets/budapest
-        includes: [BudapestInstances.json, BudapestRoad.bin, BudapestPit.bin, BudapestBank.bin, budapest-track-manifest.json]
+        includes: [BudapestInstances.json, BudapestRoad.bin, BudapestPit.bin, BudapestBank.bin, BudapestLine.bin, budapest-track-manifest.json]
       - path: ../unreal/Assets/zandvoort
-        includes: [ZandvoortInstances.json, ZandvoortRoad.bin, ZandvoortPit.bin, ZandvoortBank.bin, zandvoort-track-manifest.json]
+        includes: [ZandvoortInstances.json, ZandvoortRoad.bin, ZandvoortPit.bin, ZandvoortBank.bin, ZandvoortLine.bin, zandvoort-track-manifest.json]
       - path: ../unreal/Assets/monza
-        includes: [MonzaInstances.json, MonzaRoad.bin, MonzaPit.bin, MonzaBank.bin, monza-track-manifest.json]
+        includes: [MonzaInstances.json, MonzaRoad.bin, MonzaPit.bin, MonzaBank.bin, MonzaLine.bin, monza-track-manifest.json]
       - path: ../unreal/Assets/madrid
-        includes: [MadridInstances.json, MadridRoad.bin, MadridPit.bin, MadridBank.bin, madrid-track-manifest.json]
+        includes: [MadridInstances.json, MadridRoad.bin, MadridPit.bin, MadridBank.bin, MadridLine.bin, madrid-track-manifest.json]
       - path: ../unreal/Assets/baku
-        includes: [BakuInstances.json, BakuRoad.bin, BakuPit.bin, BakuBank.bin, baku-track-manifest.json]
+        includes: [BakuInstances.json, BakuRoad.bin, BakuPit.bin, BakuBank.bin, BakuLine.bin, baku-track-manifest.json]
       - path: ../unreal/Assets/sepang
-        includes: [SepangInstances.json, SepangRoad.bin, SepangPit.bin, SepangBank.bin, sepang-track-manifest.json]
+        includes: [SepangInstances.json, SepangRoad.bin, SepangPit.bin, SepangBank.bin, SepangLine.bin, sepang-track-manifest.json]
       - path: ../unreal/Assets/singapore
-        includes: [SingaporeInstances.json, SingaporeRoad.bin, SingaporePit.bin, SingaporeBank.bin, singapore-track-manifest.json]
+        includes: [SingaporeInstances.json, SingaporeRoad.bin, SingaporePit.bin, SingaporeBank.bin, SingaporeLine.bin, singapore-track-manifest.json]
       - path: ../unreal/Assets/austin
-        includes: [AustinInstances.json, AustinRoad.bin, AustinPit.bin, AustinBank.bin, austin-track-manifest.json]
+        includes: [AustinInstances.json, AustinRoad.bin, AustinPit.bin, AustinBank.bin, AustinLine.bin, austin-track-manifest.json]
       - path: ../unreal/Assets/mexicocity
-        includes: [MexicocityInstances.json, MexicocityRoad.bin, MexicocityPit.bin, MexicocityBank.bin, mexicocity-track-manifest.json]
+        includes: [MexicocityInstances.json, MexicocityRoad.bin, MexicocityPit.bin, MexicocityBank.bin, MexicocityLine.bin, mexicocity-track-manifest.json]
       - path: ../unreal/Assets/interlagos
-        includes: [InterlagosInstances.json, InterlagosRoad.bin, InterlagosPit.bin, InterlagosBank.bin, interlagos-track-manifest.json]
+        includes: [InterlagosInstances.json, InterlagosRoad.bin, InterlagosPit.bin, InterlagosBank.bin, InterlagosLine.bin, interlagos-track-manifest.json]
       - path: ../unreal/Assets/lasvegas
-        includes: [LasvegasInstances.json, LasvegasRoad.bin, LasvegasPit.bin, LasvegasBank.bin, lasvegas-track-manifest.json]
+        includes: [LasvegasInstances.json, LasvegasRoad.bin, LasvegasPit.bin, LasvegasBank.bin, LasvegasLine.bin, lasvegas-track-manifest.json]
       - path: ../unreal/Assets/lusail
-        includes: [LusailInstances.json, LusailRoad.bin, LusailPit.bin, LusailBank.bin, lusail-track-manifest.json]
+        includes: [LusailInstances.json, LusailRoad.bin, LusailPit.bin, LusailBank.bin, LusailLine.bin, lusail-track-manifest.json]
       - path: ../unreal/Assets/yasmarina
-        includes: [YasmarinaInstances.json, YasmarinaRoad.bin, YasmarinaPit.bin, YasmarinaBank.bin, yasmarina-track-manifest.json]
+        includes: [YasmarinaInstances.json, YasmarinaRoad.bin, YasmarinaPit.bin, YasmarinaBank.bin, YasmarinaLine.bin, yasmarina-track-manifest.json]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.joeblau.stint

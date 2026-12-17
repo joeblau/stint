@@ -42,7 +42,9 @@ struct ReplayStorage {
         extras: RacePackExtras = .empty,
         audioFiles: [String: Data] = [:],
         rectificationSummary: String? = nil,
-        optimizationSummary: String? = nil
+        optimizationSummary: String? = nil,
+        roadSHA256: String? = nil,
+        lineSHA256: String? = nil
     ) throws -> RacePack {
         try RacePackLock.write(
             savedReplay: savedReplay,
@@ -52,6 +54,8 @@ struct ReplayStorage {
             audioFiles: audioFiles,
             rectificationSummary: rectificationSummary,
             optimizationSummary: optimizationSummary,
+            roadSHA256: roadSHA256,
+            lineSHA256: lineSHA256,
             to: packURL(for: savedReplay.circuitID)
         )
     }
@@ -163,14 +167,14 @@ actor RaceReplayDownloader {
 
     func downloadPack(_ race: SeasonRace, now: Date = Date(),
                       progress: @Sendable (Double, String) async -> Void) async throws
-        -> (saved: SavedRaceReplay, raw: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String, optimizationSummary: String?)
+        -> (saved: SavedRaceReplay, raw: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String, optimizationSummary: String?, roadSHA256: String?, lineSHA256: String?)
     {
         try await fetchReplay(race, now: now, includePackExtras: true, progress: progress)
     }
 
     private func fetchReplay(_ race: SeasonRace, now: Date, includePackExtras: Bool,
                              progress: @Sendable (Double, String) async -> Void) async throws
-        -> (saved: SavedRaceReplay, raw: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String, optimizationSummary: String?)
+        -> (saved: SavedRaceReplay, raw: SavedRaceReplay, extras: RacePackExtras, audioFiles: [String: Data], rectificationSummary: String, optimizationSummary: String?, roadSHA256: String?, lineSHA256: String?)
     {
         await progress(0, "Finding race…")
         let sessions: [OpenF1.Session] = try await client.get("sessions", query: ["year": "2026", "session_name": "Race"])
@@ -344,6 +348,7 @@ actor RaceReplayDownloader {
             circuitID: race.circuitID,
             road: surveyedRoad,
             overtakes: extras.overtakes,
+            weather: extras.weather,
             options: optOptions
         )
         await progress(0.97, "Saving replay…")
@@ -352,7 +357,8 @@ actor RaceReplayDownloader {
         let rawSaved = SavedRaceReplay(version: 1, circuitID: race.circuitID, year: 2026, sessionKey: session.sessionKey,
                                        downloadedAt: now, replay: rawReplay)
         return (saved: saved, raw: rawSaved, extras: extras, audioFiles: audioFiles,
-                rectificationSummary: rectificationSummary, optimizationSummary: optimization.summary)
+                rectificationSummary: rectificationSummary, optimizationSummary: optimization.summary,
+                roadSHA256: optimization.roadSHA256, lineSHA256: optimization.lineSHA256)
     }
 
     private func downloadTeamRadioAudio(
@@ -498,7 +504,9 @@ final class ReplayLibrary {
                         extras: result.extras,
                         audioFiles: result.audioFiles,
                         rectificationSummary: result.rectificationSummary,
-                        optimizationSummary: result.optimizationSummary
+                        optimizationSummary: result.optimizationSummary,
+                        roadSHA256: result.roadSHA256,
+                        lineSHA256: result.lineSHA256
                     )
                 }
                 let pack = try await withTaskCancellationHandler { try await writer.value } onCancel: { writer.cancel() }

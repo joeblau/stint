@@ -173,6 +173,102 @@ struct RaceFormation {
         }
     }
 
+    /// Scale-dependent cartographic displacement for overview map rendering.
+    /// Optimized trajectories bake physical (~3 m) side-by-side separation into WGS-84 coordinates,
+    /// which looks true-to-scale in 3D venues (`factor == 1`) but visually overlaps when `RaceMapView`
+    /// exaggerates car models at circuit-overview zoom (`factor > 1`). This helper preserves each pair's
+    /// true GPS left/right homotopy side and expands lateral screen separation only when `factor > 1.05`,
+    /// fading smoothly to zero at 1:1 metric scale and leaving solo cars untouched on the racing line.
+    struct MapMarker: Sendable {
+        let id: String
+        let x: Double
+        let y: Double
+        let rightX: Double
+        let rightY: Double
+        let forwardX: Double
+        let forwardY: Double
+        let metersToPixels: Double
+        let factor: Double
+        let hasExplicitLateral: Bool
+    }
+
+    static func cartographicDisplacements(for markers: [MapMarker]) -> [String: (dx: Double, dy: Double)] {
+        let n = markers.count
+        guard n >= 2 else { return [:] }
+        var offsets = [Double](repeating: 0, count: n)
+        // Iterative pairwise reciprocal push (3 passes handles 2-, 3-, and 4-wide packs cleanly).
+        for _ in 0..<4 {
+            var moved = false
+            for i in 0..<n {
+                let a = markers[i]
+                guard !a.hasExplicitLateral, a.factor > 1.05, a.metersToPixels > 0 else { continue }
+                let aRightLen = hypot(a.rightX, a.rightY)
+                let aFwdLen = hypot(a.forwardX, a.forwardY)
+                guard aRightLen > 1e-6, aFwdLen > 1e-6 else { continue }
+                let rx = a.rightX / aRightLen, ry = a.rightY / aRightLen
+                let fx = a.forwardX / aFwdLen, fy = a.forwardY / aFwdLen
+                let scaleBlend = smoothstep((a.factor - 1.05) / 0.45)
+                let unitPx = a.metersToPixels * a.factor
+                let minAlong = 5.8 * unitPx
+                let minAcross = 2.45 * unitPx
+
+                for j in (i + 1)..<n {
+                    let b = markers[j]
+                    guard !b.hasExplicitLateral, b.factor > 1.05 else { continue }
+                    let bRightLen = hypot(b.rightX, b.rightY)
+                    guard bRightLen > 1e-6 else { continue }
+                    let brx = b.rightX / bRightLen, bry = b.rightY / bRightLen
+                    // Require roughly co-directional cars (same road leg, not opposite sides of a hairpin).
+                    let bFwdLen = hypot(b.forwardX, b.forwardY)
+                    if bFwdLen > 1e-6 {
+                        let dotFwd = fx * (b.forwardX / bFwdLen) + fy * (b.forwardY / bFwdLen)
+                        if dotFwd < 0.35 { continue }
+                    }
+                    let ax = a.x + rx * offsets[i]
+                    let ay = a.y + ry * offsets[i]
+                    let bx = b.x + brx * offsets[j]
+                    let by = b.y + bry * offsets[j]
+                    let dx = bx - ax
+                    let dy = by - ay
+                    let along = abs(dx * fx + dy * fy)
+                    guard along < minAlong else { continue }
+                    let across = dx * rx + dy * ry
+                    let absAcross = abs(across)
+                    guard absAcross < minAcross else { continue }
+                    let overlapWeight = smoothstep((minAlong - along) / max(1e-3, minAlong * 0.45))
+                    let needed = (minAcross - absAcross) * overlapWeight * scaleBlend
+                    guard needed > 0.05 else { continue }
+                    // Preserve true GPS left/right side whenever nonzero; deterministic tie-breaker otherwise.
+                    let rawAcross = (b.x - a.x) * rx + (b.y - a.y) * ry
+                    let sign: Double
+                    if abs(rawAcross) > 0.05 {
+                        sign = rawAcross >= 0 ? 1.0 : -1.0
+                    } else if abs(across) > 0.05 {
+                        sign = across >= 0 ? 1.0 : -1.0
+                    } else {
+                        sign = a.id < b.id ? 1.0 : -1.0
+                    }
+                    let halfPush = needed * 0.5
+                    offsets[i] -= sign * halfPush
+                    offsets[j] += sign * halfPush
+                    moved = true
+                }
+            }
+            if !moved { break }
+        }
+        var result: [String: (dx: Double, dy: Double)] = [:]
+        result.reserveCapacity(n)
+        for i in 0..<n where abs(offsets[i]) > 0.01 {
+            let m = markers[i]
+            let rLen = hypot(m.rightX, m.rightY)
+            guard rLen > 1e-6 else { continue }
+            let cap = 4.2 * m.metersToPixels * m.factor
+            let clamped = max(-cap, min(cap, offsets[i]))
+            result[m.id] = (dx: (m.rightX / rLen) * clamped, dy: (m.rightY / rLen) * clamped)
+        }
+        return result
+    }
+
     /// How much two cars overlap: 1 within a car length, fading to 0 as they separate.
     static func overlap(gap: Double) -> Double {
         smoothstep((separationDistance - gap) / (separationDistance - fullOverlapDistance))

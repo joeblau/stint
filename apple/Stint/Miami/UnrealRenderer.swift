@@ -124,8 +124,6 @@ extension MiamiFrame {
 
 @MainActor
 final class UnrealRenderer {
-    static let width = 1600, height = 900
-    private static let frameBytes = width * height * 4
     private static let opaqueKernelSource = """
     #include <metal_stdlib>
     using namespace metal;
@@ -177,6 +175,9 @@ final class UnrealRenderer {
     private let directory: URL
     private let state: MiamiBuffer
     private let video: MiamiBuffer
+    private let width: Int
+    private let height: Int
+    private let frameBytes: Int
     private let process = Process()
     private let queue: MTLCommandQueue
     private let staging: MTLBuffer
@@ -227,8 +228,15 @@ final class UnrealRenderer {
     init(executable: URL, mapPath: String = VenueCircuit.miami.unrealMapPath) throws {
         let look = Self.look(forMap: mapPath)
         let cinema = look != .plain
+        let photoreal = UserDefaults.standard.bool(forKey: "photorealReplay")
+        let width = photoreal ? 2560 : 1600
+        let height = photoreal ? 1440 : 900
+        let frameBytes = width * height * 4
+        self.width = width
+        self.height = height
+        self.frameBytes = frameBytes
         guard let gpu = MTLCreateSystemDefaultDevice(), let queue = gpu.makeCommandQueue(),
-              let staging = gpu.makeBuffer(length: Self.frameBytes, options: .storageModeShared) else {
+              let staging = gpu.makeBuffer(length: frameBytes, options: .storageModeShared) else {
             throw CocoaError(.featureUnsupported)
         }
         self.queue = queue
@@ -239,16 +247,16 @@ final class UnrealRenderer {
         var ringTextures: [MTLTexture] = []
         var ringIDs: [UInt32] = []
         let surfProps: [CFString: Any] = [
-            kIOSurfaceWidth: Self.width,
-            kIOSurfaceHeight: Self.height,
+            kIOSurfaceWidth: width,
+            kIOSurfaceHeight: height,
             kIOSurfaceBytesPerElement: 4,
             kIOSurfacePixelFormat: 0x42475241, // 'BGRA'
             "IOSurfaceIsGlobal" as CFString: true
         ]
         let texDesc = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .bgra8Unorm,
-            width: Self.width,
-            height: Self.height,
+            width: width,
+            height: height,
             mipmapped: false
         )
         texDesc.usage = [.shaderRead]
@@ -289,13 +297,12 @@ final class UnrealRenderer {
             let controls = folder.appendingPathComponent("state")
             let pixels = folder.appendingPathComponent("video")
             state = try MiamiBuffer(at: controls, bytes: 4096)
-            video = try MiamiBuffer(at: pixels, bytes: 16 + Self.frameBytes)
+            video = try MiamiBuffer(at: pixels, bytes: 16 + frameBytes)
             process.executableURL = executable
             process.standardInput = try FileHandle(forUpdating: controls)
             process.standardOutput = try FileHandle(forUpdating: pixels)
-            let photoreal = UserDefaults.standard.bool(forKey: "photorealReplay")
             process.arguments = ["-RenderOffscreen", "-Windowed", "-ForceRes", "-NoSplash", "-NoSound", "-NoTextureStreaming",
-                                 "-Unattended", "-ResX=\(Self.width)", "-ResY=\(Self.height)",
+                                 "-Unattended", "-ResX=\(width)", "-ResY=\(height)",
                                  "-StintBridge", "-StintMap=\(mapPath)", photoreal ? "-StintPhotoreal" : "-noraytracing"] + look.launchArguments
             var env = ProcessInfo.processInfo.environment
             env["STINT_UE5_MAP"] = mapPath
@@ -309,7 +316,7 @@ final class UnrealRenderer {
         layer.isOpaque = true
         layer.pixelFormat = .bgra8Unorm
         layer.framebufferOnly = false
-        layer.drawableSize = CGSize(width: Self.width, height: Self.height)
+        layer.drawableSize = CGSize(width: width, height: height)
         layer.allowsNextDrawableTimeout = true
         layer.isHidden = true
     }
@@ -340,12 +347,12 @@ final class UnrealRenderer {
                     zeroCopySlot = slot
                 }
             } else if magic == 0x53545631, words[1] != displayed,
-                      words[2] == Self.width, words[3] == Self.height {
+                      words[2] == width, words[3] == height {
                 number = words[1]
                 // Legacy mmap fallback: vectorized 64-bit alpha-fill (2 pixels/op)
                 let source = UnsafeRawPointer(words.advanced(by: 4)).assumingMemoryBound(to: UInt64.self)
                 let output = staging.contents().assumingMemoryBound(to: UInt64.self)
-                let pairs = (Self.width * Self.height) / 2
+                let pairs = (width * height) / 2
                 for index in 0..<pairs {
                     output[index] = source[index] | 0xff000000_ff000000
                 }
@@ -367,14 +374,14 @@ final class UnrealRenderer {
             let w = pipe.threadExecutionWidth
             let h = max(1, pipe.maxTotalThreadsPerThreadgroup / w)
             enc.dispatchThreads(
-                MTLSize(width: Self.width, height: Self.height, depth: 1),
+                MTLSize(width: width, height: height, depth: 1),
                 threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1)
             )
             enc.endEncoding()
             usingZeroCopyIOSurface = true
         } else if let blit = command.makeBlitCommandEncoder() {
-            blit.copy(from: staging, sourceOffset: 0, sourceBytesPerRow: Self.width * 4, sourceBytesPerImage: Self.frameBytes,
-                      sourceSize: MTLSize(width: Self.width, height: Self.height, depth: 1),
+            blit.copy(from: staging, sourceOffset: 0, sourceBytesPerRow: width * 4, sourceBytesPerImage: frameBytes,
+                      sourceSize: MTLSize(width: width, height: height, depth: 1),
                       to: target.texture, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin())
             blit.endEncoding()
             usingZeroCopyIOSurface = false

@@ -12,7 +12,7 @@ struct SettingsView: View {
             #if os(macOS)
             Section("3D replay") {
                 Toggle("Photoreal lighting", isOn: $photorealReplay)
-                Text("Uses full resolution and ray tracing on supported Macs. May lower frame rate. Applies when you open a replay.")
+                Text("Uses 2560 × 1440 output and ray tracing on supported Macs. May lower frame rate. Applies when you open a replay.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

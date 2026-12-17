@@ -83,7 +83,7 @@ def height_to_normal(height: np.ndarray, strength: float = 3.5) -> Image.Image:
     nz = np.ones_like(height)
     inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
     rgb = np.stack([(nx * inv * 0.5 + 0.5), (ny * inv * 0.5 + 0.5), (nz * inv * 0.5 + 0.5)], axis=-1)
-    return Image.fromarray(np.clip(rgb * 255.0, 0, 255).astype(np.uint8), "RGB")
+    return Image.fromarray(np.clip(rgb * 255.0 + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
 def save_pbr_triplet(
@@ -100,11 +100,11 @@ def save_pbr_triplet(
         out_dir / f"{prefix}_diffuse.jpg", quality=90, optimize=True
     )
     height_to_normal(height, strength=normal_strength).save(
-        out_dir / f"{prefix}_normal.jpg", quality=90, optimize=True
+        out_dir / f"{prefix}_normal.jpg", quality=100, subsampling=0, optimize=True
     )
     arm = np.stack([np.clip(ao, 0, 1), np.clip(rough, 0, 1), np.clip(metal, 0, 1)], axis=-1)
-    Image.fromarray(np.clip(arm * 255.0, 0, 255).astype(np.uint8), "RGB").save(
-        out_dir / f"{prefix}_arm.jpg", quality=90, optimize=True
+    Image.fromarray(np.clip(arm * 255.0 + 0.5, 0, 255).astype(np.uint8), "RGB").save(
+        out_dir / f"{prefix}_arm.jpg", quality=100, subsampling=0, optimize=True
     )
 
 

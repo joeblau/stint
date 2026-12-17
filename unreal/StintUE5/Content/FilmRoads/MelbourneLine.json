@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0124,
+  "bankSHA256": "352c2c194c703da16209032c28d782a41956002cc2d35ce4cd17842e09f1e5bc",
+  "centerlineLapTimeS": 100.969,
+  "circuit": "melbourne",
+  "dRaceRangeM": [
+    -5.591,
+    5.296
+  ],
+  "elapsedS": 8.99,
+  "gainVsCenterlineS": 19.063,
+  "gainVsMinCurvS": 1.54,
+  "kerbStripsMatched": 25,
+  "kerbsSource": "telemetry/geometry/tracks2026/melbourne.kerbs.json",
+  "lapLengthM": 5284.94,
+  "leftKerbFraction": 0.125,
+  "lineSHA256": "706c7c1593c54658dc874931efd5af7d7e624bcd84133921e93d45d70353689f",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 83.446,
+  "minTimeLapTimeS": 81.906,
+  "rightKerbFraction": 0.023,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/MelbourneRoad.bin",
+  "roadSHA256": "0458d92f3287dfbab429f2e311501cf6a58bafd1cca0bb72114544701bb4dcb9",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2642,
+  "street": true,
+  "vMaxKmh": 334.8,
+  "vMinKmh": 59.0,
+  "version": 1
+}

@@ -329,6 +329,7 @@ float2 pdx = ddx(p), pdy = ddy(p);
     float2 edge = float2(Front.SampleGrad(FrontSampler, fuv+float2(.002,0), fdx, fdy).g,
                          Front.SampleGrad(FrontSampler, fuv+float2(0,.002), fdx, fdy).g) - Fr.g;
     NormalTS = normalize(float3(clamp(edge * .4, -.16, .16), 1.0));
+    Occlusion = 1.0;
     return float4(saturate(Fr.rgb * lerp(1.0, Shade.rgb, 0.6) * 0.9), lerp(0.78, 0.12, pane));
 }
 if (idx < 0.0)
@@ -348,6 +349,7 @@ float2 dy = clamp(pdy / tile * g, -1.0 / 256.0, 1.0 / 256.0);
 float4 D = AtlasD.SampleGrad(AtlasDSampler, auv, dx, dy);
 float4 Nn = AtlasN.SampleGrad(AtlasNSampler, auv, dx, dy);
 float4 M = AtlasM.SampleGrad(AtlasMSampler, auv, dx, dy);
+Occlusion = M.a;
 float glass = M.r;
 float3 wall = D.rgb * lerp(1.0, Shade.rgb, 0.6) * (0.92 + 0.16 * seed);
 float3 col = lerp(wall, D.rgb, glass);
@@ -389,7 +391,7 @@ def build_streetfront():
     global material
     material = begin("M_Streetfront", ue.MaterialShadingModel.MSM_DEFAULT_LIT)
     front = tobj(tex_root + "facade_tower_diff", sampler.SAMPLERTYPE_COLOR, -1400, -300, "Front")
-    sf = custom_multi(_streetfront_hlsl(), 4, -600, 0, {"Emit": 3, "NormalTS": 3},
+    sf = custom_multi(_streetfront_hlsl(), 4, -600, 0, {"Emit": 3, "NormalTS": 3, "Occlusion": 1},
                       UV=texcoord(), Shade=node(ue.MaterialExpressionVertexColor, -1400, -160),
                       Front=front, Family=scalar("Family", 1.0), Scale=scalar("Scale", 1.0), Style=scalar("Style", -1.0), NightFill=scalar("NightFill"),
                       AtlasD=tobj(surf("T_FacadeAtlas_D"), sampler.SAMPLERTYPE_COLOR, -1400, 200),
@@ -398,6 +400,7 @@ def build_streetfront():
     finish_color(sf)
     link(sf, prop.MP_EMISSIVE_COLOR, "Emit")
     link(sf, prop.MP_NORMAL, "NormalTS")
+    link(sf, prop.MP_AMBIENT_OCCLUSION, "Occlusion")
     link(node(ue.MaterialExpressionConstant, -300, 500, r=0.0), prop.MP_METALLIC)
     save(checked=True)
 

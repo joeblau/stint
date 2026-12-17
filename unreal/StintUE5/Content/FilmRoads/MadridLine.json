@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0198,
+  "bankSHA256": "08c5844acc3504d431d5d0909f0bb3ef303dd3114cad0ebe362eca7ac779ce5c",
+  "centerlineLapTimeS": 115.749,
+  "circuit": "madrid",
+  "dRaceRangeM": [
+    -4.855,
+    4.74
+  ],
+  "elapsedS": 11.25,
+  "gainVsCenterlineS": 21.637,
+  "gainVsMinCurvS": 3.173,
+  "kerbStripsMatched": 38,
+  "kerbsSource": "telemetry/geometry/tracks2026/madrid.kerbs.json",
+  "lapLengthM": 5438.35,
+  "leftKerbFraction": 0.233,
+  "lineSHA256": "a268c3fcdf7a42270aa2f8049a6ebcde8a042bc1dec11015e620798ff0466bd9",
+  "maxBankDeg": 13.5,
+  "minCurvLapTimeS": 97.285,
+  "minTimeLapTimeS": 94.112,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/MadridRoad.bin",
+  "roadSHA256": "0dfbc7cb574ac4d79ef36cf62fb28be1faab8fc9968c694fe1639126837cebd3",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2722,
+  "street": true,
+  "vMaxKmh": 323.1,
+  "vMinKmh": 43.5,
+  "version": 1
+}

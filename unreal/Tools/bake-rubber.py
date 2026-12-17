@@ -240,16 +240,37 @@ def road_for(cid: str) -> Path | None:
     return None
 
 
+def load_canonical_line(road_path: Path, cid: str, road_sha: str, n_stations: int) -> tuple[np.ndarray, dict] | None:
+    """Load pre-baked <Stem>Line.bin beside road_path when its roadSHA256 matches."""
+    stem = cid.capitalize()
+    line_bin = road_path.with_name(f"{stem}Line.bin")
+    line_json = road_path.with_name(f"{stem}Line.json")
+    if not (line_bin.is_file() and line_json.is_file()):
+        return None
+    try:
+        meta = json.loads(line_json.read_text())
+        if meta.get("roadSHA256") != road_sha or meta.get("stationCount") != n_stations:
+            return None
+        raw = line_bin.read_bytes()
+        if len(raw) != n_stations * 20:
+            return None
+        return np.frombuffer(raw, "<f4").reshape(n_stations, 5).astype(np.float64), meta
+    except Exception:
+        return None
+
+
 def lap_data(cid: str, road_path: Path | None = None) -> dict:
     stem = cid.capitalize()
     road_path = road_path or road_for(cid) or ASSETS / cid / f"{stem}Road.bin"
-    road = np.fromfile(road_path, "<f4").reshape(-1, 5).astype(np.float64)
+    road_bytes = road_path.read_bytes()
+    road_sha = hashlib.sha256(road_bytes).hexdigest()
+    road = np.frombuffer(road_bytes, "<f4").reshape(-1, 5).astype(np.float64)
     L0, R0 = road[:, 0:2], road[:, 2:4]
     c0 = 0.5 * (L0 + R0)
     seg = np.linalg.norm(np.diff(np.vstack([c0, c0[:1]]), axis=0), axis=1)
     s0 = np.r_[0.0, np.cumsum(seg)[:-1]]
     lap = float(seg.sum())
-    # 1. min-curvature line on a 3 m grid
+    # 1. Resample onto 3 m grid
     ds = 3.0
     m = int(round(lap / ds))
     ds = lap / m
@@ -257,18 +278,39 @@ def lap_data(cid: str, road_path: Path | None = None) -> dict:
     Lg = _resample_closed(s0, lap, L0, sg)
     Rg = _resample_closed(s0, lap, R0, sg)
     L_raw, R_raw = Lg.copy(), Rg.copy()
-    Lg = _wrap_blur(Lg, 0.7)
-    Rg = _wrap_blur(Rg, 0.7)
-    alpha = min_curvature_line(Lg, Rg)
-    # smooth the line in world space (cars do not weave at < 40 m wavelength), then express it relative to the
-    # RAW Road.bin edges the mesh UVs are built from, so it renders straight even where the edges wobble
-    p = _wrap_blur(Lg + alpha[:, None] * (Rg - Lg), 6.0 / ds)
     e_raw = R_raw - L_raw
     width = np.linalg.norm(e_raw, axis=1)
-    alpha = np.clip(np.sum((p - L_raw) * e_raw, axis=1) / np.maximum(width ** 2, 1e-6), 0.04, 0.96)
-    Lg, Rg = L_raw, R_raw
-    kappa = _wrap_blur(_curvature(p, ds), 1.5)
-    v, brake, traction = speed_profile(kappa, ds)
+    canonical = load_canonical_line(road_path, cid, road_sha, len(road))
+    line_sha = None
+    line_solver = "min_curvature_qp_fallback"
+    if canonical is not None:
+        table, line_meta = canonical
+        line_sha = line_meta.get("lineSHA256")
+        line_solver = str(line_meta.get("solver", "canonical_line"))
+        d_race0 = table[:, 0]
+        v_ref0 = table[:, 3]
+        d_g = _resample_closed(s0, lap, d_race0, sg)
+        alpha = np.clip(0.5 + d_g / np.maximum(width, 1e-6), 0.04, 0.96)
+        Lg, Rg = L_raw, R_raw
+        p = Lg + alpha[:, None] * (Rg - Lg)
+        kappa = _wrap_blur(_curvature(p, ds), 1.5)
+        # Use canonical minimum-time speed profile for braking/traction intensity
+        v = _resample_closed(s0, lap, v_ref0, sg)
+        v_mc, brake_mc, _ = speed_profile(kappa, ds)
+        decel = (v ** 2 - np.roll(v, -1) ** 2) / (2 * ds)
+        brake = np.clip(decel / (5.0 * G), 0, 1) * 0.65 + 0.35 * brake_mc
+        traction = np.clip(-decel / 13.0, 0, 1) * (v < 58)
+    else:
+        Lg = _wrap_blur(Lg, 0.7)
+        Rg = _wrap_blur(Rg, 0.7)
+        alpha = min_curvature_line(Lg, Rg)
+        # smooth the line in world space (cars do not weave at < 40 m wavelength), then express it relative to the
+        # RAW Road.bin edges the mesh UVs are built from, so it renders straight even where the edges wobble
+        p = _wrap_blur(Lg + alpha[:, None] * (Rg - Lg), 6.0 / ds)
+        alpha = np.clip(np.sum((p - L_raw) * e_raw, axis=1) / np.maximum(width ** 2, 1e-6), 0.04, 0.96)
+        Lg, Rg = L_raw, R_raw
+        kappa = _wrap_blur(_curvature(p, ds), 1.5)
+        v, brake, traction = speed_profile(kappa, ds)
     lat_g = v * v * np.abs(kappa) / G
     # outside of the corner in road-u terms: the centre of curvature lies toward d2p; outside is the opposite side
     d2p = np.roll(p, -1, 0) - 2 * p + np.roll(p, 1, 0)
@@ -292,7 +334,7 @@ def lap_data(cid: str, road_path: Path | None = None) -> dict:
     img = np.concatenate([setA.reshape(TEX_ROWS, TEX_W, 4), setB.reshape(TEX_ROWS, TEX_W, 4)], 0)
     return {"img": img, "lap": lap, "ds": ds, "alpha": alpha, "width": width, "v": v, "lat_g": lat_g, "brake": brake_s,
             "rubber": rubber, "marbles": marbles, "kappa": kappa, "street": bool(age), "stations": len(road),
-            "road_sha256": hashlib.sha256(road_path.read_bytes()).hexdigest(),
+            "road_sha256": road_sha, "line_sha256": line_sha, "line_solver": line_solver,
             "road_path": str(road_path.relative_to(ROOT)) if road_path.is_relative_to(ROOT) else str(road_path)}
 
 
@@ -330,7 +372,8 @@ def write(cid: str, preview: bool = False, road_path: Path | None = None) -> dic
     tmp.replace(out)
     meta = {"circuit": cid, "file": out.name, "lapPolylineM": round(d["lap"], 2), "texels": TEXELS,
             "metresPerTexel": round(d["lap"] / TEXELS, 4), "lineSolveSpacingM": round(d["ds"], 3),
-            "roadSHA256": d["road_sha256"], "road": d["road_path"], "stations": d["stations"], "street": d["street"],
+            "roadSHA256": d["road_sha256"], "lineSHA256": d["line_sha256"], "lineSolver": d["line_solver"],
+            "road": d["road_path"], "stations": d["stations"], "street": d["street"],
             "vMinKmh": round(float(d["v"].min()) * 3.6, 1), "vMaxKmh": round(float(d["v"].max()) * 3.6, 1),
             "latGMax": round(float(d["lat_g"].max()), 2), "lineAlphaRange": [round(float(d["alpha"].min()), 3), round(float(d["alpha"].max()), 3)],
             "brakeZoneFraction": round(float((d["brake"] > 0.3).mean()), 3)}
