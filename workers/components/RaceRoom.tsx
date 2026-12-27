@@ -6,11 +6,10 @@ import FlyoverControls from "./FlyoverControls";
 import { weatherAt } from "@stint/replay-core/events";
 import { retainViewport } from "@stint/scene/race-session";
 import { daylight, lightingIsDay } from "@stint/replay-core/sun";
-import { filmStart } from "@stint/scene/venue/edits";
 import { FlyoverClock } from "@stint/scene/map/flight";
 import type { Preferences, HUDProps } from "@/lib/viewer";
 import type { RaceAudio } from "@/lib/engine";
-import { rememberSession, type useSession } from "@/lib/useSession";
+import { rememberSession, shouldExitFilm, type useSession } from "@/lib/useSession";
 import type { Camera } from "@stint/replay-core/types";
 import RaceHUD from "./RaceHUD";
 import { WeatherLayer } from "./events/WeatherLayer";
@@ -122,9 +121,8 @@ export default function RaceRoom({
 
   useEffect(() => {
     if (camera !== "film") return;
-    const start = replay.film?.start ?? filmStart(circuit.id);
-    if (reducedMotion || (frame.time < start || frame.time >= start + 30) && !player.buffering) onCamera("chase");
-  }, [camera, circuit.id, frame.time, player.buffering, onCamera, reducedMotion, replay.film]);
+    if (shouldExitFilm(replay, circuit.id, frame.time, reducedMotion, player.buffering)) onCamera("chase");
+  }, [camera, circuit.id, frame.time, player.buffering, onCamera, reducedMotion, replay, replay.duration, replay.film, replay.firstPlaybackTime]);
 
   useEffect(() => {
     if (reducedMotion && flyoverStart !== null) finishFlight();

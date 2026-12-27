@@ -113,9 +113,13 @@ function triple(value: unknown) {
   return Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
 }
 
-function checkFilm(film: unknown, circuitId: string): asserts film is Film {
+function checkFilm(film: unknown, circuitId: string, firstPlaybackUs: number, durationUs: number): asserts film is Film {
+  const firstPlaybackTime = firstPlaybackUs / US;
+  const duration = durationUs / US;
   check(object(film) && film.circuit === circuitId && text(film.title, 128) &&
-    Number.isFinite(film.start) && text(film.hero, 8) && Array.isArray(film.omitted) &&
+    typeof film.start === "number" && Number.isFinite(film.start) &&
+    film.start >= firstPlaybackTime && film.start + 30 <= duration &&
+    text(film.hero, 8) && Array.isArray(film.omitted) &&
     film.omitted.every((id: unknown) => text(id, 8)) &&
     triple(film.firstEye) && triple(film.secondEye) && Number.isFinite(film.longLens) &&
     typeof film.broadcast === "boolean" && Number.isFinite(film.ceiling) &&
@@ -152,12 +156,14 @@ export function parseManifest(raw: unknown, circuitId?: string): ReplayManifest 
     Number.isFinite(Date.parse(raw.startDate))), "start date");
   check(Array.isArray(raw.drivers) && integer(raw.drivers.length, 1, 24), "driver count");
   const identifiers = new Set<string>();
+  const numbers = new Set<number>();
   for (const driver of raw.drivers as unknown[]) {
     check(object(driver) && text(driver.id, 8) && /^[A-Z0-9_]+$/.test(driver.id) &&
       !identifiers.has(driver.id) && text(driver.name, 128) &&
-      integer(driver.number, 0, 999) && text(driver.color, 7) &&
+      integer(driver.number, 0, 999) && !numbers.has(driver.number) && text(driver.color, 7) &&
       /^#[0-9a-f]{6}$/i.test(driver.color) && typeof driver.team === "string", "driver");
     identifiers.add(driver.id);
+    numbers.add(driver.number);
   }
   const paths = new Set(["manifest.json"]);
   checkFile(raw.extras, paths);
@@ -167,7 +173,7 @@ export function parseManifest(raw: unknown, circuitId?: string): ReplayManifest 
     check(/^audio\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*\.(mp3|m4a|aac|ogg|wav|opus)$/i.test(file.path) &&
       !file.path.includes(".."), "audio path");
   }
-  if (raw.film !== undefined) checkFilm(raw.film, raw.circuitId);
+  if (raw.film !== undefined) checkFilm(raw.film, raw.circuitId, raw.firstPlaybackUs, raw.durationUs);
   check(Array.isArray(raw.chunks) && raw.chunks.length > 0, "chunks");
   let end = 0;
   for (const part of raw.chunks as unknown[]) {

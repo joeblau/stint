@@ -15,12 +15,14 @@ export function validateReplay(value: unknown): RaceData {
   if (!Array.isArray(race.recordings) || !integer(race.recordings.length,1,24) ||
       (race.totalLaps != null && !integer(race.totalLaps,1,200))) throw Error("Invalid field or lap count.");
   const ids = new Set<string>();
+  const numbers = new Set<number>();
   for (const r of race.recordings) {
     const d = r?.driver;
     if (!d || !label(d.id,8) || ids.has(d.id) || !label(d.name,80) || !integer(d.number,0,999) ||
-        typeof d.color !== "string" || !/^#[a-f0-9]{6}$/i.test(d.color) ||
+        numbers.has(d.number) || typeof d.color !== "string" || !/^#[a-f0-9]{6}$/i.test(d.color) ||
         (d.team != null && typeof d.team !== "string")) throw Error("Invalid or duplicate driver.");
     ids.add(d.id);
+    numbers.add(d.number);
     if (!Array.isArray(r.samples) || !integer(r.samples.length,2,200000) || r.samples[0]?.time !== 0)
       throw Error("Expected 2–200,000 samples starting at zero for " + d.id);
     parseTiming({ [d.id]: { gridPosition: r.gridPosition, crossings: [], movingStartDelay: 0,

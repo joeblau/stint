@@ -1,4 +1,4 @@
-import { emptyExtras, type RaceControlEvent, type TrackFlag } from "@stint/replay-core/events";
+import { emptyExtras, hasFlagCoverage, type RaceControlEvent, type TrackFlag } from "@stint/replay-core/events";
 import type { Replay } from "@stint/replay-core/types";
 
 export const flagLabels: Record<TrackFlag, string> = {
@@ -60,20 +60,81 @@ export function streamsFor({manifest, extras = emptyExtras}: Pick<Replay, "manif
   const tokens = new Set(manifest?.streams?.map(s => s.trim().toLowerCase()));
   const has = (...names: string[]) => names.some(name => tokens.has(name));
   const laps = extras.lapTelemetry;
+  const hasFlags = hasFlagCoverage(extras.raceControl) || (!extras.raceControl.length && has("flags"));
+  const hasValidResults = extras.classifications.some(
+    (entry) => entry.status !== "finished" || (Number.isSafeInteger(entry.finishPosition) && (entry.finishPosition as number) > 0),
+  );
   return {
     Telemetry: !!manifest || !!laps.length,
     Motion: !!manifest?.motionSHA256 && has("motion"),
-    Flags: has("race_control", "flags") || !!extras.raceControl.length,
+    Flags: hasFlags,
     Weather: has("weather") || !!extras.weather.length,
     Radio: has("team_radio", "radio") || !!extras.teamRadio.length || !!manifest?.audio.length,
     Pits: has("pits", "pit", "pit_stops", "stints") || laps.some(l => l.isPitOutLap),
     Overtakes: has("overtakes") || !!extras.overtakes.length,
     Sectors: has("sectors", "lap_telemetry", "laps") || laps.some(l => l.sector1 != null || l.sector2 != null || l.sector3 != null),
-    Results: has("classifications", "results", "session_result") || !!extras.classifications.length,
+    Results: hasValidResults || (!extras.classifications.length && has("classifications", "results", "session_result")),
   };
 }
 
 export function speedBar(speed: number, minSpeed: number, maxSpeed: number) {
   const floor = Math.max(0, minSpeed - 12);
   return Math.min(1, Math.max(.22, (speed - floor) / Math.max(1, maxSpeed - floor)));
+}
+
+export const DEFAULT_VIEWPORT_HEIGHT = 320;
+export const RACE_CONTROL_EAGER_LIMIT = 100;
+export const TEAM_RADIO_EAGER_LIMIT = 40;
+
+export interface VirtualWindow {
+  start: number;
+  end: number;
+  paddingTop: number;
+  paddingBottom: number;
+  virtualized: boolean;
+}
+
+export interface VirtualWindowOptions {
+  total: number;
+  scrollTop: number;
+  viewportHeight: number;
+  rowHeight: number;
+  overscan?: number;
+  eagerLimit?: number;
+}
+
+export function computeVirtualWindow({
+  total,
+  scrollTop,
+  viewportHeight,
+  rowHeight,
+  overscan = 8,
+  eagerLimit = RACE_CONTROL_EAGER_LIMIT,
+}: VirtualWindowOptions): VirtualWindow {
+  if (total <= 0) {
+    return { start: 0, end: 0, paddingTop: 0, paddingBottom: 0, virtualized: false };
+  }
+  if (total <= eagerLimit) {
+    return { start: 0, end: total, paddingTop: 0, paddingBottom: 0, virtualized: false };
+  }
+  const safeRow = Math.max(1, rowHeight);
+  const safeViewport = Math.max(
+    safeRow,
+    Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : DEFAULT_VIEWPORT_HEIGHT,
+  );
+  const maxScroll = Math.max(0, total * safeRow - safeViewport);
+  const clampedScroll = scrollTop === Infinity
+    ? maxScroll
+    : Math.max(0, Math.min(Number.isFinite(scrollTop) ? scrollTop : 0, maxScroll));
+  const visibleCount = Math.ceil(safeViewport / safeRow);
+  const firstVisible = Math.floor(clampedScroll / safeRow);
+  const start = Math.max(0, firstVisible - overscan);
+  const end = Math.min(total, firstVisible + visibleCount + overscan);
+  return {
+    start,
+    end,
+    paddingTop: start * safeRow,
+    paddingBottom: (total - end) * safeRow,
+    virtualized: true,
+  };
 }

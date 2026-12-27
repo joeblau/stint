@@ -22,7 +22,7 @@ export default function WelcomeHero({ dismiss, reduced }: { dismiss(): void; red
   function finish(login = false) {
     if (timer.current !== undefined) return;
     if (login) F1Account.login();
-    launch.completeOnboarding();
+    void launch.completeOnboardingAsync();
     dialog.current!.dataset.leaving = "true";
     timer.current = window.setTimeout(dismiss, reduced ? 0 : 300);
   }

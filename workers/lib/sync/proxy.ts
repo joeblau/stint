@@ -1,9 +1,9 @@
-import { endpoints, type Endpoint } from "./schema";
+import { decode, endpoints, type Endpoint } from "./schema";
 import { audioLimit, audioURL, bounded, jsonLimit } from "./limits";
 
 type Context = { waitUntil(task: Promise<unknown>): void };
-/** Direct worker handler keeps the 100 MB location stream out of Next's
- * response buffering. Only a canonical historical URL is shared at the edge. */
+/** Direct worker handler keeps large streams out of Next's response buffering.
+ * Only completely validated canonical historical payloads are shared at the edge. */
 export async function proxy(request: Request, context?: Context) {
   if (request.method !== "GET") return new Response(null, { status: 405 });
   const { origin, searchParams: query } = new URL(request.url);
@@ -15,11 +15,14 @@ export async function proxy(request: Request, context?: Context) {
   const audio = query.get("audio");
   const limit = audio ? audioLimit : jsonLimit;
   let url: string;
+  let endpoint: Endpoint | undefined;
+  let sessionKey: string | null = null;
+  let driverNumber: string | null = null;
   let historical = false;
   try {
     if (audio && query.size === 1) url = audioURL(audio);
     else {
-      const endpoint = query.get("endpoint") as Endpoint;
+      endpoint = query.get("endpoint") as Endpoint;
       query.delete("endpoint");
       if (
         !endpoints.includes(endpoint) ||
@@ -34,6 +37,8 @@ export async function proxy(request: Request, context?: Context) {
         )
       )
         throw Error();
+      sessionKey = query.get("session_key");
+      driverNumber = query.get("driver_number");
       historical = query.has("session_key") && endpoint !== "sessions";
       if (endpoint === "sessions" ? !query.has("year") : !historical) throw Error();
       query.sort();
@@ -45,9 +50,13 @@ export async function proxy(request: Request, context?: Context) {
   const cache =
     historical && context ? (globalThis.caches as CacheStorage & { default?: Cache })?.default : undefined;
   const key = new Request(origin + "/stint/api/openf1?" + new URLSearchParams({ source: url }));
-  if (cache && !request.headers.has("x-stint-refresh")) {
-    const hit = await cache.match(key).catch(() => undefined);
-    if (hit) return hit;
+  if (cache) {
+    if (request.headers.has("x-stint-refresh")) {
+      await cache.delete(key).catch(() => {});
+    } else {
+      const hit = await cache.match(key).catch(() => undefined);
+      if (hit) return hit;
+    }
   }
   let response: Response;
   try {
@@ -68,29 +77,45 @@ export async function proxy(request: Request, context?: Context) {
     return new Response(null, { status: 413 });
   }
   const type = response.headers.get("content-type") ?? "";
-  let body = response.body && bounded(response.body, limit);
+  const stream = response.body && bounded(response.body, limit);
+  let body: BodyInit | null = stream;
   let cacheable = false;
-  if (body && historical && response.ok && type.startsWith("application/json")) {
-    // OpenF1 streams chunked JSON. Inspect only the prefix so empty results
-    // stay fresh, without constructing a giant string inside the isolate.
-    const reader = body.getReader();
-    const first = await reader.read();
-    if (!first.done) {
-      cacheable = /^\s*\[\s*\{/.test(new TextDecoder().decode(first.value.subarray(0, 128)));
-      body = new ReadableStream({
-        start(controller) {
-          controller.enqueue(first.value);
-        },
-        async pull(controller) {
-          const next = await reader.read();
-          if (next.done) controller.close();
-          else controller.enqueue(next.value);
-        },
-        cancel(reason) {
-          return reader.cancel(reason);
-        },
-      });
-    } else body = null;
+  if (stream && historical && endpoint && response.ok && type.startsWith("application/json")) {
+    // Buffer and validate the complete response body before allowing edge
+    // caching so truncated JSON, empty decodes, or mismatched rows are never shared.
+    let bytes: ArrayBuffer;
+    try {
+      bytes = await new Response(stream).arrayBuffer();
+    } catch (error) {
+      return new Response(null, { status: error instanceof RangeError ? 413 : 502 });
+    }
+    body = bytes;
+    try {
+      const parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      const rows = decode(endpoint, parsed);
+      const matchesScope =
+        Array.isArray(parsed) &&
+        parsed.every((item) => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+          const record = item as Record<string, unknown>;
+          if (sessionKey && (!Number.isSafeInteger(record.session_key) || String(record.session_key) !== sessionKey))
+            return false;
+          if (
+            driverNumber &&
+            (!Number.isSafeInteger(record.driver_number) || String(record.driver_number) !== driverNumber)
+          )
+            return false;
+          return true;
+        }) &&
+        rows.every(
+          (row) =>
+            (!sessionKey || (Number.isSafeInteger(row.sessionKey) && String(row.sessionKey) === sessionKey)) &&
+            (!driverNumber || (Number.isSafeInteger(row.driverNumber) && String(row.driverNumber) === driverNumber)),
+        );
+      cacheable = rows.length > 0 && matchesScope;
+    } catch {
+      cacheable = false;
+    }
   }
   const headers = new Headers({
     "Content-Type": /^(application\/json|audio\/[-+.\w]+)/i.test(type) ? type : "application/octet-stream",

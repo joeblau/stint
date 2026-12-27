@@ -165,5 +165,5 @@ export async function inventory(key: string, signal: AbortSignal, folder?: Folde
     ...(folder && { imported: true }),
     ...(folder?.missing?.length && { missing: folder.missing }),
   };
-  return { pack, bodies, replayPrefix: absolute(race("")) };
+  return { pack, manifest, bodies, replayPrefix: absolute(race("")) };
 }

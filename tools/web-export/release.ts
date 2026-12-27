@@ -4,17 +4,25 @@
  * Only a standalone bundle can include explicit, pre-cleared replay exports.
  * Never copy a local data directory wholesale or publish from this script.
  */
-import { checkLocal, digest as hash, formats } from "./release-validation";
+import { checkLocal, digest as hash, formats, validateRelease } from "./release-validation";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { gunzipSync } from "node:zlib";
+import { DEFAULT_DATA_ROOT } from "@stint/replay-core/assets";
 import { circuits, season, trackHashes } from "@stint/replay-core/catalog";
 import { replayIdentity, replayKey, replayFiles, type ReplayFile } from "@stint/replay-core/history/wire";
 import { verifyManifest } from "@stint/scene/terrain/schema";
 import { readManifest } from "../../workers/lib/history/manifest";
 import { stageArchiveMaps } from "../../packages/scene/map/archive";
 import { populateMapImagery } from "../../packages/scene/map/portable";
+import {
+  parseShellManifest,
+  readShellManifest,
+  verifyShellDataRoot,
+  type ShellManifest,
+  type ShellParityOptions,
+} from "./shell";
 import { exportSurfaces } from "./surfaces";
 import { raw } from "./venues/archive";
 
@@ -111,10 +119,73 @@ async function portable(output: string, approved?: string) {
   return revision;
 }
 
-async function stageWorker(stage: string) {
-  const copied = join(adapter, "assets/stint");
+export interface WorkerRuntimeBinding {
+  dataRoot: string;
+  revision?: string;
+  bindingName: "STINT_DATA_URL";
+  varArg: string;
+  shell: ShellManifest;
+}
+
+export interface StageWorkerOptions extends ShellParityOptions {
+  copiedDir?: string;
+  targetDir?: string;
+  stageBundledData?: (output: string) => Promise<string>;
+}
+
+/**
+ * Derive the Worker runtime STINT_DATA_URL binding directly from generated shell.json,
+ * rejecting any explicit env/flag mismatch before staging or deployment.
+ */
+export function deriveWorkerRuntimeBinding(
+  shellOrPath: ShellManifest | string,
+  options: ShellParityOptions = {},
+): WorkerRuntimeBinding {
+  const shell = typeof shellOrPath === "string" ? readShellManifest(shellOrPath) : parseShellManifest(shellOrPath);
+  const { dataRoot, revision } = verifyShellDataRoot(shell, options);
+  return {
+    dataRoot,
+    revision,
+    bindingName: "STINT_DATA_URL",
+    varArg: `STINT_DATA_URL:${dataRoot}`,
+    shell,
+  };
+}
+
+/**
+ * Validate a staged Worker release directory against its shell.json and derive
+ * the exact runtime STINT_DATA_URL binding for Wrangler deployment.
+ */
+export function verifyStagedRelease(
+  releaseDir = join(adapter, "release"),
+  options: ShellParityOptions = {},
+): WorkerRuntimeBinding {
+  const binding = deriveWorkerRuntimeBinding(join(releaseDir, "stint/shell.json"), options);
+  if (binding.dataRoot === DEFAULT_DATA_ROOT) {
+    const manifestPath = join(releaseDir, "stint/data/release.json");
+    if (!existsSync(manifestPath)) {
+      throw Error("Missing bundled data release.json in staged Worker release.");
+    }
+    const manifest = json(manifestPath);
+    validateRelease(manifest, manifest.revision);
+  } else if (existsSync(join(releaseDir, "stint/data"))) {
+    throw Error("Remote CDN Worker release must not bundle local /stint/data assets.");
+  }
+  for (const url of binding.shell.files) {
+    if (url !== "/stint/calendar" && !existsSync(join(releaseDir, decodeURIComponent(url)))) {
+      throw Error("Missing shell file " + url);
+    }
+  }
+  return binding;
+}
+
+export async function stageWorker(stage: string, options: StageWorkerOptions = {}): Promise<WorkerRuntimeBinding> {
+  const copied = options.copiedDir ?? join(adapter, "assets/stint");
+  const target = options.targetDir ?? join(adapter, "release");
   const app = join(stage, "stint");
-  const shell = json(join(copied, "shell.json"));
+  // Validate shell.json and env parity before mutating copied assets or staging output.
+  const binding = deriveWorkerRuntimeBinding(join(copied, "shell.json"), options);
+  const { shell } = binding;
   // OpenNext has copied public/ for its own build. Wrangler points only to
   // .open-next/release, which is created atomically after all checks pass.
   rmSync(join(copied, "data"), { recursive: true, force: true });
@@ -124,12 +195,11 @@ async function stageWorker(stage: string) {
     cpSync(join(copied, name), join(app, name), { recursive: true });
   }
   cpSync(join(copied, "_headers"), join(stage, "_headers"));
-  if (shell.dataRoot === "/stint/data") await portable(join(app, "data"));
-  else {
-    const base = new URL(shell.dataRoot);
-    if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || !/\/v\/[a-f0-9]{24}\/?$/.test(base.pathname)) {
-      throw Error("Use an HTTPS URL with a versioned asset prefix.");
-    }
+  if (binding.dataRoot === DEFAULT_DATA_ROOT) {
+    const revision = await (options.stageBundledData ?? portable)(join(app, "data"));
+    validateRelease(json(join(app, "data/release.json")), revision);
+  } else if (existsSync(join(app, "data"))) {
+    throw Error("Remote CDN Worker release must not bundle local /stint/data assets.");
   }
   for (const url of shell.files) {
     if (url !== "/stint/calendar" && !existsSync(join(stage, decodeURIComponent(url)))) throw Error("Missing shell file " + url);
@@ -137,7 +207,6 @@ async function stageWorker(stage: string) {
   for (const path of new Bun.Glob("**/*").scanSync({cwd:stage, onlyFiles:true})) {
     if (Bun.file(join(stage,path)).size > 25 * 1024 * 1024) throw Error("Worker static file too large: " + path);
   }
-  const target = join(adapter,"release");
   const previous = stage + "-previous";
   if (existsSync(target)) renameSync(target, previous);
   try { renameSync(stage,target); }
@@ -146,19 +215,46 @@ async function stageWorker(stage: string) {
     throw error;
   }
   rmSync(previous,{force:true,recursive:true});
-  console.log("Staged the demo Worker without personal replays or radio.");
+  console.log(`Staged the Worker without personal replays or radio · dataRoot=${binding.dataRoot}`);
+  return binding;
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { worker: { type: "boolean" }, "approved-replays": { type: "string" } } });
+  const { values } = parseArgs({
+    options: {
+      worker: { type: "boolean" },
+      deploy: { type: "boolean" },
+      "approved-replays": { type: "string" },
+      "data-root": { type: "string" },
+      revision: { type: "string" },
+    },
+  });
   const approved = values["approved-replays"];
+  if (values.deploy && !values.worker) throw Error("Use --worker with --deploy.");
   if (values.worker && approved !== undefined) throw Error("Use a separate versioned asset bundle for approved races.");
   const base = values.worker ? adapter : join(root, "build/web-release");
   mkdirSync(base, { recursive: true });
   const stage = mkdtempSync(join(base, ".staging-"));
   try {
-    if (values.worker) await stageWorker(stage);
-    else {
+    if (values.worker) {
+      await stageWorker(stage, {
+        expectedDataRoot: values["data-root"],
+        expectedRevision: values.revision,
+        cdnOrigin: process.env.STINT_CDN_ORIGIN || undefined,
+      });
+      if (values.deploy) {
+        const { deployWorker } = await import("./deploy-r2");
+        const deployed = await deployWorker({
+          releaseDir: join(adapter, "release"),
+          expectedDataRoot: values["data-root"],
+          expectedRevision: values.revision,
+          cdnOrigin: process.env.STINT_CDN_ORIGIN || undefined,
+          appOrigin: process.env.STINT_APP_ORIGIN || undefined,
+          liveShellAttempts: 3,
+        });
+        console.log(`Deployed Worker ${deployed.versionId} · STINT_DATA_URL=${deployed.dataRoot}`);
+      }
+    } else {
       const revision = await portable(stage, approved && resolve(approved));
       const target = join(base, revision);
       if (!existsSync(target)) renameSync(stage, target);

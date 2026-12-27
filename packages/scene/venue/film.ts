@@ -50,6 +50,18 @@ const rad = Math.PI / 180;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const yieldToInput = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+export const FILM_DURATION = 30;
+
+export function isValidFilmWindow(start: number, firstPlaybackTime: number, duration: number) {
+  return (
+    Number.isFinite(start) &&
+    Number.isFinite(firstPlaybackTime) &&
+    Number.isFinite(duration) &&
+    start >= firstPlaybackTime &&
+    start + FILM_DURATION <= duration
+  );
+}
+
 /** No renderer dependency. Sample on an absolute grid and yield between small
  * batches so a superseding navigation can cancel before opening another chunk. */
 export async function planCircuitFilm(
@@ -58,11 +70,17 @@ export async function planCircuitFilm(
   signal?: AbortSignal,
 ): Promise<Film | undefined> {
   signal?.throwIfAborted();
-  if (replay.film) return replay.film;
-  if (replay.duration < 30 || !titles[track.id]) return;
+  if (replay.film) {
+    return isValidFilmWindow(replay.film.start, replay.firstPlaybackTime, replay.duration) ? replay.film : undefined;
+  }
+  if (!isValidFilmWindow(replay.firstPlaybackTime, replay.firstPlaybackTime, replay.duration) || !titles[track.id]) return;
   const revision = replay.revision;
   const ids = replay.drivers.map((driver) => driver.id);
-  if (track.id === 'spafrancorchamps' && ids.includes('NOR') && replay.duration >= 44)
+  if (
+    track.id === 'spafrancorchamps' &&
+    ids.includes('NOR') &&
+    isValidFilmWindow(14, replay.firstPlaybackTime, replay.duration)
+  )
     return {
       title: filmTitle(track.id),
       start: 14,
@@ -87,7 +105,7 @@ export async function planCircuitFilm(
   const starts = new Set([0, -10, 10, -20, 20, -30, 35, 55, 75, 100].map((offset) => preferred + offset));
   starts.add(replay.firstPlaybackTime);
   for (const start of starts) {
-    if (start < replay.firstPlaybackTime || start + 30 > replay.duration) continue;
+    if (!isValidFilmWindow(start, replay.firstPlaybackTime, replay.duration)) continue;
     const candidate = await evaluate(road, replay, ids, eligible, start, signal);
     signal?.throwIfAborted();
     if (revision !== replay.revision) return;

@@ -5,6 +5,7 @@ import { importReplay, inspectImport } from "../../lib/offline";
 import { inspectFolder, readLocal } from "../../lib/offline/folder";
 import { sha256 } from "@stint/replay-core/hash";
 import { replayFiles } from "@stint/replay-core/history/wire";
+import { canonical } from "../../lib/offline/portable";
 import { download } from "../../lib/offline/storage";
 
 const fixture = resolve(import.meta.dir, "../../../tools/web-export/replays/fixtures/monza");
@@ -69,7 +70,10 @@ test("a busy circuit in another tab prevents even starting the native converter"
       throw new Error("Unexpected conversion");
     })).rejects.toThrow("Another download");
     expect(conversions).toBe(0);
-    expect(requests).toEqual([["stint-packs-v2/2025-monza", { ifAvailable: true }]]);
+    expect(requests).toEqual([
+      ["stint-maintenance-v1", { mode: "shared" }],
+      ["stint-pack:2025-monza", { mode: "exclusive", ifAvailable: true }],
+    ]);
   } finally {
     if (original) Object.defineProperty(navigator,"locks",original);
     else Reflect.deleteProperty(navigator,"locks");
@@ -97,4 +101,22 @@ test("rejects ambiguous folders, traversal, missing assets, wrong lengths, and e
     [...files, picked("My local race/../unexpected", "X")],
     [...files.filter(file => file !== index), picked(index.webkitRelativePath, changed)],
   ]) await expect(inspectFolder(candidate)).rejects.toThrow();
+});
+
+test("rejects converted folders with semantically invalid NaN poses even when hashes and manifest revision are recomputed", async () => {
+  const index = files.find(file => file.name === "manifest.json")!;
+  const manifest = JSON.parse(await index.text());
+  const posePath: string = manifest.chunks[0].path;
+  const poseFile = files.find(file => file.webkitRelativePath === "My local race/" + posePath)!;
+  const poseBytes = new Uint8Array(await poseFile.arrayBuffer());
+  new Float32Array(poseBytes.buffer, poseBytes.byteOffset, poseBytes.byteLength / 4)[0] = Number.NaN;
+  manifest.chunks[0].sha256 = await sha256(poseBytes);
+  manifest.revision = "";
+  manifest.revision = await sha256(canonical(manifest));
+  const tampered = files.map(file => {
+    if (file === index) return picked(index.webkitRelativePath, canonical(manifest));
+    if (file === poseFile) return picked(poseFile.webkitRelativePath, poseBytes);
+    return file;
+  });
+  await expect(inspectFolder(tampered)).rejects.toThrow("Invalid replay pose");
 });

@@ -1,58 +1,125 @@
 import { backoff, decodeFix, Jitter, LiveRing } from "@stint/replay-core/live/timeline";
 
-const ring = new LiveRing(),
+export class LiveWorkerState {
+  ring = new LiveRing();
   jitter = new Jitter();
-let seq = 0,
-  attempt = 0,
-  lastArrival = 0,
-  stopped = false;
-const send = (data: unknown) => self.postMessage(data);
-function consume(data: ArrayBuffer | string) {
-  if (typeof data === "string") {
-    const msg = JSON.parse(data);
-    if (msg.error) {
-      stopped = true;
-      send({ error: msg.error });
-    } else if (msg.drivers || msg.extras || msg.delta || msg.strategies) send(msg);
-    return msg.acknowledgements === true;
-  }
-  const fix = decodeFix(data);
-  if (fix.seq <= seq || !ring.push(fix)) return;
-  seq = fix.seq;
-  lastArrival = performance.now();
+  seq = 0;
   attempt = 0;
-  jitter.record(fix.time, lastArrival / 1000);
-  send({ fix, first: ring.first, delay: jitter.delay });
+  lastArrival = 0;
+  stopped = false;
+  sessionKey?: number;
+  epoch?: string;
+  constructor(
+    private send: (data: unknown) => void,
+    private now = () => performance.now(),
+  ) {}
+
+  consume(data: ArrayBuffer | string): boolean {
+    if (typeof data === "string") {
+      const msg = JSON.parse(data);
+      if (msg.error) {
+        this.stopped = true;
+        this.send({ error: msg.error });
+        return false;
+      }
+      if (msg.drivers) {
+        const nextSession = typeof msg.session === "number" ? msg.session : undefined;
+        const nextEpoch = typeof msg.epoch === "string" ? msg.epoch : undefined;
+        const sessionChanged =
+          this.sessionKey !== undefined && nextSession !== undefined && nextSession !== this.sessionKey;
+        const epochChanged =
+          this.epoch !== undefined && nextEpoch !== undefined && nextEpoch !== this.epoch;
+        const shouldReset = sessionChanged || epochChanged;
+        if (shouldReset) {
+          this.ring = new LiveRing();
+          this.jitter = new Jitter();
+          this.seq = 0;
+        }
+        if (nextSession !== undefined) this.sessionKey = nextSession;
+        if (nextEpoch !== undefined) this.epoch = nextEpoch;
+        this.send(shouldReset ? { ...msg, reset: true } : msg);
+      } else if (msg.extras || msg.delta || msg.strategies) {
+        this.send(msg);
+      }
+      return msg.acknowledgements === true;
+    }
+    const fix = decodeFix(data);
+    if (fix.seq <= this.seq || !this.ring.push(fix)) return false;
+    this.seq = fix.seq;
+    this.lastArrival = this.now();
+    this.attempt = 0;
+    this.jitter.record(fix.time, this.lastArrival / 1000);
+    this.send({
+      fix,
+      first: this.ring.first,
+      delay: this.jitter.delay,
+      session: this.sessionKey,
+      epoch: this.epoch,
+    });
+    return false;
+  }
+
+  handshake(token: string) {
+    return JSON.stringify({
+      token,
+      lastEventId: this.seq,
+      ...(this.epoch ? { epoch: this.epoch } : {}),
+      acknowledgements: true,
+    });
+  }
+
+  sseHeaders(token: string): Record<string, string> {
+    return {
+      Authorization: "Bearer " + token,
+      "Last-Event-ID": String(this.seq),
+      ...(this.epoch ? { "X-Stint-Epoch": this.epoch } : {}),
+      Accept: "text/event-stream",
+    };
+  }
+
+  seek(id: number, time: number) {
+    this.send({
+      id,
+      window: this.ring.window(time),
+      start: time,
+      session: this.sessionKey,
+      epoch: this.epoch,
+    });
+  }
 }
+
+const send = (data: unknown) => self.postMessage(data);
+const state = new LiveWorkerState(send);
 
 function websocket(url: URL, token: string) {
   return new Promise<void>((resolve, reject) => {
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     const socket = new WebSocket(url);
     socket.binaryType = "arraybuffer";
-    let acknowledged = false, received = 0;
+    let acknowledged = false,
+      received = 0;
     const openedAt = performance.now();
     const timer = setInterval(() => {
-      if (performance.now() - Math.max(lastArrival, openedAt) > (lastArrival ? 10000 : 45000)) {
+      if (performance.now() - Math.max(state.lastArrival, openedAt) > (state.lastArrival ? 10000 : 45000)) {
         socket.onopen = socket.onmessage = null;
         socket.close();
       }
     }, 1000);
     socket.onopen = () => {
-      if (stopped || socket.readyState !== WebSocket.OPEN) return;
-      socket.send(JSON.stringify({ token, lastEventId: seq, acknowledgements: true }));
+      if (state.stopped || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(state.handshake(token));
       socket.onopen = null;
     };
     socket.onmessage = (event) => {
-      if (stopped || socket.readyState !== WebSocket.OPEN) return;
+      if (state.stopped || socket.readyState !== WebSocket.OPEN) return;
       try {
         if (event.data === "ping") socket.send("pong");
         else {
-          if (consume(event.data)) acknowledged = true;
+          if (state.consume(event.data)) acknowledged = true;
           if (acknowledged && event.data instanceof ArrayBuffer && ++received % 8 === 0)
-            socket.send("ack:" + seq);
+            socket.send("ack:" + state.seq);
         }
-        if (stopped) socket.close();
+        if (state.stopped) socket.close();
       } catch {
         socket.close();
       }
@@ -60,7 +127,7 @@ function websocket(url: URL, token: string) {
     socket.onclose = () => {
       socket.onopen = socket.onmessage = null;
       clearInterval(timer);
-      if (stopped || (lastArrival >= openedAt && lastArrival > 0)) resolve();
+      if (state.stopped || (state.lastArrival >= openedAt && state.lastArrival > 0)) resolve();
       else reject(Error("WebSocket unavailable"));
     };
   });
@@ -70,7 +137,8 @@ async function stream(url: URL, token: string) {
   const controller = new AbortController(),
     openedAt = performance.now();
   const timer = setInterval(() => {
-    if (performance.now() - Math.max(lastArrival, openedAt) > (lastArrival ? 10000 : 45000)) controller.abort();
+    if (performance.now() - Math.max(state.lastArrival, openedAt) > (state.lastArrival ? 10000 : 45000))
+      controller.abort();
   }, 1000);
   try {
     const response = await fetch(url, {
@@ -79,10 +147,10 @@ async function stream(url: URL, token: string) {
       redirect: "error",
       cache: "no-store",
       signal: controller.signal,
-      headers: { Authorization: "Bearer " + token, "Last-Event-ID": String(seq), Accept: "text/event-stream" },
+      headers: state.sseHeaders(token),
     });
-    if ([401, 403, 404, 409].includes(response.status) || (response.status === 503 && !lastArrival)) {
-      stopped = true;
+    if ([401, 403, 404, 409].includes(response.status) || (response.status === 503 && !state.lastArrival)) {
+      state.stopped = true;
       send({
         error:
           response.status === 409
@@ -97,7 +165,7 @@ async function stream(url: URL, token: string) {
       throw Error();
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
     let text = "";
-    while (!stopped) {
+    while (!state.stopped) {
       const chunk = await reader.read();
       if (chunk.done) break;
       text += chunk.value;
@@ -109,7 +177,8 @@ async function stream(url: URL, token: string) {
           .find((line) => line.startsWith("data:"))
           ?.slice(5)
           .trim();
-        if (data) consume(data.startsWith("{") ? data : Uint8Array.from(atob(data), (x) => x.charCodeAt(0)).buffer);
+        if (data)
+          state.consume(data.startsWith("{") ? data : Uint8Array.from(atob(data), (x) => x.charCodeAt(0)).buffer);
       }
     }
   } finally {
@@ -121,9 +190,9 @@ async function connect(circuit: string, token: string) {
   const url = new URL("/stint/api/live/v1/stream", location.origin);
   url.searchParams.set("circuit", circuit);
   setInterval(() => {
-    if (lastArrival && performance.now() - lastArrival > 2500) send({ stalled: true });
+    if (state.lastArrival && performance.now() - state.lastArrival > 2500) send({ stalled: true });
   }, 500);
-  while (!stopped) {
+  while (!state.stopped) {
     try {
       await websocket(new URL(url), token);
     } catch {
@@ -133,9 +202,9 @@ async function connect(circuit: string, token: string) {
         /* retry both transports */
       }
     }
-    if (stopped) return;
+    if (state.stopped) return;
     send({ stalled: true });
-    await new Promise((resolve) => setTimeout(resolve, backoff(attempt++)));
+    await new Promise((resolve) => setTimeout(resolve, backoff(state.attempt++)));
   }
 }
 
@@ -150,5 +219,5 @@ self.onmessage = ({ data }) => {
     started = true;
     void connect(data.circuit, pending);
     pending = "";
-  } else if (data.seek != null) send({ id: data.id, window: ring.window(data.seek), start: data.seek });
+  } else if (data.seek != null) state.seek(data.id, data.seek);
 };

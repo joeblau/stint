@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { dataUrl } from "@stint/replay-core/assets";
 import { circuits, loadTrack } from "@stint/replay-core/catalog";
 import { filmStart } from "@stint/scene/venue/edits";
-import type { Camera, Circuit, Lighting, Replay, Source, WeatherOverride } from "@stint/replay-core/types";
+import type { Camera, Circuit, Driver, Lighting, Replay, Source, WeatherOverride } from "@stint/replay-core/types";
 import { activeRoute, defaultCircuit, parseLink, type Available, type Route } from "./navigation";
 import { Player } from "./player";
 import { claimLive } from "./sync/access";
@@ -21,6 +21,79 @@ async function readIndex(signal: AbortSignal): Promise<Available> {
     if (value === "historical" || value === "preview") result[key] = value;
   }
   return result;
+}
+
+export const FILM_DURATION = 30;
+const DRIVER_ID_PREFIX = "ID:";
+
+/** Explicit driver ID route token. Avoids collision with legacy bare car numbers. */
+export function formatDriverToken(id: string) {
+  return DRIVER_ID_PREFIX + id;
+}
+
+/** Resolve a URL route driver token strictly within its namespace:
+ * - `ID:<id>` (case-insensitive prefix) or non-numeric tokens resolve by driver ID only.
+ * - Legacy bare numeric tokens (`^\d+$`) resolve by car number only. */
+export function resolveDriverToken(drivers: readonly Driver[], token: string | undefined): Driver | undefined {
+  const trimmed = token?.trim();
+  if (!trimmed) return undefined;
+  if (/^id:/i.test(trimmed)) {
+    const id = trimmed.slice(3);
+    if (!id) return undefined;
+    return drivers.find(d => d.id === id) ?? drivers.find(d => d.id.toUpperCase() === id.toUpperCase());
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return drivers.find(d => String(d.number) === trimmed);
+  }
+  return drivers.find(d => d.id === trimmed) ?? drivers.find(d => d.id.toUpperCase() === trimmed.toUpperCase());
+}
+
+export function selectSessionDriver(
+  drivers: readonly Driver[],
+  routeDriver: string | undefined,
+  filmHero: string | undefined,
+  previousDriver: string | undefined,
+) {
+  if (routeDriver?.trim()) {
+    return (resolveDriverToken(drivers, routeDriver) ?? drivers[0]).id;
+  }
+  for (const id of [filmHero, previousDriver]) {
+    if (id === undefined) continue;
+    const matched = drivers.find(d => d.id === id);
+    if (matched) return matched.id;
+  }
+  return drivers[0].id;
+}
+
+/** Return the film start time only when the full 30-second window fits within [firstPlaybackTime, duration]. */
+export function resolveFilmStart(
+  replay: Pick<Replay, "film" | "firstPlaybackTime" | "duration">,
+  circuitId: string,
+): number | undefined {
+  const start = replay.film ? replay.film.start : filmStart(circuitId);
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(replay.firstPlaybackTime) ||
+    !Number.isFinite(replay.duration) ||
+    start < replay.firstPlaybackTime ||
+    start + FILM_DURATION > replay.duration
+  ) {
+    return undefined;
+  }
+  return start;
+}
+
+export function shouldExitFilm(
+  replay: Pick<Replay, "film" | "firstPlaybackTime" | "duration">,
+  circuitId: string,
+  time: number,
+  reducedMotion: boolean,
+  buffering: boolean,
+) {
+  if (reducedMotion) return true;
+  const start = resolveFilmStart(replay, circuitId);
+  if (start === undefined) return true;
+  return !buffering && (time < start || time >= start + FILM_DURATION);
 }
 
 type Session = {
@@ -62,8 +135,9 @@ async function loadPlayer(route: Route, source: Source, signal: AbortSignal) {
       const { planCircuitFilm } = await import("@stint/scene/venue/film");
       replay.film = await planCircuitFilm(track, replay, signal);
     }
+    const filmWindowStart = film ? resolveFilmStart(replay, track.id) : undefined;
     const time = Math.max(replay.firstPlaybackTime, Math.min(replay.duration,
-      route.time ?? (source === "live" ? replay.duration - .25 : film ? replay.film?.start ?? filmStart(track.id) : replay.firstPlaybackTime)));
+      route.time ?? (source === "live" ? replay.duration - .25 : filmWindowStart ?? replay.firstPlaybackTime)));
     signal.throwIfAborted();
     await replay.ensure(time);
     signal.throwIfAborted();
@@ -78,9 +152,8 @@ async function loadPlayer(route: Route, source: Source, signal: AbortSignal) {
 
 export function sessionLink(s: Session, withTime: boolean): Route {
   const { player, driver, camera, follow, flyoverStart } = s;
-  const number = player.replay.drivers.find(d => d.id === driver)?.number;
   return {
-    kind: "race", year: s.year, circuit: player.circuit, driver: number == null ? driver : String(number),
+    kind: "race", year: s.year, circuit: player.circuit, driver: driver ? formatDriverToken(driver) : undefined,
     source: player.replay.source, camera, follow, rate: player.clock.rate, flyover: flyoverStart !== null,
     revision: player.replay.source !== "demo" ? player.replay.revision?.slice(0, 16) : undefined,
     ...withTime && { time: player.getFrame().time, paused: true },
@@ -164,9 +237,16 @@ export function useSession(reducedMotion: boolean) {
       const { replay, clock } = player;
       const flyover = !!route.flyover && !latest.current.reducedMotion;
       let camera = circuit.venue && !route.flyover ? route.camera ?? (same ? previous.camera : "map") : "map";
-      if (camera === "film" && (latest.current.reducedMotion || source === "live")) camera = "chase";
-      const preference = route.driver ?? (camera === "film" ? replay.film?.hero : undefined) ?? previous?.driver;
-      const driver = (replay.drivers.find(d => d.id === preference || String(d.number) === preference) ?? replay.drivers[0]).id;
+      const filmWindowStart = camera === "film" ? resolveFilmStart(replay, circuit.id) : undefined;
+      if (camera === "film" && (latest.current.reducedMotion || source === "live" || filmWindowStart === undefined)) {
+        camera = "chase";
+      }
+      const driver = selectSessionDriver(
+        replay.drivers,
+        route.driver,
+        camera === "film" ? replay.film?.hero : undefined,
+        previous?.driver,
+      );
       if (same && route.time !== undefined) player.seek(route.time);
       if (route.rate) clock.setRate(route.rate);
       if (route.flyover || route.paused) clock.pause();
@@ -301,11 +381,14 @@ export function useSession(reducedMotion: boolean) {
     if (!s || !s.player.circuit.venue) return;
     if (camera === "film") {
       if (latest.current.reducedMotion || s.player.replay.source === "live") return;
+      const start = resolveFilmStart(s.player.replay, s.player.circuit.id);
+      if (start === undefined) return;
       const { film } = s.player.replay;
-      s.player.seek(film?.start ?? filmStart(s.player.circuit.id));
+      const hero = film?.hero && s.player.replay.drivers.some(d => d.id === film.hero) ? film.hero : s.driver;
+      s.player.seek(start);
       s.player.clock.play();
       s.player.notify();
-      patch({ camera, driver: film?.hero ?? s.driver, flyoverStart: null });
+      patch({ camera, driver: hero, flyoverStart: null });
     } else patch({ camera, flyoverStart: null });
   }, [patch]);
 

@@ -1,10 +1,10 @@
-import type { Preferences } from "../viewer";
+import type { Preferences, PreferencesPatch } from "../viewer";
 import { RaceAudio } from "../engine";
 import { Soundtrack } from "./soundtrack";
 
 type Screen = { musicScreen: boolean; suspended: boolean };
 export type AudioState = Screen & { hidden: boolean; prefs: Preferences };
-export type Update = (prefs: Partial<Preferences>) => void;
+export type Update = (prefs: PreferencesPatch) => void;
 
 export function policy({musicScreen,suspended,hidden,prefs}: AudioState) {
   const available = !hidden && !suspended;

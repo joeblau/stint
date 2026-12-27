@@ -161,42 +161,206 @@ export function fit(lap: Point[], circuit: Geo[]) {
     },
   };
 }
-export function coverage(locations: Row[], laps: Row[]) {
-  const start = Math.min(...laps.map((l) => l.dateStart ?? Infinity));
-  const end = Math.max(
-    ...laps.filter((l) => l.dateStart && l.lapDuration! > 0).map((l) => l.dateStart + l.lapDuration!),
+export const minCalibrationLapSeconds = 20;
+export const maxCalibrationLapSeconds = 300;
+
+type RouteProjection = {
+  origin: Point;
+  scale: Point;
+  poly: Point[];
+};
+const routeCache = new WeakMap<Geo[], RouteProjection>();
+function projectCircuit(circuit: Geo[]): RouteProjection {
+  const cached = routeCache.get(circuit);
+  if (cached) return cached;
+  if (circuit.length < 3) throw Error("Insufficient OpenF1 locations.");
+  const origin = center(circuit.map((p) => ({ x: p.longitude, y: p.latitude }))),
+    scale = metersPerDegree(origin.y);
+  const target = circuit.map((p) => ({
+    x: (p.longitude - origin.x) * scale.x,
+    y: (p.latitude - origin.y) * scale.y,
+  }));
+  const projection = { origin, scale, poly: resample(target, 512) };
+  routeCache.set(circuit, projection);
+  return projection;
+}
+function sortedByDate(locations: Row[]): Row[] {
+  for (let i = 1; i < locations.length; i++) {
+    if (locations[i].date < locations[i - 1].date) return locations.slice().sort((a, b) => a.date - b.date);
+  }
+  return locations;
+}
+function lowerBound(locations: Row[], date: number): number {
+  let lo = 0,
+    hi = locations.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (locations[mid].date < date) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+function lapBounds(laps: Row[]) {
+  let start = Infinity,
+    end = -Infinity;
+  for (const l of laps) {
+    if (l.dateStart != null && l.dateStart < start) start = l.dateStart;
+    if (l.dateStart && l.lapDuration! > 0) {
+      const lapEnd = l.dateStart + l.lapDuration!;
+      if (lapEnd > end) end = lapEnd;
+    }
+  }
+  return { start, end };
+}
+export function isCalibrationLap(lap: Row): boolean {
+  return (
+    lap.lapNumber >= 2 &&
+    !lap.isPitOutLap &&
+    Number.isFinite(lap.dateStart) &&
+    lap.dateStart > 0 &&
+    Number.isFinite(lap.lapDuration) &&
+    lap.lapDuration! > minCalibrationLapSeconds &&
+    lap.lapDuration! < maxCalibrationLapSeconds
   );
+}
+export function calibrationCandidates(laps: Row[]): Row[] {
+  return laps
+    .filter(isCalibrationLap)
+    .sort(
+      (a, b) =>
+        a.lapDuration! - b.lapDuration! ||
+        a.lapNumber - b.lapNumber ||
+        (a.driverNumber ?? 0) - (b.driverNumber ?? 0),
+    );
+}
+function extractCleanLapPoints(sorted: Row[], lap: Row): Row[] | undefined {
+  const end = lap.dateStart + lap.lapDuration!;
+  const points: Row[] = [];
+  for (let i = lowerBound(sorted, lap.dateStart); i < sorted.length && sorted[i].date <= end; i++) {
+    points.push(sorted[i]);
+  }
+  if (
+    points.length < 40 ||
+    points[0].date - lap.dateStart >= 2 ||
+    end - points[points.length - 1].date >= 2 ||
+    points.some((p, i) => i && p.date - points[i - 1].date >= 5)
+  )
+    return;
+  const steps = points
+    .slice(1)
+    .map((p, i) => distance(p, points[i]))
+    .sort((a, b) => a - b);
+  let totalStep = 0;
+  for (const s of steps) totalStep += s;
+  if (steps[steps.length - 1] > Math.max(steps[Math.floor(steps.length * 0.9)] * 6, totalStep * 0.08)) return;
+  return points;
+}
+export function routeResidual(
+  points: Point[],
+  transform: ReturnType<typeof fit>,
+  circuit: Geo[],
+  trimFraction = 1,
+): number {
+  if (!points.length) return Infinity;
+  const { origin, scale, poly } = projectCircuit(circuit);
+  const distances: number[] = [];
+  for (const p of points) {
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return Infinity;
+    const geo = transform.point(p);
+    if (
+      !Number.isFinite(geo.latitude) ||
+      !Number.isFinite(geo.longitude) ||
+      Math.abs(geo.latitude) > 85 ||
+      Math.abs(geo.longitude) > 180
+    )
+      return Infinity;
+    const local = {
+      x: (geo.longitude - origin.x) * scale.x,
+      y: (geo.latitude - origin.y) * scale.y,
+    };
+    distances.push(closest(local, poly).distance);
+  }
+  if (trimFraction < 1 && distances.length >= 10) {
+    distances.sort((a, b) => a - b);
+    const keep = Math.max(1, Math.floor(distances.length * trimFraction));
+    let sumSq = 0;
+    for (let i = 0; i < keep; i++) sumSq += distances[i] ** 2;
+    return Math.sqrt(sumSq / keep);
+  }
+  let sumSq = 0;
+  for (const d of distances) sumSq += d ** 2;
+  return Math.sqrt(sumSq / distances.length);
+}
+export function validateDriverAlignment(
+  locations: Row[],
+  laps: Row[],
+  transform: ReturnType<typeof fit>,
+  circuit: Geo[],
+  maxRms?: number,
+): boolean {
+  if (maxRms == null && !(transform.rms >= 0 && transform.rms < 50)) return false;
+  const limit = maxRms ?? Math.min(50, Math.max(25, transform.rms * 5));
+  if (!(limit > 0 && Number.isFinite(limit)) || !locations.length || circuit.length < 3) return false;
+  const sorted = sortedByDate(locations);
+  const completeLaps: Row[][] = [];
+  for (const lap of laps) {
+    if (!isCalibrationLap(lap)) continue;
+    const points = extractCleanLapPoints(sorted, lap);
+    if (points) completeLaps.push(points);
+  }
+  if (completeLaps.length > 0) {
+    const selected =
+      completeLaps.length <= 12
+        ? completeLaps
+        : Array.from({ length: 12 }, (_, i) => completeLaps[Math.floor((i * (completeLaps.length - 1)) / 11)]);
+    for (const points of selected) {
+      const rms = routeResidual(points, transform, circuit);
+      if (!Number.isFinite(rms) || rms > limit) return false;
+    }
+    return true;
+  }
+  const { start, end } = lapBounds(laps);
+  let windowPoints: Row[];
+  if (Number.isFinite(start + end) && end > start) {
+    windowPoints = [];
+    for (let i = lowerBound(sorted, start); i < sorted.length && sorted[i].date <= end; i++) {
+      windowPoints.push(sorted[i]);
+    }
+  } else {
+    windowPoints = sorted;
+  }
+  if (windowPoints.length < 2) return false;
+  const sampled =
+    windowPoints.length <= 512
+      ? windowPoints
+      : Array.from({ length: 512 }, (_, i) => windowPoints[Math.floor((i * (windowPoints.length - 1)) / 511)]);
+  const rms = routeResidual(sampled, transform, circuit, 0.9);
+  return Number.isFinite(rms) && rms <= limit;
+}
+export function coverage(locations: Row[], laps: Row[]) {
+  const { start, end } = lapBounds(laps);
   if (
     !Number.isFinite(start + end) ||
     !locations.length ||
     locations[0].date > start + 30 ||
-    locations.at(-1)!.date < end - 30
+    locations[locations.length - 1].date < end - 30
   )
     return false;
-  const during = locations.filter((p) => p.date >= start && p.date <= end);
-  return during.every((p, i) => !i || p.date - during[i - 1].date <= 60);
+  let prev: number | undefined;
+  for (const p of locations) {
+    if (p.date < start || p.date > end) continue;
+    if (prev != null && p.date - prev > 60) return false;
+    prev = p.date;
+  }
+  return true;
 }
 export function calibrate(locations: Row[], laps: Row[], circuit: Geo[]) {
+  const sorted = sortedByDate(locations);
   let best: ReturnType<typeof fit> | undefined,
     count = 0;
-  for (const lap of [...laps].sort((a, b) => (a.lapDuration ?? Infinity) - (b.lapDuration ?? Infinity))) {
-    if (lap.lapNumber < 2 || lap.isPitOutLap || !lap.dateStart || !(lap.lapDuration! > 20 && lap.lapDuration! < 300))
-      continue;
-    const end = lap.dateStart + lap.lapDuration!,
-      points = locations.filter((p) => p.date >= lap.dateStart && p.date <= end);
-    if (
-      points.length < 40 ||
-      points[0].date - lap.dateStart >= 2 ||
-      end - points.at(-1)!.date >= 2 ||
-      points.some((p, i) => i && p.date - points[i - 1].date >= 5)
-    )
-      continue;
-    const steps = points
-      .slice(1)
-      .map((p, i) => distance(p, points[i]))
-      .sort((a, b) => a - b);
-    if (steps.at(-1)! > Math.max(steps[Math.floor(steps.length * 0.9)] * 6, steps.reduce((a, b) => a + b, 0) * 0.08))
-      continue;
+  for (const lap of calibrationCandidates(laps)) {
+    const points = extractCleanLapPoints(sorted, lap);
+    if (!points) continue;
     try {
       const candidate = fit(points, circuit);
       if (!best || best.rms > candidate.rms) best = candidate;
