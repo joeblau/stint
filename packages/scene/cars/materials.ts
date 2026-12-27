@@ -3,7 +3,7 @@ import {
   DoubleSide,
   LinearFilter,
   LinearMipmapLinearFilter,
-  MeshBasicNodeMaterial,
+  NodeMaterial,
   MeshPhysicalNodeMaterial,
   MeshStandardNodeMaterial,
   RepeatWrapping,
@@ -17,6 +17,7 @@ import {
   float,
   Fn,
   fract,
+  materialAO,
   materialRoughness,
   min,
   mix,
@@ -27,6 +28,7 @@ import {
   uv,
   vec2,
   vec3,
+  vec4,
   vertexColor,
 } from 'three/tsl';
 import { atlasColumns, atlasRows } from './assets';
@@ -63,9 +65,12 @@ export function createBodyPaintMaterial(atlas: Texture, packed?: Texture, u = ne
   };
   const paint = packed ? new MeshPhysicalNodeMaterial(options) : new MeshStandardNodeMaterial(options);
   const tile = uv().add(stint.yz).div(vec2(atlasColumns, atlasRows));
-  const albedo = texture(atlas, tile).rgb.mul(vertexColor().rgb);
+  const bakedAO = vertexColor().r;
+  const albedo = texture(atlas, tile).rgb.mul(mix(vertexColor().rgb, vec3(1), u.venue));
+  paint.aoNode = mix(1, bakedAO, u.venue).mul(packed ? materialAO : 1);
   paint.colorNode = albedo;
-  paint.emissiveNode = albedo.mul(mix(u.night.mul(0.26).add(0.11), u.night.mul(0.075).add(0.048), u.venue));
+  paint.emissiveNode = albedo.mul(u.night.mul(.26).add(.11)).mul(u.venue.oneMinus());
+  if (packed) paint.aoMap = packed;
   paint.opacityNode = coverage();
   if (paint instanceof MeshPhysicalNodeMaterial) {
     paint.clearcoatNode = u.wetness.mul(0.5).add(0.34);
@@ -78,6 +83,7 @@ export function createTyreMaterial(map: Texture, packed?: Texture, normal?: Text
   const rubber = new MeshStandardNodeMaterial({
     map,
     normalMap: normal ?? null,
+    aoMap: packed ?? null,
     normalScale: new Vector2(0.46, 0.46),
     metalness: packed ? 1 : 0.09,
     roughness: packed ? 1 : 0.74,
@@ -105,8 +111,8 @@ export function createTyreMaterial(map: Texture, packed?: Texture, normal?: Text
 }
 
 export function createRainLampMaterial(u = new FleetUniforms()) {
-  const lamp = new MeshBasicNodeMaterial({ toneMapped: false });
-  lamp.colorNode = vec3(1, 0.02, 0.004).mul(
+  const lamp = new MeshStandardNodeMaterial({ color: 0x380500, roughness: .26 });
+  lamp.emissiveNode = vec3(1, 0.02, 0.004).mul(
     min(1, u.night.add(u.wetness.mul(3)))
       .mul(1.9)
       .add(0.72),
@@ -128,15 +134,15 @@ export function createSelectionRingMaterial(u: FleetUniforms) {
 }
 
 export function createDriverTagMaterial(atlas: Texture, u: FleetUniforms) {
-  const tags = new MeshBasicNodeMaterial({
-    map: atlas,
+  const tags = new NodeMaterial();
+  Object.assign(tags, {
     transparent: true,
     depthWrite: false,
     depthTest: false,
     toneMapped: false,
   });
-  tags.colorNode = texture(atlas, uv().add(stint.yz).div(vec2(atlasColumns, atlasRows)));
-  tags.opacityNode = u.controlsOpacity.mul(stint.x);
+  const label = texture(atlas, uv().add(stint.yz).div(vec2(atlasColumns, atlasRows)));
+  tags.outputNode = vec4(label.rgb, label.a.mul(u.controlsOpacity).mul(stint.x));
   return tags;
 }
 
@@ -186,8 +192,8 @@ export function createContactShadowMaterial() {
   const map = new DataTexture(pixels, w, h);
   map.minFilter = map.magFilter = LinearFilter;
   map.needsUpdate = true;
-  const material = new MeshBasicNodeMaterial({
-    map,
+  const material = new MeshStandardNodeMaterial({
+    map, color: 0x000000, roughness: 1,
     transparent: true,
     opacity: 0.85,
     depthWrite: false,

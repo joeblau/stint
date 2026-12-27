@@ -30,6 +30,8 @@ export interface VenueManifest {
   floodlights: number[][];
   /** Optional transforms for land prototypes. Each row has eight floats. */
   instances?: string;
+  irradiance?: string;
+  environment?: string;
   files: VenueFile[];
 }
 
@@ -121,6 +123,8 @@ export function verifyManifest(
     files.size !== manifest.files.length ||
     new Set(layers).size !== layers.length ||
     !layers.every(path => files.has(path) && path.endsWith('.glb')) ||
+    (manifest.environment !== undefined && (!files.has(manifest.environment) || !manifest.environment.endsWith('.bin'))) ||
+    (manifest.irradiance !== undefined && (!files.has(manifest.irradiance) || !manifest.irradiance.endsWith('.bin'))) ||
     (manifest.instances && (!files.has(manifest.instances) || !manifest.instances.endsWith('.bin')))
   ) {
     throw Error('Missing venue layer');

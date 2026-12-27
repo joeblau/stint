@@ -105,11 +105,13 @@ test('all entrants share five detailed batches, paused tyres sharpen and shared 
   const tyres = batches[2].geometry.getAttribute('aStint');
   expect(tyres.getY(0)).toBe(1);
   expect(tyres.getZ(0)).toBeCloseTo(2);
+  expect(tyres.getW(0)).toBe(1);
   cars.begin(1, 0.5, true);
-  cars.place({ ...motion, tyre: 'W' }, chassis, 3, false);
+  cars.place({ ...motion, tyre: 'W' }, chassis, 3, false, undefined, .06);
   cars.commit();
   expect(tyres.getY(0)).toBe(4);
   expect(tyres.getZ(0)).toBe(0);
+  for (const batch of batches) expect(batch.geometry.getAttribute('aStint').getW(0)).toBeCloseTo(.06);
   expect(batches.map((b) => b.count)).toEqual([1, 1, 2, 2, 1]);
   disposeModel(cars.group);
   expect(releases).toBe(1);

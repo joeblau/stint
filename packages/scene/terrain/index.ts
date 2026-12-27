@@ -1,19 +1,22 @@
 import {
-  Camera,
+  Camera, DataTexture, HalfFloatType, LinearFilter, RepeatWrapping,
   Group,
   InstancedMesh,
   Mesh,
   MeshStandardMaterial,
+  type Vector3,
   type BufferGeometry,
   type WebGPURenderer,
 } from 'three/webgpu';
 import { sha256 } from '@stint/replay-core/hash';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { dataUrl } from '@stint/replay-core/assets';
 import type { Track } from '@stint/replay-core/types';
 import { Scenery, signals } from './instances';
 import { SurfaceLibrary } from './materials';
+import { TunnelFixtures } from './tunnel';
 import { verifyManifest, type VenueManifest } from './schema';
 
 export interface TerrainOptions {
@@ -33,7 +36,10 @@ export interface TerrainOptions {
 export interface Terrain {
   group: Group;
   ready: Promise<void>;
+  bake?: SurfaceLibrary['bake'];
+  environment?: DataTexture;
   floodlights: { x: number; y: number; z: number }[];
+  tunnelLights?: Vector3[];
   update(frame: { camera: Camera; time: number; night: number; wetness: number; lights?: number }): void;
   dispose(): void;
 }
@@ -56,9 +62,11 @@ export async function loadTerrain(track: Track, options: TerrainOptions = {}): P
   const anisotropy = Math.min(low ? 4 : 8, options.renderer?.getMaxAnisotropy() ?? 4);
   const library = new SurfaceLibrary(track, low, anisotropy, options.renderer, url('basis/'));
   const lenses = signals(group, manifest.lights);
+  const tunnels = new TunnelFixtures();
   const geometries = new Set<BufferGeometry>();
   const prototypes: Mesh[] = [];
   let scenery: Scenery | undefined;
+  let environment: DataTexture | undefined;
   let loaded = 0;
   const total = manifest.files.reduce((n, file) => n + file.bytes, 0);
   const changed = () => {
@@ -106,6 +114,8 @@ export async function loadTerrain(track: Track, options: TerrainOptions = {}): P
           (!low || !/Buildings|Landmark/.test(node.name));
         node.matrixAutoUpdate = false;
         group.add(node);
+        node.updateMatrixWorld(true);
+        tunnels.collect(node, track, group);
       }
     }
     signal.throwIfAborted();
@@ -116,6 +126,8 @@ export async function loadTerrain(track: Track, options: TerrainOptions = {}): P
     options.signal?.removeEventListener('abort', dispose);
     controller.abort();
     lenses.dispose();
+    tunnels.dispose();
+    environment?.dispose();
     library.dispose();
     for (const g of geometries) g.dispose();
     geometries.clear();
@@ -137,6 +149,23 @@ export async function loadTerrain(track: Track, options: TerrainOptions = {}): P
   async function loadDetails() {
     if (options.firstFrame) await options.firstFrame;
     if (signal.aborted) return;
+    const irradiance = manifest.irradiance ? asset(manifest.irradiance).then(data => {
+      signal.throwIfAborted();
+      const elevations = track.points.map(p => p.y);
+      library.bake.install(data, Math.min(...elevations), Math.max(...elevations));
+      group.add(library.bake.probes!);
+      changed();
+    }).catch(error => { if (!signal.aborted) warning(error); }) : undefined;
+    const hdri = manifest.environment && options.renderer ? asset(manifest.environment).then(bytes => {
+      signal.throwIfAborted();
+      const { data, width, height } = new HDRLoader().parse(bytes);
+      environment = new DataTexture(data, width, height, undefined, HalfFloatType);
+      environment.minFilter = environment.magFilter = LinearFilter;
+      environment.wrapS = RepeatWrapping;
+      environment.flipY = true;
+      environment.needsUpdate = true;
+      changed();
+    }).catch(error => { if (!signal.aborted) warning(error); }) : undefined;
     const roadMaps = library.load(asset, signal, changed, warning);
     const eye = options.camera?.position ?? track.points[0];
     const distance = (path: string) => {
@@ -161,17 +190,21 @@ export async function loadTerrain(track: Track, options: TerrainOptions = {}): P
         if (!signal.aborted) warning(error);
       }
     }
-    await Promise.all([roadMaps, library.load(asset, signal, changed, warning)]);
+    await Promise.all([hdri, irradiance, roadMaps, library.load(asset, signal, changed, warning)]);
     if (!signal.aborted) options.onProgress?.(1);
   }
   return {
     group,
+    bake: library.bake,
+    get environment() { return environment; },
     ready: loadDetails(),
     dispose,
     floodlights: manifest.floodlights.map(([x, y, z]) => ({ x, y, z })),
+    tunnelLights: tunnels.positions,
     update({ camera, time, night, wetness, lights = 0 }) {
       if (signal.aborted) return;
       library.update(time, wetness, night);
+      if (library.bake.probes) library.bake.probes.intensity = library.bake.strength.value;
       lenses.update(lights);
       scenery?.update(camera);
     },

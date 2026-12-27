@@ -1,12 +1,16 @@
 import {
   ACESFilmicToneMapping, BlendMode, Frustum, NormalBlending, Matrix4, NearestFilter, RGFormat,
   Sphere, SRGBColorSpace, UnsignedByteType, Vector2, Vector3,
-  type Node, type NodeFrame, type Scene, type TextureNode, type WebGPURenderer,
+  type DirectionalLight, type Node, type NodeFrame, type Scene, type TextureNode, type WebGPURenderer,
 } from 'three/webgpu';
 import {
-  Break, Fn, If, Loop, float, mix, renderOutput, rtt, screenSize, smoothstep,
-  uniform, uniformArray, uv, vec2, vec3, vec4,
+  Break, Fn, If, Loop, context, float, interleavedGradientNoise, luminance, mix, pass as scenePass, screenCoordinate, screenUV, renderOutput, rtt, screenSize, smoothstep,
+  sRGBTransferEOTF, sRGBTransferOETF, uniform, uniformArray, uv, vec2, vec3, vec4,
 } from 'three/tsl';
+import { godrays } from 'three/addons/tsl/display/GodraysNode.js';
+import { depthAwareBlend } from 'three/addons/tsl/display/depthAwareBlend.js';
+import { ExposureMeter } from './meter';
+import { specularVisibility } from './occlusion';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import SSRNode from 'three/addons/tsl/display/SSRNode.js';
 import { ssgi } from 'three/addons/tsl/display/SSGINode.js';
@@ -176,20 +180,26 @@ export class Shutter {
 /** One graph per venue session. Weather, camera and shutter changes only update uniforms. */
 export class BroadcastLens {
   private readonly shutter = new Shutter();
-  private readonly wet = uniform(0);
+  private readonly reflectionWeight = uniform(0);
   private readonly focus = uniform(1);
   private readonly aperture = uniform(0);
   private readonly threshold = uniform(1.25);
   private readonly strength = uniform(.16);
+  private readonly daylightGrade = uniform(1);
   private readonly resources: Node[] = [];
+  private meter?: ExposureMeter;
+  private rays?: ReturnType<typeof godrays>;
   private core?: StintRenderPipeline;
   private temporal?: ReturnType<typeof traa>;
   private telephoto?: Telephoto;
   private reflections?: Reflections;
   private lastTime = NaN;
+  private historyDirty = false;
+  private lastNight = 0;
+  private lastWet = 0;
   private lastId = '';
 
-  constructor(private quality: 'high' | 'auto' | 'low') {}
+  constructor(private quality: 'high' | 'auto' | 'low', private sun?: DirectionalLight) {}
 
   private own<T extends Node>(node: T) {
     this.resources.push(node);
@@ -216,6 +226,7 @@ export class BroadcastLens {
     }
     let image: TextureNode = color;
     if (hasMRT) {
+      pass.transparent = false;
       const mrt = pass.getMRT();
       for (const key of ['normal', 'velocity', 'metalrough']) mrt?.setBlendMode(key, new BlendMode(NormalBlending));
       const normal = pass.getTextureNode('normal'), depth = pass.getTextureNode('depth');
@@ -234,23 +245,41 @@ export class BroadcastLens {
       reflection.setSize(32, 32);
       reflection.quality.value = high ? .45 : .22;
       reflection.maxDistance.value = 38;
-      const fresnel = surface.g.oneMinus().saturate().mul(surface.r.mul(.2).add(.38)).mul(this.wet);
-      let lit = color.rgb.mul(ambient).add(reflection.rgb.mul(fresnel));
-      if (high) {
-        // A second, lower-resolution diffuse bounce uses the first bounce as its
-        // source instead of feeding back the previous frame across camera cuts.
+      // Apply occlusion and incident radiance inside the material's indirect BRDF.
+      // Trace the opaque first pass, then shade the current frame without temporal feedback.
+      const visibility = ambient.getTextureNode();
+      const cone = specularVisibility(depth, normal, surface.g, visibility.r, camera);
+      const hit = reflection.getTextureNode().mul(this.reflectionWeight);
+      const specular = this.intermediate(vec4(hit.rgb, hit.a.oneMinus().mul(cone).oneMinus()), .5);
+      // Share the two filtered textures across every PBR shader. Passing the
+      // individual effect nodes here exceeds the 16-texture limit on wet asphalt.
+      const giScale = high ? .5 : .25;
+      let bounce: Node<'vec3'> = vec3(0);
+      if (renderer.hasFeature('rg11b10ufloat-renderable')) {
         const gi = this.own(ssgi(color, depth, normal, camera));
-        gi.giIntensity.value = 1.05;
-        gi.resolutionScale = .5;
+        gi.giIntensity.value = 1;
+        gi.resolutionScale = giScale;
         gi.sliceCount.value = 2;
-        gi.stepCount.value = 8;
-        const bounce = this.intermediate(vec4(gi.getGINode().rgb, 1), .5);
-        const indirect = this.own(ssgi(bounce, depth, normal, camera));
-        indirect.resolutionScale = .25;
-        indirect.giIntensity.value = .7;
-        lit = lit.add(bounce.rgb.add(indirect.getGINode().rgb.mul(.35)).mul(color.rgb.saturate()));
+        gi.stepCount.value = high ? 8 : 6;
+        gi.useTemporalFiltering = high;
+        bounce = gi.getGINode().rgb.mul(Math.PI);
       }
-      const beauty = this.intermediate(vec4(lit, 1));
+      const diffuse = this.intermediate(vec4(bounce, visibility.r), giScale).sample(screenUV);
+      const shaded = this.own(scenePass(scene, camera, { samples: 0 }));
+      shaded.contextNode = context({
+        ao: diffuse.a,
+        indirectDiffuse: vec4(diffuse.rgb, 0),
+        indirectSpecular: specular.sample(screenUV),
+      });
+      let beauty = shaded.getTextureNode('output');
+      if (high && this.sun) {
+        const rays = this.rays = this.own(godrays(depth, camera, this.sun));
+        rays.resolutionScale = .35;
+        rays.raymarchSteps.value = 24;
+        rays.maxDensity.value = .12;
+        beauty = this.intermediate(depthAwareBlend(beauty, rays.getTextureNode(), depth, camera,
+          { blendColor: uniform(this.sun.color), edgeRadius: 1 }));
+      }
       const viewZ = pass.getViewZNode();
       const mask = this.own(rtt(this.shutter.mask(viewZ), null, null, {
         minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false, format: RGFormat,
@@ -265,11 +294,27 @@ export class BroadcastLens {
     const aa = high
       ? this.temporal = this.own(traa(bloomImage, pass.getTextureNode('depth'), pass.getTextureNode('velocity'), camera))
       : this.own(smaa(bloomImage));
-    const print = this.intermediate(renderOutput(aa, ACESFilmicToneMapping, SRGBColorSpace, false));
+    this.meter = new ExposureMeter(hasMRT ? image : color);
+    let metered = (aa as Node as Node<'vec4'>).rgb.mul(this.meter.exposure);
+    if (high) {
+      // Limit local compensation to a fraction of a stop across large areas.
+      const local = this.own(rtt(luminance(image.rgb).clamp(.015, 32).log2(), 12, 8, { depthBuffer: false }));
+      metered = metered.mul(local.sample(uv()).r.add(2.47).mul(-.065).clamp(-.16,.16).exp2());
+    }
+    const print = this.intermediate(renderOutput(vec4(metered, 1), ACESFilmicToneMapping, SRGBColorSpace, false));
     pipeline.outputColorTransform = false;
-    pipeline.outputNode = stintCinemaPrintNode(print);
+    const grade = stintCinemaPrintNode(print);
+    // Display-linear daylight gains fitted to five Monza patches, including
+    // white paint to constrain the shoulder. See tools/bench/README.md.
+    const gain = mix(vec3(1), vec3(.788, .758, .815), this.daylightGrade);
+    const linearPrint = sRGBTransferEOTF(grade.rgb) as Node<'vec3'>;
+    const balanced = sRGBTransferOETF(linearPrint.mul(gain)) as Node<'vec3'>;
+    const grain = interleavedGradientNoise(screenCoordinate).sub(.5).mul(1.4 / 255);
+    pipeline.outputNode = vec4(balanced.add(grain).saturate(), 1);
     return core;
   }
+
+  resetHistory() { this.historyDirty = true; }
 
   async prepare(renderer: WebGPURenderer, scene: Scene, view: RaceCamera) {
     const graph = this.core ?? this.build(renderer, scene, view);
@@ -277,15 +322,20 @@ export class BroadcastLens {
   }
 
   render(renderer: WebGPURenderer, scene: Scene, view: RaceCamera, car: CarState, moving: boolean,
-    night: number, wetness: number, time: number, cars: CarState[]) {
+    night: number, wetness: number, time: number, cars: CarState[], deltaMs = 16, workingScale = 1 / 24000) {
     const graph = this.core ?? this.build(renderer, scene, view);
     // RaceCamera's cut ID already includes the followed driver.
-    const cut = cameraCut(this.lastTime, time, this.lastId, view.cutId);
+    const cut = this.historyDirty || cameraCut(this.lastTime, time, this.lastId, view.cutId) ||
+      Math.abs(this.lastNight - night) > .3 || Math.abs(this.lastWet - wetness) > .4;
+    this.historyDirty = false;
+    this.lastNight = night;
+    this.lastWet = wetness;
     if (cut && this.temporal && Number.isFinite(this.lastTime)) {
       // TRAANode reseeds both targets from the current beauty pass after a size change.
       // r188 exposes setSize at runtime, but omits it in the declaration.
       (this.temporal as typeof this.temporal & { setSize(w: number, h: number): void }).setSize(1, 1);
     }
+    this.meter?.update(cut, moving, Math.min(.25, Math.max(0, deltaMs / 1000)));
     this.lastTime = time;
     this.lastId = view.cutId;
     const { camera, lens } = view;
@@ -296,17 +346,23 @@ export class BroadcastLens {
     this.focus.value = range;
     this.aperture.value = lens === 'trackside' ? Math.min(4, camera.projectionMatrix.elements[0] * .425) : 0;
     const { width, height } = renderer.domElement;
-    this.wet.value = lens === 'aerial' || Math.max(width, height) < 32 ? 0 : Math.min(1, Math.max(0, wetness));
-    if (this.reflections) this.reflections.enabled = this.wet.value > 0;
+    this.reflectionWeight.value = lens === 'aerial' || Math.min(width, height) < 32 ? 0 : this.quality === 'high' ? 1 : Math.min(1, Math.max(0, wetness));
+    if (this.reflections) this.reflections.enabled = this.reflectionWeight.value > 0;
     if (this.telephoto) this.telephoto.enabled = this.aperture.value > 0;
     this.strength.value = .16 + .15 * night;
-    this.threshold.value = 1.25 - .37 * night;
+    this.daylightGrade.value = (1 - night) * (1 - wetness);
+    // Threshold in cd/m², converted with the same pre-exposure as the emitters.
+    this.threshold.value = (30_000 * (1 - night) + 520 * night) * workingScale;
+    if (this.rays) this.rays.density.value = (1 - night) * (.075 + .19 * wetness)
+      * Math.min(1, (this.sun?.intensity ?? 0) / 3);
     graph.render();
+    this.meter?.sample(renderer);
   }
 
   dispose() {
     for (const resource of this.resources.reverse()) resource.dispose();
     this.resources.length = 0;
+    this.meter?.dispose();
     this.core?.dispose();
     this.core = undefined;
     this.temporal = undefined;

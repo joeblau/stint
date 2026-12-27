@@ -80,6 +80,12 @@ export class VenueRenderer {
   private terrain?: Terrain;
   private contact?: RoadContact;
   private readonly lastCars: CarState[] = [];
+  private readonly carSkyVisibility = (car: CarState) => {
+    if (!isSheltered(this.options.track, car)) return 1;
+    // The height field samples the roof from above. Cap its visibility at the
+    // approximate open solid angle of the enclosed lane or open-sided gallery.
+    return Math.min(this.terrain?.bake?.visibilityAt(car.x, car.z) ?? 1, car.inPit ? .015 : .06);
+  };
   private sampled?: RaceFrame;
   private sampledRevision?: string;
   private sampledFilm?: Film;
@@ -106,14 +112,14 @@ export class VenueRenderer {
     const renderer = this.renderer;
     this.fleet = fleet;
     this.detailed = isDetailed(core.capabilities, quality, photorealReplay);
-    this.resolution = new AdaptiveResolution(quality, photorealReplay, this.detailed);
+    this.resolution = new AdaptiveResolution(quality, this.detailed && photorealReplay, this.detailed);
     this.configureRenderer();
     this.view = new RaceCamera(track);
     this.motion = new MiamiMotion(track, replay, this.view.road);
     this.sky = new Atmosphere(this.scene, renderer, circuit, track, this.detailed, replay.startDate);
     this.lamps = new TrackLights(track, renderer, this.detailed);
     this.effects = new RaceEffects(this.sky.noise, renderer, track);
-    this.lens = new BroadcastLens(this.detailed ? (photorealReplay ? 'high' : quality) : 'low');
+    this.lens = new BroadcastLens(this.detailed ? (photorealReplay ? 'high' : quality) : 'low', this.sky.key);
     this.scene.add(fleet.group, this.lamps.group, this.effects.group);
     const { signal } = this.abort;
     const firstFrame = new Promise<void>((resolve) => { this.presented = resolve; });
@@ -148,6 +154,8 @@ export class VenueRenderer {
       layer.ready.then(
         () => {
           if (signal.aborted) return;
+          this.sky.setTerrain(layer.group);
+          this.lens.resetHistory();
           if (!cached) {
             this.cached = { layer, contact: this.contact!, detail: this.detailed, dispose: () => layer.dispose() };
             cache.set(key, this.cached);
@@ -177,6 +185,7 @@ export class VenueRenderer {
     const { renderer } = this;
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = this.detailed;
     renderer.shadowMap.type = PCFShadowMap;
   }
@@ -239,6 +248,7 @@ export class VenueRenderer {
       wetness = MathUtils.clamp(weather?.rainfall ?? 0, 0, 1);
     const sheltered = isSheltered(track, hero) && view.lens !== 'aerial';
     const height = renderer.domElement.height;
+    this.sky.setEnvironment(this.terrain.environment);
     this.sky.update(
       view,
       time,
@@ -249,7 +259,8 @@ export class VenueRenderer {
       reducedMotion,
       activeFilm ? film.start + 30 : undefined,
     );
-    this.lamps.update(this.terrain.floodlights, night, view.pivot, height);
+    if (this.terrain.bake) this.terrain.bake.strength.value = this.sky.irradiance;
+    this.lamps.update(this.terrain.floodlights, night, view.pivot, height, this.sky.workingScale, this.terrain.tunnelLights);
     this.terrain.update({
       camera: view.camera,
       time,
@@ -259,6 +270,7 @@ export class VenueRenderer {
     });
     this.fleet.update(cars, {
       camera: view.camera,
+      skyVisibility: this.carSkyVisibility,
       time,
       reducedMotion,
       controlsVisible: settings.controlsVisible,
@@ -292,6 +304,7 @@ export class VenueRenderer {
       settings.weather?.rainfall ?? 0,
       frame.time,
       this.lastCars,
+      deltaMs, this.sky.workingScale,
     );
     // The display loop can pause after one draw. Use the next presentation
     // opportunity independently so a paused replay also finishes streaming.

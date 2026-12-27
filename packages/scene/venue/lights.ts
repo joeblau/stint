@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BoxGeometry, Color, CylinderGeometry, Group, InstancedBufferAttribute,
-  InstancedMesh, MathUtils, Matrix4, MeshBasicMaterial, MeshBasicNodeMaterial, MeshStandardMaterial,
+  InstancedMesh, MathUtils, Matrix4, NodeMaterial, MeshStandardMaterial,
   PlaneGeometry, PointLight, Vector3, type WebGPURenderer,
 } from 'three/webgpu';
 import {
@@ -25,7 +25,8 @@ export class TrackLights {
   private readonly nearest: Float64Array;
   private readonly indices: Int32Array;
   private sources?: Source[];
-  private halos?: InstancedMesh<PlaneGeometry, MeshBasicNodeMaterial>;
+  private emitters: Vector3[] = [];
+  private halos?: InstancedMesh<PlaneGeometry, NodeMaterial>;
   private readonly gain = uniform(0);
   private readonly height = uniform(1);
   private readonly fittings = new Group();
@@ -41,6 +42,17 @@ export class TrackLights {
     }
     // Keep the same slots all day. Swapping lights would force material recompilation.
     this.beams = Array.from({ length: clustered ? 64 : 8 }, () => new PointLight(0xfff6e9, 0, 90, 2));
+    if (detailed) {
+      for (const beam of this.beams.slice(0, 2)) {
+        beam.castShadow = true;
+        beam.shadow.mapSize.setScalar(512);
+        beam.shadow.camera.near = .5;
+        beam.shadow.camera.far = 90;
+        beam.shadow.normalBias = .025;
+        beam.shadow.radius = 2;
+        beam.shadow.autoUpdate = false;
+      }
+    }
     this.nearest = new Float64Array(this.beams.length + 1);
     this.indices = new Int32Array(this.beams.length + 1);
     this.fittings.visible = false;
@@ -57,8 +69,8 @@ export class TrackLights {
       const posts = new InstancedMesh(new CylinderGeometry(.075, .155, 15, 6), new MeshStandardMaterial({
         color: 0x707a88, roughness: .5, metalness: .6,
       }), count);
-      const heads = new InstancedMesh(new BoxGeometry(2.3, .48, .33), new MeshBasicMaterial({
-        color: new Color(3, 2.9, 2.6),
+      const heads = new InstancedMesh(new BoxGeometry(2.3, .48, .33), new MeshStandardMaterial({
+        color: 0xabb2bd, metalness: .45, roughness: .36, emissive: new Color(3, 2.9, 2.6),
       }), count);
       const matrix = new Matrix4();
       let size = 0;
@@ -80,9 +92,11 @@ export class TrackLights {
     }
 
     // Perspective-correct billboard. All four corners share one view-space depth.
+    this.emitters = Array.from({ length: positions.length / 3 }, (_, i) => new Vector3().fromArray(positions, 3 * i));
     const geometry = new PlaneGeometry();
     geometry.setAttribute('emitter', new InstancedBufferAttribute(new Float32Array(positions), 3));
-    const material = new MeshBasicNodeMaterial({
+    const material = new NodeMaterial();
+    Object.assign(material, {
       transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
     });
     preserveSurface(material);
@@ -103,9 +117,11 @@ export class TrackLights {
     this.fittings.add(this.halos);
   }
 
-  update(sources: Source[], night: number, center: Vector3, height: number) {
+  update(sources: Source[], night: number, center: Vector3, height: number, workingScale = 3.2 / 1200,
+    tunnelLights: Vector3[] = []) {
     this.fittings.visible = night > .005;
-    if (!this.fittings.visible) {
+    const indoors = tunnelLights.some(p => center.y < p.y + .4 && p.distanceToSquared(center) < 14 ** 2);
+    if (!this.fittings.visible && !indoors) {
       for (const light of this.beams) {
         light.intensity = 0;
         light.distance = 1;
@@ -113,18 +129,17 @@ export class TrackLights {
       }
       return;
     }
-    if (sources !== this.sources || !this.halos) this.install(sources);
-    const halos = this.halos!;
+    if (this.fittings.visible && (sources !== this.sources || !this.halos)) this.install(sources);
     this.gain.value = night;
     this.height.value = height;
-    const p = halos.geometry.getAttribute('emitter');
+    const emitters = indoors ? tunnelLights : this.emitters;
     const surveyed = sources.length > 0;
-    const radius = 90;
-    this.nearest.fill(radius * radius);
+    const radius = indoors ? 18 : 90;
+    this.nearest.fill((indoors ? 65 : radius) ** 2);
     this.indices.fill(-1);
     // Keep a fixed, small shader light count. Far emitters need only a halo.
-    for (let i = 0; i < p.count; i++) {
-      const d = (p.getX(i) - center.x) ** 2 + (p.getY(i) - center.y) ** 2 + (p.getZ(i) - center.z) ** 2;
+    for (let i = 0; i < emitters.length; i++) {
+      const d = emitters[i].distanceToSquared(center);
       let rank = this.nearest.length - 1;
       if (d >= this.nearest[rank]) continue;
       while (rank > 0 && d < this.nearest[rank - 1]) {
@@ -135,30 +150,24 @@ export class TrackLights {
       this.nearest[rank] = d;
       this.indices[rank] = i;
     }
-    // A surveyed pylon represents a whole bank of LED panels. Split the
-    // luminous power across its face, preserving total energy at every LOD.
-    let active = this.indices.indexOf(-1);
-    if (active < 0) active = this.beams.length;
-    const panels = surveyed ? Math.max(1, Math.min(32, Math.floor(this.beams.length / Math.max(1, active)))) : 1;
+    // One shadowed slot represents the whole bank, so moving panels between
+    // clusters cannot leak unshadowed light through pit roofs.
     const cutoff = this.nearest[this.beams.length];
-    for (let slot = 0; slot < this.beams.length; slot++) {
-      const light = this.beams[slot];
-      const rank = Math.floor(slot / panels);
+    for (let rank = 0; rank < this.beams.length; rank++) {
+      const light = this.beams[rank];
       const i = this.indices[rank];
       if (i < 0) {
         light.intensity = 0;
         light.distance = 1;
         continue;
       }
-      light.position.fromBufferAttribute(p, i);
-      if (panels > 1) {
-        const angle = 2 * Math.PI * (slot % panels) / panels;
-        light.position.x += 1.15 * Math.cos(angle);
-        light.position.z += 1.15 * Math.sin(angle);
-      }
+      light.position.copy(emitters[i]);
+      light.shadow.needsUpdate = light.castShadow;
       const fade = 1 - MathUtils.smoothstep(this.nearest[rank], .72 * cutoff, cutoff);
       light.distance = radius;
-      light.intensity = (surveyed ? 1760 : 490) * fade * night / panels;
+      // E = I / r² on axis: 1500 lx at 21 m (survey) or 11 m (portable mast).
+      const candela = indoors ? 480 * 4 ** 2 : 1500 * (surveyed ? 21 ** 2 : 11 ** 2);
+      light.intensity = candela * workingScale * fade * (indoors ? 1 : night);
     }
   }
 

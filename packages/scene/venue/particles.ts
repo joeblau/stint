@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, BufferAttribute, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry,
-  Matrix4, Mesh, MeshBasicNodeMaterial, StorageInstancedBufferAttribute, type Texture, type Node,
+  Matrix4, Mesh, NodeMaterial, StorageInstancedBufferAttribute, type Texture, type Node,
   Vector2, Vector3, type WebGPURenderer,
 } from 'three/webgpu';
 import {
@@ -34,7 +34,7 @@ function slots(g: InstancedBufferGeometry, name: string, count: number, gpu: boo
   return source;
 }
 
-function batch(geometry: InstancedBufferGeometry, material: MeshBasicNodeMaterial) {
+function batch(geometry: InstancedBufferGeometry, material: NodeMaterial) {
   preserveSurface(material);
   material.transparent = true;
   material.depthWrite = false;
@@ -67,7 +67,7 @@ function streaks(gpu: boolean) {
     time: uniform(0), height: uniform(1), dark: uniform(0),
     travel: uniform(new Vector3()), wind: uniform(new Vector2()),
   };
-  const material = new MeshBasicNodeMaterial();
+  const material = new NodeMaterial();
   const seed = attribute('seed', 'vec4');
   const speed = vec3(u.wind.x, seed.w.mul(-6).sub(10), u.wind.y);
   const extent = vec3(32, 20, 32);
@@ -87,7 +87,8 @@ function streaks(gpu: boolean) {
 function sparks(gpu: boolean, height: Node<'float'>) {
   const geometry = quads();
   const start = slots(geometry, 'start', maxSparks, gpu), end = slots(geometry, 'end', maxSparks, gpu);
-  const material = new MeshBasicNodeMaterial({ blending: AdditiveBlending });
+  const material = new NodeMaterial();
+  material.blending = AdditiveBlending;
   const first = attribute('start', 'vec4'), last = attribute('end', 'vec4');
   const a = cameraViewMatrix.mul(vec4(first.xyz, 1)).xyz;
   const b = cameraViewMatrix.mul(vec4(last.xyz, 1)).xyz;
@@ -105,7 +106,7 @@ function sparks(gpu: boolean, height: Node<'float'>) {
 function spray(gpu: boolean, noise: Texture, dark: Node<'float'>) {
   const geometry = quads();
   const plume = slots(geometry, 'plume', maxSpray, gpu), detail = slots(geometry, 'detail', maxSpray, gpu);
-  const material = new MeshBasicNodeMaterial();
+  const material = new NodeMaterial();
   const p = attribute('plume', 'vec4'), d = attribute('detail', 'vec4');
   const eye = cameraViewMatrix.mul(vec4(p.xyz, 1));
   const local = vec2(positionGeometry.x, positionGeometry.y.mul(2).sub(1));

@@ -104,6 +104,16 @@ for (const { id, title, driver, time } of scenes) {
     const histogram = new Uint32Array(16);
     for (const value of luma) histogram[value >> 4]++;
     expect(histogram.filter(n => n > luma.length / 1000).length).toBeGreaterThan(2);
+    // Overcast daylight has no solar disc. A white road and bodywork indicate
+    // the meter clipped the wet-surface reflections before the display transform.
+    if (id === "miami") expect(histogram[15] / luma.length).toBeLessThan(.08);
+    if (id === "monaco") {
+      // This patch covers the right rear slick in the fixed ALB chase shot.
+      // A roof leaking outdoor IBL into the car drives its mean above 210.
+      const slick = await sharp(png).extract({ left: 727, top: 460, width: 27, height: 54 })
+        .greyscale().raw().toBuffer();
+      expect(slick.reduce((sum, value) => sum + value, 0) / slick.length).toBeLessThan(150);
+    }
     expect(png).toMatchSnapshot(`${id}-${title}.png`, { threshold: 0.15, maxDiffPixelRatio: 0.015 });
   });
 }

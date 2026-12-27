@@ -33,7 +33,7 @@ function snapshot(canvas: HTMLCanvasElement) {
 export class WorldStage {
   private readonly life = new AbortController();
   private readonly queue = new PresentationQueue<Participant>();
-  private readonly canvas = document.createElement('canvas');
+  private canvas = document.createElement('canvas');
   private readonly pending: Promise<StintRenderer>;
   private core?: StintRenderer;
 
@@ -44,7 +44,12 @@ export class WorldStage {
     canvas.dataset.worldStage = '';
     canvas.setAttribute('aria-hidden', 'true');
     const { signal } = this.life;
-    this.pending = create({ canvas, antialias: !low, alpha: true, signal }).then(core => {
+    // This flag belongs to device recovery. User-selected render quality is
+    // applied by the scene after the shared device has been acquired.
+    this.pending = create({
+      canvas, antialias: !low, alpha: true, signal, recovering: low,
+      fallbackCanvas: () => (this.canvas = canvas.cloneNode(false) as HTMLCanvasElement),
+    }).then(core => {
       if (signal.aborted) {
         core.dispose();
         signal.throwIfAborted();

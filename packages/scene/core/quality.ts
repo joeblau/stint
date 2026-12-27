@@ -3,7 +3,7 @@ import type { StintCapabilities } from './capabilities';
 export type Quality = 'low' | 'auto' | 'high';
 
 export function isDetailed(caps: StintCapabilities, quality: Quality, photorealReplay = false) {
-  if (caps.backend === 'canvas2d') return false;
+  if (caps.backend === 'canvas2d' || quality === 'low') return false;
   return (
     photorealReplay ||
     quality === 'high' ||

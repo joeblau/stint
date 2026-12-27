@@ -40,3 +40,25 @@ Public pull requests use the bundled Monza preview for trajectory checks and an 
 - `STINT_QA_DATA` contains the generated `cars/` and `venues/` from the full-detail export used for the [reference frames](../../workers/tests/e2e/goldens/README.md). The default is the parent of `STINT_QA_REPLAYS`. Portable assets have different geometry and materials.
 
 After the public build, the job verifies the source manifests and copies only their declared files for loopback testing. The checkout and temporary logs stay on the runner. The cleanup step removes the staged data and Playwright results. Keep the original fixture directories read-only. Budget reports under `build/bench/` contain aggregate timings and counts. To diagnose pipeline growth locally, use `STINT_PIPELINE_STATS=1 bun run web:bench --quick` to include the shader and object names for every venue in the report.
+
+## Daylight color calibration
+
+Capture the paused Monza historical start at 1280 × 720 with the LEC chase camera, dry daylight and the HUD hidden. The baked WebGL2 tier supplies a repeatable baseline. The reference is Gian Luca Sgaggero’s [Monza start line photograph](https://commons.wikimedia.org/wiki/File:Monza_start_line.jpg) (CC BY 2.0). The cameras face different directions. Each pair of coordinates selects the same kind of surface in its own image.
+
+```sh
+bun tools/bench/venue-color.ts monza-reference.jpg monza-replay.png \
+  'grass:.14,.66:.042,.47:.006' 'asphalt:.87,.87:.80,.85:.017' \
+  'sky:.69,.08:.48,.042:.012' 'shade:.28,.29:.161,.102:.009' \
+  'white-paint:.12,.962:.347,.544:.003'
+```
+
+Each region specifies its reference center, replay center and half-size as fractions of image dimensions. The tool decodes sRGB before averaging and fits one gain per channel with equal weight per patch. For the ungraded capture the fitted gains were 0.788, 0.758 and 0.815. A fresh capture with the fitted grade reduced five-patch linear RGB RMSE from 0.187 to 0.145. The daylight print uses these gains at full strength in dry daylight and fades them with darkness and rain. For a new reference, select matching patches and retain a bright diffuse surface to constrain highlights. A water or tunnel reference needs its own capture and sample positions.
+
+For the water material, capture the dry Monaco preview at 71 seconds with ALB selected and the aerial camera. Sample the open water in Niels Mickers’ [Monaco race-weekend harbour panorama](https://commons.wikimedia.org/wiki/File:Panorama_Monaco.jpg) (CC BY 3.0 NL) with these regions.
+
+```sh
+bun tools/bench/venue-color.ts monaco-reference.jpg monaco-replay.png \
+  'harbour-water:.714,.518:.289,.593:.006' 'distant-water:.765,.439:.238,.385:.005'
+```
+
+The two sampled water regions use the authored normal map and the Fresnel response of a dielectric with IOR 1.333. Adjusting the water column’s color reduced the measured display-linear RMSE from 0.077 to 0.015. Geometry, view angle and surface motion differ between the photograph and replay.

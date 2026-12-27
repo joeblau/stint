@@ -150,11 +150,11 @@ test('five weather modes, dry film fade, wind clamp, exposure and atmospheric cl
   sky.update(view, 45, 'night', 0, { windSpeed: 80, windDirection: 90 } as WeatherSample, 'auto', true);
   expect(sky.wind.x).toBeCloseTo(-40);
   expect(sky.wind.y).toBeCloseTo(0);
-  expect(scene.environmentIntensity).toBeCloseTo(.32);
-  expect(renderer.toneMappingExposure).toBeCloseTo(1.29);
+  expect(scene.fogNode).toBeDefined();
+  expect(sky.key.intensity / sky.workingScale).toBeCloseTo(.25);
   sky.dispose();
   expect(scene.children).toHaveLength(0);
-  expect(scene.fog).toBeNull();
+  expect(scene.fogNode).toBeNull();
   effects.dispose();
 });
 
@@ -170,6 +170,12 @@ test('fallback lighting uses instanced quads, eight fixed slots and a 90 metre c
   expect(active()).toHaveLength(0);
   lamps.update(sources, 0, new Vector3(), 720);
   expect(lamps.group.children[0].visible).toBeFalse();
+  const ceiling = [new Vector3(0, 4, 0), new Vector3(0, 4, 10)];
+  lamps.update(sources, 0, new Vector3(), 720, 1, ceiling);
+  expect(active()).toHaveLength(2);
+  expect((active()[0] as PointLight).intensity).toBeCloseTo(480 * 4 ** 2);
+  lamps.update(sources, 0, new Vector3(0, 6, 0), 720, 1, ceiling);
+  expect(active()).toHaveLength(0);
   lamps.dispose();
   effects.dispose();
 });
@@ -182,8 +188,8 @@ test('clustered light slots stay fixed across day and night and release the rend
   const lights = lamps.group.children.filter((obj): obj is PointLight => obj instanceof PointLight);
   const sources = [{ x: 0, y: 21, z: 0 }, { x: 28, y: 21, z: 0 }];
   lamps.update(sources, 1, new Vector3(), 900);
-  expect(lights.filter(light => light.intensity > 0)).toHaveLength(64);
-  expect(lights.reduce((sum, light) => sum + light.intensity, 0)).toBeCloseTo(3520);
+  expect(lights.filter(light => light.intensity > 0)).toHaveLength(2);
+  expect(lights.reduce((sum, light) => sum + light.intensity, 0)).toBeCloseTo(2 * 1500 * 21 ** 2 * (3.2 / 1200));
   lamps.update(sources, 0, new Vector3(), 900);
   expect(lights.every(light => light.intensity === 0)).toBeTrue();
   lamps.update(sources, 1, new Vector3(0, 0, 100), 900);

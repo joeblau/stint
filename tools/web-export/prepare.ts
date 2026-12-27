@@ -45,7 +45,7 @@ mkdirSync(join(assets, "basis"), { recursive: true });
 for (const file of ["basis_transcoder.js", "basis_transcoder.wasm"]) {
   cpSync(join("node_modules/three/examples/jsm/libs/basis", file), join(assets, "basis", file));
 }
-const venueTools = [...sources("tools/web-export/venues"), "packages/scene/terrain/schema.ts",
+const venueTools = [...sources("tools/web-export/venues"), "packages/scene/terrain/schema.ts", "tools/web-export/venues/environment/qwantani-afternoon.hdr",
   "build/cinema/art/Ground.glb", "build/cinema/art/VenueDetail.glb", "tools/web-export/venues/bundles/common.br"];
 const carTools = [...sources("tools/web-export/cars"), "tools/web-export/venues/glb.ts", "packages/scene/cars/assets.ts",
   "packages/scene/cars/pose.ts", "unreal/Assets/miami/MiamiCockpit.glb", "apple/Stint/Models/Grid2026.swift",

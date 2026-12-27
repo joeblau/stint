@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import { restoreBundle, raw, sha, write } from './archive';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import type { VenueFile, VenueManifest, VenueMaps } from '../../../packages/scene/terrain/schema';
+import { bakeIrradiance, bakePackedVenue } from './irradiance';
 import { crowd } from './crowd';
 import { sectors, splitLayer } from './sectors';
 import { archiveDirectory, archiveSurveys } from './discover';
@@ -271,6 +272,8 @@ export async function buildVenue(id: string, options: BakeOptions = {}): Promise
   if (!archived && !venues.includes(id)) throw Error('Unknown 3D venue ' + id);
   const folder = options.folder || data;
   const output = new Output(folder, id);
+  const environment = () => output.file('qwantani-afternoon', 'bin',
+    readFileSync(join(import.meta.dir, 'environment/qwantani-afternoon.hdr')), true);
   const stem = id[0].toUpperCase() + id.slice(1);
   const dir = archived ? archiveRoot : join(content, id === spa ? 'SpaSurvey' : 'FilmRoads');
   const survey = join(dir, stem);
@@ -327,7 +330,19 @@ export async function buildVenue(id: string, options: BakeOptions = {}): Promise
   }
   if (!options.minimal && !full) {
     const portable = restoreBundle(id, inputs, folder);
-    if (portable) return portable;
+    if (portable) {
+      if (!portable.irradiance || !portable.environment) {
+
+        portable.inputs = { ...portable.inputs, portable: portable.revision };
+        portable.irradiance ??= output.file('irradiance', 'bin',
+          await bakePackedVenue([portable.road, ...portable.layers].map(path => join(folder, path))));
+        portable.environment ??= environment();
+        portable.files.push(...output.files.values());
+        portable.revision = sha(JSON.stringify({ ...portable, revision: '' }));
+        write(join(folder, 'venues', id, 'manifest.json'), JSON.stringify(portable));
+      }
+      return portable;
+    }
     if (options.portable && !archived) throw Error('Portable venue bundle missing for ' + id);
   }
   await MeshoptEncoder.ready;
@@ -366,6 +381,8 @@ export async function buildVenue(id: string, options: BakeOptions = {}): Promise
     acoustics: output.file('acoustics', 'json', acoustics, true),
     acousticsSHA256: inputs.acoustics,
     sectorBounds,
+    environment: environment(),
+    irradiance: output.file('irradiance', 'bin', bakeIrradiance([...parts, ...Object.values(details).flat()])),
     id,
     mode: !full ? 'survey' : options.compact ? 'portable' : 'film',
     revision: '',

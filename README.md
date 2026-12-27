@@ -4,6 +4,8 @@ Stint is a browser-based race viewer. Pick a circuit on the season globe, follow
 
 **[Open Stint locally](http://127.0.0.1:20000/stint)** after starting the server below. [Download for Mac](https://github.com/joeblau/stint/releases/latest/download/Stint-macOS.zip) remains available during the web beta (macOS 15+, unsigned).
 
+Use Bun 1.4.4 to match the web QA environment.
+
 ```sh
 bun install --frozen-lockfile
 bun run dev

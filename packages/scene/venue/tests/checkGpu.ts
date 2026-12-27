@@ -2,7 +2,10 @@
  * with a WebGPU adapter. No app server, generated assets or external requests. */
 import { chromium } from '@playwright/test';
 
-const build = await Bun.build({ entrypoints: [import.meta.dir + '/gpuScene.ts'], target: 'browser' });
+const build = await Bun.build({
+  entrypoints: [import.meta.dir + '/gpuScene.ts'], target: 'browser',
+  define: { 'process.env.NEXT_PUBLIC_STINT_DATA_URL': 'undefined' },
+});
 if (!build.success) throw new AggregateError(build.logs, 'Could not bundle the GPU verification scene');
 const server = Bun.serve({
   hostname: '127.0.0.1', port: 0,
@@ -14,13 +17,31 @@ const server = Bun.serve({
 try {
   const browser = await chromium.launch({ channel: 'chromium', args: ['--enable-unsafe-webgpu'] });
   try {
-    for (const mode of ['low', 'auto', 'high']) {
+    for (const [quality, adapter] of [
+      ['low', 'available'], ['auto', 'available'], ['high', 'available'],
+      ['low', 'missing'], ['high', 'declined'],
+    ]) {
       const page = await browser.newPage();
+      if (adapter === 'missing') await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'gpu', { value: undefined });
+      });
+      if (adapter === 'declined') await page.addInitScript(() => {
+        Object.defineProperty(Reflect.get(navigator, 'gpu'), 'requestAdapter', { value: async () => null });
+      });
+      const mode = quality + ' with ' + adapter + ' adapter';
       const errors: string[] = [];
-      page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+      page.on('console', msg => {
+        if (msg.type() === 'error' || /validation error|is invalid|exceeds the maximum/i.test(msg.text())) {
+          errors.push(msg.text());
+        }
+      });
       page.on('pageerror', err => errors.push(err.message));
-      await page.goto(server.url.href + '?' + mode);
-      await page.waitForFunction(() => document.body.dataset.result || document.body.dataset.failure);
+      const params = new URLSearchParams({ quality, expected: adapter === 'available' ? 'webgpu' : 'webgl2' });
+      await page.goto(server.url.href + '?' + params);
+      await page.waitForFunction(() => document.body.dataset.result || document.body.dataset.failure,
+        undefined, { timeout: 120_000 }).catch(error => {
+        throw new AggregateError([error, ...errors], mode + ' venue verification did not finish');
+      });
       const result = await page.evaluate(() => ({ ...document.body.dataset }));
       await page.close();
       if (result.failure) errors.push(result.failure);

@@ -7,12 +7,13 @@ import {
   InstancedMesh,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
+  MeshPhysicalNodeMaterial,
   Quaternion,
   Vector3,
   Frustum,
   type WebGPURenderer,
 } from 'three/webgpu';
+import { instanceColor } from 'three/tsl';
 import { SceneryCull, inView } from './culling';
 import { capabilitiesOf } from '../core/capabilities';
 
@@ -158,7 +159,8 @@ export class Scenery {
  * 40-lens layout. Sort by lateral position to illuminate columns as a group. */
 export function signals(group: Group, data: number[][]) {
   const geometry = new CircleGeometry(1, 16);
-  const material = new MeshBasicMaterial();
+  const material = new MeshPhysicalNodeMaterial({ color: 0x240303, clearcoat: .8, roughness: .24 });
+  material.emissiveNode = instanceColor;
   const lamps = new InstancedMesh(geometry, material, data.length);
   const forward = new Vector3(0, 0, 1),
     orientation = new Quaternion();

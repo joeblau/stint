@@ -34,6 +34,7 @@ export interface FleetView {
   onboard?: boolean;
   playing?: boolean;
   scale?: number | ((car: CarState) => number);
+  skyVisibility?: (car: CarState) => number;
   pixelsPerMeter?: number;
   quality?: 'low' | 'normal' | 'high';
   night?: number;
@@ -298,9 +299,9 @@ export class CarFleet {
       this.sampling = car;
       const sample = replay && view.time != null && fine ? this.steeringSample : undefined;
       const visual = this.articulation.get(car.driver.id)?.update(car, time, playing && !reduced, sample);
-      level.place(car, matrix, slot, playing && !reduced, visual);
+      level.place(car, matrix, slot, playing && !reduced, visual, view.skyVisibility?.(car) ?? 1);
       this.overlays.place(car, matrix, slot, hero, scale, ppm, camera);
-      this.shadow.addPart(matrix, car.opacity);
+      if (!this.venue || !this.options.renderer?.shadowMap.enabled) this.shadow.addPart(matrix, car.opacity);
       if (this.cockpit && view.onboard && hero) {
         this.cockpit.visible = true;
         this.cockpit.matrix.copy(matrix);

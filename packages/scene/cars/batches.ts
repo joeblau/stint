@@ -49,9 +49,9 @@ export class Batch extends InstancedMesh {
     parent.add(this);
   }
 
-  addPart(matrix: Matrix4, opacity: number, first = 0, second = 0) {
+  addPart(matrix: Matrix4, opacity: number, first = 0, second = 0, skyVisibility = 1) {
     this.setMatrixAt(this.count, matrix);
-    this.data.setXYZW(this.count, opacity, first, second, 0);
+    this.data.setXYZW(this.count, opacity, first, second, skyVisibility);
     this.count++;
   }
 
@@ -121,7 +121,7 @@ export class CarBatches {
     // Three material references rebind the new textures without recompiling the pipeline.
     if (orm) {
       this.rubber.roughnessMap?.dispose();
-      this.rubber.roughnessMap = this.rubber.metalnessMap = orm;
+      this.rubber.aoMap = this.rubber.roughnessMap = this.rubber.metalnessMap = orm;
     }
     if (normal) {
       this.rubber.normalMap?.dispose();
@@ -138,19 +138,19 @@ export class CarBatches {
     for (const batch of this.all) batch.count = 0;
   }
 
-  place(car: Motion, matrix: Matrix4, slot: number, playing: boolean, visual?: Articulation) {
+  place(car: Motion, matrix: Matrix4, slot: number, playing: boolean, visual?: Articulation, skyVisibility = 1) {
     const u = slot % atlasColumns,
       v = Math.floor(slot / atlasColumns);
-    this.body.addPart(matrix, car.opacity, u, v);
-    this.flap.addPart(flapMatrix(visual?.flap ?? !!car.drs, matrix, pivot), car.opacity, u, v);
-    this.led?.addPart(matrix, car.opacity);
+    this.body.addPart(matrix, car.opacity, u, v, skyVisibility);
+    this.flap.addPart(flapMatrix(visual?.flap ?? !!car.drs, matrix, pivot), car.opacity, u, v, skyVisibility);
+    this.led?.addPart(matrix, car.opacity, 0, 0, skyVisibility);
     const compound = compounds[car.tyre || ''] ?? 0;
     // Keep the three-band atlas sample in bounds even when at full race speed.
     const speed = playing ? (car.speedKPH ?? 0) : 0;
     const blur = Math.min(0.9999, Math.max(0, speed - 7) / 38) + Math.min(0.9999, Math.max(0, speed - 45) / 105);
     for (let i = 0; i < 4; i++) {
       const axle = i < 2 ? this.front : this.rear;
-      axle.addPart(wheelMatrix(car, matrix, i, pivot, visual), car.opacity, compound, blur);
+      axle.addPart(wheelMatrix(car, matrix, i, pivot, visual), car.opacity, compound, blur, skyVisibility);
     }
   }
 

@@ -14,41 +14,38 @@ import {
   Texture,
 } from 'three/webgpu';
 import {
-  Fn, abs, cameraPosition, clamp, dot, exp, floor, fract, fwidth, length, materialColor,
-  materialMetalness, materialRoughness, max, min, mix, normalMap, normalViewGeometry,
-  positionGeometry, positionLocal, positionViewDirection, positionWorld, smoothstep, texture, uniform, uv, vec2, vec3,
+  Fn, abs, attribute, cameraPosition, clamp, dot, exp, float, floor, fract, fwidth, length, materialColor,
+  materialMetalness, materialRoughness, max, min, mix, normalMap,
+  positionGeometry, positionLocal, positionWorld, smoothstep, texture, uniform, uv, vec2, vec3,
   vec4, vertexColor,
 } from 'three/tsl';
+import { BakedIrradiance } from './irradiance';
 import { decodeKTX2 } from './ktx2';
 import type { Track } from '@stint/replay-core/types';
+import { roadStation, wrapDistance } from '@stint/replay-core/road';
 import type { VenueMaps } from './schema';
 
 export type LoadAsset = (path: string) => Promise<ArrayBuffer>;
 type Slot = keyof VenueMaps;
 
-/** Ribbon UV.x is lateral position. UV.y is distance in meters times .14.
- * Draw the rubber groove through the same canonical offsets used for playback. */
-function makeLine(track: Track) {
-  const width = 4096;
-  const samples = new Uint8Array(width * 4);
-  let j = 0;
-  for (let i = 0; i < width; i++) {
-    const station = (track.length * (i + 0.5)) / width;
-    while (j + 1 < track.points.length && track.points[j + 1].s <= station) j++;
-    const a = track.points[j],
-      b = track.points[(j + 1) % track.points.length];
-    const t = (station - a.s) / ((b.s || track.length) - a.s);
-    const lane = (a.halfWidth + t * (b.halfWidth - a.halfWidth)) * 2;
-    samples[4 * i] = Math.round(255 * (0.5 + (a.line + t * (b.line - a.line)) / lane));
-    samples[4 * i + 1] = Math.round(255 * Math.min(1, lane / 32));
-    samples[4 * i + 2] = Math.round(255 * Math.min(1, Math.max(0, (a.speed - b.speed) / 1.5)));
-    samples[4 * i + 3] = 255;
+/** Each ribbon cross-section has one survey station. Interpolate the racing line
+ * across its triangles so road shading needs no additional texture binding. */
+function attachRoadProfile(geometry: BufferGeometry, track: Track) {
+  if (geometry.hasAttribute('roadProfile')) return;
+  const coords = geometry.getAttribute('uv');
+  const data = new Uint8Array(3 * coords.count);
+  for (let i = 0; i < coords.count; i++) {
+    const distance = coords.getY(i) / .14;
+    const station = wrapDistance(distance, track.length);
+    const first = roadStation(track.points, station);
+    const a = track.points[first], b = track.points[(first + 1) % track.points.length];
+    const t = (station - a.s) / Math.max(.001, (b.s || track.length) - a.s);
+    const lane = Math.max(.001, 2 * (a.halfWidth + t * (b.halfWidth - a.halfWidth)));
+    data[3 * i] = Math.round(255 * Math.max(0, Math.min(1, .5 + (a.line + t * (b.line - a.line)) / lane)));
+    data[3 * i + 1] = Math.round(255 * Math.min(1, lane / 32));
+    data[3 * i + 2] = Math.round(255 * Math.min(1, Math.max(0, (a.speed - b.speed) / 1.5)));
   }
-  const result = new DataTexture(samples, width, 1);
-  result.wrapS = RepeatWrapping;
-  result.minFilter = result.magFilter = LinearFilter;
-  result.needsUpdate = true;
-  return result;
+  geometry.setAttribute('roadProfile', new BufferAttribute(data, 3, true));
 }
 
 function pixel(rgb: number[], srgb = false) {
@@ -76,9 +73,9 @@ const stintNoise = Fn(([p]: [Node<'vec2'>]) => {
     mix(stipple(i.add(vec2(0, 1))), stipple(i.add(1)), t.x), t.y);
 });
 
-function asphaltSurface(line: Texture, scale: number, wet: Node<'float'>, wear: Node<'vec4'>) {
+function asphaltSurface(wet: Node<'float'>, wear: Node<'vec4'>) {
   const pos = positionWorld.xz, coord = uv();
-  const profile = texture(line, vec2(coord.y.mul(scale), .5));
+  const profile = attribute('roadProfile', 'vec3');
   const across = coord.x.sub(profile.r).mul(profile.g).mul(32);
   const rough = stintNoise(pos.mul(.32));
   const groove = exp(across.mul(across).mul(-.33)).mul(rough.mul(.28).add(.72));
@@ -138,7 +135,7 @@ interface TextureJob {
 }
 
 export class SurfaceLibrary {
-  private readonly line;
+  readonly bake = new BakedIrradiance();
   private readonly wet = uniform(0);
   private readonly night = uniform(0);
   private readonly time = uniform(0);
@@ -156,15 +153,13 @@ export class SurfaceLibrary {
   private readonly scale;
 
   constructor(
-    track: Track,
+    private track: Track,
     private readonly low: boolean,
     private readonly anisotropy: number,
     private readonly renderer?: WebGPURenderer,
     private readonly basisPath?: string,
   ) {
-    this.line = makeLine(track);
     this.scale = 1 / (.14 * track.length);
-    this.textures.add(this.line);
     Object.values(this.flat).forEach(t => this.textures.add(t));
   }
 
@@ -173,18 +168,22 @@ export class SurfaceLibrary {
       const white = new Uint8Array(geometry.getAttribute('position').count * 4).fill(255);
       geometry.setAttribute('color', new BufferAttribute(white, 4, true));
     }
+    const road = source.name === 'M_AsphaltMain' || source.name === 'M_AsphaltResurfaced';
+    if (road) attachRoadProfile(geometry, this.track);
     const existing = this.materials.get(source);
     if (existing) return existing;
     const name = source.name, maps = source.userData.maps as VenueMaps ?? {};
-    const road = name === 'M_AsphaltMain' || name === 'M_AsphaltResurfaced';
     const water = name === 'M_Water' || name === 'M_PoolWater';
+    const glass = /Glass/.test(name);
     const tree = /^M_(Broadleaf|Spruce|Fir)/.test(name);
     const paint = name === 'M_WhiteLine' || name === 'M_StartGrid' || name.endsWith('Paint');
-    const m = road || water ? new MeshPhysicalNodeMaterial() : new MeshStandardNodeMaterial();
+    const m = road || water || glass ? new MeshPhysicalNodeMaterial() : new MeshStandardNodeMaterial();
     this.materials.set(source, m);
     m.name = name;
     m.userData = source.userData;
     m.side = DoubleSide;
+    m.lightMapNode = this.bake.irradiance;
+    m.aoNode = this.bake.visibility;
     m.vertexColors = name !== 'M_Spectator';
     m.color.copy(source.color);
     m.metalness = source.metalness;
@@ -226,11 +225,14 @@ export class SurfaceLibrary {
     const swatch = !maps.map ? this.flat.white : road || name === 'M_PitLane' ? this.flat.asphalt : this.flat.color;
     const albedo = bind('map', swatch);
     const color = materialColor.mul(albedo.rgb);
-    m.colorNode = vec4(tree ? min(color, vec3(.25, .37, .18)) : color, albedo.a);
+    const foliage = min(color, vec3(.25, .37, .18)).mul(
+      stintNoise(positionWorld.xz.mul(.18)).mul(.22).add(.89));
+    m.colorNode = vec4(tree ? foliage : color, albedo.a);
     let roughness: Node<'float'> = materialRoughness;
     if (detail && maps.packed) {
       const packed = bind('packed', this.flat.packed);
       roughness = roughness.mul(packed.g);
+      m.aoNode = this.bake.visibility.mul(packed.r);
       m.metalnessNode = materialMetalness.mul(packed.b);
     }
     if (detail && maps.normalMap && !water) {
@@ -238,7 +240,7 @@ export class SurfaceLibrary {
     }
     if (road && m instanceof MeshPhysicalNodeMaterial) {
       const wear = bind('wearMap', this.flat.wearMap, vec2(uv().x, uv().y.mul(this.scale)));
-      const surface = asphaltSurface(this.line, this.scale, this.wet, wear);
+      const surface = asphaltSurface(this.wet, wear);
       m.colorNode = color.mul(surface.tint);
       roughness = clamp(roughness.sub(surface.groove.mul(.06)).sub(surface.damp.mul(.46)), .13, .91);
       m.clearcoatNode = smoothstep(.4, 1, surface.damp);
@@ -246,13 +248,24 @@ export class SurfaceLibrary {
     } else if (water && m instanceof MeshPhysicalNodeMaterial) {
       const primary = bind('normalMap', this.flat.normalMap, uv().add(vec2(.022,.013).mul(this.time)));
       const ripple = primary.sample(uv().mul(2.63).sub(vec2(.011,.029).mul(this.time)));
-      const fresnel = clamp(dot(normalViewGeometry, positionViewDirection), 0, 1).oneMinus().pow(4);
+      m.ior = 1.333;
+      m.metalnessNode = float(0);
       m.normalNode = normalMap(mix(primary.rgb, ripple.rgb, .36), vec2(.47));
-      m.clearcoatNormalNode = m.normalNode;
-      m.clearcoat = .86;
+      // Water has one dielectric interface. Match the diffuse water column to
+      // the Port Hercule samples while retaining the pool's authored pigment.
+      const body = color.mul(.38).add(vec3(.003,.035,.047));
+      m.colorNode = name === 'M_Water' ? body.mul(vec3(4.06, 1.27, .77)) : body;
+    } else if (glass && m instanceof MeshPhysicalNodeMaterial) {
+      m.ior = 1.52;
+      m.metalnessNode = float(0);
+      m.clearcoat = .5;
       m.clearcoatRoughness = .09;
-      m.colorNode = mix(color.mul(.38).add(vec3(.003,.035,.047)), vec3(.17,.33,.4), fresnel);
-      m.emissiveNode = vec3(.7,.43,.2).mul(this.night).mul(smoothstep(.61, .82, ripple.r)).mul(.13);
+      // The baked venue windows cover closed facades; only open panes transmit.
+      if (!this.low && !/Dark|Facade/.test(name)) {
+        m.transmission = .66;
+        m.thickness = .012;
+      }
+      roughness = roughness.clamp(.09,.32);
     } else if (name === 'M_Shoulder') {
       m.colorNode = shoulderSurface(this.wet);
       roughness = roughness.sub(this.wet.mul(.24));
@@ -269,7 +282,7 @@ export class SurfaceLibrary {
       const fade = smoothstep(stagger.add(9), stagger.add(12.5), length(positionLocal.xz.sub(cameraPosition.xz)));
       m.positionNode = positionLocal.sub(vec3(0, max(positionGeometry.y, 0).mul(fade), 0));
       m.color.setRGB(.098, .177, .047);
-      m.emissiveNode = vec3(.036, .065, .017).mul(this.night.oneMinus());
+      m.colorNode = color.mul(stintNoise(positionWorld.xz.mul(.28)).mul(.22).add(.89));
     } else if (name === 'M_Spectator') {
       m.colorNode = spectatorColor();
     } else if (name === 'M_Fans') {
@@ -329,6 +342,7 @@ export class SurfaceLibrary {
   dispose() {
     for (const m of this.materials.values()) m.dispose();
     for (const t of this.textures) t.dispose();
+    this.bake.dispose();
     this.jobs.clear();
     this.materials.clear();
     this.textures.clear();

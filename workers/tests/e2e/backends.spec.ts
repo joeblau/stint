@@ -71,6 +71,33 @@ test.describe("iPad gestures", () => {
   });
 });
 
+test("an unusable WebGPU canvas opens the 3D replay on a fresh WebGL2 canvas", async ({ page }, info) => {
+  test.skip(info.project.name !== "chromium-webgpu", "Requires an initially available WebGPU adapter");
+  test.setTimeout(150_000);
+  await page.addInitScript(() => {
+    const prototype = Reflect.get(window, "GPUCanvasContext").prototype;
+    const configure = prototype.configure;
+    prototype.configure = function (this: { canvas: HTMLCanvasElement | OffscreenCanvas }, options: unknown) {
+      if (this.canvas instanceof HTMLCanvasElement && this.canvas.hasAttribute("data-world-stage")) {
+        Reflect.set(window, "failedStageCanvas", this.canvas);
+        throw new DOMException("The presentation surface is unavailable.", "OperationError");
+      }
+      return configure.call(this, options);
+    };
+  });
+  await page.goto(demo + "&camera=chase");
+  const venue = page.locator("[data-venue=monza]");
+  await expect(venue).toHaveAttribute("data-scene-ready", "complete", { timeout: 120_000 });
+  const canvas = venue.locator("canvas[data-world-stage]");
+  await expect(canvas).toHaveAttribute("data-backend", "webgl2");
+  expect(await canvas.evaluate(element => {
+    const failed = Reflect.get(window, "failedStageCanvas");
+    return failed instanceof HTMLCanvasElement && !failed.isConnected && failed !== element;
+  })).toBe(true);
+  await expect(venue).toHaveAttribute("data-car-count", "22");
+  await expect(page.getByRole("slider", { name: "Replay position" })).toHaveValue("42.125001");
+});
+
 test("unexpected device loss rebuilds once then falls back without disturbing the clock", async ({ page }, info) => {
   const backend = requestedBackend(info.project.name);
   test.skip(typeof backend !== "string" || backend === "canvas2d", "Explicit GPU backend only");
@@ -78,9 +105,9 @@ test("unexpected device loss rebuilds once then falls back without disturbing th
   await page.goto(demo + "&camera=chase");
   const venue = page.locator("[data-venue=monza]");
   const canvas = venue.locator("canvas");
-  const lose = async () => {
+  const lose = async (expectedBackend: string | RegExp) => {
     await expect(venue).toHaveAttribute("data-scene-ready", "complete", { timeout: 80_000 });
-    await expect(canvas).toHaveAttribute("data-backend", backend);
+    await expect(canvas).toHaveAttribute("data-backend", expectedBackend);
     await canvas.evaluate((element: HTMLCanvasElement) => {
       element.dataset.lost = "1";
       if (element.dataset.backend === "webgpu")
@@ -88,9 +115,9 @@ test("unexpected device loss rebuilds once then falls back without disturbing th
       else element.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext();
     });
   };
-  await lose();
+  await lose(backend);
   await expect(canvas).not.toHaveAttribute("data-lost", "1");
-  await lose();
+  await lose("webgl2");
   await expect(page.getByTestId("race-map")).toHaveAttribute("data-scene-ready", "complete");
   await expect(page.getByText(/Graphics were interrupted|Showing the circuit map/).first()).toBeVisible();
   await expect(page.getByTestId("driver-LEC")).toHaveAttribute("aria-pressed", "true");

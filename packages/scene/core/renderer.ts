@@ -32,27 +32,41 @@ interface RendererOptions {
   antialias?: boolean;
   alpha?: boolean;
   signal?: AbortSignal;
+  recovering?: boolean;
+  /** Supply a fresh presentation surface if WebGPU claims this canvas but cannot configure it. */
+  fallbackCanvas?: () => HTMLCanvasElement;
 }
 
 export type StintRenderer = Awaited<ReturnType<typeof createStintRenderer>>;
 
 /** The caller can replace the canvas on a null result if a partial init claimed its context. */
-export async function createStintRenderer({ canvas, antialias = true, alpha = false, signal }: RendererOptions) {
+export async function createStintRenderer({
+  canvas, antialias = true, alpha = false, signal, recovering = false, fallbackCanvas,
+}: RendererOptions) {
   signal?.throwIfAborted();
   const params = new URLSearchParams(location.search);
   const mode = params.get('backend');
   const bench = params.get('bench') === '1' || '__stintBench' in window;
+  const create = (target: HTMLCanvasElement, forceWebGL: boolean) =>
+    new ViewportRenderer({ canvas: target, antialias, alpha, powerPreference: 'high-performance', forceWebGL });
   let renderer: ViewportRenderer | null = null;
   if (mode !== 'canvas2d') {
     try {
-      renderer = new ViewportRenderer({
-        canvas,
-        antialias,
-        alpha,
-        powerPreference: 'high-performance',
-        forceWebGL: mode === 'webgl2' || !('gpu' in navigator),
-      });
+      renderer = create(canvas, recovering || mode === 'webgl2' || !Reflect.get(navigator, 'gpu'));
       await renderer.init();
+      // Three negotiates the adapter during init(), then configures the output
+      // lazily. Discover presentation failure before mounting a scene or fleet.
+      try {
+        renderer.getContext();
+      } catch (error) {
+        if (!fallbackCanvas || !('device' in renderer.backend)) throw error;
+        await renderer.dispose().catch(() => {});
+        renderer = null;
+        signal?.throwIfAborted();
+        canvas = fallbackCanvas();
+        renderer = create(canvas, true);
+        await renderer.init();
+      }
       renderer.outputColorSpace = SRGBColorSpace;
       renderer.toneMapping = ACESFilmicToneMapping;
     } catch {

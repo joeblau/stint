@@ -89,6 +89,7 @@ async function verifyRoundTrip(manifest: VenueManifest) {
     // triangle order, against every contact triangle used by the native app.
     verifyContact(parts, readFileSync(native + 'Contact.bin'));
     await layer.ready;
+    if (id === 'yasmarina' && manifest.mode !== 'survey') expect(layer.tunnelLights?.length).toBeGreaterThan(5);
     expect(warnings).toEqual([]);
     expect(progress.at(-1)).toBe(1);
     const camera = new PerspectiveCamera();
@@ -110,6 +111,7 @@ async function verifyRoundTrip(manifest: VenueManifest) {
   }
 }
 
+// Both round trips bake irradiance and load every mesh for all 23 circuits.
 test('all portable circuits load through Three.js with native contact and signal parity', async () => {
   expect(venues).toHaveLength(23);
   expect(Object.keys(portableRevisions).sort()).toEqual(venues);
@@ -118,12 +120,12 @@ test('all portable circuits load through Three.js with native contact and signal
     const manifest = await buildVenue(id, { folder, portable: true });
     expect(manifest.mode).toBe('portable');
     // Each composite revision locks all survey inputs and all exported file digests, including KTX2.
-    expect(manifest.revision).toBe(revisions.get(id)!);
+    expect(manifest.inputs.portable ?? manifest.revision).toBe(revisions.get(id)!);
     expect(manifest.layers.length).toBeGreaterThan(2);
     expect(manifest.files.every(f => f.path.startsWith('venues/'))).toBeTrue();
     await verifyRoundTrip(manifest);
   }
-}, 120_000);
+}, 240_000);
 
 test.if(process.env.STINT_VERIFY_FILM === '1')(
   'all full-detail film GLBs round trip losslessly',
@@ -136,7 +138,8 @@ test.if(process.env.STINT_VERIFY_FILM === '1')(
 test('the survey-only fallback is deterministic and matches Spa contact triangles', async () => {
   const manifest = await buildVenue('spafrancorchamps', { folder, minimal: true });
   expect(manifest.mode).toBe('survey');
-  expect(manifest.files.length).toBe(2);
+  expect(manifest.files.length).toBe(4);
+  expect(manifest.irradiance).toBeDefined();
   await verifyRoundTrip(manifest);
   const next = await buildVenue('spafrancorchamps', { folder, minimal: true });
   expect(next.revision).toBe(manifest.revision);
