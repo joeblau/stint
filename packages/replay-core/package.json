@@ -1,0 +1,12 @@
+{
+  "name": "@stint/replay-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.1"
+  }
+}

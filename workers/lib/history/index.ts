@@ -1,0 +1,200 @@
+import { dataUrl } from "@stint/replay-core/assets";
+import { parseExtras } from "@stint/replay-core/events";
+import type { DecodedChunk } from "@stint/replay-core/history/binary";
+import { sampleChunk } from "@stint/replay-core/history/sample";
+import {
+  replayKey, chunkIndex, DETAIL_STEPS, MAX_MANIFEST_BYTES, POSE_BYTES, poseBytes, US, type ReplayChunk, type ReplayManifest,
+} from "@stint/replay-core/history/wire";
+import { RaceTiming } from "@stint/replay-core/timing";
+import type { Replay, Track } from "@stint/replay-core/types";
+import { verify } from "./decode";
+import { download, retryCorrupt } from "./download";
+import { cancelled, ReplayDecoder } from "./decoder";
+import { readManifest } from "./manifest";
+
+const MAX_CHUNKS = 6;
+const CACHE_BYTES = 12 * 1024 * 1024;
+const PREFETCH_US = 8 * US;
+// Steering reads a pair of frames 360 ms apart. Let an in-flight prefetch
+// survive those lookbacks while still cancelling on a backward seek.
+const PREFETCH_HYSTERESIS_US = US / 2;
+
+function replayUrl(id: string, path: string, source?: string) {
+  return dataUrl(`replays/${id}/${path}`) + (source && typeof navigator !== "undefined" && navigator.serviceWorker?.controller ? "?source=" + source : "");
+}
+
+async function loadChunk(manifest: ReplayManifest, chunk: ReplayChunk, decoder: ReplayDecoder, signal: AbortSignal) {
+  const { circuitId, stepUs, padding, drivers } = manifest;
+  const layout = { chunk, stepUs, padding, driverCount: drivers.length };
+  return retryCorrupt(async reload => {
+    const [poses, telemetry] = await Promise.all([
+      download(replayUrl(replayKey(circuitId, manifest.year), chunk.path, manifest.source), chunk.bytes, signal, reload),
+      download(replayUrl(replayKey(circuitId, manifest.year), chunk.telemetry.path, manifest.source), chunk.telemetry.bytes, signal, reload),
+    ]);
+    signal.throwIfAborted();
+    return decoder.decode({ layout, poses, telemetry }, signal);
+  }, signal);
+}
+
+function byteSize(chunk: ReplayChunk, manifest: ReplayManifest) {
+  const gridRows = chunk.detailRows
+    ? poseBytes(chunk, manifest.stepUs, manifest.drivers.length, manifest.padding) / POSE_BYTES : 0;
+  const detailSteps = chunk.contactRows ? (chunk.detailRows ?? 0) * DETAIL_STEPS : 0;
+  return chunk.bytes + chunk.telemetry.bytes + 4 * (gridRows + detailSteps);
+}
+
+/** Keep only verified, fully decoded chunks. One in-flight operation is
+ * shared by prefetch and foreground requests for the same time interval. */
+class ChunkCache {
+  private readonly decoder = new ReplayDecoder();
+  private readonly cache = new Map<number, DecodedChunk>();
+  private pending?: { index: number; controller: AbortController; promise: Promise<void> };
+  private lastPrefetch = -1;
+  private bytes = 0;
+  private current = -1;
+  private closed = false;
+
+  constructor(private manifest: ReplayManifest) {}
+
+  get(index: number, timeUs: number) {
+    const data = this.cache.get(index);
+    if (!data) return null;
+    if (index !== this.current) {
+      this.cache.delete(index);
+      this.cache.set(index, data);
+      this.current = index;
+      this.lastPrefetch = -1;
+    }
+    const chunk = this.manifest.chunks[index], next = this.manifest.chunks[index + 1];
+    const continuing = this.lastPrefetch === index + 1 && this.pending?.index === index + 1;
+    const windowUs = PREFETCH_US + (continuing ? PREFETCH_HYSTERESIS_US : 0);
+    const prefetch = next && chunk.endUs - timeUs <= windowUs &&
+      byteSize(chunk, this.manifest) + byteSize(next, this.manifest) <= CACHE_BYTES;
+    if (this.pending && (!prefetch || this.pending.index !== index + 1)) {
+      this.cancel();
+      this.lastPrefetch = -1;
+    }
+    if (prefetch && !this.cache.has(index + 1) && this.lastPrefetch !== index + 1) {
+      this.lastPrefetch = index + 1;
+      // A failed speculative read can't pause a still playable chunk. A
+      // foreground seek or the next chunk boundary retries the read.
+      void this.ensure(index + 1).catch(() => {});
+    }
+    return data;
+  }
+
+  private cancel() {
+    if (this.pending?.index === this.lastPrefetch) this.lastPrefetch = -1;
+    this.pending?.controller.abort();
+    this.pending = undefined;
+  }
+
+  ensure(index: number): Promise<void> {
+    if (this.closed) return Promise.reject(cancelled());
+    if (this.pending?.index === index) return this.pending.promise;
+    this.cancel();
+    if (this.cache.has(index)) return Promise.resolve();
+    const controller = new AbortController();
+    const chunk = this.manifest.chunks[index];
+    const promise = loadChunk(this.manifest, chunk, this.decoder, controller.signal).then(data => {
+      controller.signal.throwIfAborted();
+      this.cache.set(index, data);
+      this.bytes += byteSize(chunk, this.manifest);
+      while (this.cache.size > 1 && (this.cache.size > MAX_CHUNKS || this.bytes > CACHE_BYTES)) {
+        const oldest = this.cache.keys().next().value!;
+        this.cache.delete(oldest);
+        this.bytes -= byteSize(this.manifest.chunks[oldest], this.manifest);
+      }
+    }).finally(() => {
+      controller.abort(); // Release the sibling fetch if either file failed.
+      if (this.pending?.controller === controller) this.pending = undefined;
+    });
+    this.pending = { index, controller, promise };
+    return promise;
+  }
+
+  dispose() {
+    this.closed = true;
+    this.cancel();
+    this.decoder.dispose();
+    this.cache.clear();
+    this.bytes = 0;
+  }
+}
+
+/** Opening reads the manifest and events. The caller chooses the first chunk
+ * via ensure(time), so a link to a late lap avoids downloading the race start. */
+export async function openHistorical(track: Track, signal?: AbortSignal, year = 2026, source?: "historical" | "preview"): Promise<Replay> {
+  signal?.throwIfAborted();
+  const id = replayKey(track.id, year);
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Error("Invalid replay circuit.");
+  const manifest = await retryCorrupt(async reload => {
+    const bytes = await download(replayUrl(id, "manifest.json", source), MAX_MANIFEST_BYTES, signal, reload);
+    return readManifest(new Uint8Array(bytes), track.id);
+  }, signal);
+  if (manifest.year !== year) throw new Error("This replay belongs to another season.");
+  manifest.verified = false;
+  if (typeof indexedDB !== "undefined") {
+    const { library } = await import("../offline/storage");
+    const key = manifest.source === "preview" ? "preview-" + id : id;
+    const row = (await library()).find(entry => entry.id === key);
+    manifest.verified = !!row?.state.verifiedAt && row.revision === manifest.revision;
+  }
+  if (manifest.roadSHA256 !== track.roadSHA256 || manifest.lineSHA256 !== track.lineSHA256) {
+    throw new Error("This replay was recorded against a different track revision. Refresh the circuit and replay together.");
+  }
+  const file = manifest.extras;
+  const buffer = await retryCorrupt(async reload => {
+    const data = await download(replayUrl(id, file.path, manifest.source), file.bytes, signal, reload);
+    await verify(file, data);
+    return data;
+  }, signal);
+  signal?.throwIfAborted();
+  const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
+  const extras = parseExtras(input);
+  const timing = new RaceTiming(input.timing);
+  const audio = new Map(manifest.audio.map(a => [a.path, a]));
+  for (const clip of extras.teamRadio) {
+    const asset = clip.localAudioFilename && audio.get(`audio/${clip.localAudioFilename}`);
+    if (asset) {
+      clip.audioUrl = replayUrl(id, asset.path, manifest.source);
+      clip.audioFile = asset;
+    }
+  }
+
+  const cache = new ChunkCache(manifest);
+  const dispose = () => {
+    signal?.removeEventListener("abort", dispose);
+    cache.dispose();
+  };
+  signal?.addEventListener("abort", dispose, { once: true });
+  const instant = (time: number) => {
+    if (!Number.isFinite(time)) throw new RangeError("Invalid replay time.");
+    return Math.max(0, Math.min(manifest.durationUs, Math.round(time * US)));
+  };
+  return {
+    source: manifest.source,
+    manifest, nativeMotion: true,
+    duration: manifest.durationUs / US,
+    firstPlaybackTime: manifest.firstPlaybackUs / US,
+    totalLaps: manifest.totalLaps ?? null,
+    drivers: manifest.drivers,
+    delayedStarters: Object.fromEntries(Object.entries(timing.data)
+      .filter(([, row]) => row.movingStartDelay > 0)
+      .map(([driver, row]) => [driver, row.movingStartDelay])),
+    film: manifest.film,
+    startDate: manifest.startDate,
+    revision: manifest.revision,
+    extras,
+    sample(time) {
+      const t = instant(time);
+      const index = chunkIndex(manifest.chunks, t);
+      const data = cache.get(index, t);
+      return data && sampleChunk(track, manifest, timing, manifest.chunks[index], data, t);
+    },
+    ensure(time) {
+      return cache.ensure(chunkIndex(manifest.chunks, instant(time)));
+    },
+    dispose,
+  };
+}

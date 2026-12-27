@@ -1,2 +1,20 @@
 /stint/_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+/stint/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /stint/
+/stint/shell.json
+  Cache-Control: no-cache
+/stint/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+/stint/credits/notices.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+/stint/data/*.ktx2
+  Content-Type: image/ktx2
+/stint/data/*.wasm
+  Content-Type: application/wasm
+/stint/data/*.sf2
+  Content-Type: application/x-soundfont
+/stint/data/*.mid
+  Content-Type: audio/midi

@@ -1,0 +1,13 @@
+.status, .error, .bars { display: flex; align-items: center; gap: 7px; }
+.status { font: 600 11px var(--font-mono); color: #a8adb7; }
+.status[data-state=LIVE], .status[data-state=SYNC] { color: #e10600; }
+.status[data-state=PACK] { color: #69c98f; }
+.bars { width: 22px; height: 14px; gap: 0; justify-content: space-between; }
+.bars i { display: block; width: 2.5px; height: 14px; background: currentColor; border-radius: 2px; }
+.error { justify-content: space-between; }
+.error button { padding: 6px; display: flex; }
+.bubble { background: #ffffff09; padding: 10px; border-radius: 14px; border-bottom: none; margin-bottom: 10px; }
+.bubble button b { font: 650 11px/1 var(--font-mono); border: none; border-radius: 8px; padding: 4px 6px; }
+.bubble button[data-playing] { width: 26px; height: 26px; flex-shrink: 0; }
+.bubble button:disabled { opacity: .4; }
+.bubble progress { width: 1px; }

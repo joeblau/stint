@@ -2,12 +2,38 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "blau-stint",
   "account_id": "2b04333c55d653550f69d1c732b92d98",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2025-09-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
-    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none",
     "binding": "ASSETS",
-    "directory": ".open-next/assets"
+    "directory": ".open-next/release"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LIVE_HUB",
+        "class_name": "LiveRaceHub"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "stint-live-v1",
+      "new_sqlite_classes": [
+        "LiveRaceHub"
+      ]
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
   }
 }

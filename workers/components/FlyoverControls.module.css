@@ -1,0 +1,60 @@
+.controls {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(620px, 100% - var(--edge) * 2);
+  padding: 7px 10px;
+  border: 1px solid #ffffff24;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #21242bf2, #0f1115ed);
+  box-shadow: 0 5px 20px #0003, inset 0 1px 0 #ffffff0a;
+  backdrop-filter: blur(22px);
+  font: 500 12px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  transition: background-color 120ms, transform 120ms;
+}
+
+.controls .play {
+  background-color: var(--accent);
+  border-radius: 50%;
+  color: white;
+}
+.controls .end {
+  width: auto;
+  padding-inline: 10px;
+  gap: 6px;
+  font: 560 12px/1 var(--font-sans);
+  background: #ffffff10;
+}
+.controls button[aria-pressed="true"] { background-color: #e1060040; color: #ff7872; }
+.controls button:active { transform: scale(0.95); }
+.controls > div { min-width: 0; }
+.duration { color: #adb1bc; }
+
+@media (hover: hover) {
+  .controls button:hover { background-color: #ffffff23; }
+  .controls .play:hover { background-color: #fa221a; }
+}
+@media (max-width: 560px), (max-height: 480px) {
+  .controls { gap: 7px; padding: 5px 7px; font-size: 11px; }
+  .controls button, .controls .end { width: 36px; height: 36px; padding: 0; }
+  .end span { display: none; }
+}
+@media (max-width: 375px) {
+  .duration { display: none; }
+}

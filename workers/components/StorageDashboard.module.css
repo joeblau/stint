@@ -1,0 +1,16 @@
+.root { font-size: 13px; overflow-wrap: anywhere; }
+.root p { margin: 7px 0 11px; color: #b6bdc7; font-size: 12px; line-height: 1.5; }
+.root progress { display: block; width: 100%; height: 7px; accent-color: #fa443e; margin-top: 15px; }
+.root button, .badge { display: inline-flex; align-items: center; gap: 7px; border-radius: 9px; padding: 9px 11px; font-size: 12px; font-weight: 580; background: #ffffff12; }
+.root button:hover { background: #ffffff21; }
+.root button:disabled { opacity: .5; }
+.badge[data-on=true] { background: #38bb7b22; color: #7be7b4; }
+.row, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+.row { justify-content: space-between; }
+.option { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
+.option input { width: 17px; height: 17px; accent-color: #fa443e; }
+.pack, .preview { padding: 12px 0; border-bottom: 1px solid #ffffff1f; margin-bottom: 12px; }
+.pack p { margin: 5px 0; }
+.root .error { color: #ff9a96; }
+.confirm { margin: auto; background: #181a20; color: #fff; padding: 22px; border: 1px solid #ffffff25; border-radius: 18px; width: min(340px, 90vw); }
+.confirm::backdrop { background: #0008; }

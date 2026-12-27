@@ -2,23 +2,34 @@
   "name": "stint-workers",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 20000",
-    "build": "next build",
+    "dev": "bun ../tools/web-export/prepare.ts && bun ../tools/web-export/dev-shell.ts && next dev --hostname 127.0.0.1 --port 20000",
+    "build": "bun ../tools/web-export/prepare.ts && next build && bun ../tools/web-export/shell.ts",
     "preview": "bun run build:worker && opennextjs-cloudflare preview",
     "deploy": "bun run build:worker && opennextjs-cloudflare deploy",
-    "build:worker": "opennextjs-cloudflare build && mv .open-next/assets/stint/_headers .open-next/assets/_headers"
+    "build:worker": "opennextjs-cloudflare build && bun ../tools/web-export/release.ts --worker",
+    "check": "tsc --noEmit",
+    "start": "next start --hostname 127.0.0.1 --port 20000"
   },
   "dependencies": {
-    "next": "^15.5.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@stint/replay-core": "workspace:*",
+    "@stint/scene": "workspace:*",
+    "country-flag-icons": "^1.6.20",
+    "lucide-react": "^1.96.0",
+    "next": "15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.6.0",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@types/node": "^24.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "typescript": "^5.9.0",
-    "wrangler": "^4.30.0"
+    "wrangler": "^4.160.1",
+    "@types/three": "^0.188.0"
   }
 }
