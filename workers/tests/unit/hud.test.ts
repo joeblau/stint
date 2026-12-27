@@ -271,7 +271,7 @@ test("retirements require unambiguous timed FIA decisions and rewind without lea
       announcement(8, "FIA STEWARDS - " + car + " - DISQUALIFIED"),
       announcement(9, car + " REINSTATED"),
     ],
-    classifications: [{ driverID: driver.id, status: "finished" }, { driverID: other.id, status: "dsq" }],
+    classifications: [{ driverID: driver.id, status: "finished", finishPosition: 1 }, { driverID: other.id, status: "dsq" }],
   });
   const status = (time: number, source: "historical" | "live" = "historical") =>
     retirementsAt(extras, grid, eventCount(extras.raceControl, time), raceFinished({source, duration: 10}, time));

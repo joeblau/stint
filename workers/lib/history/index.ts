@@ -18,9 +18,140 @@ const PREFETCH_US = 8 * US;
 // Steering reads a pair of frames 360 ms apart. Let an in-flight prefetch
 // survive those lookbacks while still cancelling on a backward seek.
 const PREFETCH_HYSTERESIS_US = US / 2;
+const IMPORTED_REMOVED_MESSAGE = "This imported replay was removed. Re-import the folder to continue.";
 
 function replayUrl(id: string, path: string, source?: string) {
   return dataUrl(`replays/${id}/${path}`) + (source && typeof navigator !== "undefined" && navigator.serviceWorker?.controller ? "?source=" + source : "");
+}
+
+function replayPaths(id: string, manifest: ReplayManifest): string[] {
+  const paths = [
+    `replays/${id}/manifest.json`,
+    `replays/${id}/${manifest.extras.path}`,
+  ];
+  for (const chunk of manifest.chunks) {
+    paths.push(`replays/${id}/${chunk.path}`, `replays/${id}/${chunk.telemetry.path}`);
+  }
+  for (const clip of manifest.audio) {
+    paths.push(`replays/${id}/${clip.path}`);
+  }
+  return paths;
+}
+
+function postPlayerLifecycle(message: { type: string; [key: string]: unknown }) {
+  try {
+    navigator.serviceWorker?.controller?.postMessage(message);
+  } catch { /* Service worker controller may be unavailable. */ }
+  try {
+    if (typeof BroadcastChannel === "function") {
+      const channel = new BroadcastChannel("stint-replay-lifecycle");
+      try { channel.postMessage(message); } finally { channel.close(); }
+    }
+  } catch { /* BroadcastChannel may be disabled in restricted browsing modes. */ }
+}
+
+/** Tracks an active imported replay player and fails closed whenever the
+ * backing imported pack is deleted or replaced in this tab or another tab. */
+class ImportedPackGuard {
+  private readonly controller = new AbortController();
+  private readonly listeners: Array<() => void> = [];
+  private disposed = false;
+  private revoked = false;
+  private verifying?: Promise<void>;
+  readonly error = new Error(IMPORTED_REMOVED_MESSAGE);
+  onRevoke?: (error: Error) => void;
+
+  constructor(
+    private readonly baseId: string,
+    private readonly packKey: string,
+    private readonly revision: string,
+    paths: string[],
+  ) {
+    postPlayerLifecycle({ type: "stint-imported-player", action: "open", id: packKey, revision, paths });
+
+    const handleLibraryChange = (target: unknown) => {
+      if (this.revoked || this.disposed) return;
+      if (target === "*" || target === undefined || target === null) {
+        this.revoke();
+        return;
+      }
+      if (target === this.baseId || target === this.packKey) {
+        this.verify();
+      }
+    };
+
+    try {
+      if (typeof BroadcastChannel === "function") {
+        const offlineChannel = new BroadcastChannel("stint-offline");
+        offlineChannel.onmessage = event => {
+          const data = event.data;
+          const target = typeof data === "string" ? data : typeof data?.id === "string" ? data.id : "*";
+          handleLibraryChange(target);
+        };
+        this.listeners.push(() => offlineChannel.close());
+      }
+    } catch { /* BroadcastChannel unavailable. */ }
+
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      const onCleared = () => this.revoke();
+      window.addEventListener("stint:storage-cleared", onCleared);
+      this.listeners.push(() => window.removeEventListener("stint:storage-cleared", onCleared));
+    }
+
+    if (typeof navigator !== "undefined" && typeof navigator.serviceWorker?.addEventListener === "function") {
+      const onSwMessage = (event: MessageEvent) => {
+        const data = event.data;
+        if (data === "stint-library") handleLibraryChange("*");
+        else if (data?.type === "stint-library") handleLibraryChange(data.id ?? "*");
+      };
+      navigator.serviceWorker.addEventListener("message", onSwMessage);
+      this.listeners.push(() => navigator.serviceWorker.removeEventListener("message", onSwMessage));
+    }
+  }
+
+  get signal() { return this.controller.signal; }
+  get isRevoked() { return this.revoked; }
+  get pending() { return this.verifying; }
+
+  private verify() {
+    const task = (async () => {
+      try {
+        const { library } = await import("../offline/storage");
+        const row = (await library()).find(entry => entry.id === this.packKey);
+        if (!row?.state.imported || row.revision !== this.revision || row.state.status !== "saved") {
+          this.revoke();
+        }
+      } catch {
+        // Fail closed whenever imported-pack availability cannot be verified.
+        this.revoke();
+      }
+    })().finally(() => {
+      if (this.verifying === task) this.verifying = undefined;
+    });
+    this.verifying = task;
+  }
+
+  async check() {
+    if (this.verifying) await this.verifying;
+    if (this.revoked) throw this.error;
+  }
+
+  revoke() {
+    if (this.revoked) return;
+    this.revoked = true;
+    this.controller.abort(this.error);
+    this.onRevoke?.(this.error);
+    this.dispose();
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const cleanup of this.listeners.splice(0)) {
+      try { cleanup(); } catch { /* Ignore teardown errors. */ }
+    }
+    postPlayerLifecycle({ type: "stint-player-disposed", id: this.packKey, revision: this.revision });
+  }
 }
 
 async function loadChunk(manifest: ReplayManifest, chunk: ReplayChunk, decoder: ReplayDecoder, signal: AbortSignal) {
@@ -53,10 +184,12 @@ class ChunkCache {
   private bytes = 0;
   private current = -1;
   private closed = false;
+  private revokedError?: Error;
 
-  constructor(private manifest: ReplayManifest) {}
+  constructor(private manifest: ReplayManifest, private readonly guard?: ImportedPackGuard) {}
 
   get(index: number, timeUs: number) {
+    if (this.closed) return null;
     const data = this.cache.get(index);
     if (!data) return null;
     // A paused viewport may still sample the old frame during a seek. Only
@@ -93,6 +226,7 @@ class ChunkCache {
   }
 
   ensure(index: number, foreground = true): Promise<void> {
+    if (this.revokedError) return Promise.reject(this.revokedError);
     if (this.closed) return Promise.reject(cancelled());
     if (this.pending?.index === index) {
       // An explicit request adopts an in-flight prefetch without restarting it.
@@ -103,21 +237,41 @@ class ChunkCache {
     if (this.cache.has(index)) return Promise.resolve();
     const controller = new AbortController();
     const chunk = this.manifest.chunks[index];
-    const promise = loadChunk(this.manifest, chunk, this.decoder, controller.signal).then(data => {
-      controller.signal.throwIfAborted();
-      this.cache.set(index, data);
-      this.bytes += byteSize(chunk, this.manifest);
-      while (this.cache.size > 1 && (this.cache.size > MAX_CHUNKS || this.bytes > CACHE_BYTES)) {
-        const oldest = this.cache.keys().next().value!;
-        this.cache.delete(oldest);
-        this.bytes -= byteSize(this.manifest.chunks[oldest], this.manifest);
-      }
-    }).finally(() => {
+    const run = () => {
+      if (this.revokedError) return Promise.reject(this.revokedError);
+      if (this.closed) return Promise.reject(cancelled());
+      const loadSignal = this.guard ? AbortSignal.any([controller.signal, this.guard.signal]) : controller.signal;
+      return loadChunk(this.manifest, chunk, this.decoder, loadSignal).then(async data => {
+        loadSignal.throwIfAborted();
+        if (this.guard) await this.guard.check();
+        if (this.closed) throw this.revokedError ?? cancelled();
+        this.cache.set(index, data);
+        this.bytes += byteSize(chunk, this.manifest);
+        while (this.cache.size > 1 && (this.cache.size > MAX_CHUNKS || this.bytes > CACHE_BYTES)) {
+          const oldest = this.cache.keys().next().value!;
+          this.cache.delete(oldest);
+          this.bytes -= byteSize(this.manifest.chunks[oldest], this.manifest);
+        }
+      }).catch(error => {
+        if (this.guard && error instanceof Error && error.message.includes("(HTTP 409)")) {
+          this.guard.revoke();
+        }
+        if (this.revokedError) throw this.revokedError;
+        throw error;
+      });
+    };
+    const wait = this.guard?.pending;
+    const promise = (wait ? wait.then(run) : run()).finally(() => {
       controller.abort(); // Release the sibling fetch if either file failed.
       if (this.pending?.controller === controller) this.pending = undefined;
     });
     this.pending = { index, foreground, controller, promise };
     return promise;
+  }
+
+  revoke(error: Error) {
+    this.revokedError = error;
+    this.dispose();
   }
 
   dispose() {
@@ -141,25 +295,41 @@ export async function openHistorical(track: Track, signal?: AbortSignal, year = 
   }, signal);
   if (manifest.year !== year) throw new Error("This replay belongs to another season.");
   manifest.verified = false;
+  const packKey = manifest.source === "preview" ? "preview-" + id : id;
+  let imported = false;
   if (typeof indexedDB !== "undefined") {
     const { library } = await import("../offline/storage");
-    const key = manifest.source === "preview" ? "preview-" + id : id;
-    const row = (await library()).find(entry => entry.id === key);
+    const row = (await library()).find(entry => entry.id === packKey);
     manifest.verified = !!row?.state.verifiedAt && row.revision === manifest.revision;
+    imported = !!row?.state.imported;
   }
   if (manifest.roadSHA256 !== track.roadSHA256 || manifest.lineSHA256 !== track.lineSHA256) {
     throw new Error("This replay was recorded against a different track revision. Refresh the circuit and replay together.");
   }
-  const file = manifest.extras;
-  const buffer = await retryCorrupt(async reload => {
-    const data = await download(replayUrl(id, file.path, manifest.source), file.bytes, signal, reload);
-    await verify(file, data);
-    return data;
-  }, signal);
-  signal?.throwIfAborted();
-  const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
-  const extras = parseExtras(input);
-  const timing = new RaceTiming(input.timing);
+  const guard = imported ? new ImportedPackGuard(id, packKey, manifest.revision, replayPaths(id, manifest)) : undefined;
+  const loadSignal = guard
+    ? (signal ? AbortSignal.any([signal, guard.signal]) : guard.signal)
+    : signal;
+  let extras;
+  let timing: RaceTiming;
+  try {
+    if (guard) await guard.check();
+    const file = manifest.extras;
+    const buffer = await retryCorrupt(async reload => {
+      const data = await download(replayUrl(id, file.path, manifest.source), file.bytes, loadSignal, reload);
+      await verify(file, data);
+      return data;
+    }, loadSignal);
+    loadSignal?.throwIfAborted();
+    if (guard) await guard.check();
+    const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer));
+    extras = parseExtras(input);
+    timing = new RaceTiming(input.timing);
+  } catch (error) {
+    guard?.dispose();
+    if (guard?.isRevoked) throw guard.error;
+    throw error;
+  }
   const audio = new Map(manifest.audio.map(a => [a.path, a]));
   for (const clip of extras.teamRadio) {
     const asset = clip.localAudioFilename && audio.get(`audio/${clip.localAudioFilename}`);
@@ -169,12 +339,30 @@ export async function openHistorical(track: Track, signal?: AbortSignal, year = 
     }
   }
 
-  const cache = new ChunkCache(manifest);
+  const cache = new ChunkCache(manifest, guard);
+  const clearPrivateAudio = () => {
+    for (const clip of extras.teamRadio) {
+      clip.audioUrl = undefined;
+      clip.audioFile = undefined;
+    }
+  };
+  if (guard) {
+    guard.onRevoke = error => {
+      clearPrivateAudio();
+      cache.revoke(error);
+    };
+  }
   const dispose = () => {
     signal?.removeEventListener("abort", dispose);
+    if (guard) clearPrivateAudio();
+    guard?.dispose();
     cache.dispose();
   };
   signal?.addEventListener("abort", dispose, { once: true });
+  if (guard?.isRevoked) {
+    clearPrivateAudio();
+    cache.revoke(guard.error);
+  }
   const instant = (time: number) => {
     if (!Number.isFinite(time)) throw new RangeError("Invalid replay time.");
     return Math.max(0, Math.min(manifest.durationUs, Math.round(time * US)));

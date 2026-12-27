@@ -46,7 +46,7 @@ export interface Row {
   circuitShortName: string;
   sessionName: string;
   isCancelled?: boolean;
-  meetingKey: number;
+  meetingKey?: number;
   fullName?: string;
   nameAcronym?: string;
   teamColour?: string;
@@ -129,6 +129,8 @@ const timestamped = new Set<Endpoint>([
 ]);
 const byDriver = new Set<Endpoint>([
   "drivers",
+  "location",
+  "car_data",
   "laps",
   "stints",
   "starting_grid",
@@ -138,8 +140,34 @@ const byDriver = new Set<Endpoint>([
   "position",
   "intervals",
 ]);
+export const rowLimits: Record<Endpoint, number> = {
+  sessions: 2_000,
+  drivers: 500,
+  starting_grid: 500,
+  session_result: 500,
+  stints: 5_000,
+  pit: 5_000,
+  overtakes: 10_000,
+  race_control: 10_000,
+  team_radio: 10_000,
+  weather: 10_000,
+  laps: 10_000,
+  position: 100_000,
+  intervals: 100_000,
+  car_data: 200_000,
+  location: 500_000,
+};
+const positiveIntKeys = new Set(["sessionKey", "meetingKey", "year", "lapNumber", "lapStart", "sector"]);
+const nonNegativeIntKeys = new Set([
+  "driverNumber",
+  "overtakingDriverNumber",
+  "overtakenDriverNumber",
+  "tyreAgeAtStart",
+  "numberOfLaps",
+]);
 export function decode(endpoint: Endpoint, value: unknown): Row[] {
   if (!Array.isArray(value)) throw Error("Invalid OpenF1 " + endpoint + " response.");
+  if (value.length > rowLimits[endpoint]) throw RangeError("OpenF1 " + endpoint + " response exceeds row limit.");
   const rows: Row[] = [];
   for (const item of value) {
     if (!item || typeof item !== "object" || Array.isArray(item)) continue;
@@ -157,17 +185,43 @@ export function decode(endpoint: Endpoint, value: unknown): Row[] {
           out[field] = raw.map((v) => (Number.isSafeInteger(v) && v > 0 ? v : 0));
       } else if (field === "rainfall" && typeof raw === "boolean") out[field] = +raw;
       else if ((field === "gapToLeader" || field === "interval") && typeof raw === "string") out[field] = raw;
-      else if (Number.isFinite(raw)) out[field] = raw;
+      else if (positiveIntKeys.has(field)) {
+        if (Number.isSafeInteger(raw) && (raw as number) > 0) out[field] = raw;
+      } else if (nonNegativeIntKeys.has(field)) {
+        if (Number.isSafeInteger(raw) && (raw as number) >= 0) out[field] = raw;
+      } else if (field === "position") {
+        if (Number.isSafeInteger(raw) && (raw as number) >= 1 && (raw as number) <= 24) out[field] = raw;
+      } else if (typeof raw === "number" && Number.isFinite(raw)) out[field] = raw;
     }
     const row = out as unknown as Row;
     if (timestamped.has(endpoint) && !Number.isFinite(row.date)) continue;
-    if (byDriver.has(endpoint) && !Number.isSafeInteger(row.driverNumber)) continue;
-    if (endpoint === "location" && (!Number.isFinite(row.x) || !Number.isFinite(row.y) || !(row.x || row.y)))
+    if (byDriver.has(endpoint) && (!Number.isSafeInteger(row.driverNumber) || row.driverNumber < 0)) continue;
+    if (
+      endpoint === "location" &&
+      (!Number.isFinite(row.x) ||
+        !Number.isFinite(row.y) ||
+        !(row.x || row.y) ||
+        !Number.isFinite(Math.fround(row.x)) ||
+        !Number.isFinite(Math.fround(row.y)))
+    )
       continue;
-    if (endpoint === "sessions" && !(row.sessionKey > 0 && row.dateEnd > row.dateStart && row.circuitShortName))
+    if (
+      endpoint === "sessions" &&
+      !(
+        Number.isSafeInteger(row.sessionKey) &&
+        row.sessionKey > 0 &&
+        Number.isFinite(row.dateStart) &&
+        Number.isFinite(row.dateEnd) &&
+        row.dateEnd > row.dateStart &&
+        row.circuitShortName
+      )
+    )
       continue;
-    if (endpoint === "laps" && !(Number.isInteger(row.lapNumber) && row.lapNumber > 0)) continue;
-    if (endpoint === "overtakes" && ![row.overtakingDriverNumber, row.overtakenDriverNumber].every(Number.isInteger))
+    if (endpoint === "laps" && !(Number.isSafeInteger(row.lapNumber) && row.lapNumber > 0)) continue;
+    if (
+      endpoint === "overtakes" &&
+      ![row.overtakingDriverNumber, row.overtakenDriverNumber].every((n) => Number.isSafeInteger(n) && n >= 0)
+    )
       continue;
     rows.push(row);
   }
@@ -202,4 +256,25 @@ export function driverInfo(row: Row): Driver {
     team: row.teamName ?? "",
     color: row.teamColour && /^[a-f\d]{6}$/i.test(row.teamColour) ? "#" + row.teamColour : "#A7A7A7",
   };
+}
+export function validateDrivers(drivers: Driver[]): Driver[] {
+  const seenNumbers = new Set<number>();
+  const seenIDs = new Map<string, number>();
+  for (const driver of drivers) {
+    if (!Number.isSafeInteger(driver.number) || driver.number < 0) {
+      throw Error("Invalid OpenF1 driver number: " + driver.number + ".");
+    }
+    if (seenNumbers.has(driver.number)) {
+      throw Error("Duplicate OpenF1 driver number #" + driver.number + ".");
+    }
+    seenNumbers.add(driver.number);
+    const existing = seenIDs.get(driver.id);
+    if (existing != null) {
+      throw Error(
+        'Duplicate OpenF1 driver ID "' + driver.id + '" for drivers #' + existing + " and #" + driver.number + ".",
+      );
+    }
+    seenIDs.set(driver.id, driver.number);
+  }
+  return drivers;
 }

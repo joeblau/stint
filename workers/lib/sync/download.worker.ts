@@ -1,6 +1,8 @@
 import { loadTrack } from "@stint/replay-core/catalog";
+import { serializeReplayBlob } from "./builder";
 import { OpenF1Client } from "./client";
 import { downloadRace } from "./download";
+import { replayJsonLimit } from "./limits";
 
 const controller = new AbortController();
 self.onmessage = async ({ data }) => {
@@ -12,13 +14,11 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ progress, stage }),
     );
     signal.throwIfAborted();
-    // Keep the half-million-sample object graph off the UI thread. The
-    // transcoder consumes the immutable Blob directly in a separate Worker.
-    const replay = new Blob([JSON.stringify(result.saved.replay)], { type: "application/json" });
-    self.postMessage(
-      { result: { ...result, saved: { ...result.saved, replay } } },
-      { transfer: Object.values(result.audio) },
-    );
+    // Stream each recording into an immutable Blob while releasing its object
+    // graph and enforcing the serialized replay byte budget.
+    const replay = serializeReplayBlob(result.saved.replay, replayJsonLimit, { release: true });
+    const transfers = [...new Set(Object.values(result.audio))];
+    self.postMessage({ result: { ...result, saved: { ...result.saved, replay } } }, { transfer: transfers });
   } catch (error) {
     self.postMessage({ error: error instanceof Error ? error.message : "OpenF1 download failed." });
   }

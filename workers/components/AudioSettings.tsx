@@ -2,11 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Music2, VolumeX } from "lucide-react";
-import type { Preferences } from "@/lib/viewer";
-import type { Update } from "@/lib/audio/coordinator";
+import type { Preferences, PreferencesPatch } from "@/lib/viewer";
+import type { AudioCoordinator } from "@/lib/audio/coordinator";
+import { musicFileError } from "@/lib/audio/soundtrack";
 import { useAudioControls } from "@/lib/audio/useAudio";
 import styles from "./Settings.module.css";
 import s from "./AudioSettings.module.css";
+
+export function selectMusicFile(
+  file: Pick<File, "name" | "size">,
+  audio: Pick<AudioCoordinator, "busy" | "replace"> & { music: { failed: (message: string) => void } },
+) {
+  const problem = musicFileError(file);
+  if (problem) {
+    if (!audio.busy) audio.music.failed(problem);
+    return false;
+  }
+  void audio.replace(file as File);
+  return true;
+}
 
 function MusicFiles({onChoose, menu}: {onChoose?: () => void; menu?: boolean}) {
   const audio = useAudioControls();
@@ -15,7 +29,7 @@ function MusicFiles({onChoose, menu}: {onChoose?: () => void; menu?: boolean}) {
     <input type="file" ref={picker} accept="audio/*,.m4a" hidden onChange={event => {
       const file = event.target.files?.[0];
       event.target.value = "";
-      if (file) void audio.replace(file);
+      if (file) selectMusicFile(file, audio);
       onChoose?.();
     }} />
     <button type="button" className={menu ? s.item : styles.row} disabled={audio.busy}
@@ -82,7 +96,7 @@ export function AudioDialogs() {
   </dialog> : null;
 }
 
-export default function AudioSettings({prefs,update}: {prefs: Preferences; update: Update}) {
+export default function AudioSettings({prefs,update}: {prefs: Preferences; update(prefs: PreferencesPatch): void}) {
   const audio = useAudioControls();
   return <>
     <h3>Audio</h3>
@@ -92,7 +106,7 @@ export default function AudioSettings({prefs,update}: {prefs: Preferences; updat
       return <label key={key} className={styles.row}>{label}
         <span><input type="range" min="0" max="100" step="5" value={value} aria-label={label}
           data-testid={"audio-volume-"+key} aria-valuetext={value+"%"}
-          onChange={e => update({volumes:{...prefs.volumes,[key]:Number(e.target.value)/100}})} />
+          onChange={e => update({volumes:{[key]:Number(e.target.value)/100}})} />
           <span className={s.value}>{value}%</span></span>
       </label>;
     })}

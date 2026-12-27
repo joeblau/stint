@@ -93,7 +93,7 @@ export class FilmMicrophone {
 const brightness = [1,1.22,1.12,1.05,.84];
 class Rival {
   readonly rush = new Resonator();
-  id = 0; target = 0; gain = 0; pan = .5; pitch = 600; air = 0; load = 0; pass = 0;
+  id = 0; seed = 0; target = 0; gain = 0; pan = .5; pitch = 600; air = 0; load = 0; pass = 0;
   private cursor = 0; private phase = 0; private filtered = 0;
   private targetPan = .5; private targetPitch = 600; private targetAir = 0;
   private targetLoad = 0; private targetPass = 0; private unit = 0;
@@ -101,16 +101,18 @@ class Rival {
   constructor(private readonly rate: number, private readonly bank: Bank) {}
   private get wave(): Stereo | undefined { return this.bank.Pursuit; }
   reset() {
-    this.id = this.target = this.gain = this.phase = this.filtered = this.pass = this.targetPass = 0;
+    this.id = this.seed = this.target = this.gain = this.phase = this.filtered = this.pass = this.targetPass = 0;
     this.rush.reset();
   }
-  assign(id: number, data: Float32Array, i: number) {
+  assign(id: number, seed: number, data: Float32Array, i: number) {
     this.target = data[i+2]; this.targetPan = data[i+3]; this.targetPitch = data[i+4];
     this.targetAir = data[i+5]; this.targetLoad = data[i+6]; this.targetPass = data[i+7]; this.unit = data[i+8];
     if (this.id !== id) {
+      const phaseSeed = Number.isFinite(seed) && seed > 0 ? Math.trunc(seed) : id;
       this.id = id;
-      this.cursor = id % (this.wave ? this.wave[0].length - 1 : 48000);
-      this.phase = (id % 48000)/48000;
+      this.seed = phaseSeed;
+      this.cursor = phaseSeed % (this.wave ? this.wave[0].length - 1 : 48000);
+      this.phase = (phaseSeed % 48000)/48000;
       this.pitch = this.targetPitch; this.pan = this.targetPan; this.air = this.targetAir;
       this.load = this.targetLoad; this.pass = this.filtered = this.gain = 0;
       this.rush.reset();
@@ -184,18 +186,28 @@ export class Ambience {
     this.microphone.position(data[S.mic] ? data[S.meters] : 0, data[S.pan]);
     for (let i = 0; i < 6; ++i) this.rivals[i].target = 0;
     // Retain driver slots across sorted order changes. Fade absent voices before reusing.
+    // data[i] holds the collision-free voice identity; data[i+1] holds the deterministic phase seed.
+    let claimed = 0;
     for (let pass = 0; pass < 2; pass++) {
       for (let i = S.rivals as number; i < data.length; i += S.stride) {
-        const id = data[i]*65536 + data[i+1];
-        if (!id) break;
-        let match: Rival | undefined, quiet: Rival | undefined;
+        const id = data[i];
+        if (!Number.isFinite(id) || id <= 0) break;
+        const seed = data[i+1];
+        let match = -1, quiet = -1;
         for (let j = 0; j < 6; j++) {
           const voice = this.rivals[j];
-          if (id === voice.id) match = voice;
-          if (!voice.target && (!quiet || voice.gain < quiet.gain)) quiet = voice;
+          if (id === voice.id) match = j;
+          if (!(claimed & (1 << j)) && !voice.target && (quiet < 0 || voice.gain < this.rivals[quiet].gain)) quiet = j;
         }
-        if (!pass) match?.assign(id,data,i);
-        else if (!match && quiet && quiet.gain < .0005) quiet.assign(id,data,i);
+        if (!pass) {
+          if (match >= 0 && !(claimed & (1 << match))) {
+            claimed |= 1 << match;
+            this.rivals[match].assign(id,seed,data,i);
+          }
+        } else if (match < 0 && quiet >= 0 && this.rivals[quiet].gain < .0005) {
+          claimed |= 1 << quiet;
+          this.rivals[quiet].assign(id,seed,data,i);
+        }
       }
     }
   }

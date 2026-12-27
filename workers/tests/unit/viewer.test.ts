@@ -1,9 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import { circuits, grid } from "@stint/replay-core/catalog";
+import { createDemo } from "@stint/replay-core/demo";
 import { daylight, raceStart, solarAngles } from "@stint/replay-core/sun";
-import type { RaceFrame, Replay, Track } from "@stint/replay-core/types";
+import type { Film, RaceFrame, Replay, Track } from "@stint/replay-core/types";
+import { isValidFilmWindow, planCircuitFilm } from "@stint/scene/venue/film";
+import { buildCatalog } from "../../../tools/web-export/catalog";
 import { defaultCircuit, parseLink, routePath, cameras } from "../../lib/navigation";
 import { Player } from "../../lib/player";
+import {
+  formatDriverToken,
+  resolveDriverToken,
+  resolveFilmStart,
+  selectSessionDriver,
+  sessionLink,
+  shouldExitFilm,
+} from "../../lib/useSession";
 
 const at = (time: number): RaceFrame => ({ time, lap: 1, cars: [] });
 
@@ -174,4 +185,156 @@ test("session metadata resolves reserve drivers against the complete grid and pr
   expect(loaded.delayedStarters.SUB).toBe(7.25);
   loaded.dispose();
   player.dispose();
+});
+
+describe("Driver route identities (#71)", () => {
+  const collisionDrivers = [
+    { id: "44", name: "Reserve 44", number: 7, color: "#112233", team: "Haas" },
+    { id: "HAM", name: "Lewis Hamilton", number: 44, color: "#E8002D", team: "Ferrari" },
+    { id: "LEC", name: "Charles Leclerc", number: 16, color: "#E8002D", team: "Ferrari" },
+  ];
+
+  test("new links serialize explicit driver IDs and round-trip without colliding with car numbers", () => {
+    const { player } = delayedReplay();
+    const replay = { ...player.replay, drivers: collisionDrivers };
+    const collisionPlayer = new Player(defaultCircuit, { id: defaultCircuit.id } as Track, replay, at(2));
+    try {
+      for (const expectedId of ["44", "HAM", "LEC"]) {
+        const link = sessionLink({
+          year: 2026,
+          player: collisionPlayer,
+          driver: expectedId,
+          camera: "chase",
+          follow: false,
+          lighting: "raceTime",
+          weather: "auto",
+          flyoverStart: null,
+          overviewReset: 0,
+        }, true);
+        expect(link.driver).toBe(formatDriverToken(expectedId));
+        const parsed = parseLink(routePath(link));
+        expect(parsed.driver).toBe(`ID:${expectedId}`);
+        expect(resolveDriverToken(collisionDrivers, parsed.driver)?.id).toBe(expectedId);
+        expect(selectSessionDriver(collisionDrivers, parsed.driver, undefined, undefined)).toBe(expectedId);
+      }
+    } finally {
+      collisionPlayer.dispose();
+      player.dispose();
+    }
+  });
+
+  test("legacy numeric tokens resolve by number only and explicit ID tokens resolve by ID only", () => {
+    // Legacy bare numeric `?driver=44` must resolve to car #44 (HAM), never driver id="44".
+    const legacy44 = parseLink("/stint/race/2026/monza?driver=44");
+    expect(resolveDriverToken(collisionDrivers, legacy44.driver)?.id).toBe("HAM");
+    expect(selectSessionDriver(collisionDrivers, legacy44.driver, undefined, undefined)).toBe("HAM");
+
+    // Legacy bare numeric `?driver=7` resolves to car #7 (id="44").
+    expect(resolveDriverToken(collisionDrivers, "7")?.id).toBe("44");
+
+    // Bare numeric token matching only an ID (no car #99) must NEVER match id="99".
+    const driversWithId99 = [
+      { id: "HAM", name: "Lewis Hamilton", number: 44, color: "#E8002D", team: "Ferrari" },
+      { id: "99", name: "Reserve 99", number: 7, color: "#112233", team: "Haas" },
+    ];
+    expect(resolveDriverToken(driversWithId99, "99")).toBeUndefined();
+    expect(selectSessionDriver(driversWithId99, "99", undefined, undefined)).toBe("HAM");
+
+    // Explicit ID token matching only a car number (no id="16") must NEVER match car #16 (LEC).
+    expect(resolveDriverToken(collisionDrivers, "ID:16")).toBeUndefined();
+    expect(resolveDriverToken(collisionDrivers, "id:16")).toBeUndefined();
+    expect(selectSessionDriver(collisionDrivers, "ID:16", undefined, undefined)).toBe("44");
+
+    // Lowercase explicit prefix and bare non-numeric legacy ID still resolve by ID only.
+    expect(resolveDriverToken(collisionDrivers, "id:44")?.id).toBe("44");
+    expect(resolveDriverToken(collisionDrivers, "lec")?.id).toBe("LEC");
+
+    // Internal filmHero / previousDriver IDs are resolved by ID only (never as legacy car numbers).
+    expect(selectSessionDriver(collisionDrivers, undefined, "44", "HAM")).toBe("44");
+    expect(selectSessionDriver(collisionDrivers, undefined, undefined, "44")).toBe("44");
+  });
+});
+
+describe("Film window bounds (#101)", () => {
+  const film = (start: number): Film => ({
+    title: "Monza",
+    start,
+    hero: "NOR",
+    omitted: [],
+    firstEye: [0, 5, 0],
+    secondEye: [10, 8, 10],
+    longLens: 12,
+    broadcast: true,
+    ceiling: 40,
+    orbit: 0.7,
+  });
+
+  test("defensive film helpers reject windows before firstPlaybackTime or extending past duration", () => {
+    const valid = { firstPlaybackTime: 10, duration: 60, film: film(30) };
+    expect(resolveFilmStart(valid, "monza")).toBe(30);
+    expect(shouldExitFilm(valid, "monza", 30, false, false)).toBe(false);
+    expect(shouldExitFilm(valid, "monza", 59.999, false, false)).toBe(false);
+    expect(shouldExitFilm(valid, "monza", 60, false, false)).toBe(true);
+    expect(shouldExitFilm(valid, "monza", 29.999, false, false)).toBe(true);
+    expect(shouldExitFilm(valid, "monza", 29.999, false, true)).toBe(false);
+    expect(shouldExitFilm(valid, "monza", 35, true, false)).toBe(true);
+
+    // Truncated published film (issue #101: 60s replay with film.start=45).
+    const truncated = { firstPlaybackTime: 0, duration: 60, film: film(45) };
+    expect(resolveFilmStart(truncated, "monza")).toBeUndefined();
+    expect(shouldExitFilm(truncated, "monza", 45, false, false)).toBe(true);
+    expect(shouldExitFilm(truncated, "monza", 45, false, true)).toBe(true);
+
+    // Published film starting before firstPlaybackTime.
+    const early = { firstPlaybackTime: 20, duration: 90, film: film(14) };
+    expect(resolveFilmStart(early, "spafrancorchamps")).toBeUndefined();
+    expect(shouldExitFilm(early, "spafrancorchamps", 20, false, false)).toBe(true);
+
+    // Fallback default filmStart("monza") = 34 must also respect playable bounds.
+    expect(resolveFilmStart({ firstPlaybackTime: 0, duration: 90 }, "monza")).toBe(34);
+    expect(resolveFilmStart({ firstPlaybackTime: 40, duration: 90 }, "monza")).toBeUndefined();
+    expect(resolveFilmStart({ firstPlaybackTime: 0, duration: 60 }, "monza")).toBeUndefined();
+    expect(shouldExitFilm({ firstPlaybackTime: 0, duration: 60 }, "monza", 34, false, false)).toBe(true);
+  });
+
+  test("planCircuitFilm returns undefined when no 30-second window fits or an existing film is out of bounds", async () => {
+    expect(isValidFilmWindow(14, 0, 44)).toBe(true);
+    expect(isValidFilmWindow(14, 15, 90)).toBe(false);
+    expect(isValidFilmWindow(45, 0, 60)).toBe(false);
+
+    const spaTrack = { id: "spafrancorchamps" } as Track;
+    const baseReplay: Replay = {
+      source: "historical",
+      duration: 60,
+      firstPlaybackTime: 0,
+      totalLaps: 1,
+      drivers: grid.slice(0, 2),
+      sample: () => null,
+      ensure: async () => {},
+      dispose() {},
+    };
+
+    // Out-of-bounds pre-populated replay.film must not be returned.
+    expect(await planCircuitFilm(spaTrack, { ...baseReplay, film: film(45) })).toBeUndefined();
+    expect(await planCircuitFilm(spaTrack, { ...baseReplay, firstPlaybackTime: 20, film: film(14) })).toBeUndefined();
+
+    // Playable span < 30s returns undefined even on Spa with NOR present.
+    expect(await planCircuitFilm(spaTrack, { ...baseReplay, firstPlaybackTime: 20, duration: 49 })).toBeUndefined();
+    expect(await planCircuitFilm(spaTrack, { ...baseReplay, firstPlaybackTime: 0, duration: 29.5 })).toBeUndefined();
+
+    // Real Spa replay with firstPlaybackTime > 14 must skip the hardcoded start=14 pilot film
+    // and only ever return a window satisfying firstPlaybackTime <= start and start + 30 <= duration.
+    const realSpa = buildCatalog().tracks.find(t => t.id === "spafrancorchamps")!;
+    const spaDemo = createDemo(realSpa);
+    try {
+      const delayedSpa = await planCircuitFilm(realSpa, { ...spaDemo, firstPlaybackTime: 20, duration: 90 });
+      if (delayedSpa) {
+        expect(delayedSpa.start).toBeGreaterThanOrEqual(20);
+        expect(delayedSpa.start + 30).toBeLessThanOrEqual(90);
+      }
+      expect(delayedSpa?.start).not.toBe(14);
+    } finally {
+      spaDemo.dispose();
+    }
+  });
 });

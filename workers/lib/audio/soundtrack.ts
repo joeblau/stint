@@ -1,7 +1,35 @@
 import { dataUrl } from "@stint/replay-core/assets";
 import { audioContext } from "../engine";
-import { type Track, stored, store } from "./music-store";
+import {
+  MAX_MUSIC_BYTES,
+  MAX_MUSIC_DURATION_SECONDS,
+  MusicLimitError,
+  type Track,
+  currentMusicRevision,
+  invalidMusic,
+  musicDurationError,
+  musicFileError,
+  musicTooLarge,
+  musicTooLong,
+  store,
+  stored,
+  validMusicDuration,
+  validMusicSize,
+} from "./music-store";
 import { readScore } from "./score";
+
+export {
+  MAX_MUSIC_BYTES,
+  MAX_MUSIC_DURATION_SECONDS,
+  MusicLimitError,
+  invalidMusic,
+  musicDurationError,
+  musicFileError,
+  musicTooLarge,
+  musicTooLong,
+  validMusicDuration,
+  validMusicSize,
+};
 
 async function asset(name: string, signal: AbortSignal) {
   const response = await fetch(dataUrl("audio/StintGrid."+name),{signal});
@@ -28,8 +56,6 @@ function hall(ctx: AudioContext, input: AudioNode, output: AudioNode) {
   input.connect(reverb).connect(wet).connect(output);
 }
 
-export const invalidMusic = (file: string) => "Stint can't play “"+file+"”. Choose an unprotected audio file such as M4A, MP3 or WAV.";
-
 /** A separate clock lets a race run while the calendar holds all notes, envelopes and reverb. */
 export class Soundtrack {
   private context?: AudioContext;
@@ -43,6 +69,7 @@ export class Soundtrack {
   private pauseTimer?: ReturnType<typeof setTimeout>;
   private epoch = 0;
   private storageVersion = 0;
+  private disposedVersion = 0;
   private graphRate = 0;
   private offset = 0;
   private started = 0;
@@ -61,9 +88,11 @@ export class Soundtrack {
     const version = this.storageVersion;
     return this.restoring ??= stored().then(track => {
       if (version !== this.storageVersion) return;
-      this.custom = track;
+      const valid = track && validMusicSize(track.bytes.byteLength) ? track : undefined;
+      if (valid !== this.custom) this.decoded = undefined;
+      this.custom = valid;
       this.changed();
-    }).catch(() => { /* Storage may be disabled. The bundled score can still play. */ });
+    }).catch(() => { /* Storage may be disabled or unavailable. The bundled score can still play. */ });
   }
   private graph() {
     if (this.context && this.context.state !== "closed") return this.context;
@@ -86,8 +115,17 @@ export class Soundtrack {
     await this.restore();
     if (this.context !== ctx || !this.wanted) return;
     if (this.custom) {
+      if (!validMusicSize(this.custom.bytes.byteLength)) {
+        throw new MusicLimitError(
+          this.custom.bytes.byteLength > MAX_MUSIC_BYTES
+            ? musicTooLarge(this.custom.name)
+            : invalidMusic(this.custom.name),
+        );
+      }
       const buffer = this.decoded ?? await ctx.decodeAudioData(this.custom.bytes.slice(0));
       if (ctx !== this.context) return;
+      const durationProblem = musicDurationError(buffer.duration, this.custom.name);
+      if (durationProblem) throw new MusicLimitError(durationProblem);
       this.decoded = buffer;
       const source = ctx.createBufferSource();
       source.buffer = buffer; source.loop = true;
@@ -147,7 +185,10 @@ export class Soundtrack {
       if (version !== this.epoch) return;
       this.loading = undefined;
       if ((error as Error).name !== "NotAllowedError" && this.wanted) {
-        this.failed(this.custom ? invalidMusic(this.custom.name) : "The Stint score couldn’t start. "+(error as Error).message);
+        const message = this.custom
+          ? (error instanceof MusicLimitError ? error.message : invalidMusic(this.custom.name))
+          : "The Stint score couldn’t start. "+(error as Error).message;
+        this.failed(message);
       }
     } finally { if (this.epoch === version) this.resuming = false; }
   }
@@ -189,20 +230,47 @@ export class Soundtrack {
   };
 
   async replace(file?: File) {
+    if (file) {
+      const sizeProblem = musicFileError(file);
+      if (sizeProblem) throw new MusicLimitError(sizeProblem);
+    }
     const version = this.storageVersion;
-    const ctx = this.graph();
-    const current = () => this.context === ctx && version === this.storageVersion;
+    const disposed = this.disposedVersion;
+    const ctx = file ? this.graph() : undefined;
+    const current = () =>
+      (!ctx || this.context === ctx) &&
+      version === this.storageVersion &&
+      disposed === this.disposedVersion;
     try {
+      const expectedRevision = file ? await currentMusicRevision() : undefined;
+      if (!current()) return false;
       await this.restore();
-      const track: Track | undefined = file && {name:file.name,slot:"music",mimeType:file.type,bytes:await file.arrayBuffer()};
       if (!current()) return false;
-      const decoded = track ? await ctx.decodeAudioData(track.bytes.slice(0)).catch(() => {
+      if (!file) {
+        await store(undefined);
+        if (!current()) return false;
+        this.switchTrack();
+        return true;
+      }
+      const bytes = await file.arrayBuffer();
+      if (!current()) return false;
+      if (!bytes.byteLength) throw new MusicLimitError(invalidMusic(file.name));
+      if (bytes.byteLength > MAX_MUSIC_BYTES) throw new MusicLimitError(musicTooLarge(file.name));
+      const track: Track = { name: file.name, slot: "music", mimeType: file.type, bytes };
+      const decoded = await ctx!.decodeAudioData(track.bytes.slice(0)).catch(() => {
         throw Error(invalidMusic(track.name));
-      }) : undefined;
+      });
       if (!current()) return false;
-      await store(track);
+      const durationProblem = musicDurationError(decoded.duration, track.name);
+      if (durationProblem) throw new MusicLimitError(durationProblem);
+      const committed = await store(track, { expectedRevision });
       if (!current()) return false;
-      this.switchTrack(track,decoded);
+      if (!committed) {
+        this.restoring = undefined;
+        await this.restore();
+        return false;
+      }
+      this.switchTrack(track, decoded);
       return true;
     } catch (error) {
       if (!current()) return false;
@@ -242,6 +310,7 @@ export class Soundtrack {
   }
   dispose() {
     this.epoch++;
+    this.disposedVersion++;
     this.resuming = this.wanted = false;
     this.stopGraph();
   }

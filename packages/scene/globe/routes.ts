@@ -15,14 +15,17 @@ export function seasonRoutes(circuits: Circuit[]) {
 export { flightCenter, pins, type Pin } from './pins';
 
 export function sizeCanvas(canvas: HTMLCanvasElement, width: number, height: number) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4_000_000 / (width * height)));
-  const w = Math.round(width * dpr), h = Math.round(height * dpr);
+  const deviceRatio = (typeof window !== 'undefined' ? window.devicePixelRatio : globalThis.devicePixelRatio) || 1;
+  const area = width * height;
+  const dpr = Math.min(deviceRatio, 2, area > 0 ? Math.sqrt(4_000_000 / area) : 2);
+  const w = Math.max(0, Math.round(width * dpr)), h = Math.max(0, Math.round(height * dpr));
   const changed = canvas.width !== w || canvas.height !== h;
   if (changed) {
     canvas.width = w;
     canvas.height = h;
   }
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return { ctx: null, changed };
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, changed };
 }
@@ -30,6 +33,7 @@ export function sizeCanvas(canvas: HTMLCanvasElement, width: number, height: num
 /** A fixed sky remains still during direct manipulation and never requires a render loop. */
 export function drawSky(sky: HTMLCanvasElement, width: number, height: number) {
   const { ctx } = sizeCanvas(sky, width, height);
+  if (!ctx) return false;
   ctx.clearRect(0, 0, width, height);
   let seed = 2299;
   const random = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296);
@@ -41,6 +45,7 @@ export function drawSky(sky: HTMLCanvasElement, width: number, height: number) {
     ctx.arc(x, y, .29 + size * .56, 0, Math.PI * 2);
     ctx.fill();
   }
+  return true;
 }
 
 export function drawRoutes(
@@ -54,18 +59,20 @@ export function drawRoutes(
 
 ) {
   const { width, height, cx, cy, jet } = frame;
-  const { rotate } = basis(frame);
   const { ctx } = sizeCanvas(overlay, width, height);
-  ctx.clearRect(0, 0, width, height);
-  ctx.lineCap = 'round';
+  if (!ctx) return false;
+  const context = ctx;
+  const { rotate } = basis(frame);
+  context.clearRect(0, 0, width, height);
+  context.lineCap = 'round';
   let joined = false;
   let lastX = 0, lastY = 0;
   function vertex(p: Point3) {
     const point = projectGlobePoint(frame, p, rotate);
     if (!point) { joined = false; return; }
     const { x, y } = point;
-    if (joined && Math.hypot(x - lastX, y - lastY) < width * .4) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
+    if (joined && Math.hypot(x - lastX, y - lastY) < width * .4) context.lineTo(x, y);
+    else context.moveTo(x, y);
     lastX = x;
     lastY = y;
     joined = true;
@@ -96,7 +103,7 @@ export function drawRoutes(
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  if (!jet) return;
+  if (!jet) return true;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(jet.heading);
@@ -105,6 +112,9 @@ export function drawRoutes(
   ctx.scale(s, s);
   ctx.translate(0, 30);
   ctx.fillStyle = '#f7faff';
-  ctx.fill(new Path2D('M0 -30Q3 -27 3 -18L3 -5L29 10L29 14L3 7L2 21L10 27L10 30L0 28L-10 30L-10 27L-2 21L-3 7L-29 14L-29 10L-3 -5L-3 -18Q-3 -27 0 -30'));
+  if (typeof Path2D !== 'undefined') {
+    ctx.fill(new Path2D('M0 -30Q3 -27 3 -18L3 -5L29 10L29 14L3 7L2 21L10 27L10 30L0 28L-10 30L-10 27L-2 21L-3 7L-29 14L-29 10L-3 -5L-3 -18Q-3 -27 0 -30'));
+  }
   ctx.restore();
+  return true;
 }
