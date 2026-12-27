@@ -29,6 +29,8 @@ export function proceduralJet() {
   return model;
 }
 
+const jetAxes = new WeakMap<Group, { nose: Vector3; axis: Vector3 }>();
+
 export function normalizeJet(model: Group) {
   const pivot = new Group();
   const bounds = new Box3().setFromObject(model);
@@ -36,6 +38,22 @@ export function normalizeJet(model: Group) {
   model.scale.setScalar(scale);
   model.position.copy(bounds.getCenter(new Vector3())).multiplyScalar(-scale);
   pivot.add(model);
+  // The surveyed nose sits below the bounding box center. Locate the actual
+  // forward vertex once in normalized coordinates, including child transforms.
+  pivot.updateMatrixWorld(true);
+  const nose = new Vector3(0, 0, Infinity), tail = new Vector3(0, 0, -Infinity);
+  const p = new Vector3();
+  model.traverse(child => {
+    if (!(child instanceof Mesh)) return;
+    const vertices = child.geometry.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++) {
+      p.fromBufferAttribute(vertices, i).applyMatrix4(child.matrixWorld);
+      if (p.z < nose.z) nose.copy(p);
+      if (p.z > tail.z) tail.copy(p);
+    }
+  });
+  tail.x = nose.x;
+  jetAxes.set(pivot, { nose, axis: tail.sub(nose) });
   return pivot;
 }
 
@@ -59,9 +77,14 @@ export function poseJet(pivot: Group, frame: Frame) {
   if (!flight) return;
   const { heading, opacity, altitude, pitch } = flight;
   const lift = 1.004 + .008 * altitude;
-  pivot.position.set(0, 0, lift);
-  pivot.scale.setScalar((48 + 18 * altitude) * (frame.cameraRadius - lift) / frame.focal / 30);
   pivot.rotation.set(Math.PI / 2 - .25 - pitch, 0, -heading, 'ZXY');
+  const { nose, axis } = jetAxes.get(pivot)!;
+  const d = pivot.position.copy(axis).applyQuaternion(pivot.quaternion);
+  const pixels = 48 + 18 * altitude;
+  const scale = pixels * (frame.cameraRadius - lift) / (frame.focal * Math.hypot(d.x, d.y) + pixels * d.z);
+  pivot.scale.setScalar(scale);
+  pivot.position.copy(nose).applyQuaternion(pivot.quaternion).multiplyScalar(-scale);
+  pivot.position.z += lift;
   pivot.traverse(child => {
     if (!(child instanceof Mesh)) return;
     const material = child.material as MeshStandardNodeMaterial;

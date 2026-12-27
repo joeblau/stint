@@ -148,9 +148,10 @@ test("local preview and locked .stintpack can be imported without uploading priv
     startDate: 789004800, circuit, recordings: [{ driver, samples }] } });
   await writeFile(join(fixture, "replay.json"), replay);
   await writeFile(join(fixture, "extras.json"), "{}");
+  await writeFile(join(fixture, "motion.bin"), "stale native motion");
   await writeFile(join(fixture, "manifest.json"), JSON.stringify({
     ...native, circuitSHA256: await circuitHash(circuit), locked: true, raceName: "Private session",
-    replaySHA256: digest(replay), extrasSHA256: digest("{}"), audioChecksums: {},
+    replaySHA256: digest(replay), extrasSHA256: digest("{}"), audioChecksums: {}, motionSHA256: digest("original"),
     trajectoryVersion: 2, roadSHA256: track.roadSHA256, lineSHA256: track.lineSHA256,
   }));
   await page.goto("/stint/calendar");
@@ -159,20 +160,43 @@ test("local preview and locked .stintpack can be imported without uploading priv
   await page.getByRole("button", { name: "Data & Storage" }).click();
   const dashboard = page.getByRole("region", { name: "Offline and storage" });
   const choose = (path: string) => dashboard.locator("input[type=file]").setInputFiles(path);
-  await choose(resolve("tools/web-export/replays/fixtures/monza"));
-  await expect(dashboard).toContainText("preview · ");
-  await dashboard.getByRole("button", { name: "Cancel", exact: true }).click();
-  await choose(resolve("tools/web-export/replays/fixtures/monza"));
-  await dashboard.getByRole("button", { name: "Import replay" }).click();
-  await expect(dashboard.getByRole("button", { name: "Open race" })).toHaveCount(1);
-  await choose(fixture);
-  await expect(dashboard).toContainText("Private session");
-  await dashboard.getByRole("button", { name: "Import replay" }).click();
-  await expect(dashboard.getByRole("button", { name: "Open race" })).toHaveCount(2);
   const privateRequests: string[] = [];
   page.context().on("request", req => {
     if (req.serviceWorker() && req.url().includes("replays/2025-monza/")) privateRequests.push(req.url());
   });
+  await choose(resolve("tools/web-export/replays/fixtures/monza"));
+  await expect(dashboard).toContainText("preview · ");
+  // Hold a public scene request so cancellation happens after confirmation.
+  await page.evaluate(() => {
+    const network = window.fetch;
+    window.fetch = (async (url, init) => {
+      if (String(url).endsWith("/venues/monza/manifest.json") && init?.signal) {
+        window.fetch = network;
+        const signal = init.signal;
+        document.body.dataset.importBlocked = "true";
+        return new Promise<Response>((_, reject) =>
+          signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+      }
+      return network(url, init);
+    }) as typeof fetch;
+  });
+  await dashboard.getByRole("button", { name: "Import replay" }).click();
+  await page.waitForFunction(() => document.body.dataset.importBlocked === "true");
+  await expect(dashboard.getByRole("progressbar", { name: "Import progress" })).toBeVisible();
+  await dashboard.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dashboard.getByRole("button", { name: "Choose replay folder" })).toBeEnabled();
+  await expect(dashboard.getByRole("alert")).toHaveCount(0);
+  await choose(resolve("tools/web-export/replays/fixtures"));
+  await dashboard.getByRole("button", { name: "Import replay" }).click();
+  await expect(dashboard.getByRole("button", { name: "Open race" })).toHaveCount(1);
+  await choose(fixture);
+  await expect(dashboard).toContainText("Private session");
+  await dashboard.getByRole("checkbox", { name: /verify the original motion.bin/ }).check();
+  await dashboard.getByRole("button", { name: "Import replay" }).click();
+  await expect(dashboard.getByRole("alert")).toContainText("motion.bin failed its integrity check");
+  await choose(fixture);
+  await dashboard.getByRole("button", { name: "Import replay" }).click();
+  await expect(dashboard.getByRole("button", { name: "Open race" })).toHaveCount(2);
   const status = await page.evaluate(async root => {
     const url = root + "/replays/2025-monza/";
     const response = await fetch(url + "manifest.json");

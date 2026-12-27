@@ -15,6 +15,9 @@ import { readManifest } from "./manifest";
 const MAX_CHUNKS = 6;
 const CACHE_BYTES = 12 * 1024 * 1024;
 const PREFETCH_US = 8 * US;
+// Steering reads a pair of frames 360 ms apart. Let an in-flight prefetch
+// survive those lookbacks while still cancelling on a backward seek.
+const PREFETCH_HYSTERESIS_US = US / 2;
 
 function replayUrl(id: string, path: string, source?: string) {
   return dataUrl(`replays/${id}/${path}`) + (source && typeof navigator !== "undefined" && navigator.serviceWorker?.controller ? "?source=" + source : "");
@@ -63,7 +66,9 @@ class ChunkCache {
       this.lastPrefetch = -1;
     }
     const chunk = this.manifest.chunks[index], next = this.manifest.chunks[index + 1];
-    const prefetch = next && chunk.endUs - timeUs <= PREFETCH_US &&
+    const continuing = this.lastPrefetch === index + 1 && this.pending?.index === index + 1;
+    const windowUs = PREFETCH_US + (continuing ? PREFETCH_HYSTERESIS_US : 0);
+    const prefetch = next && chunk.endUs - timeUs <= windowUs &&
       byteSize(chunk, this.manifest) + byteSize(next, this.manifest) <= CACHE_BYTES;
     if (this.pending && (!prefetch || this.pending.index !== index + 1)) {
       this.cancel();

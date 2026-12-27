@@ -14,7 +14,7 @@ function consume(data: ArrayBuffer | string) {
       stopped = true;
       send({ error: msg.error });
     } else if (msg.drivers || msg.extras || msg.delta || msg.strategies) send(msg);
-    return;
+    return msg.acknowledgements === true;
   }
   const fix = decodeFix(data);
   if (fix.seq <= seq || !ring.push(fix)) return;
@@ -30,6 +30,7 @@ function websocket(url: URL, token: string) {
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     const socket = new WebSocket(url);
     socket.binaryType = "arraybuffer";
+    let acknowledged = false, received = 0;
     const openedAt = performance.now();
     const timer = setInterval(() => {
       if (performance.now() - Math.max(lastArrival, openedAt) > (lastArrival ? 10000 : 45000)) {
@@ -39,14 +40,18 @@ function websocket(url: URL, token: string) {
     }, 1000);
     socket.onopen = () => {
       if (stopped || socket.readyState !== WebSocket.OPEN) return;
-      socket.send(JSON.stringify({ token, lastEventId: seq }));
+      socket.send(JSON.stringify({ token, lastEventId: seq, acknowledgements: true }));
       socket.onopen = null;
     };
     socket.onmessage = (event) => {
       if (stopped || socket.readyState !== WebSocket.OPEN) return;
       try {
         if (event.data === "ping") socket.send("pong");
-        else consume(event.data);
+        else {
+          if (consume(event.data)) acknowledged = true;
+          if (acknowledged && event.data instanceof ArrayBuffer && ++received % 8 === 0)
+            socket.send("ack:" + seq);
+        }
         if (stopped) socket.close();
       } catch {
         socket.close();

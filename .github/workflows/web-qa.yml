@@ -32,6 +32,28 @@ permissions:
 jobs:
   trajectory:
     uses: ./.github/workflows/trajectory.yml
+  monza-refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - name: Check the full refitted Monza recording at 60 Hz
+        run: >
+          bun run trajectory:audit --motion-audit --strict-zero --reoptimize
+          --circuit monza apple/races/2026-09-06-monza.json
+          --report build/trajectory/refit.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monza-refit
+          path: build/trajectory/refit.json*
+          retention-days: 7
   portable:
     needs: trajectory
     runs-on: ubuntu-latest
@@ -85,7 +107,7 @@ jobs:
   # Only manual default-branch runs may access approved reference data.
   # Never upload fixtures, traces, screenshots or logs from this host.
   release:
-    needs: [worker, trajectory, portable]
+    needs: [worker, trajectory, portable, monza-refit]
     if: github.event_name == 'workflow_dispatch' && inputs.full && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: [self-hosted, macOS, ARM64, stint-qa]
     timeout-minutes: 180
@@ -126,10 +148,24 @@ jobs:
             echo "::error::Browser matrix failed. Review the dedicated runner locally."
             result=1
           }
-          bun run web:bench || result=1
-          bun run web:bench:check || result=1
-          bun run web:bench --webkit || result=1
-          bun run web:bench:check || result=1
+          run_benchmark() {
+            local engine="$1"
+            shift
+            local start="$RUNNER_TEMP/stint-$engine-start"
+            touch "$start"
+            bun run web:bench "$@" >"$RUNNER_TEMP/stint-$engine.log" 2>&1 || result=1
+            local report
+            report=$(find build/bench -name "*-mac-$engine.json" -newer "$start" -print | sort | tail -1)
+            if test -n "$report"; then
+              bun run web:bench:check "$report" || result=1
+            else
+              echo "::error::Missing $engine benchmark report. Inspect the runner locally."
+              result=1
+            fi
+          }
+          mkdir -p build/bench
+          run_benchmark chromium
+          run_benchmark webkit --webkit
           exit "$result"
       - name: Remove staged fixtures and traces
         if: always()

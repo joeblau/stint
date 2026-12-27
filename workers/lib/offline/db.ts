@@ -238,17 +238,31 @@ export async function invalidateCache(url: string) {
   return cacheLock(() => remove(key));
 }
 
+/** WebKit private profiles may expose getDirectory but reject it with
+ * UnknownError. Such profiles use IndexedDB/Cache entirely. Only treat
+ * failure to open OPFS as unavailable, never a failed deletion. */
+export async function cleanupRoot() {
+  if (!navigator.storage?.getDirectory) return;
+  try {
+    return await navigator.storage.getDirectory();
+  } catch (error) {
+    if (error instanceof DOMException && ["UnknownError", "SecurityError", "NotAllowedError"].includes(error.name)) return;
+    throw error;
+  }
+}
+
 export async function clearCache() {
   return cacheLock(async () => {
     const tx = (await openDB()).transaction(http, "readwrite");
     tx.objectStore(http).clear();
     await committed(tx);
+    const root = await cleanupRoot();
+    if (!root) return;
     try {
-      const root = await navigator.storage.getDirectory();
       const stint = await root.getDirectoryHandle("stint");
       await stint.removeEntry("openf1", { recursive: true });
     } catch (error) {
-      if (error instanceof DOMException && error.name !== "NotFoundError" && error.name !== "SecurityError") throw error;
+      if (!(error instanceof DOMException && error.name === "NotFoundError")) throw error;
     }
   });
 }

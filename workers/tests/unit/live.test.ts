@@ -176,6 +176,7 @@ describe("Live relay", () => {
       },
       bufferedAmount: 0,
     });
+    let nextSocket = socket;
     let publish!: Publication,
       disconnect!: () => void,
       subscriptions = 0,
@@ -210,11 +211,11 @@ describe("Live relay", () => {
       },
       trackFor: async () => track,
       bootstrap: async () => session,
-      upgrade: () => ({ socket: socket as unknown as WebSocket & { accept(): void }, response: new Response(null) }),
+      upgrade: () => ({ socket: nextSocket as unknown as WebSocket & { accept(): void }, response: new Response(null) }),
     });
     const url = "https://stint.test/stint/api/live/v1/stream?circuit=monza";
     await hub.fetch(new Request(url, { headers: { upgrade: "websocket" } }));
-    socket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ token: "access" }) }));
+    socket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ token: "access", acknowledgements: true }) }));
     await new Promise((resolve) => setTimeout(resolve, 5));
     for (const second of [1001, 1002])
       publish("location", {
@@ -243,21 +244,100 @@ describe("Live relay", () => {
     expect(text).not.toContain("access");
     expect(text).not.toContain("id: " + frames[0].seq);
     expect(text).toContain("id: " + frames[1].seq);
+    // Hold the WebSocket acknowledgement while an SSE viewer drains
+    // independently. No further publications are needed to unblock either.
+    for (let second = 3; second <= 40; second++)
+      publish("location", {
+        session_key: 11299,
+        date: new Date((1000 + second) * 1000).toISOString(),
+        driver_number: driver.number,
+        x: 10,
+        y: 20,
+      });
+    const ws = () => out.filter((x): x is ArrayBuffer => typeof x !== "string").map(decodeFix);
+    expect(ws()).toHaveLength(32);
+    const ack = (seq: number) => socket.dispatchEvent(new MessageEvent("message", { data: "ack:" + seq }));
+    ack(0);
+    expect(ws()).toHaveLength(32);
+    ack(ws()[7].seq);
+    expect(ws()).toHaveLength(40);
+    const expected = ws().map((f) => f.seq).slice(1);
+    while (text.split("id: ").length - 1 < expected.length) {
+      const item = await reader.read();
+      expect(item.done).toBe(false);
+      text += new TextDecoder().decode(item.value);
+    }
+    const ids = [...text.matchAll(/^id: (\d+)$/gm)].map((match) => Number(match[1]));
+    expect(ids).toEqual(expected);
+    const poses = [...text.matchAll(/^data: ([A-Za-z0-9+/=]+)$/gm)].map((match) => {
+      const data = Uint8Array.from(atob(match[1]), (c) => c.charCodeAt(0));
+      return decodeFix(data.buffer).seq;
+    });
+    expect(poses).toEqual(ids);
+    expect(text).not.toContain("access");
+
+    // A WebSocket replacing the fallback stream resumes at the same cursor.
+    const resumed: number[] = [];
+    nextSocket = Object.assign(new EventTarget(), {
+      accept() {}, bufferedAmount: 0,
+      close() {},
+      send(body: string | ArrayBuffer) {
+        if (body instanceof ArrayBuffer) resumed.push(decodeFix(body).seq);
+      },
+    });
+    await hub.fetch(new Request(url, { headers: { upgrade: "websocket" } }));
+    nextSocket.dispatchEvent(new MessageEvent("message", {
+      data: JSON.stringify({ token: "access", lastEventId: ids.at(-4), acknowledgements: true }),
+    }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(resumed).toEqual(ids.slice(-3));
     expect(subscriptions).toBe(1);
-    expect(verifications).toBe(3);
+    expect(verifications).toBe(4);
     disconnect();
     await reader.cancel();
   });
-  test("backpressure drops obsolete poses without losing a rival", () => {
-    const fanout = new Broadcast(),
-      ids: number[] = [];
-    let busy = true;
-    fanout.subscribe({ send: (_, seq) => ids.push(seq!), ping() {}, close() {}, busy: () => busy }, 0);
+  test("short backpressure and a fast reconnect retain every missing frame through five seconds", () => {
+    let now = 0, busy = true;
+    const fanout = new Broadcast(() => now);
+    for (let i = 1; i <= 60; i++) fanout.push(fix(i));
+    const ids: number[] = [];
+    const client = { send: (_: unknown, seq?: number) => ids.push(seq!), ping() {}, close() {}, busy: () => busy };
+    fanout.subscribe(client, 200);
+    now = 5000;
+    busy = false;
+    fanout.flush(client);
+    expect(ids).toEqual(Array.from({ length: 58 }, (_, i) => (i + 3) * 100));
+    fanout.flush(client);
+    expect(ids).toHaveLength(58);
+  });
+
+  test("over five seconds of pressure coalesces poses per driver and retains events in order", () => {
+    let now = 0, busy = true;
+    const fanout = new Broadcast(() => now);
+    const out: (number | string)[] = [], fast: (number | string)[] = [];
+    const viewer = (messages: (number | string)[], blocked: () => boolean) => ({
+      send: (body: string | ArrayBuffer, seq?: number) => messages.push(seq ?? String(body)),
+      ping() {}, close() {}, busy: blocked,
+    });
+    const slow = viewer(out, () => busy);
+    fanout.subscribe(slow, 0);
+    fanout.subscribe(viewer(fast, () => false), 0);
     fanout.push(fix(1));
+    fanout.event("yellow");
     fanout.push({ ...fix(2), number: 99 });
     fanout.push(fix(3));
-    busy = false;
+    now = 5001;
+    fanout.event("green");
     fanout.push(fix(4));
-    expect(ids).toEqual([200, 400]);
+    expect(out).toEqual([]);
+    expect(fast).toEqual([100, "yellow", 200, 300, "green", 400]);
+    busy = false;
+    fanout.flush(slow);
+    expect(out).toEqual(["yellow", 200, "green", 400]);
+    fanout.push(fix(5));
+    expect(out.at(-1)).toBe(500);
+    fanout.remove(slow);
+    fanout.push(fix(6));
+    expect(out.at(-1)).toBe(500);
   });
 });

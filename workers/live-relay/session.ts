@@ -85,6 +85,7 @@ export class Session {
   get metadata() {
     return JSON.stringify({
       drivers: this.drivers,
+      acknowledgements: true,
       startDate: new Date(this.race.dateStart * 1000).toISOString(),
       session: this.race.sessionKey,
     });

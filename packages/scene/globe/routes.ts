@@ -103,6 +103,7 @@ export function drawRoutes(
   ctx.globalAlpha = jet.opacity;
   const s = (48 + jet.altitude * 18) / 60;
   ctx.scale(s, s);
+  ctx.translate(0, 30);
   ctx.fillStyle = '#f7faff';
   ctx.fill(new Path2D('M0 -30Q3 -27 3 -18L3 -5L29 10L29 14L3 7L2 21L10 27L10 30L0 28L-10 30L-10 27L-2 21L-3 7L-29 14L-29 10L-3 -5L-3 -18Q-3 -27 0 -30'));
   ctx.restore();

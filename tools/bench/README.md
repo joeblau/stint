@@ -30,6 +30,8 @@ Each run writes a dated JSON file under `build/bench/`. The comparator writes a 
 
 [Physical iPad procedure and test log](../../workers/tests/e2e/ipad-manual-and-remote.md)
 
+Treat the printed iPad URL as private. The launch link grants Safari a one-hour, host-only session cookie for this run. The collector accepts a single report and stops. Use a fresh Safari profile for each run to avoid retained service workers and cached assets. The proxy strips the link identifier and browser cookies from upstream requests.
+
 ## Dedicated release runner
 
 Public pull requests use the bundled Monza preview for trajectory checks and an empty replay index for the local Worker smoke test. The release matrix runs only through a manual **Web QA** dispatch with **full** selected on the default branch. Use a dedicated, isolated Apple silicon runner with the `stint-qa` label. Keep its approved fixtures outside the checkout. The runner must have access to the following directories.

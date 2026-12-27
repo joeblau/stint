@@ -3,12 +3,31 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { replayIdentity, replayKey } from "@stint/replay-core/history/wire";
 import { download } from "../../lib/offline/storage";
+import { clearMusicFile } from "../../lib/audio/music-store";
+import { cleanupRoot } from "../../lib/offline/db";
 
 const script = readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8");
 const old = "https://assets.example/v/111111111111111111111111/";
 const data = "https://cdn.example/v/222222222222222222222222/";
 const origin = "https://viewer.example";
 const digest = "a".repeat(64);
+
+test("WebKit private mode can clear fallback storage without hiding a failed OPFS deletion", async () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, "storage");
+  const denied = async () => { throw new DOMException("Unavailable", "UnknownError"); };
+  try {
+    Object.defineProperty(navigator, "storage", { configurable: true, value: { getDirectory: denied } });
+    expect(await cleanupRoot()).toBeUndefined();
+    await clearMusicFile();
+    Object.defineProperty(navigator, "storage", {
+      configurable: true, value: { getDirectory: async () => ({ removeEntry: denied }) },
+    });
+    await expect(clearMusicFile()).rejects.toMatchObject({ name: "UnknownError" });
+  } finally {
+    if (original) Object.defineProperty(navigator, "storage", original);
+    else Reflect.deleteProperty(navigator, "storage");
+  }
+});
 
 // Run the shipped SW in an isolated context. Fake its browser I/O boundaries
 // to exercise URL dispatch without starting a browser, CDN or HTTP server.

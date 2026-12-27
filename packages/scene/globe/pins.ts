@@ -40,6 +40,9 @@ const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w &&
 export function pins(frame: Frame, circuits: Circuit[], selected: Circuit | null, labelWidth: (name: string) => number) {
   if (frame.distance <= 10_000) return [];
   const { cx, cy, top, bottom, left, right } = frame;
+  const halfLength = frame.jet ? 24 + 9 * frame.jet.altitude : 0;
+  const jetX = cx - Math.sin(frame.jet?.heading ?? 0) * halfLength;
+  const jetY = cy + Math.cos(frame.jet?.heading ?? 0) * halfLength;
   const { rotate } = basis(frame);
   const groups: Pin[] = [];
   const project = (point: Location) => {
@@ -52,7 +55,7 @@ export function pins(frame: Frame, circuits: Circuit[], selected: Circuit | null
     if (!p) continue;
     const { x, y } = p;
     if (x < left + 7 || x > right - 7 || y < top + 4 || y > bottom - 4) continue;
-    if (frame.jet && Math.hypot(x - cx, y - cy) < 43) continue;
+    if (frame.jet && Math.hypot(x - jetX, y - jetY) < 43) continue;
     const near = groups.find(g => Math.hypot(g.x - x, g.y - y) < 36);
     if (near) near.races.push(race);
     else groups.push({ x, y, races: [race] });
@@ -68,7 +71,7 @@ export function pins(frame: Frame, circuits: Circuit[], selected: Circuit | null
       const x = active.x + Math.cos(a) * r, y = active.y + Math.sin(a) * r;
       if (x < left + 12 || x > right - 12 || y < top + 12 || y > bottom - 12) continue;
       if (groups.some(g => Math.hypot(g.x - x, g.y - y) < 36)) continue;
-      if (frame.jet && Math.hypot(x - cx, y - cy) < 43) continue;
+      if (frame.jet && Math.hypot(x - jetX, y - jetY) < 43) continue;
       groups.push({ x, y, races: nearby, anchor });
       return;
     }
@@ -83,7 +86,7 @@ export function pins(frame: Frame, circuits: Circuit[], selected: Circuit | null
     }
   }
   const covered: Box[] = groups.map(({ x, y }) => ({ x: x - 16, y: y - 16, w: 32, h: 32 }));
-  if (frame.jet) covered.push({ x: cx - 43, y: cy - 43, w: 86, h: 86 });
+  if (frame.jet) covered.push({ x: jetX - 43, y: jetY - 43, w: 86, h: 86 });
   for (const group of groups) {
     const { x, y, races } = group;
     const active = races[0].id === selected?.id;

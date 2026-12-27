@@ -176,6 +176,34 @@ test('procedural jet retains independent centered thirty-metre normalization', a
   disposeJet(pivot);
 });
 
+test('the projected nose remains on the live geodesic trail at every flight phase', async () => {
+  const { normalizeJet, proceduralJet, poseJet, disposeJet } = await import('./jet');
+  const { Mesh, Vector3 } = await import('three/webgpu');
+  const pivot = normalizeJet(proceduralJet());
+  const nose = new Vector3(0, 0, Infinity);
+  pivot.traverse(child => {
+    if (!(child instanceof Mesh)) return;
+    const vertices = child.geometry.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++) {
+      const p = child.localToWorld(new Vector3().fromBufferAttribute(vertices, i));
+      if (p.z < nose.z) nose.copy(p);
+    }
+  });
+  for (const [a, b] of [[monza, madrid], [season[0], season[1]]]) {
+    const orbit = new Orbit(a);
+    orbit.fly(a, b, 0);
+    for (const t of [.005, .25, .5, .95]) {
+      const frame = orbit.frame(1240, 710, 800 + orbit.trail!.seconds * t * 1000);
+      poseJet(pivot, frame);
+      const p = pivot.localToWorld(nose.clone());
+      const k = frame.focal / (frame.cameraRadius - p.z);
+      const trail = projectGlobePoint(frame, orbit.trail!.at(orbit.progress))!;
+      expect(Math.hypot(frame.cx + k * p.x - trail.x, frame.cy - k * p.y - trail.y)).toBeLessThan(.01);
+    }
+  }
+  disposeJet(pivot);
+});
+
 test('clusters use a strict 36px radius, a 300km expansion floor and a spherical center', async () => {
   const { clusterDistance } = await import('./pins');
   const frame = framing(1500, 900, { lat: 0, lon: 0, zoom: 1 });

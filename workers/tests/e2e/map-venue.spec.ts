@@ -66,3 +66,22 @@ test("12 map and venue round trips retain the same fleet and release transient G
   expect(cars.length).toBeGreaterThan(0);
   expect(new Set(cars).size).toBe(cars.length);
 });
+
+test("C cycles the five broadcast lenses and returns to the paused map", async ({ page }, info) => {
+  test.skip(info.project.name !== "chromium-webgpu", "Requires a venue renderer");
+  test.setTimeout(120_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/stint/race/2026/monza?source=demo&paused=1&driver=16&t=42.125001");
+  const map = page.getByTestId("race-map");
+  const venue = page.locator("[data-venue=monza]");
+  await expect(map).toHaveAttribute("data-scene-ready", "complete", { timeout: 45_000 });
+  for (const lens of ["chase", "onboard", "trackside", "aerial", "rearQuarter"]) {
+    await page.keyboard.press("c");
+    await expect(venue).toHaveAttribute("data-lens", lens);
+    await expect(venue).toHaveAttribute("data-scene-ready", "complete", { timeout: 60_000 });
+  }
+  await page.keyboard.press("c");
+  await expect(map).toHaveAttribute("data-scene-ready", "complete", { timeout: 45_000 });
+  await expect(page.getByRole("slider", { name: "Replay position" })).toHaveValue("42.125001");
+  await expect(page.getByTestId("driver-LEC")).toHaveAttribute("aria-pressed", "true");
+});

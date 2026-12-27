@@ -265,6 +265,29 @@ test("damaged cached manifests and events get one clean reload each", async () =
   ]);
 });
 
+test("paired steering samples straddling the prefetch threshold share one chunk download", async () => {
+  const requested = serve();
+  const replay = await openHistorical(track);
+  try {
+    await replay.ensure(0);
+    const next = manifest.chunks[1];
+    replay.sample(21.99);
+    expect(requested).not.toContain(next.path);
+    for (const t of [21.83, 21.88, 21.93, 21.98, 22.03, 22.08, 22.13, 22.18]) {
+      replay.sample(t);
+      replay.sample(t - 0.18);
+      replay.sample(t + 0.18);
+    }
+    await replay.ensure(30);
+    expect(replay.sample(30)?.time).toBe(30);
+    for (const file of [next.path, next.telemetry.path]) {
+      expect(requested.filter(path => path === file)).toHaveLength(1);
+    }
+  } finally {
+    replay.dispose();
+  }
+});
+
 test("prefetch is cancellable and foreground reads share an in-flight prefetch", async () => {
   const { path } = manifest.chunks[1];
   const signals: AbortSignal[] = [];

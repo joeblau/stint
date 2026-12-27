@@ -14,6 +14,9 @@ interface Pose {
   rightX: number;
   rightZ: number;
 }
+
+/** Apply one interpolated correction to a fresh session sample. The raw
+ * coordinates and the final road placement have different edge limits. */
 export function displace(car: CarState, track: Track, road: MiamiRoad, d: number, u: number) {
   if ((!d && !u) || !car.visible) return;
   const p = road.locateFast(car);
@@ -23,16 +26,21 @@ export function displace(car: CarState, track: Track, road: MiamiRoad, d: number
   car.mapZ = car.z = q.z;
   [car.lon, car.lat] = toGeo(track, q.x, q.z);
 }
+
 function shifted(track: Track, p: Pose, d: number, u: number, raw = false) {
   if (Math.abs(p.line) > p.width) return p;
   const edge = p.width - 0.98;
   const side = clamp(d, Math.min(0, -edge - p.line), Math.max(0, edge - p.line));
   if (!u) {
+    // A shoulder car can be drawn at the kerb despite its map fix being
+    // metres outside it. Use the change in the clamped position for SAT.
     const projected =
       clamp(p.line + side, -edge - 0.02, edge + 0.02) - clamp(p.line, -edge - 0.02, edge + 0.02);
     const shift = raw ? side : projected;
     return { x: p.x + p.rightX * shift, z: p.z + p.rightZ * shift, heading: p.heading };
   }
+  // Advance around the bend, carrying the chassis angle relative to the
+  // road. A translation along the old tangent would cut across the edge.
   const center = sampleRoad(track, p.s + u);
   const a = center.heading * rad;
   const bound = raw
@@ -57,6 +65,10 @@ interface Slot {
   tick: number;
   pairs: Pair[];
 }
+
+/** Resolve residual contacts in small groups after fitting. A car can
+ * yield longitudinally when the adjacent lane is occupied, and the next
+ * sweep checks its new position against the entire nearby group. */
 export function settle(
   track: Track,
   road: MiamiRoad,
@@ -132,6 +144,8 @@ export function settle(
   }
   const alongReach = 6.65;
   const soloReach = Math.max(reach, 3.2);
+  // Spread changes over time before rechecking the fitted boxes. Cubic
+  // smoothstep has a maximum derivative of 1.5 on the unit interval.
   function change(k: number, i: number, amount: number, along: boolean) {
     if (Math.abs(amount) < 1e-6) return;
     const values = along ? longitudinal : shifts;
@@ -181,6 +195,9 @@ export function settle(
         const forward = along < 0 ? -1 : 1;
         const lonI = Math.abs(a.line) > a.width ? 0 : alongReach + forward * u[i],
           lonJ = Math.abs(b.line) > b.width ? 0 : alongReach - forward * u[j];
+        // Prefer the current passing side. Where several cars compete
+        // for one gap, periodically try braking instead of fighting the
+        // same lateral constraint on successive sweeps.
         const fore =
           (capI + capJ < hit.across ||
             hit.along * (pass < 5 ? 2 : 1.1) < hit.across ||

@@ -56,35 +56,72 @@ function upgrade() {
   return { socket, response: new Response(null, { status: 101, webSocket: browser } as ResponseInit) };
 }
 
+type Queued = { at: number; data: Frame | string };
+type Outbox = { messages: Queued[]; coalescing: boolean };
+
 export class Broadcast {
   private history: Frame[] = [];
-  private clients = new Set<Client>();
-  private pending = new Map<Client, Map<number, Frame>>();
-  private deliver(client: Client, frame: Frame) {
-    // Coalesce backpressure by driver. Preserve global sequence ordering on drain.
-    const queue = this.pending.get(client)!;
-    queue.delete(frame.number);
-    queue.set(frame.number, frame);
-    for (const [key, next] of queue) {
-      if (client.busy()) return;
-      client.send(next.body, next.seq);
-      queue.delete(key);
+  private pending = new Map<Client, Outbox>();
+  constructor(private now = Date.now) {}
+
+  private deliver(client: Client, data: Frame | string) {
+    const box = this.pending.get(client);
+    if (!box) return;
+    if (!box.messages.length && !client.busy()) {
+      if (typeof data === "string") client.send(data);
+      else client.send(data.body, data.seq);
+      return;
     }
+    box.messages.push({ at: this.now(), data });
+    this.flush(client);
+  }
+
+  /** Queue age measures actual transport delay, not race time. A fast
+   * Last-Event-ID replay can cover sixty seconds in a few milliseconds. */
+  flush(client: Client) {
+    const box = this.pending.get(client);
+    if (!box?.messages.length) return;
+    if (box.coalescing || this.now() - box.messages[0].at > 5000 || box.messages.length > 10000) {
+      // Preserve every flag, result and other causal event. For poses retain
+      // only the newest for each driver, in increasing sequence order.
+      box.coalescing = true;
+      const drivers = new Set<number>();
+      const keep: Queued[] = [];
+      for (let i = box.messages.length - 1; i >= 0; i--) {
+        const message = box.messages[i];
+        if (typeof message.data !== "string") {
+          if (drivers.has(message.data.number)) continue;
+          drivers.add(message.data.number);
+        }
+        keep.push(message);
+      }
+      box.messages = keep.reverse();
+      // A stalled client must reconnect for a fresh snapshot once even the
+      // non-droppable event backlog exceeds a bounded queue.
+      if (box.messages.length > 256) return client.close();
+    }
+    while (box.messages.length && !client.busy()) {
+      const { data } = box.messages.shift()!;
+      if (typeof data === "string") client.send(data);
+      else client.send(data.body, data.seq);
+    }
+    if (!box.messages.length) box.coalescing = false;
   }
   get count() {
-    return this.clients.size;
+    return this.pending.size;
   }
   subscribe(client: Client, after: number) {
-    this.clients.add(client);
-    this.pending.set(client, new Map());
-    const earliest = after ? this.history[0]?.time : (this.history.at(-1)?.time ?? 0) - 3;
+    this.pending.set(client, { messages: [], coalescing: false });
+    const earliest = after ? -Infinity : (this.history.at(-1)?.time ?? 0) - 3;
     for (const frame of this.history) {
       if (frame.seq > after && frame.time >= earliest) this.deliver(client, frame);
     }
   }
   remove(client: Client) {
-    this.clients.delete(client);
     this.pending.delete(client);
+  }
+  event(delta: string) {
+    this.each((c) => this.deliver(c, delta));
   }
   push(fix: Fix) {
     const body = encodeFix(fix);
@@ -94,7 +131,7 @@ export class Broadcast {
     this.each((c) => this.deliver(c, this.history.at(-1)!));
   }
   each(action: (c: Client) => void) {
-    for (const c of this.clients)
+    for (const c of this.pending.keys())
       try {
         action(c);
       } catch {
@@ -104,7 +141,6 @@ export class Broadcast {
   }
   close() {
     this.each((c) => c.close());
-    this.clients.clear();
     this.pending.clear();
   }
 }
@@ -172,14 +208,8 @@ export class LiveRaceHub {
           (topic, data) => {
             if (this.broker !== broker || this.session !== session) return;
             const delta = session.ingest(topic, data);
-            if (typeof delta === "string") {
-              // Dropped event updates would change causal results. Reconnect a
-              // congested subscriber to obtain a new snapshot and sequence gap.
-              this.broadcast.each((c) => {
-                if (c.busy()) c.close();
-                else c.send(delta);
-              });
-            } else if (delta) this.broadcast.push(delta);
+            if (typeof delta === "string") this.broadcast.event(delta);
+            else if (delta) this.broadcast.push(delta);
           },
           () => {
             if (this.broker === broker) this.stop();
@@ -200,14 +230,24 @@ export class LiveRaceHub {
     if (request.method === "POST") return this.sse(request, circuit);
     const { socket, response } = this.dependencies.upgrade();
     socket.accept();
+    // Some edge runtimes do not expose a usable bufferedAmount. Negotiate
+    // cumulative acknowledgements with the browser Worker in those runtimes too.
+    const outstanding: number[] = [];
     let started = false,
+      acknowledge = false,
       closed = false,
       pong = true;
     const timer = setTimeout(() => socket.close(1008, "Authentication required"), 10000);
     const client: Client = {
-      send: (data) => socket.send(data),
-      close: () => socket.close(),
-      busy: () => socket.bufferedAmount > 60000,
+      send: (data, seq) => {
+        if (acknowledge && seq != null) outstanding.push(seq);
+        socket.send(data);
+      },
+      close: () => {
+        cleanup();
+        socket.close();
+      },
+      busy: () => acknowledge ? outstanding.length >= 32 : socket.bufferedAmount > 60000,
       ping: () => {
         if (!pong) return socket.close();
         pong = false;
@@ -228,11 +268,20 @@ export class LiveRaceHub {
         pong = true;
         return;
       }
+      if (acknowledge && typeof event.data === "string" && /^ack:\d{1,16}$/.test(event.data)) {
+        const index = outstanding.indexOf(Number(event.data.slice(4)));
+        if (index >= 0) {
+          outstanding.splice(0, index + 1);
+          try { this.broadcast.flush(client); } catch { client.close(); }
+        }
+        return;
+      }
       if (started || typeof event.data !== "string" || event.data.length > 5000) return socket.close(1008);
       started = true;
       clearTimeout(timer);
       try {
-        const { token, lastEventId } = JSON.parse(event.data);
+        const { token, lastEventId, acknowledgements } = JSON.parse(event.data);
+        acknowledge = acknowledgements === true;
         await this.join(client, circuit, token, lastEventId, () => closed);
       } catch (error) {
         if (closed) return;
@@ -260,19 +309,24 @@ export class LiveRaceHub {
         start(controller) {
           sink = controller;
         },
+        pull: () => {
+          if (!closed) this.broadcast.flush(client);
+        },
         cancel: () => {
           closed = true;
           this.remove(client);
         },
       },
-      { highWaterMark: 500 },
+      { highWaterMark: 16 },
     );
     const client: Client = {
       busy: () => !sink.desiredSize || sink.desiredSize < 0,
       ping: () => sink.enqueue(bytes.encode(": ping\n\n")),
       close: () => {
-        if (!closed) sink.close();
+        if (closed) return;
         closed = true;
+        this.remove(client);
+        sink.close();
       },
       send: (body, seq) =>
         sink.enqueue(
@@ -300,10 +354,7 @@ export class LiveRaceHub {
     request.signal.addEventListener(
       "abort",
       () => {
-        if (!closed) {
-          client.close();
-          this.remove(client);
-        }
+        if (!closed) client.close();
       },
       { once: true },
     );

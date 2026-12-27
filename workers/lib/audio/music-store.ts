@@ -1,4 +1,4 @@
-import { openDB, committed, read } from "../offline/db";
+import { cleanupRoot, openDB, committed, read } from "../offline/db";
 
 export interface Track {
   slot: "music";
@@ -57,9 +57,9 @@ async function updateFile(track: Track) {
 }
 
 export async function clearMusicFile() {
-  if (!navigator.storage?.getDirectory) return;
+  const root = await cleanupRoot();
+  if (!root) return;
   try {
-    const root = await navigator.storage.getDirectory();
     await root.removeEntry(fileName);
   } catch (error) {
     if ((error as Error).name !== "NotFoundError") throw error;
