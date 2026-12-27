@@ -303,6 +303,13 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || request.headers.has("Authorization") || request.headers.has("RSC")) return;
   const url = new URL(request.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
+  // Plain-text notices cannot declare an icon link. Chromium asks for the
+  // origin's default icon even when reading the cached document offline.
+  if (url.href === canonical("/favicon.ico") && request.destination === "image") {
+    event.respondWith(caches.open(SHELL).then(async cache =>
+      await cache.match("/stint/favicon.png", { ignoreVary: true }) ?? fetch(request)));
+    return;
+  }
   const replay = /\/replays\/[a-z0-9-]+\//.test(url.pathname);
   if (!replay && request.cache === "no-store" && request.mode !== "navigate") return;
   event.respondWith(route(event, url).catch(() => replay ? Response.error() : fetch(request)));
