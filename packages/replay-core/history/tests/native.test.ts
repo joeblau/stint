@@ -288,7 +288,27 @@ test("paired steering samples straddling the prefetch threshold share one chunk 
   }
 });
 
-test("prefetch is cancellable and foreground reads share an in-flight prefetch", async () => {
+test("paused frame sampling cannot cancel a foreground seek or start a competing prefetch", async () => {
+  const requested = serve();
+  const replay = await openHistorical(track);
+  try {
+    await replay.ensure(0);
+    const distant = replay.ensure(63);
+    // The old frame is still drawn while the seek resolves. It would
+    // ordinarily trigger speculative downloads for 30–60 seconds.
+    expect(replay.sample(29)?.time).toBe(29);
+    await distant;
+    expect(requested).not.toContain(manifest.chunks[1].path);
+    const reverse = replay.ensure(33);
+    for (const time of [79.98, 79.8, 80.16]) expect(replay.sample(time)?.time).toBe(time);
+    await reverse;
+    expect(replay.sample(33)?.time).toBe(33);
+  } finally {
+    replay.dispose();
+  }
+});
+
+test("prefetch is cancellable until a foreground request adopts it", async () => {
   const { path } = manifest.chunks[1];
   const signals: AbortSignal[] = [];
   const requested = serve((file, options) => {
@@ -309,7 +329,11 @@ test("prefetch is cancellable and foreground reads share an in-flight prefetch",
     replay.sample(1);
     expect(signals[0].aborted).toBeTrue();
     replay.sample(29.99);
-    await replay.ensure(30);
+    const promoted = replay.ensure(30);
+    replay.sample(1);
+    expect(signals[1].aborted).toBeFalse();
+    expect(replay.ensure(33)).toBe(promoted);
+    await promoted;
     expect(replay.sample(30)?.time).toBe(30);
     expect(requested.filter(p => p === path)).toHaveLength(2);
   } finally {

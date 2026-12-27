@@ -48,7 +48,7 @@ function byteSize(chunk: ReplayChunk, manifest: ReplayManifest) {
 class ChunkCache {
   private readonly decoder = new ReplayDecoder();
   private readonly cache = new Map<number, DecodedChunk>();
-  private pending?: { index: number; controller: AbortController; promise: Promise<void> };
+  private pending?: { index: number; foreground: boolean; controller: AbortController; promise: Promise<void> };
   private lastPrefetch = -1;
   private bytes = 0;
   private current = -1;
@@ -59,6 +59,9 @@ class ChunkCache {
   get(index: number, timeUs: number) {
     const data = this.cache.get(index);
     if (!data) return null;
+    // A paused viewport may still sample the old frame during a seek. Only
+    // another explicit seek or disposal can supersede a foreground read.
+    if (this.pending?.foreground) return data;
     if (index !== this.current) {
       this.cache.delete(index);
       this.cache.set(index, data);
@@ -78,7 +81,7 @@ class ChunkCache {
       this.lastPrefetch = index + 1;
       // A failed speculative read can't pause a still playable chunk. A
       // foreground seek or the next chunk boundary retries the read.
-      void this.ensure(index + 1).catch(() => {});
+      void this.ensure(index + 1, false).catch(() => {});
     }
     return data;
   }
@@ -89,9 +92,13 @@ class ChunkCache {
     this.pending = undefined;
   }
 
-  ensure(index: number): Promise<void> {
+  ensure(index: number, foreground = true): Promise<void> {
     if (this.closed) return Promise.reject(cancelled());
-    if (this.pending?.index === index) return this.pending.promise;
+    if (this.pending?.index === index) {
+      // An explicit request adopts an in-flight prefetch without restarting it.
+      this.pending.foreground ||= foreground;
+      return this.pending.promise;
+    }
     this.cancel();
     if (this.cache.has(index)) return Promise.resolve();
     const controller = new AbortController();
@@ -109,7 +116,7 @@ class ChunkCache {
       controller.abort(); // Release the sibling fetch if either file failed.
       if (this.pending?.controller === controller) this.pending = undefined;
     });
-    this.pending = { index, controller, promise };
+    this.pending = { index, foreground, controller, promise };
     return promise;
   }
 
