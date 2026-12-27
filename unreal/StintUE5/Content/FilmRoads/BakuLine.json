@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.009,
+  "bankSHA256": "074aa45640739539f03264a7b0c30690f349f4b619072467e3331c990a393bc5",
+  "centerlineLapTimeS": 120.824,
+  "circuit": "baku",
+  "dRaceRangeM": [
+    -4.054,
+    3.94
+  ],
+  "elapsedS": 11.59,
+  "gainVsCenterlineS": 18.144,
+  "gainVsMinCurvS": 1.419,
+  "kerbStripsMatched": 24,
+  "kerbsSource": "telemetry/geometry/tracks2026/baku.kerbs.json",
+  "lapLengthM": 5974.83,
+  "leftKerbFraction": 0.119,
+  "lineSHA256": "ca0f1ff50c14fa8dc9551b2bd0a56ca81fdb8cafcfe27463765f9ceb2d1aede4",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 104.098,
+  "minTimeLapTimeS": 102.68,
+  "rightKerbFraction": 0.013,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/BakuRoad.bin",
+  "roadSHA256": "566cb9e561ae7f84600590b4902804ccdb5c0b6ca10f24d30b43f61e25d52edb",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2988,
+  "street": true,
+  "vMaxKmh": 334.8,
+  "vMinKmh": 52.7,
+  "version": 1
+}

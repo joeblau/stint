@@ -1,0 +1,1147 @@
+{
+  "version": 2,
+  "circuitID": "lusail",
+  "displayName": "Lusail",
+  "eventName": "Qatar Grand Prix",
+  "circuitName": "Losail International Circuit",
+  "round": 22,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 25.490837708744273,
+    "longitude": 51.453710036728985,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110780.23117232764,
+    "lonMetersPerDeg": 100545.38793136168
+  },
+  "lapLengthMeters": 5419.9,
+  "fiaLengthMeters": 5419.0,
+  "stationCount": 2710,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": 0.534,
+    "max": 4.489,
+    "span": 3.955
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "desert_night",
+    "night": true,
+    "sunPitchDeg": -16,
+    "sunYawDeg": -85
+  },
+  "glbFile": "LusailVenue.glb",
+  "glbSHA256": "d9e6e1eb7004ae08e8ab5e0a79df11ba15dcf1d46d0a6c0c97a87629c9b221b5",
+  "glbBytes": 55158728,
+  "provenanceFile": "lusail-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1041.6,
+      -9.1,
+      -1116.4
+    ],
+    "max": [
+      1053.4,
+      114.9,
+      1195.9
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -104160.0,
+      -111640.0,
+      -910.0
+    ],
+    "max": [
+      105340.0,
+      119590.0,
+      11490.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Lusail_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 9984,
+      "triangles": 4992
+    },
+    {
+      "name": "Permanent_Lusail_Landmark_Glass",
+      "material": "M_GlassDark",
+      "vertices": 1248,
+      "triangles": 624
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 21688,
+      "triangles": 21680
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 10844,
+      "triangles": 10840
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2301,
+      "triangles": 767
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 822,
+      "triangles": 820
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 3348,
+      "triangles": 1674
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 6036,
+      "triangles": 3018
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 11600,
+      "triangles": 5800
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 17644,
+      "triangles": 8822
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 10844,
+      "triangles": 10840
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 2310,
+      "triangles": 830
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 58476,
+      "triangles": 29238
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 612,
+      "triangles": 306
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 19368,
+      "triangles": 9684
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 11708,
+      "triangles": 5854
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 6572,
+      "triangles": 3286
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 1296,
+      "triangles": 648
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 2096,
+      "triangles": 1048
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 3508,
+      "triangles": 1754
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 600,
+      "triangles": 300
+    },
+    {
+      "name": "Permanent_Runoff_SaduPaint",
+      "material": "M_RunoffSaduPaint",
+      "vertices": 107412,
+      "triangles": 53706
+    },
+    {
+      "name": "Permanent_Runoff_AsphaltPaint",
+      "material": "M_RunoffAsphaltPaint",
+      "vertices": 44856,
+      "triangles": 22428
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Lusail TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 301.1,
+      "gltfPositionMeters": [
+        -329.029,
+        10.577794439571354,
+        279.579
+      ],
+      "gltfTargetMeters": [
+        -341.26,
+        3.26372714262021,
+        304.635
+      ],
+      "ue5PositionCm": [
+        -32902.9,
+        27957.9,
+        1057.7794439571355
+      ],
+      "ue5TargetCm": [
+        -34126.0,
+        30463.5,
+        326.372714262021
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Lusail TV Sector 2",
+      "trackDistanceStart": 301.1,
+      "trackDistanceEnd": 602.2,
+      "gltfPositionMeters": [
+        -474.256,
+        9.724522236218162,
+        14.731
+      ],
+      "gltfTargetMeters": [
+        -486.912,
+        2.3743075399852676,
+        40.019
+      ],
+      "ue5PositionCm": [
+        -47425.6,
+        1473.1,
+        972.4522236218162
+      ],
+      "ue5TargetCm": [
+        -48691.2,
+        4001.8999999999996,
+        237.43075399852677
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Lusail TV Sector 3",
+      "trackDistanceStart": 602.2,
+      "trackDistanceEnd": 903.3,
+      "gltfPositionMeters": [
+        -639.815,
+        9.478977126605121,
+        -249.451
+      ],
+      "gltfTargetMeters": [
+        -621.438,
+        2.0522706495396768,
+        -225.994
+      ],
+      "ue5PositionCm": [
+        -63981.50000000001,
+        -24945.1,
+        947.8977126605122
+      ],
+      "ue5TargetCm": [
+        -62143.799999999996,
+        -22599.4,
+        205.22706495396767
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Lusail TV Sector 4",
+      "trackDistanceStart": 903.3,
+      "trackDistanceEnd": 1204.4,
+      "gltfPositionMeters": [
+        -362.196,
+        9.25461944619014,
+        -157.666
+      ],
+      "gltfTargetMeters": [
+        -376.931,
+        1.810289131917532,
+        -182.693
+      ],
+      "ue5PositionCm": [
+        -36219.600000000006,
+        -15766.6,
+        925.461944619014
+      ],
+      "ue5TargetCm": [
+        -37693.1,
+        -18269.300000000003,
+        181.0289131917532
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-05",
+      "name": "Lusail TV Sector 5",
+      "trackDistanceStart": 1204.4,
+      "trackDistanceEnd": 1505.5,
+      "gltfPositionMeters": [
+        -291.059,
+        9.561372033987949,
+        -450.923
+      ],
+      "gltfTargetMeters": [
+        -283.961,
+        2.184370148190013,
+        -423.442
+      ],
+      "ue5PositionCm": [
+        -29105.9,
+        -45092.3,
+        956.1372033987949
+      ],
+      "ue5TargetCm": [
+        -28396.100000000002,
+        -42344.2,
+        218.43701481900132
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Lusail TV Sector 6",
+      "trackDistanceStart": 1505.5,
+      "trackDistanceEnd": 1806.6,
+      "gltfPositionMeters": [
+        -87.623,
+        9.048316873462307,
+        -674.578
+      ],
+      "gltfTargetMeters": [
+        -81.85,
+        1.627673818854217,
+        -647.804
+      ],
+      "ue5PositionCm": [
+        -8762.300000000001,
+        -67457.8,
+        904.8316873462306
+      ],
+      "ue5TargetCm": [
+        -8184.999999999999,
+        -64780.399999999994,
+        162.7673818854217
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Lusail TV Sector 7",
+      "trackDistanceStart": 1806.6,
+      "trackDistanceEnd": 2107.7,
+      "gltfPositionMeters": [
+        96.931,
+        10.002210613919866,
+        -519.762
+      ],
+      "gltfTargetMeters": [
+        91.211,
+        2.4973189104361335,
+        -546.614
+      ],
+      "ue5PositionCm": [
+        9693.1,
+        -51976.2,
+        1000.2210613919866
+      ],
+      "ue5TargetCm": [
+        9121.1,
+        -54661.4,
+        249.73189104361336
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Lusail TV Sector 8",
+      "trackDistanceStart": 2107.7,
+      "trackDistanceEnd": 2408.9,
+      "gltfPositionMeters": [
+        -8.171,
+        10.737849429376809,
+        -367.157
+      ],
+      "gltfTargetMeters": [
+        -14.847,
+        3.199175882338366,
+        -340.459
+      ],
+      "ue5PositionCm": [
+        -817.0999999999999,
+        -36715.7,
+        1073.7849429376809
+      ],
+      "ue5TargetCm": [
+        -1484.7,
+        -34045.9,
+        319.91758823383657
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Lusail TV Sector 9",
+      "trackDistanceStart": 2408.9,
+      "trackDistanceEnd": 2710.0,
+      "gltfPositionMeters": [
+        288.868,
+        10.979135909961554,
+        -466.53
+      ],
+      "gltfTargetMeters": [
+        267.139,
+        3.6318532384961535,
+        -447.223
+      ],
+      "ue5PositionCm": [
+        28886.8,
+        -46653.0,
+        1097.9135909961553
+      ],
+      "ue5TargetCm": [
+        26713.9,
+        -44722.3,
+        363.1853238496154
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-10",
+      "name": "Lusail TV Sector 10",
+      "trackDistanceStart": 2710.0,
+      "trackDistanceEnd": 3011.1,
+      "gltfPositionMeters": [
+        191.082,
+        10.39029759934681,
+        -210.778
+      ],
+      "gltfTargetMeters": [
+        217.372,
+        2.902317688561114,
+        -219.66
+      ],
+      "ue5PositionCm": [
+        19108.2,
+        -21077.8,
+        1039.0297599346811
+      ],
+      "ue5TargetCm": [
+        21737.2,
+        -21966.0,
+        290.2317688561114
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Lusail TV Sector 11",
+      "trackDistanceStart": 3011.1,
+      "trackDistanceEnd": 3312.2,
+      "gltfPositionMeters": [
+        -32.53,
+        10.199493468518753,
+        -58.39
+      ],
+      "gltfTargetMeters": [
+        -3.501,
+        2.7924529046522912,
+        -63.131
+      ],
+      "ue5PositionCm": [
+        -3253.0,
+        -5839.0,
+        1019.9493468518754
+      ],
+      "ue5TargetCm": [
+        -350.09999999999997,
+        -6313.1,
+        279.2452904652291
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Lusail TV Sector 12",
+      "trackDistanceStart": 3312.2,
+      "trackDistanceEnd": 3613.3,
+      "gltfPositionMeters": [
+        206.0,
+        11.2109704599681,
+        137.502
+      ],
+      "gltfTargetMeters": [
+        192.459,
+        3.7766043384481223,
+        113.472
+      ],
+      "ue5PositionCm": [
+        20600.0,
+        13750.2,
+        1121.09704599681
+      ],
+      "ue5TargetCm": [
+        19245.9,
+        11347.199999999999,
+        377.66043384481225
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Lusail TV Sector 13",
+      "trackDistanceStart": 3613.3,
+      "trackDistanceEnd": 3914.4,
+      "gltfPositionMeters": [
+        511.667,
+        11.202492985861907,
+        69.581
+      ],
+      "gltfTargetMeters": [
+        492.801,
+        3.878648440142103,
+        90.932
+      ],
+      "ue5PositionCm": [
+        51166.7,
+        6958.1,
+        1120.2492985861907
+      ],
+      "ue5TargetCm": [
+        49280.1,
+        9093.2,
+        387.8648440142103
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-14",
+      "name": "Lusail TV Sector 14",
+      "trackDistanceStart": 3914.4,
+      "trackDistanceEnd": 4215.5,
+      "gltfPositionMeters": [
+        616.355,
+        11.678389872080434,
+        343.243
+      ],
+      "gltfTargetMeters": [
+        606.198,
+        4.1831759330925715,
+        317.859
+      ],
+      "ue5PositionCm": [
+        61635.5,
+        34324.3,
+        1167.8389872080434
+      ],
+      "ue5TargetCm": [
+        60619.799999999996,
+        31785.899999999998,
+        418.3175933092572
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Lusail TV Sector 15",
+      "trackDistanceStart": 4215.5,
+      "trackDistanceEnd": 4516.6,
+      "gltfPositionMeters": [
+        357.411,
+        12.389122749434897,
+        388.707
+      ],
+      "gltfTargetMeters": [
+        368.73,
+        5.068110871506386,
+        413.648
+      ],
+      "ue5PositionCm": [
+        35741.1,
+        38870.7,
+        1238.9122749434896
+      ],
+      "ue5TargetCm": [
+        36873.0,
+        41364.8,
+        506.8110871506386
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Lusail TV Sector 16",
+      "trackDistanceStart": 4516.6,
+      "trackDistanceEnd": 4817.7,
+      "gltfPositionMeters": [
+        106.475,
+        11.372211078968077,
+        509.426
+      ],
+      "gltfTargetMeters": [
+        133.557,
+        4.010073864977631,
+        505.444
+      ],
+      "ue5PositionCm": [
+        10647.5,
+        50942.6,
+        1137.2211078968076
+      ],
+      "ue5TargetCm": [
+        13355.699999999999,
+        50544.4,
+        401.0073864977631
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Lusail TV Sector 17",
+      "trackDistanceStart": 4817.7,
+      "trackDistanceEnd": 5118.8,
+      "gltfPositionMeters": [
+        -19.319,
+        12.374968924961903,
+        794.411
+      ],
+      "gltfTargetMeters": [
+        -11.314,
+        4.9063216579533995,
+        766.599
+      ],
+      "ue5PositionCm": [
+        -1931.8999999999999,
+        79441.09999999999,
+        1237.4968924961904
+      ],
+      "ue5TargetCm": [
+        -1131.4,
+        76659.90000000001,
+        490.63216579534
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-18",
+      "name": "Lusail TV Sector 18",
+      "trackDistanceStart": 5118.8,
+      "trackDistanceEnd": 5419.9,
+      "gltfPositionMeters": [
+        -183.621,
+        11.86579105433821,
+        542.004
+      ],
+      "gltfTargetMeters": [
+        -195.949,
+        4.669611012399196,
+        567.156
+      ],
+      "ue5PositionCm": [
+        -18362.100000000002,
+        54200.4,
+        1186.579105433821
+      ],
+      "ue5TargetCm": [
+        -19594.9,
+        56715.59999999999,
+        466.9611012399196
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Lusail Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5419.9,
+      "gltfPositionMeters": [
+        180.52,
+        137.264,
+        -139.666
+      ],
+      "gltfTargetMeters": [
+        0.52,
+        2.264,
+        0.334
+      ],
+      "ue5PositionCm": [
+        18052.0,
+        -13966.6,
+        13726.4
+      ],
+      "ue5TargetCm": [
+        52.0,
+        33.4,
+        226.4
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 51.4510383,
+    "lat": 25.4869028,
+    "shiftM": 5419.926,
+    "declared": true,
+    "offsetM": 0.002,
+    "gridS": 271.42,
+    "gantryS": 271.42,
+    "timingS": 0.154,
+    "controlToStartM": 271.27,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 267.893,
+        "offsetFromStartM": -3.531,
+        "lateralM": -2.199,
+        "side": "left",
+        "eastM": -400.205,
+        "southM": 202.541,
+        "frontS": 269.993
+      },
+      {
+        "number": 2,
+        "s": 259.895,
+        "offsetFromStartM": -11.529,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": -392.486,
+        "southM": 207.418,
+        "frontS": 261.993
+      },
+      {
+        "number": 3,
+        "s": 251.893,
+        "offsetFromStartM": -19.531,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": -392.476,
+        "southM": 216.55,
+        "frontS": 253.993
+      },
+      {
+        "number": 4,
+        "s": 243.895,
+        "offsetFromStartM": -27.529,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": -384.754,
+        "southM": 221.424,
+        "frontS": 245.994
+      },
+      {
+        "number": 5,
+        "s": 235.892,
+        "offsetFromStartM": -35.532,
+        "lateralM": -2.199,
+        "side": "left",
+        "eastM": -384.734,
+        "southM": 230.556,
+        "frontS": 237.994
+      },
+      {
+        "number": 6,
+        "s": 227.89,
+        "offsetFromStartM": -43.534,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": -377.015,
+        "southM": 235.43,
+        "frontS": 229.992
+      },
+      {
+        "number": 7,
+        "s": 219.895,
+        "offsetFromStartM": -51.529,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -376.996,
+        "southM": 244.559,
+        "frontS": 221.993
+      },
+      {
+        "number": 8,
+        "s": 211.891,
+        "offsetFromStartM": -59.533,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": -369.274,
+        "southM": 249.433,
+        "frontS": 213.993
+      },
+      {
+        "number": 9,
+        "s": 203.895,
+        "offsetFromStartM": -67.529,
+        "lateralM": -2.198,
+        "side": "left",
+        "eastM": -369.254,
+        "southM": 258.562,
+        "frontS": 205.993
+      },
+      {
+        "number": 10,
+        "s": 195.891,
+        "offsetFromStartM": -75.534,
+        "lateralM": 2.202,
+        "side": "right",
+        "eastM": -361.532,
+        "southM": 263.435,
+        "frontS": 197.992
+      },
+      {
+        "number": 11,
+        "s": 187.895,
+        "offsetFromStartM": -83.529,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": -361.512,
+        "southM": 272.564,
+        "frontS": 189.994
+      },
+      {
+        "number": 12,
+        "s": 179.891,
+        "offsetFromStartM": -91.533,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -353.79,
+        "southM": 277.437,
+        "frontS": 181.992
+      },
+      {
+        "number": 13,
+        "s": 171.892,
+        "offsetFromStartM": -99.532,
+        "lateralM": -2.202,
+        "side": "left",
+        "eastM": -353.767,
+        "southM": 286.566,
+        "frontS": 173.993
+      },
+      {
+        "number": 14,
+        "s": 163.894,
+        "offsetFromStartM": -107.53,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -346.046,
+        "southM": 291.437,
+        "frontS": 165.992
+      },
+      {
+        "number": 15,
+        "s": 155.893,
+        "offsetFromStartM": -115.531,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -346.025,
+        "southM": 300.568,
+        "frontS": 157.994
+      },
+      {
+        "number": 16,
+        "s": 147.895,
+        "offsetFromStartM": -123.529,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": -338.302,
+        "southM": 305.438,
+        "frontS": 149.993
+      },
+      {
+        "number": 17,
+        "s": 139.892,
+        "offsetFromStartM": -131.532,
+        "lateralM": -2.202,
+        "side": "left",
+        "eastM": -338.281,
+        "southM": 314.569,
+        "frontS": 141.992
+      },
+      {
+        "number": 18,
+        "s": 131.893,
+        "offsetFromStartM": -139.531,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": -330.556,
+        "southM": 319.436,
+        "frontS": 133.993
+      },
+      {
+        "number": 19,
+        "s": 123.895,
+        "offsetFromStartM": -147.529,
+        "lateralM": -2.198,
+        "side": "left",
+        "eastM": -330.533,
+        "southM": 328.566,
+        "frontS": 125.993
+      },
+      {
+        "number": 20,
+        "s": 115.894,
+        "offsetFromStartM": -155.531,
+        "lateralM": 2.202,
+        "side": "right",
+        "eastM": -322.809,
+        "southM": 333.436,
+        "frontS": 117.992
+      },
+      {
+        "number": 21,
+        "s": 107.891,
+        "offsetFromStartM": -163.533,
+        "lateralM": -2.198,
+        "side": "left",
+        "eastM": -322.786,
+        "southM": 342.567,
+        "frontS": 109.992
+      },
+      {
+        "number": 22,
+        "s": 99.893,
+        "offsetFromStartM": -171.531,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": -315.064,
+        "southM": 347.437,
+        "frontS": 101.993
+      }
+    ],
+    "gridStripesS": [
+      271.424,
+      0.154
+    ],
+    "lightsS": 271.424,
+    "polePaintGapM": 1.02
+  },
+  "centerlineSource": "circuits/lusail.ref.geojson (role=centerline)",
+  "widthSource": "circuits/lusail.ref.geojson (edge rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 998.09,
+      "station": 499,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -93.36,
+      "level": -1,
+      "class": "unclassified"
+    },
+    {
+      "s": 1710.11,
+      "station": 855,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 55.5,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4887.92,
+      "station": 2444,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -152.36,
+      "level": -1,
+      "class": "unclassified"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 1232.2,
+    "source": "circuits/lusail.ref.geojson role=pit",
+    "widthM": 7.0,
+    "entryStation": 2401,
+    "exitStation": 319,
+    "entryS": 4801.9,
+    "exitS": 638.11,
+    "samples": 411,
+    "tunnelSamples": 0
+  },
+  "bankFile": "LusailBank.bin",
+  "overrideSHA256": "1f447f7f676e5bd95afb8cb54364e282f6b49ef784d5df68e60adf1dc3cf4289",
+  "overrideInputsSHA256": "79c647125009c856164620345a6aad2d6169feb24d85747529a4debb38c37f42",
+  "venueBoundsMeters": {
+    "min": [
+      -1041.64,
+      -7.1,
+      -1116.44
+    ],
+    "max": [
+      1062.39,
+      33.4,
+      1195.91
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.4, \"bridgeShapes\": 18, \"buildingPct\": 8.9, \"buildings\": 218, \"landcover\": true, \"maxRemovalM\": 6.61, \"outsideFilePct\": 60.6, \"pixels\": 11554, \"removedPct\": 9.1, \"treePct\": 0.0, \"waterPct\": 0.0}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-12-37.json",
+    "medianErrorM": 2.14,
+    "p95ErrorM": 4.07,
+    "maxGapM": 60,
+    "lapWeight": 0.9,
+    "referenceSpanM": 4.2,
+    "rawSpanM": 3.96,
+    "spanM": 4.16,
+    "maxAdjustmentM": 0.23,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Lusail_Landmark_Steel",
+      "Permanent_Lusail_Landmark_Glass",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Runoff_SaduPaint",
+      "Permanent_Runoff_AsphaltPaint",
+      "Shoulder_Lusail",
+      "Land_Lusail",
+      "Detail_Lusail"
+    ],
+    "pitMerge": {
+      "stations": 44,
+      "taper": 10,
+      "maxHeightAdjustmentM": 0.6893
+    },
+    "bridges": 0,
+    "instances": 2421,
+    "hism": {
+      "count": 1191,
+      "mode": "ground",
+      "seated": 946,
+      "maxAdjustmentM": 0.964,
+      "sourceSHA256": "b518f3a2bda06d7b906d9961337505dee3535fe33b307dd4f59792f70377f112"
+    },
+    "water": {
+      "bodies": 0,
+      "shifted": 0,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 178,
+        "maxExtentM": 366.6
+      },
+      "structure": {
+        "clusters": 6,
+        "maxExtentM": 373.4
+      }
+    },
+    "detail": {
+      "pieces": 3045,
+      "attached": 3019
+    },
+    "bank": true
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.03,
+  "bankSHA256": "a6d98e990e1769722d4caf3e0b80ea01eca8edab11b20462c0b892637ea63a9c",
+  "centerlineLapTimeS": 107.894,
+  "circuit": "sepang",
+  "dRaceRangeM": [
+    -7.131,
+    6.656
+  ],
+  "elapsedS": 10.71,
+  "gainVsCenterlineS": 16.094,
+  "gainVsMinCurvS": 2.779,
+  "kerbStripsMatched": 0,
+  "kerbsSource": "curvature-synthetic",
+  "lapLengthM": 5537.39,
+  "leftKerbFraction": 0.154,
+  "lineSHA256": "6eca57134218d5656add66f0d6dffaef57f0e6f171fc6572b8f405aa2e215d20",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 94.58,
+  "minTimeLapTimeS": 91.8,
+  "rightKerbFraction": 0.258,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/SepangRoad.bin",
+  "roadSHA256": "5967d89be460dcb36a20742a9784cc44bb2629bf9bf6288bd4596b62f582e6f1",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2769,
+  "street": false,
+  "vMaxKmh": 322.0,
+  "vMinKmh": 53.1,
+  "version": 1
+}

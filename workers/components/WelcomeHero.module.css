@@ -1,0 +1,35 @@
+.welcome {
+  color-scheme: dark;
+  margin: auto;
+  max-width: calc(100% - 48px);
+  max-height: calc(100dvh - 48px);
+  padding: 36px;
+  color: var(--stint-white);
+  background: rgb(31 31 31 / 6%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid #ffffff29;
+  border-radius: 22px;
+  text-align: center;
+  font-family: ui-rounded, var(--font-sans);
+  box-shadow: 0 24px 80px #0006;
+}
+.welcome[open] { display: grid; gap: 24px; }
+.welcome::backdrop { background: rgb(11 11 11 / 72%); }
+.welcome, .welcome::backdrop { animation: enter 300ms ease-in-out; transition: opacity 300ms ease-in-out; }
+:global([data-reduced=true]) .welcome, :global([data-reduced=true]) .welcome::backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+.welcome[data-leaving], .welcome[data-leaving]::backdrop { opacity: 0; }
+@keyframes enter { from {opacity: 0} to {opacity: 1} }
+.brand, .actions, .actions button { display: flex; align-items: center; justify-content: center; }
+.brand { gap: 10px; font-weight: 700; font-size: 13px; letter-spacing: 2.4px; }
+.brand::before { content: ""; background: var(--stint-red); width: 22px; height: 5px; border-radius: 5px; }
+.welcome h1 { font-size: 28px; line-height: 1.12; letter-spacing: -.8px; text-wrap: balance; }
+.welcome p { font: 400 14px/1.55 var(--font-sans); color: #dedee1; max-width: 360px; margin: 10px auto 0; text-wrap: pretty; }
+.actions { gap: 12px; flex-wrap: wrap; }
+.actions button { gap: 8px; border: 1px solid #ffffff40; border-radius: 9999px; background: #ffffff1a; padding: 12px 18px; font: 600 14px var(--font-sans); min-height: 44px; }
+.actions button:last-child { background: var(--stint-red); border-color: transparent; font-weight: 700; }
+.actions button:hover { filter: brightness(1.18); }
+@media (max-width: 540px) { .actions { flex-direction: column; } .actions button { width: 100%; } .welcome { padding-inline: 22px; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .welcome { background: var(--stint-asphalt); backdrop-filter: none; } }

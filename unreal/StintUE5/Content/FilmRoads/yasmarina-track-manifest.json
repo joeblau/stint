@@ -1,0 +1,1398 @@
+{
+  "version": 2,
+  "circuitID": "yasmarina",
+  "displayName": "Yas Marina",
+  "eventName": "Abu Dhabi Grand Prix",
+  "circuitName": "Yas Marina Circuit",
+  "round": 23,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 24.469759689985985,
+    "longitude": 54.605263432618756,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110765.03818088149,
+    "lonMetersPerDeg": 101379.04317709112
+  },
+  "lapLengthMeters": 5280.3,
+  "fiaLengthMeters": 5281.0,
+  "stationCount": 2643,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": 1.824,
+    "max": 12.865,
+    "span": 11.042
+  },
+  "maxBankingDegrees": 5.0,
+  "lighting": {
+    "mode": "dusk_night",
+    "night": true,
+    "sunPitchDeg": -4.1,
+    "sunYawDeg": -26.94
+  },
+  "glbFile": "YasmarinaVenue.glb",
+  "glbSHA256": "3c570823b9982008e929f5c0f60cc8336dbd83c646aaf8e1df95d31a8483db90",
+  "glbBytes": 46216260,
+  "provenanceFile": "yasmarina-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -794.3,
+      -6.2,
+      -1404.3
+    ],
+    "max": [
+      855.0,
+      121.0,
+      1151.2
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -79430.0,
+      -140430.0,
+      -620.0
+    ],
+    "max": [
+      85500.0,
+      115120.0,
+      12100.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Yasmarina_Hotel_Podium",
+      "material": "M_YasHotelFacade",
+      "vertices": 290,
+      "triangles": 126
+    },
+    {
+      "name": "Permanent_Yasmarina_Hotel_Wings",
+      "material": "M_YasHotelGlass",
+      "vertices": 254,
+      "triangles": 110
+    },
+    {
+      "name": "Permanent_Yasmarina_HotelOverpass_Glass",
+      "material": "M_YasHotelGlass",
+      "vertices": 57,
+      "triangles": 25
+    },
+    {
+      "name": "Permanent_Yasmarina_Landmark_GridshellFrame",
+      "material": "M_YasGridshellFrame",
+      "vertices": 4420,
+      "triangles": 2210
+    },
+    {
+      "name": "Permanent_Yasmarina_Landmark_GridshellPanels",
+      "material": "M_YasGridshellPanel",
+      "vertices": 708,
+      "triangles": 354
+    },
+    {
+      "name": "Permanent_Yasmarina_PitTunnel_Box",
+      "material": "M_Concrete",
+      "vertices": 2664,
+      "triangles": 1332
+    },
+    {
+      "name": "Permanent_Yasmarina_PitTunnel_Portals",
+      "material": "M_Concrete",
+      "vertices": 120,
+      "triangles": 60
+    },
+    {
+      "name": "Temporary_Yasmarina_PitTunnel_TrackWalls",
+      "material": "M_Concrete",
+      "vertices": 396,
+      "triangles": 198
+    },
+    {
+      "name": "Permanent_Yasmarina_Landmark_RedRoof",
+      "material": "M_YasRedRoof",
+      "vertices": 3622,
+      "triangles": 4458
+    },
+    {
+      "name": "Permanent_Yasmarina_SailCanopies",
+      "material": "M_StadiumRoof",
+      "vertices": 400,
+      "triangles": 200
+    },
+    {
+      "name": "Permanent_Yasmarina_CurvedCanopies",
+      "material": "M_StadiumRoof",
+      "vertices": 1760,
+      "triangles": 880
+    },
+    {
+      "name": "Temporary_Yasmarina_Pontoons",
+      "material": "M_YasPontoon",
+      "vertices": 5426,
+      "triangles": 2332
+    },
+    {
+      "name": "Temporary_Yasmarina_Superyachts_Hull",
+      "material": "M_YachtWhite",
+      "vertices": 30816,
+      "triangles": 15408
+    },
+    {
+      "name": "Temporary_Yasmarina_Superyachts_Deck",
+      "material": "M_TeakDeck",
+      "vertices": 4740,
+      "triangles": 2370
+    },
+    {
+      "name": "Temporary_Yasmarina_Superyachts_Glass",
+      "material": "M_GlassDark",
+      "vertices": 7520,
+      "triangles": 3760
+    },
+    {
+      "name": "Permanent_Track_Kerbs_Band",
+      "material": "M_KerbBand",
+      "vertices": 3648,
+      "triangles": 1824
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 21152,
+      "triangles": 21144
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 10576,
+      "triangles": 10572
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2187,
+      "triangles": 729
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 752,
+      "triangles": 750
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2520,
+      "triangles": 1260
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 3648,
+      "triangles": 1824
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 7140,
+      "triangles": 3570
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 10788,
+      "triangles": 5394
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 10576,
+      "triangles": 10572
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1869,
+      "triangles": 623
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 4137,
+      "triangles": 1509
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 57624,
+      "triangles": 28812
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 756,
+      "triangles": 378
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 4628,
+      "triangles": 2314
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 11516,
+      "triangles": 5758
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 13720,
+      "triangles": 6860
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 2828,
+      "triangles": 1414
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 1920,
+      "triangles": 960
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 168,
+      "triangles": 84
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 5008,
+      "triangles": 2504
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 176,
+      "triangles": 88
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 112,
+      "triangles": 56
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 736,
+      "triangles": 368
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Yasmarina TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 293.4,
+      "gltfPositionMeters": [
+        45.152,
+        10.442413631168225,
+        -49.857
+      ],
+      "gltfTargetMeters": [
+        32.369,
+        3.038555319919847,
+        -24.931
+      ],
+      "ue5PositionCm": [
+        4515.2,
+        -4985.7,
+        1044.2413631168226
+      ],
+      "ue5TargetCm": [
+        3236.9,
+        -2493.1,
+        303.8555319919847
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Yasmarina TV Sector 2",
+      "trackDistanceStart": 293.4,
+      "trackDistanceEnd": 586.7,
+      "gltfPositionMeters": [
+        260.176,
+        11.385049105618743,
+        -114.713
+      ],
+      "gltfTargetMeters": [
+        288.187,
+        3.953750817179053,
+        -104.902
+      ],
+      "ue5PositionCm": [
+        26017.6,
+        -11471.3,
+        1138.5049105618743
+      ],
+      "ue5TargetCm": [
+        28818.7,
+        -10490.2,
+        395.37508171790535
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Yasmarina TV Sector 3",
+      "trackDistanceStart": 586.7,
+      "trackDistanceEnd": 880.1,
+      "gltfPositionMeters": [
+        132.918,
+        19.712657203885588,
+        -322.532
+      ],
+      "gltfTargetMeters": [
+        155.04,
+        11.781380516054648,
+        -338.385
+      ],
+      "ue5PositionCm": [
+        13291.800000000001,
+        -32253.199999999997,
+        1971.2657203885587
+      ],
+      "ue5TargetCm": [
+        15504.0,
+        -33838.5,
+        1178.1380516054649
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Yasmarina TV Sector 4",
+      "trackDistanceStart": 880.1,
+      "trackDistanceEnd": 1173.4,
+      "gltfPositionMeters": [
+        98.399,
+        17.321124165756498,
+        -589.85
+      ],
+      "gltfTargetMeters": [
+        75.035,
+        10.514783348974346,
+        -576.698
+      ],
+      "ue5PositionCm": [
+        9839.9,
+        -58985.0,
+        1732.1124165756498
+      ],
+      "ue5TargetCm": [
+        7503.5,
+        -57669.799999999996,
+        1051.4783348974345
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Yasmarina TV Sector 5",
+      "trackDistanceStart": 1173.4,
+      "trackDistanceEnd": 1466.8,
+      "gltfPositionMeters": [
+        78.807,
+        13.189842759347346,
+        -884.999
+      ],
+      "gltfTargetMeters": [
+        58.974,
+        5.723085662958827,
+        -866.348
+      ],
+      "ue5PositionCm": [
+        7880.7,
+        -88499.90000000001,
+        1318.9842759347346
+      ],
+      "ue5TargetCm": [
+        5897.4,
+        -86634.79999999999,
+        572.3085662958827
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Yasmarina TV Sector 6",
+      "trackDistanceStart": 1466.8,
+      "trackDistanceEnd": 1760.1,
+      "gltfPositionMeters": [
+        -37.041,
+        11.613430146215041,
+        -830.886
+      ],
+      "gltfTargetMeters": [
+        -51.558,
+        4.129963568260997,
+        -852.651
+      ],
+      "ue5PositionCm": [
+        -3704.0999999999995,
+        -83088.59999999999,
+        1161.3430146215042
+      ],
+      "ue5TargetCm": [
+        -5155.8,
+        -85265.09999999999,
+        412.9963568260997
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Yasmarina TV Sector 7",
+      "trackDistanceStart": 1760.1,
+      "trackDistanceEnd": 2053.5,
+      "gltfPositionMeters": [
+        -129.169,
+        13.019248056711676,
+        -551.727
+      ],
+      "gltfTargetMeters": [
+        -145.125,
+        5.642925139484736,
+        -573.992
+      ],
+      "ue5PositionCm": [
+        -12916.900000000001,
+        -55172.7,
+        1301.9248056711676
+      ],
+      "ue5TargetCm": [
+        -14512.5,
+        -57399.2,
+        564.2925139484736
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Yasmarina TV Sector 8",
+      "trackDistanceStart": 2053.5,
+      "trackDistanceEnd": 2346.8,
+      "gltfPositionMeters": [
+        -266.897,
+        13.01493342040378,
+        -287.907
+      ],
+      "gltfTargetMeters": [
+        -239.416,
+        5.5961340039013585,
+        -295.565
+      ],
+      "ue5PositionCm": [
+        -26689.7,
+        -28790.699999999997,
+        1301.4933420403781
+      ],
+      "ue5TargetCm": [
+        -23941.6,
+        -29556.5,
+        559.6134003901359
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Yasmarina TV Sector 9",
+      "trackDistanceStart": 2346.8,
+      "trackDistanceEnd": 2640.2,
+      "gltfPositionMeters": [
+        -310.04,
+        10.895736422545072,
+        5.346
+      ],
+      "gltfTargetMeters": [
+        -325.313,
+        3.4929190724287746,
+        -16.582
+      ],
+      "ue5PositionCm": [
+        -31004.000000000004,
+        534.6,
+        1089.5736422545071
+      ],
+      "ue5TargetCm": [
+        -32531.3,
+        -1658.2,
+        349.29190724287747
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Yasmarina TV Sector 10",
+      "trackDistanceStart": 2640.2,
+      "trackDistanceEnd": 2933.5,
+      "gltfPositionMeters": [
+        -309.473,
+        13.664899637814518,
+        225.214
+      ],
+      "gltfTargetMeters": [
+        -290.69,
+        6.220865798379894,
+        203.693
+      ],
+      "ue5PositionCm": [
+        -30947.300000000003,
+        22521.4,
+        1366.4899637814517
+      ],
+      "ue5TargetCm": [
+        -29069.0,
+        20369.300000000003,
+        622.0865798379893
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Yasmarina TV Sector 11",
+      "trackDistanceStart": 2933.5,
+      "trackDistanceEnd": 3226.9,
+      "gltfPositionMeters": [
+        -99.341,
+        11.577412438199671,
+        427.603
+      ],
+      "gltfTargetMeters": [
+        -126.35,
+        4.175861740668209,
+        436.108
+      ],
+      "ue5PositionCm": [
+        -9934.099999999999,
+        42760.3,
+        1157.7412438199672
+      ],
+      "ue5TargetCm": [
+        -12635.0,
+        43610.8,
+        417.5861740668209
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Yasmarina TV Sector 12",
+      "trackDistanceStart": 3226.9,
+      "trackDistanceEnd": 3520.2,
+      "gltfPositionMeters": [
+        110.617,
+        11.526294062742764,
+        640.719
+      ],
+      "gltfTargetMeters": [
+        107.781,
+        4.167891135448053,
+        613.544
+      ],
+      "ue5PositionCm": [
+        11061.7,
+        64071.90000000001,
+        1152.6294062742763
+      ],
+      "ue5TargetCm": [
+        10778.1,
+        61354.4,
+        416.7891135448053
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Yasmarina TV Sector 13",
+      "trackDistanceStart": 3520.2,
+      "trackDistanceEnd": 3813.6,
+      "gltfPositionMeters": [
+        398.115,
+        11.12812623162188,
+        751.683
+      ],
+      "gltfTargetMeters": [
+        374.652,
+        3.8965427945623055,
+        730.775
+      ],
+      "ue5PositionCm": [
+        39811.5,
+        75168.3,
+        1112.8126231621882
+      ],
+      "ue5TargetCm": [
+        37465.2,
+        73077.5,
+        389.65427945623054
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-14",
+      "name": "Yasmarina TV Sector 14",
+      "trackDistanceStart": 3813.6,
+      "trackDistanceEnd": 4106.9,
+      "gltfPositionMeters": [
+        278.084,
+        11.76484190529694,
+        543.903
+      ],
+      "gltfTargetMeters": [
+        291.995,
+        4.44918830595504,
+        570.423
+      ],
+      "ue5PositionCm": [
+        27808.4,
+        54390.3,
+        1176.484190529694
+      ],
+      "ue5TargetCm": [
+        29199.5,
+        57042.3,
+        444.918830595504
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Yasmarina TV Sector 15",
+      "trackDistanceStart": 4106.9,
+      "trackDistanceEnd": 4400.3,
+      "gltfPositionMeters": [
+        3.601,
+        11.144698672337395,
+        459.454
+      ],
+      "gltfTargetMeters": [
+        29.988,
+        3.809904557282034,
+        470.076
+      ],
+      "ue5PositionCm": [
+        360.1,
+        45945.4,
+        1114.4698672337395
+      ],
+      "ue5TargetCm": [
+        2998.8,
+        47007.600000000006,
+        380.99045572820336
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Yasmarina TV Sector 16",
+      "trackDistanceStart": 4400.3,
+      "trackDistanceEnd": 4693.6,
+      "gltfPositionMeters": [
+        149.304,
+        11.49080969989048,
+        250.203
+      ],
+      "gltfTargetMeters": [
+        125.154,
+        4.284653525927646,
+        266.13
+      ],
+      "ue5PositionCm": [
+        14930.4,
+        25020.3,
+        1149.080969989048
+      ],
+      "ue5TargetCm": [
+        12515.4,
+        26613.0,
+        428.4653525927646
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Yasmarina TV Sector 17",
+      "trackDistanceStart": 4693.6,
+      "trackDistanceEnd": 4987.0,
+      "gltfPositionMeters": [
+        -135.441,
+        11.985353164626336,
+        250.292
+      ],
+      "gltfTargetMeters": [
+        -118.822,
+        4.303465135776134,
+        227.215
+      ],
+      "ue5PositionCm": [
+        -13544.1,
+        25029.2,
+        1198.5353164626335
+      ],
+      "ue5TargetCm": [
+        -11882.2,
+        22721.5,
+        430.34651357761345
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Yasmarina TV Sector 18",
+      "trackDistanceStart": 4987.0,
+      "trackDistanceEnd": 5280.3,
+      "gltfPositionMeters": [
+        -247.071,
+        12.116624455946317,
+        -9.548
+      ],
+      "gltfTargetMeters": [
+        -258.155,
+        4.798372941583395,
+        18.584
+      ],
+      "ue5PositionCm": [
+        -24707.1,
+        -954.8,
+        1211.6624455946317
+      ],
+      "ue5TargetCm": [
+        -25815.499999999996,
+        1858.3999999999999,
+        479.8372941583395
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Yasmarina Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5280.3,
+      "gltfPositionMeters": [
+        177.964,
+        139.039,
+        -148.466
+      ],
+      "gltfTargetMeters": [
+        -2.036,
+        4.039,
+        -8.466
+      ],
+      "ue5PositionCm": [
+        17796.4,
+        -14846.6,
+        13903.9
+      ],
+      "ue5TargetCm": [
+        -203.6,
+        -846.6,
+        403.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 54.6041571,
+    "lat": 24.4697993,
+    "shiftM": 5146.583,
+    "declared": true,
+    "offsetM": 0.57,
+    "gridS": 109.97,
+    "gantryS": 113.97,
+    "timingS": 0.0,
+    "controlToStartM": 109.972,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 101.968,
+        "offsetFromStartM": -8.004,
+        "lateralM": 1.619,
+        "side": "right",
+        "eastM": -10.901,
+        "southM": -16.627,
+        "frontS": 104.064
+      },
+      {
+        "number": 2,
+        "s": 93.964,
+        "offsetFromStartM": -16.008,
+        "lateralM": -2.783,
+        "side": "left",
+        "eastM": -19.443,
+        "southM": -19.851,
+        "frontS": 96.07
+      },
+      {
+        "number": 3,
+        "s": 85.978,
+        "offsetFromStartM": -23.994,
+        "lateralM": 1.647,
+        "side": "right",
+        "eastM": -26.741,
+        "southM": -14.365,
+        "frontS": 88.078
+      },
+      {
+        "number": 4,
+        "s": 77.976,
+        "offsetFromStartM": -31.996,
+        "lateralM": -2.737,
+        "side": "left",
+        "eastM": -35.282,
+        "southM": -17.589,
+        "frontS": 80.067
+      },
+      {
+        "number": 5,
+        "s": 69.962,
+        "offsetFromStartM": -40.01,
+        "lateralM": 1.635,
+        "side": "right",
+        "eastM": -42.58,
+        "southM": -12.102,
+        "frontS": 72.064
+      },
+      {
+        "number": 6,
+        "s": 61.984,
+        "offsetFromStartM": -47.987,
+        "lateralM": -2.811,
+        "side": "left",
+        "eastM": -51.122,
+        "southM": -15.327,
+        "frontS": 64.087
+      },
+      {
+        "number": 7,
+        "s": 53.967,
+        "offsetFromStartM": -56.005,
+        "lateralM": 1.559,
+        "side": "right",
+        "eastM": -58.419,
+        "southM": -9.84,
+        "frontS": 56.066
+      },
+      {
+        "number": 8,
+        "s": 45.976,
+        "offsetFromStartM": -63.996,
+        "lateralM": -2.858,
+        "side": "left",
+        "eastM": -66.961,
+        "southM": -13.065,
+        "frontS": 48.077
+      },
+      {
+        "number": 9,
+        "s": 37.97,
+        "offsetFromStartM": -72.002,
+        "lateralM": 1.532,
+        "side": "right",
+        "eastM": -74.259,
+        "southM": -7.578,
+        "frontS": 40.07
+      },
+      {
+        "number": 10,
+        "s": 29.969,
+        "offsetFromStartM": -80.003,
+        "lateralM": -2.869,
+        "side": "left",
+        "eastM": -82.8,
+        "southM": -10.803,
+        "frontS": 32.071
+      },
+      {
+        "number": 11,
+        "s": 21.975,
+        "offsetFromStartM": -87.997,
+        "lateralM": 1.542,
+        "side": "right",
+        "eastM": -90.098,
+        "southM": -5.316,
+        "frontS": 24.074
+      },
+      {
+        "number": 12,
+        "s": 13.961,
+        "offsetFromStartM": -96.011,
+        "lateralM": -2.833,
+        "side": "left",
+        "eastM": -98.64,
+        "southM": -8.541,
+        "frontS": 16.062
+      },
+      {
+        "number": 13,
+        "s": 5.974,
+        "offsetFromStartM": -103.998,
+        "lateralM": 1.591,
+        "side": "right",
+        "eastM": -105.937,
+        "southM": -3.054,
+        "frontS": 8.076
+      },
+      {
+        "number": 14,
+        "s": 5277.943,
+        "offsetFromStartM": -111.998,
+        "lateralM": -2.806,
+        "side": "left",
+        "eastM": -114.479,
+        "southM": -6.279,
+        "frontS": 0.072
+      },
+      {
+        "number": 15,
+        "s": 5269.944,
+        "offsetFromStartM": -119.998,
+        "lateralM": 1.592,
+        "side": "right",
+        "eastM": -121.776,
+        "southM": -0.792,
+        "frontS": 5272.04
+      },
+      {
+        "number": 16,
+        "s": 5261.92,
+        "offsetFromStartM": -128.022,
+        "lateralM": -2.777,
+        "side": "left",
+        "eastM": -130.318,
+        "southM": -4.017,
+        "frontS": 5264.028
+      },
+      {
+        "number": 17,
+        "s": 5253.962,
+        "offsetFromStartM": -135.979,
+        "lateralM": 1.7,
+        "side": "right",
+        "eastM": -137.616,
+        "southM": 1.47,
+        "frontS": 5256.058
+      },
+      {
+        "number": 18,
+        "s": 5245.898,
+        "offsetFromStartM": -144.043,
+        "lateralM": -2.587,
+        "side": "left",
+        "eastM": -146.157,
+        "southM": -1.755,
+        "frontS": 5248.002
+      },
+      {
+        "number": 19,
+        "s": 5237.976,
+        "offsetFromStartM": -151.965,
+        "lateralM": 1.953,
+        "side": "right",
+        "eastM": -153.455,
+        "southM": 3.732,
+        "frontS": 5240.073
+      },
+      {
+        "number": 20,
+        "s": 5229.883,
+        "offsetFromStartM": -160.058,
+        "lateralM": -2.265,
+        "side": "left",
+        "eastM": -161.997,
+        "southM": 0.507,
+        "frontS": 5231.983
+      },
+      {
+        "number": 21,
+        "s": 5221.976,
+        "offsetFromStartM": -167.965,
+        "lateralM": 2.303,
+        "side": "right",
+        "eastM": -169.295,
+        "southM": 5.994,
+        "frontS": 5224.081
+      },
+      {
+        "number": 22,
+        "s": 5213.927,
+        "offsetFromStartM": -176.014,
+        "lateralM": -2.011,
+        "side": "left",
+        "eastM": -177.836,
+        "southM": 2.769,
+        "frontS": 5216.015
+      }
+    ],
+    "gridStripesS": [
+      109.972,
+      0.0
+    ],
+    "lightsS": 113.972,
+    "polePaintGapM": 5.499
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/yasmarina/route.geojson",
+  "widthSource": "yasmarina.surface.geojson (measured polygon boundary rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 2901.18,
+      "station": 1452,
+      "kind": "road",
+      "clearanceM": 6.0,
+      "deckDepthM": 1.4,
+      "widthM": 24.0,
+      "spanM": 25.74,
+      "yawDeg": -36.4,
+      "trackYawDeg": 55.478,
+      "gltfMeters": [
+        -249.694,
+        3.862,
+        309.479
+      ],
+      "label": "road bridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4558.56,
+      "station": 2282,
+      "kind": "hotel",
+      "clearanceM": 9.0,
+      "deckDepthM": 1.2,
+      "widthM": 40.0,
+      "spanM": 25.01,
+      "yawDeg": 0.168,
+      "trackYawDeg": -89.832,
+      "gltfMeters": [
+        125.189,
+        3.248,
+        254.132
+      ],
+      "label": "hotel bridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4773.84,
+      "station": 2390,
+      "kind": "footbridge",
+      "clearanceM": 5.5,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 23.76,
+      "yawDeg": -98.0,
+      "trackYawDeg": 171.3,
+      "gltfMeters": [
+        -53.613,
+        2.764,
+        217.378
+      ],
+      "label": "marina footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 729.28,
+      "station": 365,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -78.29,
+      "level": -1,
+      "class": "unclassified"
+    },
+    {
+      "s": 735.27,
+      "station": 368,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -78.17,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2232.47,
+      "station": 1117,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -160.72,
+      "level": -1,
+      "class": "unclassified"
+    },
+    {
+      "s": 2244.47,
+      "station": 1123,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 19.22,
+      "level": -1,
+      "class": "unclassified"
+    },
+    {
+      "s": 2246.47,
+      "station": 1124,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -161.46,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2308.46,
+      "station": 1155,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 26.28,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2897.01,
+      "station": 1450,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 143.54,
+      "level": 1,
+      "class": "unclassified"
+    },
+    {
+      "s": 2901.01,
+      "station": 1452,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -36.32,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 4548.99,
+      "station": 2277,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -7.28,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4772.81,
+      "station": 2389,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -97.96,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 5172.32,
+      "station": 2589,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 81.34,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 5176.32,
+      "station": 2591,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -98.57,
+      "level": -1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 1128.5,
+    "source": "circuits/yasmarina.ref.geojson role=pit",
+    "widthM": 10.4,
+    "entryStation": 2507,
+    "exitStation": 431,
+    "entryS": 5008.35,
+    "exitS": 861.18,
+    "samples": 376,
+    "tunnelSamples": 43
+  },
+  "bankFile": "YasmarinaBank.bin",
+  "overrideSHA256": "9d75d4dada727c6df6bd3c3999ff9dadb183aba7e6607c5efcdecbaed1f7a4a5",
+  "overrideInputsSHA256": "98cde30d8871d9e69ad7597ba61648f0d9e79598fee0427d11e68fb9df688227",
+  "venueBoundsMeters": {
+    "min": [
+      -794.35,
+      -4.71,
+      -1894.66
+    ],
+    "max": [
+      854.96,
+      55.89,
+      1151.21
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 1.0, \"bridgeShapes\": 34, \"buildingPct\": 20.8, \"buildings\": 292, \"landcover\": true, \"maxRemovalM\": 16.34, \"outsideFilePct\": 63.0, \"pixels\": 10488, \"removedPct\": 32.6, \"treePct\": 13.1, \"waterPct\": 15.4}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-3-36.json",
+    "medianErrorM": 2.5,
+    "p95ErrorM": 5.83,
+    "maxGapM": 88,
+    "lapWeight": 0.9,
+    "referenceSpanM": 10.86,
+    "rawSpanM": 11.04,
+    "spanM": 10.72,
+    "maxAdjustmentM": 1.73,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Yasmarina_Hotel_Podium",
+      "Permanent_Yasmarina_Hotel_Wings",
+      "Permanent_Yasmarina_HotelOverpass_Glass",
+      "Permanent_Yasmarina_Landmark_GridshellFrame",
+      "Permanent_Yasmarina_Landmark_GridshellPanels",
+      "Permanent_Yasmarina_PitTunnel_Box",
+      "Permanent_Yasmarina_PitTunnel_Portals",
+      "Temporary_Yasmarina_PitTunnel_TrackWalls",
+      "Permanent_Yasmarina_Landmark_RedRoof",
+      "Permanent_Yasmarina_SailCanopies",
+      "Permanent_Yasmarina_CurvedCanopies",
+      "Temporary_Yasmarina_Pontoons",
+      "Temporary_Yasmarina_Superyachts_Hull",
+      "Temporary_Yasmarina_Superyachts_Deck",
+      "Temporary_Yasmarina_Superyachts_Glass",
+      "Permanent_Track_Kerbs_Band",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Shoulder_Yasmarina",
+      "Land_Yasmarina",
+      "Detail_Yasmarina"
+    ],
+    "pitMerge": {
+      "stations": 90,
+      "taper": 40,
+      "maxHeightAdjustmentM": 3.1599
+    },
+    "bridges": 1,
+    "instances": 579,
+    "hism": {
+      "count": 758,
+      "mode": "ground",
+      "seated": 758,
+      "maxAdjustmentM": 4.436,
+      "sourceSHA256": "63f7f13989f66b7dd3295797c0a8fca5a1b57d858287540eb1af4e72f789d6d7"
+    },
+    "water": {
+      "bodies": 8,
+      "shifted": 8,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 249,
+        "maxExtentM": 372.9
+      },
+      "structure": {
+        "clusters": 8,
+        "maxExtentM": 766.6
+      }
+    },
+    "detail": {
+      "pieces": 14878,
+      "attached": 6922
+    },
+    "bank": true
+  }
+}

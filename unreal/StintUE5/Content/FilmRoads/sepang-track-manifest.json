@@ -1,0 +1,1173 @@
+{
+  "version": 2,
+  "circuitID": "sepang",
+  "displayName": "Sepang",
+  "eventName": "Bahrain Grand Prix in Malaysia",
+  "circuitName": "Sepang International Circuit",
+  "round": 16,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 2.7606244634528934,
+    "longitude": 101.73761813997388,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110576.85048308033,
+    "lonMetersPerDeg": 111191.01742395766
+  },
+  "lapLengthMeters": 5535.5,
+  "fiaLengthMeters": 5543.0,
+  "stationCount": 2769,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": -0.857,
+    "max": 20.722,
+    "span": 21.579
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -29.35,
+    "sunYawDeg": -6.63
+  },
+  "glbFile": "SepangVenue.glb",
+  "glbSHA256": "f9f640b7fa955c7455663c0152d2e9827ca4331ebe836c43ea2135d8a56d64ad",
+  "glbBytes": 50915432,
+  "provenanceFile": "sepang-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -979.0,
+      -10.2,
+      -920.6
+    ],
+    "max": [
+      1021.5,
+      152.1,
+      863.1
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -97900.0,
+      -92060.0,
+      -1020.0
+    ],
+    "max": [
+      102150.0,
+      86310.0,
+      15210.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Sepang_Landmark_ParasolRoof",
+      "material": "M_StadiumRoof",
+      "vertices": 13680,
+      "triangles": 6840
+    },
+    {
+      "name": "Permanent_Sepang_Landmark_ParasolMasts",
+      "material": "M_Steel",
+      "vertices": 4560,
+      "triangles": 2280
+    },
+    {
+      "name": "Permanent_Sepang_Landmark_StandC_Seats",
+      "material": "M_Spectators",
+      "vertices": 1128,
+      "triangles": 564
+    },
+    {
+      "name": "Permanent_Sepang_Landmark_StandC_Frame",
+      "material": "M_Concrete",
+      "vertices": 6964,
+      "triangles": 3482
+    },
+    {
+      "name": "Permanent_Sepang_Landmark_StandC_Roof",
+      "material": "M_StadiumRoof",
+      "vertices": 696,
+      "triangles": 348
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 22160,
+      "triangles": 22152
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 11080,
+      "triangles": 11076
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1704,
+      "triangles": 568
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 662,
+      "triangles": 660
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2700,
+      "triangles": 1350
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4092,
+      "triangles": 2046
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 8020,
+      "triangles": 4010
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 12112,
+      "triangles": 6056
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 11080,
+      "triangles": 11076
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 525,
+      "triangles": 175
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 1882,
+      "triangles": 634
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 52836,
+      "triangles": 26418
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 8388,
+      "triangles": 4194
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 1344,
+      "triangles": 672
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 7932,
+      "triangles": 3966
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 9104,
+      "triangles": 4552
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 35732,
+      "triangles": 17866
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 6944,
+      "triangles": 3472
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 240,
+      "triangles": 120
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 160,
+      "triangles": 80
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 15408,
+      "triangles": 7704
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 3996,
+      "triangles": 1998
+    },
+    {
+      "name": "Permanent_Runoff_GravelPaint",
+      "material": "M_RunoffGravelPaint",
+      "vertices": 52312,
+      "triangles": 26156
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Sepang TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 307.5,
+      "gltfPositionMeters": [
+        -86.09,
+        20.71981124874332,
+        22.428
+      ],
+      "gltfTargetMeters": [
+        -72.004,
+        13.289815971649396,
+        -2.897
+      ],
+      "ue5PositionCm": [
+        -8609.0,
+        2242.8,
+        2071.9811248743317
+      ],
+      "ue5TargetCm": [
+        -7200.400000000001,
+        -289.7,
+        1328.9815971649396
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Sepang TV Sector 2",
+      "trackDistanceStart": 307.5,
+      "trackDistanceEnd": 615.1,
+      "gltfPositionMeters": [
+        -393.035,
+        21.566711727520104,
+        47.122
+      ],
+      "gltfTargetMeters": [
+        -379.003,
+        13.977855827306778,
+        21.689
+      ],
+      "ue5PositionCm": [
+        -39303.5,
+        4712.2,
+        2156.6711727520105
+      ],
+      "ue5TargetCm": [
+        -37900.299999999996,
+        2168.9,
+        1397.7855827306778
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Sepang TV Sector 3",
+      "trackDistanceStart": 615.1,
+      "trackDistanceEnd": 922.6,
+      "gltfPositionMeters": [
+        -444.587,
+        20.029670552659248,
+        -7.512
+      ],
+      "gltfTargetMeters": [
+        -475.359,
+        13.302275211218978,
+        -22.581
+      ],
+      "ue5PositionCm": [
+        -44458.7,
+        -751.1999999999999,
+        2002.9670552659247
+      ],
+      "ue5TargetCm": [
+        -47535.9,
+        -2258.1,
+        1330.2275211218978
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Sepang TV Sector 4",
+      "trackDistanceStart": 922.6,
+      "trackDistanceEnd": 1230.1,
+      "gltfPositionMeters": [
+        -487.876,
+        7.789456235263598,
+        -324.103
+      ],
+      "gltfTargetMeters": [
+        -478.529,
+        0.6152820147437966,
+        -295.847
+      ],
+      "ue5PositionCm": [
+        -48787.6,
+        -32410.3,
+        778.9456235263598
+      ],
+      "ue5TargetCm": [
+        -47852.9,
+        -29584.699999999997,
+        61.528201474379664
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Sepang TV Sector 5",
+      "trackDistanceStart": 1230.1,
+      "trackDistanceEnd": 1537.6,
+      "gltfPositionMeters": [
+        -183.49,
+        14.65473845879611,
+        -407.448
+      ],
+      "gltfTargetMeters": [
+        -207.128,
+        6.571834954401315,
+        -424.328
+      ],
+      "ue5PositionCm": [
+        -18349.0,
+        -40744.799999999996,
+        1465.473845879611
+      ],
+      "ue5TargetCm": [
+        -20712.8,
+        -42432.799999999996,
+        657.1834954401315
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Sepang TV Sector 6",
+      "trackDistanceStart": 1537.6,
+      "trackDistanceEnd": 1845.2,
+      "gltfPositionMeters": [
+        -7.943,
+        25.027111960236525,
+        -388.284
+      ],
+      "gltfTargetMeters": [
+        12.935,
+        17.26366172636992,
+        -408.471
+      ],
+      "ue5PositionCm": [
+        -794.3,
+        -38828.4,
+        2502.7111960236525
+      ],
+      "ue5TargetCm": [
+        1293.5,
+        -40847.1,
+        1726.3661726369921
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Sepang TV Sector 7",
+      "trackDistanceStart": 1845.2,
+      "trackDistanceEnd": 2152.7,
+      "gltfPositionMeters": [
+        182.924,
+        20.97858779741912,
+        -153.483
+      ],
+      "gltfTargetMeters": [
+        162.65,
+        13.609254899718103,
+        -175.842
+      ],
+      "ue5PositionCm": [
+        18292.4,
+        -15348.300000000001,
+        2097.858779741912
+      ],
+      "ue5TargetCm": [
+        16265.0,
+        -17584.2,
+        1360.9254899718103
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Sepang TV Sector 8",
+      "trackDistanceStart": 2152.7,
+      "trackDistanceEnd": 2460.2,
+      "gltfPositionMeters": [
+        454.058,
+        23.99849156765242,
+        -212.111
+      ],
+      "gltfTargetMeters": [
+        425.172,
+        16.5237255152586,
+        -208.13
+      ],
+      "ue5PositionCm": [
+        45405.8,
+        -21211.1,
+        2399.849156765242
+      ],
+      "ue5TargetCm": [
+        42517.200000000004,
+        -20813.0,
+        1652.37255152586
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Sepang TV Sector 9",
+      "trackDistanceStart": 2460.2,
+      "trackDistanceEnd": 2767.8,
+      "gltfPositionMeters": [
+        561.251,
+        23.774191854570887,
+        36.676
+      ],
+      "gltfTargetMeters": [
+        589.876,
+        16.47099553386394,
+        31.916
+      ],
+      "ue5PositionCm": [
+        56125.1,
+        3667.6000000000004,
+        2377.4191854570886
+      ],
+      "ue5TargetCm": [
+        58987.6,
+        3191.6,
+        1647.0995533863943
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Sepang TV Sector 10",
+      "trackDistanceStart": 2767.8,
+      "trackDistanceEnd": 3075.3,
+      "gltfPositionMeters": [
+        310.367,
+        21.651145376863116,
+        142.403
+      ],
+      "gltfTargetMeters": [
+        323.712,
+        14.418456301310794,
+        116.58
+      ],
+      "ue5PositionCm": [
+        31036.7,
+        14240.3,
+        2165.1145376863115
+      ],
+      "ue5TargetCm": [
+        32371.199999999997,
+        11658.0,
+        1441.8456301310794
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Sepang TV Sector 11",
+      "trackDistanceStart": 3075.3,
+      "trackDistanceEnd": 3382.8,
+      "gltfPositionMeters": [
+        115.055,
+        22.822664249454238,
+        223.799
+      ],
+      "gltfTargetMeters": [
+        113.956,
+        14.667697908860506,
+        195.001
+      ],
+      "ue5PositionCm": [
+        11505.5,
+        22379.9,
+        2282.2664249454238
+      ],
+      "ue5TargetCm": [
+        11395.6,
+        19500.100000000002,
+        1466.7697908860505
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Sepang TV Sector 12",
+      "trackDistanceStart": 3382.8,
+      "trackDistanceEnd": 3690.4,
+      "gltfPositionMeters": [
+        85.842,
+        28.889349922372258,
+        463.514
+      ],
+      "gltfTargetMeters": [
+        109.71,
+        21.528439771829127,
+        442.922
+      ],
+      "ue5PositionCm": [
+        8584.2,
+        46351.4,
+        2888.9349922372257
+      ],
+      "ue5TargetCm": [
+        10971.0,
+        44292.200000000004,
+        2152.8439771829126
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-13",
+      "name": "Sepang TV Sector 13",
+      "trackDistanceStart": 3690.4,
+      "trackDistanceEnd": 3997.9,
+      "gltfPositionMeters": [
+        -145.301,
+        21.135445002857907,
+        231.126
+      ],
+      "gltfTargetMeters": [
+        -134.756,
+        14.161116554261156,
+        260.154
+      ],
+      "ue5PositionCm": [
+        -14530.099999999999,
+        23112.600000000002,
+        2113.5445002857905
+      ],
+      "ue5TargetCm": [
+        -13475.6,
+        26015.4,
+        1416.1116554261157
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-14",
+      "name": "Sepang TV Sector 14",
+      "trackDistanceStart": 3997.9,
+      "trackDistanceEnd": 4305.4,
+      "gltfPositionMeters": [
+        -450.89,
+        19.646178823363773,
+        271.865
+      ],
+      "gltfTargetMeters": [
+        -420.889,
+        11.839081173545486,
+        269.098
+      ],
+      "ue5PositionCm": [
+        -45089.0,
+        27186.5,
+        1964.6178823363773
+      ],
+      "ue5TargetCm": [
+        -42088.9,
+        26909.800000000003,
+        1183.9081173545485
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-15",
+      "name": "Sepang TV Sector 15",
+      "trackDistanceStart": 4305.4,
+      "trackDistanceEnd": 4612.9,
+      "gltfPositionMeters": [
+        -205.327,
+        20.829353098917576,
+        168.791
+      ],
+      "gltfTargetMeters": [
+        -225.476,
+        13.43028683776991,
+        147.853
+      ],
+      "ue5PositionCm": [
+        -20532.7,
+        16879.1,
+        2082.9353098917577
+      ],
+      "ue5TargetCm": [
+        -22547.6,
+        14785.300000000001,
+        1343.0286837769909
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Sepang TV Sector 16",
+      "trackDistanceStart": 4612.9,
+      "trackDistanceEnd": 4920.5,
+      "gltfPositionMeters": [
+        97.417,
+        20.78311560899671,
+        113.286
+      ],
+      "gltfTargetMeters": [
+        77.486,
+        13.40899767546547,
+        92.47
+      ],
+      "ue5PositionCm": [
+        9741.7,
+        11328.6,
+        2078.311560899671
+      ],
+      "ue5TargetCm": [
+        7748.6,
+        9247.0,
+        1340.8997675465469
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Sepang TV Sector 17",
+      "trackDistanceStart": 4920.5,
+      "trackDistanceEnd": 5228.0,
+      "gltfPositionMeters": [
+        398.391,
+        21.7124105051325,
+        59.814
+      ],
+      "gltfTargetMeters": [
+        378.75,
+        14.018321225373503,
+        38.969
+      ],
+      "ue5PositionCm": [
+        39839.1,
+        5981.4,
+        2171.24105051325
+      ],
+      "ue5TargetCm": [
+        37875.0,
+        3896.9,
+        1401.8321225373504
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Sepang TV Sector 18",
+      "trackDistanceStart": 5228.0,
+      "trackDistanceEnd": 5535.5,
+      "gltfPositionMeters": [
+        220.986,
+        20.84372099292932,
+        0.344
+      ],
+      "gltfTargetMeters": [
+        235.183,
+        13.458547104351599,
+        -25.002
+      ],
+      "ue5PositionCm": [
+        22098.6,
+        34.4,
+        2084.372099292932
+      ],
+      "ue5TargetCm": [
+        23518.3,
+        -2500.2,
+        1345.8547104351599
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Sepang Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5535.5,
+      "gltfPositionMeters": [
+        180.396,
+        147.5,
+        -140.841
+      ],
+      "gltfTargetMeters": [
+        0.396,
+        12.5,
+        -0.841
+      ],
+      "ue5PositionCm": [
+        18039.6,
+        -14084.1,
+        14750.0
+      ],
+      "ue5TargetCm": [
+        39.6,
+        -84.1,
+        1250.0
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 101.7383516,
+    "lat": 2.7607551,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.0,
+    "gridS": 9.0,
+    "gantryS": 9.0,
+    "timingS": 0.0,
+    "controlToStartM": 9.0,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 5532.391,
+        "offsetFromStartM": -14.0,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 86.397,
+        "southM": -16.972,
+        "frontS": 5534.491
+      },
+      {
+        "number": 2,
+        "s": 5524.39,
+        "offsetFromStartM": -22.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 94.669,
+        "southM": -13.111,
+        "frontS": 5526.492
+      },
+      {
+        "number": 3,
+        "s": 5516.39,
+        "offsetFromStartM": -30.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 102.364,
+        "southM": -18.023,
+        "frontS": 5518.491
+      },
+      {
+        "number": 4,
+        "s": 5508.39,
+        "offsetFromStartM": -38.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 110.636,
+        "southM": -14.153,
+        "frontS": 5510.489
+      },
+      {
+        "number": 5,
+        "s": 5500.39,
+        "offsetFromStartM": -46.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 118.324,
+        "southM": -19.078,
+        "frontS": 5502.492
+      },
+      {
+        "number": 6,
+        "s": 5492.39,
+        "offsetFromStartM": -54.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 126.605,
+        "southM": -15.233,
+        "frontS": 5494.49
+      },
+      {
+        "number": 7,
+        "s": 5484.39,
+        "offsetFromStartM": -62.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 134.285,
+        "southM": -20.172,
+        "frontS": 5486.49
+      },
+      {
+        "number": 8,
+        "s": 5476.39,
+        "offsetFromStartM": -70.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 142.569,
+        "southM": -16.331,
+        "frontS": 5478.49
+      },
+      {
+        "number": 9,
+        "s": 5468.39,
+        "offsetFromStartM": -78.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 150.247,
+        "southM": -21.268,
+        "frontS": 5470.491
+      },
+      {
+        "number": 10,
+        "s": 5460.39,
+        "offsetFromStartM": -86.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 158.53,
+        "southM": -17.427,
+        "frontS": 5462.49
+      },
+      {
+        "number": 11,
+        "s": 5452.391,
+        "offsetFromStartM": -94.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 166.21,
+        "southM": -22.365,
+        "frontS": 5454.49
+      },
+      {
+        "number": 12,
+        "s": 5444.391,
+        "offsetFromStartM": -102.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 174.493,
+        "southM": -18.522,
+        "frontS": 5446.49
+      },
+      {
+        "number": 13,
+        "s": 5436.391,
+        "offsetFromStartM": -110.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 182.173,
+        "southM": -23.46,
+        "frontS": 5438.49
+      },
+      {
+        "number": 14,
+        "s": 5428.39,
+        "offsetFromStartM": -118.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 190.455,
+        "southM": -19.619,
+        "frontS": 5430.491
+      },
+      {
+        "number": 15,
+        "s": 5420.391,
+        "offsetFromStartM": -126.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 198.136,
+        "southM": -24.556,
+        "frontS": 5422.49
+      },
+      {
+        "number": 16,
+        "s": 5412.39,
+        "offsetFromStartM": -134.001,
+        "lateralM": -2.199,
+        "side": "left",
+        "eastM": 206.419,
+        "southM": -20.715,
+        "frontS": 5414.489
+      },
+      {
+        "number": 17,
+        "s": 5404.39,
+        "offsetFromStartM": -142.0,
+        "lateralM": 2.202,
+        "side": "right",
+        "eastM": 214.09,
+        "southM": -25.666,
+        "frontS": 5406.491
+      },
+      {
+        "number": 18,
+        "s": 5396.391,
+        "offsetFromStartM": -150.0,
+        "lateralM": -2.199,
+        "side": "left",
+        "eastM": 222.387,
+        "southM": -21.856,
+        "frontS": 5398.49
+      },
+      {
+        "number": 19,
+        "s": 5388.39,
+        "offsetFromStartM": -158.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 230.044,
+        "southM": -26.83,
+        "frontS": 5390.49
+      },
+      {
+        "number": 20,
+        "s": 5380.39,
+        "offsetFromStartM": -166.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 238.344,
+        "southM": -23.028,
+        "frontS": 5382.49
+      },
+      {
+        "number": 21,
+        "s": 5372.39,
+        "offsetFromStartM": -174.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 246.0,
+        "southM": -28.002,
+        "frontS": 5374.492
+      },
+      {
+        "number": 22,
+        "s": 5364.39,
+        "offsetFromStartM": -182.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 254.301,
+        "southM": -24.198,
+        "frontS": 5366.49
+      }
+    ],
+    "gridStripesS": [
+      9.0,
+      0.0
+    ],
+    "lightsS": 9.0,
+    "polePaintGapM": 11.488
+  },
+  "centerlineSource": "circuits/sepang.ref.geojson (role=centerline)",
+  "widthSource": "circuits/sepang.ref.geojson (edge rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 1475.34,
+      "station": 738,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 85.27,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 3746.1,
+      "station": 1874,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -36.21,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 994.2,
+    "source": "circuits/sepang.ref.geojson role=pit",
+    "widthM": 8.0,
+    "entryStation": 2577,
+    "exitStation": 275,
+    "entryS": 5151.69,
+    "exitS": 549.97,
+    "samples": 331,
+    "tunnelSamples": 0
+  },
+  "bankFile": "SepangBank.bin",
+  "overrideSHA256": "88ae1723d368dc678e1a96cd76fb5db8424b54a9b2d77e7646391fd02cb72575",
+  "overrideInputsSHA256": "2d1d198a21d3b45644e6de842500160ccb24b11db8fcfcea14b79b26bcd39cd0",
+  "venueBoundsMeters": {
+    "min": [
+      -978.99,
+      -8.22,
+      -920.61
+    ],
+    "max": [
+      1021.49,
+      45.69,
+      863.1
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.0, \"bridgeShapes\": 2, \"buildingPct\": 15.5, \"buildings\": 270, \"landcover\": true, \"maxRemovalM\": 24.64, \"outsideFilePct\": 65.4, \"pixels\": 8544, \"removedPct\": 58.7, \"treePct\": 45.6, \"waterPct\": 0.0}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-3-55.json",
+    "medianErrorM": 2.88,
+    "p95ErrorM": 5.88,
+    "maxGapM": 76,
+    "lapWeight": 1.0,
+    "referenceSpanM": 21.58,
+    "rawSpanM": 21.58,
+    "spanM": 21.58,
+    "maxAdjustmentM": 0.24,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Sepang_Landmark_ParasolRoof",
+      "Permanent_Sepang_Landmark_ParasolMasts",
+      "Permanent_Sepang_Landmark_StandC_Seats",
+      "Permanent_Sepang_Landmark_StandC_Frame",
+      "Permanent_Sepang_Landmark_StandC_Roof",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Runoff_GravelPaint",
+      "Shoulder_Sepang",
+      "Land_Sepang",
+      "Detail_Sepang"
+    ],
+    "pitMerge": {
+      "stations": 42,
+      "taper": 14,
+      "maxHeightAdjustmentM": 1.2228
+    },
+    "bridges": 0,
+    "instances": 19415,
+    "hism": {
+      "count": 395,
+      "mode": "ground",
+      "seated": 395,
+      "maxAdjustmentM": 0.02,
+      "sourceSHA256": "2b6e8021842d274ec98197674ca87d412fe5da5b22354a8402abd0d12ceff425"
+    },
+    "water": {
+      "bodies": 4,
+      "shifted": 4,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 238,
+        "maxExtentM": 345.5
+      },
+      "structure": {
+        "clusters": 4,
+        "maxExtentM": 587.9
+      }
+    },
+    "detail": {
+      "pieces": 9270,
+      "attached": 9270
+    },
+    "bank": true
+  }
+}

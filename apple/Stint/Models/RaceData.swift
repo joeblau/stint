@@ -1,6 +1,77 @@
 import Foundation
 import CoreLocation
+import Darwin
+import Dispatch
 import MapKit
+import os
+
+/// Deterministic P-core work-stealing execution helpers.
+/// Pins concurrency to performance cores (`hw.perflevel0.physicalcpu`) so uneven chunks balance
+/// dynamically without spilling onto efficiency-core stragglers, and writes outputs to pre-indexed
+/// slots so reductions and merges remain 100% deterministic and bit-for-bit identical.
+enum ParallelExec {
+    static let pCoreCount: Int = {
+        var count: Int32 = 0
+        var size = MemoryLayout<Int32>.size
+        if sysctlbyname("hw.perflevel0.physicalcpu", &count, &size, nil, 0) == 0, count > 0 {
+            return Int(count)
+        }
+        return max(1, ProcessInfo.processInfo.activeProcessorCount)
+    }()
+
+    @inline(__always)
+    static func parallelFor(
+        _ count: Int,
+        maxWorkers: Int? = nil,
+        _ body: (Int) -> Void
+    ) {
+        guard count > 0 else { return }
+        let workers = min(count, max(1, maxWorkers ?? pCoreCount))
+        if workers <= 1 || count == 1 {
+            for idx in 0..<count {
+                body(idx)
+            }
+            return
+        }
+        let nextIndex = OSAllocatedUnfairLock<Int>(initialState: 0)
+        DispatchQueue.concurrentPerform(iterations: workers) { _ in
+            while true {
+                let idx = nextIndex.withLock { state -> Int in
+                    let current = state
+                    state = current + 1
+                    return current
+                }
+                if idx >= count { break }
+                body(idx)
+            }
+        }
+    }
+
+    @inline(__always)
+    static func parallelMap<T>(
+        _ count: Int,
+        maxWorkers: Int? = nil,
+        _ body: (Int) -> T
+    ) -> [T] {
+        guard count > 0 else { return [] }
+        let workers = min(count, max(1, maxWorkers ?? pCoreCount))
+        if workers <= 1 || count == 1 {
+            return Array(unsafeUninitializedCapacity: count) { buf, initializedCount in
+                for i in 0..<count {
+                    buf.initializeElement(at: i, to: body(i))
+                }
+                initializedCount = count
+            }
+        }
+        return Array(unsafeUninitializedCapacity: count) { buf, initializedCount in
+            guard let base = buf.baseAddress else { return }
+            parallelFor(count, maxWorkers: workers) { i in
+                base.advanced(by: i).initialize(to: body(i))
+            }
+            initializedCount = count
+        }
+    }
+}
 
 struct GeoPoint: Codable, Equatable {
     let latitude: Double
@@ -66,7 +137,7 @@ struct DriverRecording: Codable {
     var gridPosition: Int? = nil
     var stints: [TyreStint]? = nil
     var pitStops: [PitStop]? = nil
-    private var motion: ReplayMotion? = nil
+    private(set) var motion: ReplayMotion? = nil
 
     private enum CodingKeys: String, CodingKey {
         case driver, samples, gridPosition, stints, pitStops
@@ -81,10 +152,143 @@ struct DriverRecording: Codable {
         self.pitStops = pitStops
     }
 
-    func preparingMotion() -> Self {
+    func preparingMotion(regularSamples: Bool = false, circuit: [GeoPoint] = [], optimizedTrajectory: Bool = false) -> Self {
+        guard motion == nil else { return self }
         var recording = self
-        recording.motion = ReplayMotion(samples: samples)
+        recording.motion = ReplayMotion(
+            samples: samples,
+            regularSamples: regularSamples,
+            circuit: circuit,
+            optimizedTrajectory: optimizedTrajectory
+        )
         return recording
+    }
+
+    func restoringMotion(_ archive: ReplayMotion.Archive) -> Self? {
+        guard let motion = ReplayMotion(archive: archive, samples: samples) else { return nil }
+        var recording = self
+        recording.motion = motion
+        return recording
+    }
+
+    /// The OpenF1 importer duplicates the first location at time zero to
+    /// satisfy the file format. A delayed first fix already at speed is not
+    /// evidence of a car sitting at that point on the grid.
+    var movingStartDelay: Double {
+        guard samples.count >= 2, samples[0].time == 0, samples[0].speedKPH == nil,
+              samples[0].racePosition == nil, samples[0].point == samples[1].point,
+              samples[1].time > 1, let speed = samples[1].speedKPH, speed > 5 else { return 0 }
+        return samples[1].time
+    }
+
+    struct Kinematics {
+        let point: GeoPoint
+        let heading: Double
+        let speedKPH: Double?
+        let yawRate: Float?
+        let hasMotionRange: Bool
+    }
+
+    @inline(__always)
+    private func segmentIndex(at time: Double, hintSegment: inout Int) -> Int {
+        let lastSeg = samples.count - 2
+        var low = hintSegment
+        if low < 0 || low > lastSeg { low = 0 }
+        if samples[low].time <= time {
+            if low < lastSeg && samples[low + 1].time <= time {
+                var steps = 0
+                while low < lastSeg && samples[low + 1].time <= time && steps < 8 {
+                    low += 1
+                    steps += 1
+                }
+                if low < lastSeg && samples[low + 1].time <= time {
+                    var high = samples.count - 1
+                    while low + 1 < high {
+                        let mid = (low + high) >> 1
+                        if samples[mid].time <= time { low = mid } else { high = mid }
+                    }
+                }
+            }
+        } else if low > 0 {
+            var lo = 0
+            var hi = low
+            while lo + 1 < hi {
+                let mid = (lo + hi) >> 1
+                if samples[mid].time <= time { lo = mid } else { hi = mid }
+            }
+            low = lo
+        }
+        hintSegment = low
+        return low
+    }
+
+    @inline(__always)
+    func kinematics(at time: Double, hintSegment: inout Int) -> Kinematics {
+        let low = segmentIndex(at: time, hintSegment: &hintSegment)
+        let high = low + 1
+        let a = samples[low]
+        let b = samples[high]
+        let fraction = min(1, max(0, (time - a.time) / (b.time - a.time)))
+        let pose = motion?.pose(at: time, segment: low, fraction: fraction, samples: samples)
+        let heading: Double
+        if let h = pose?.heading {
+            heading = h
+        } else {
+            let turn = (b.heading - a.heading + 540).truncatingRemainder(dividingBy: 360) - 180
+            heading = (a.heading + turn * fraction + 360).truncatingRemainder(dividingBy: 360)
+        }
+        let speed: Double?
+        if let first = a.speedKPH, let second = b.speedKPH {
+            speed = first + (second - first) * fraction
+        } else {
+            speed = nil
+        }
+        return Kinematics(
+            point: pose?.point ?? a.point.interpolated(to: b.point, fraction: fraction),
+            heading: heading,
+            speedKPH: speed,
+            yawRate: pose?.yawRate,
+            hasMotionRange: pose?.continuousRange != nil
+        )
+    }
+
+    func position(at time: Double, hintSegment: inout Int) -> CarPosition {
+        let low = segmentIndex(at: time, hintSegment: &hintSegment)
+        let high = low + 1
+        let a = samples[low]
+        let b = samples[high]
+        let fraction = min(1, max(0, (time - a.time) / (b.time - a.time)))
+        let pose = motion?.pose(at: time, segment: low, fraction: fraction, samples: samples)
+        let turn = (b.heading - a.heading + 540).truncatingRemainder(dividingBy: 360) - 180
+        let heading = pose?.heading ?? (a.heading + turn*fraction + 360).truncatingRemainder(dividingBy: 360)
+        let speed: Double?
+        if let first = a.speedKPH, let second = b.speedKPH {
+            speed = first + (second - first) * fraction
+        } else { speed = nil }
+        let gap: Double?
+        if let first = a.gapToLeader, let second = b.gapToLeader {
+            gap = first + (second - first) * fraction
+        } else { gap = nil }
+        func pedal(_ first: Double?, _ second: Double?) -> Double? {
+            if fraction == 0 { return first }
+            if fraction == 1 { return second }
+            guard let first, let second else { return nil }
+            return first + (second - first) * fraction
+        }
+        let rpm: Int?
+        if a.gear == b.gear, b.time - a.time <= 1,
+           let first = a.rpm, let second = b.rpm, first > 0, second > 0 {
+            rpm = first + Int((Double(second - first) * fraction).rounded())
+        } else {
+            rpm = fraction < 1 ? a.rpm : b.rpm
+        }
+        return CarPosition(driver: driver, point: pose?.point ?? a.point.interpolated(to: b.point, fraction: fraction),
+                           heading: heading, speedKPH: speed,
+                           odometer: pose?.distance, yawRate: pose?.yawRate, motionRange: pose?.continuousRange,
+                           racePosition: fraction < 1 ? a.racePosition : b.racePosition, gapToLeader: gap,
+                           throttle: pedal(a.throttle, b.throttle), brake: pedal(a.brake, b.brake),
+                           drs: fraction < 1 ? a.drs : b.drs,
+                           gear: fraction < 1 ? a.gear : b.gear, rpm: rpm)
     }
 
     func position(at time: Double) -> CarPosition {
@@ -98,12 +302,9 @@ struct DriverRecording: Codable {
         let a = samples[low]
         let b = samples[high]
         let fraction = min(1, max(0, (time - a.time) / (b.time - a.time)))
-        let location = motion?.location(at: time, segment: low, samples: samples)
-        let spatialA = location.map { samples[$0.index] } ?? a
-        let spatialB = location.map { samples[$0.index + 1] } ?? b
-        let spatialFraction = location?.fraction ?? fraction
-        let turn = (spatialB.heading - spatialA.heading + 540).truncatingRemainder(dividingBy: 360) - 180
-        let heading = (spatialA.heading + turn * spatialFraction + 360).truncatingRemainder(dividingBy: 360)
+        let pose = motion?.pose(at: time, segment: low, fraction: fraction, samples: samples)
+        let turn = (b.heading - a.heading + 540).truncatingRemainder(dividingBy: 360) - 180
+        let heading = pose?.heading ?? (a.heading + turn*fraction + 360).truncatingRemainder(dividingBy: 360)
         let speed: Double?
         if let first = a.speedKPH, let second = b.speedKPH {
             speed = first + (second - first) * fraction
@@ -127,8 +328,9 @@ struct DriverRecording: Codable {
         } else {
             rpm = fraction < 1 ? a.rpm : b.rpm
         }
-        return CarPosition(driver: driver, point: spatialA.point.interpolated(to: spatialB.point, fraction: spatialFraction),
+        return CarPosition(driver: driver, point: pose?.point ?? a.point.interpolated(to: b.point, fraction: fraction),
                            heading: heading, speedKPH: speed,
+                           odometer: pose?.distance, yawRate: pose?.yawRate, motionRange: pose?.continuousRange,
                            racePosition: fraction < 1 ? a.racePosition : b.racePosition, gapToLeader: gap,
                            throttle: pedal(a.throttle, b.throttle), brake: pedal(a.brake, b.brake),
                            drs: fraction < 1 ? a.drs : b.drs,
@@ -136,14 +338,22 @@ struct DriverRecording: Codable {
     }
 }
 
-/// Where a car is drawn. `point` and `heading` come from the recording; `trackDistance` is the
-/// authoritative position along the lap once timing is derived, and `lateralOffset` is an inferred
-/// visualization value in meters to the right of `heading` (see `RaceFormation`), never telemetry.
+/// A presentation sample. RaceFormation can adjust position, heading and yaw toward the
+/// racing line. Track distance always comes from the recording. The independent lateral
+/// offset separates cars in traffic and scales with the rendered model on the map.
 struct CarPosition: Identifiable {
     let driver: Driver
-    let point: GeoPoint
-    let heading: Double
+    var point: GeoPoint
+    var heading: Double
     let speedKPH: Double?
+    var odometer: Double? = nil
+    var yawRate: Float? = nil
+    var motionRange: ClosedRange<Double>? = nil
+    /// Reduce the angle before converting to Float to keep sub-millimetre
+    /// precision in late race laps. Tyre radius matches the baked slicks.
+    var wheelRoll: Float {
+        Float(((odometer ?? trackDistance ?? 0) / 0.359).truncatingRemainder(dividingBy: 2 * .pi))
+    }
     var trackDistance: Double? = nil
     var lateralOffset: Double = 0
     var racePosition: Int? = nil
@@ -163,8 +373,37 @@ struct RaceReplay: Codable {
     let recordings: [DriverRecording]
     var totalLaps: Int? = nil
     var startDate: Date? = nil
+    /// Non-nil once coordinates have been translated by `RaceTrajectoryOptimizer` onto
+    /// the optimal racing line with collision-free passing trajectories.
+    var trajectoryVersion: Int? = nil
 
     var duration: Double { recordings.compactMap { $0.samples.last?.time }.max() ?? 0 }
+
+    var firstPlaybackTime: Double { recordings.map(\.movingStartDelay).min() ?? 0 }
+
+    func preparingMotion() -> Self {
+        let recs = recordings
+        if recs.allSatisfy({ $0.motion != nil }) { return self }
+        let optimized = trajectoryVersion != nil
+        let circuitPoints = circuit
+        let prepared = ParallelExec.parallelMap(recs.count) { idx in
+            recs[idx].preparingMotion(circuit: circuitPoints, optimizedTrajectory: optimized)
+        }
+        return withRecordings(prepared)
+    }
+
+    func restoringMotion(_ archives: [ReplayMotion.Archive]) -> Self? {
+        guard archives.count == recordings.count else { return nil }
+        let restored = zip(recordings, archives).compactMap { $0.restoringMotion($1) }
+        guard restored.count == recordings.count else { return nil }
+        return withRecordings(restored)
+    }
+
+    private func withRecordings(_ recordings: [DriverRecording]) -> Self {
+        RaceReplay(version: version, title: title, circuit: circuit,
+                   recordings: recordings, totalLaps: totalLaps, startDate: startDate,
+                   trajectoryVersion: trajectoryVersion)
+    }
 
     func validated() throws -> RaceReplay {
         guard version == 1 else { throw ReplayError.invalid("This replay version isn’t supported. Use version 1.") }
@@ -180,53 +419,69 @@ struct RaceReplay: Codable {
         guard totalLaps.map({ (1...200).contains($0) }) ?? true else {
             throw ReplayError.invalid("totalLaps must be between 1 and 200.")
         }
-        for recording in recordings {
-            let driver = recording.driver
-            guard !driver.id.isEmpty, driver.id.count <= 8, !driver.name.isEmpty, driver.name.count <= 80,
-                  (0...999).contains(driver.number), driver.color.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression) != nil else {
-                throw ReplayError.invalid("Each driver needs a short ID, a name, a car number, and a #RRGGBB color.")
-            }
-            guard (2...200_000).contains(recording.samples.count), recording.samples.first?.time == 0 else {
-                throw ReplayError.invalid("Each driver needs 2–200,000 samples, starting at time 0.")
-            }
-            guard recording.gridPosition.map({ (1...24).contains($0) }) ?? true else {
-                throw ReplayError.invalid("Grid positions must be 1–24.")
-            }
-            let stints = recording.stints ?? []
-            guard stints.allSatisfy({ $0.startLap >= 1 && ["S", "M", "H", "I", "W"].contains($0.compound) }),
-                  zip(stints, stints.dropFirst()).allSatisfy({ $0.startLap < $1.startLap }) else {
-                throw ReplayError.invalid("Tyre stints need increasing start laps and compounds S, M, H, I, or W.")
-            }
-            let stops = recording.pitStops ?? []
-            guard stops.allSatisfy({ stop in
-                      stop.lap >= 1 && stop.entryTime >= 0 && stop.exitTime > stop.entryTime && stop.exitTime <= 86_400
-                          && (stop.stationary.map { $0 > 0 && $0 <= stop.exitTime - stop.entryTime } ?? true) }),
-                  zip(stops, stops.dropFirst()).allSatisfy({ $0.exitTime <= $1.entryTime }) else {
-                throw ReplayError.invalid("Pit stops need a lap, ordered entry/exit times, and a stationary time within the lane time.")
-            }
-            var previous = -Double.infinity
-            for sample in recording.samples {
-                guard sample.time.isFinite, sample.time > previous, sample.time <= 86_400, sample.point.isValid,
-                      sample.heading.isFinite, (0..<360).contains(sample.heading),
-                      sample.speedKPH.map({ $0.isFinite && (0...500).contains($0) }) ?? true else {
-                    throw ReplayError.invalid("Samples need increasing times (up to 24 hours), valid coordinates, headings 0–359.999°, and speeds 0–500 km/h.")
-                }
-                guard sample.throttle.map({ $0.isFinite && (0...1).contains($0) }) ?? true,
-                      sample.brake.map({ $0.isFinite && (0...1).contains($0) }) ?? true else {
-                    throw ReplayError.invalid("Throttle and brake must be fractions between 0 and 1.")
-                }
-                guard sample.gear.map({ (0...8).contains($0) }) ?? true,
-                      sample.rpm.map({ (0...25_000).contains($0) }) ?? true else {
-                    throw ReplayError.invalid("Telemetry needs gears 0–8 and RPM 0–25,000.")
-                }
-                previous = sample.time
-                guard sample.racePosition.map({ (1...24).contains($0) }) ?? true,
-                      sample.gapToLeader.map({ $0.isFinite && (0...86_400).contains($0) }) ?? true else {
-                    throw ReplayError.invalid("Standings need positions 1–24 and nonnegative gaps in seconds.")
+        let recs = recordings
+        var errors = [Error?](repeating: nil, count: recs.count)
+        errors.withUnsafeMutableBufferPointer { buf in
+            guard let base = buf.baseAddress else { return }
+            ParallelExec.parallelFor(recs.count) { idx in
+                do {
+                    try Self.validateRecording(recs[idx])
+                } catch {
+                    base[idx] = error
                 }
             }
         }
+        for err in errors {
+            if let err { throw err }
+        }
         return self
+    }
+
+    private static func validateRecording(_ recording: DriverRecording) throws {
+        let driver = recording.driver
+        guard !driver.id.isEmpty, driver.id.count <= 8, !driver.name.isEmpty, driver.name.count <= 80,
+              (0...999).contains(driver.number), driver.color.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression) != nil else {
+            throw ReplayError.invalid("Each driver needs a short ID, a name, a car number, and a #RRGGBB color.")
+        }
+        guard (2...200_000).contains(recording.samples.count), recording.samples.first?.time == 0 else {
+            throw ReplayError.invalid("Each driver needs 2–200,000 samples, starting at time 0.")
+        }
+        guard recording.gridPosition.map({ (1...24).contains($0) }) ?? true else {
+            throw ReplayError.invalid("Grid positions must be 1–24.")
+        }
+        let stints = recording.stints ?? []
+        guard stints.allSatisfy({ $0.startLap >= 1 && ["S", "M", "H", "I", "W"].contains($0.compound) }),
+              zip(stints, stints.dropFirst()).allSatisfy({ $0.startLap < $1.startLap }) else {
+            throw ReplayError.invalid("Tyre stints need increasing start laps and compounds S, M, H, I, or W.")
+        }
+        let stops = recording.pitStops ?? []
+        guard stops.allSatisfy({ stop in
+                  stop.lap >= 1 && stop.entryTime >= 0 && stop.exitTime > stop.entryTime && stop.exitTime <= 86_400
+                      && (stop.stationary.map { $0 > 0 && $0 <= stop.exitTime - stop.entryTime } ?? true) }),
+              zip(stops, stops.dropFirst()).allSatisfy({ $0.exitTime <= $1.entryTime }) else {
+            throw ReplayError.invalid("Pit stops need a lap, ordered entry/exit times, and a stationary time within the lane time.")
+        }
+        var previous = -Double.infinity
+        for sample in recording.samples {
+            guard sample.time.isFinite, sample.time > previous, sample.time <= 86_400, sample.point.isValid,
+                  sample.heading.isFinite, (0..<360).contains(sample.heading),
+                  sample.speedKPH.map({ $0.isFinite && (0...500).contains($0) }) ?? true else {
+                throw ReplayError.invalid("Samples need increasing times (up to 24 hours), valid coordinates, headings 0–359.999°, and speeds 0–500 km/h.")
+            }
+            guard sample.throttle.map({ $0.isFinite && (0...1).contains($0) }) ?? true,
+                  sample.brake.map({ $0.isFinite && (0...1).contains($0) }) ?? true else {
+                throw ReplayError.invalid("Throttle and brake must be fractions between 0 and 1.")
+            }
+            guard sample.gear.map({ (0...8).contains($0) }) ?? true,
+                  sample.rpm.map({ (0...25_000).contains($0) }) ?? true else {
+                throw ReplayError.invalid("Telemetry needs gears 0–8 and RPM 0–25,000.")
+            }
+            previous = sample.time
+            guard sample.racePosition.map({ (1...24).contains($0) }) ?? true,
+                  sample.gapToLeader.map({ $0.isFinite && (0...86_400).contains($0) }) ?? true else {
+                throw ReplayError.invalid("Standings need positions 1–24 and nonnegative gaps in seconds.")
+            }
+        }
     }
 }
 
@@ -295,7 +550,7 @@ extension DemoCircuit {
             // Simulated tyre choices so the standings can show a compound and its age.
             let compound = ["M", "S", "H"][index % 3]
             return DriverRecording(driver: driver, samples: samples, gridPosition: index + 1,
-                                   stints: [TyreStint(startLap: 1, compound: compound)])
+                                   stints: [TyreStint(startLap: 1, compound: compound)]).preparingMotion(regularSamples: true)
         }
         return try RaceReplay(version: 1, title: title, circuit: route.points, recordings: recordings, totalLaps: 3).validated()
     }

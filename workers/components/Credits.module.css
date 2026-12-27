@@ -1,0 +1,105 @@
+.credits {
+  color: var(--text, #f5f5f5);
+  font: 400 13px/1.55 var(--font-sans);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.about,
+.body {
+  color: #c3c5ca;
+}
+
+.about,
+.disclaimer {
+  text-wrap: balance;
+}
+
+.about a,
+.body a {
+  color: #fafafa;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #ffffff66;
+}
+
+.groups {
+  margin: 14px 0 8px;
+  border-bottom: 1px solid #ffffff20;
+}
+
+.group {
+  border-top: 1px solid #ffffff20;
+}
+
+.group summary,
+.resources a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 11px;
+  padding: 8px 2px;
+  font: 550 13px/1.35 var(--font-sans);
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+
+.group summary::-webkit-details-marker {
+  display: none;
+}
+
+.group svg,
+.resources svg {
+  flex: none;
+  color: #afb1b7;
+}
+
+.chevron,
+.resources svg:last-child {
+  margin-left: auto;
+}
+
+.group[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.group[open] summary svg:first-child {
+  color: #ff645c;
+}
+
+.body {
+  padding: 5px 8px 15px 30px;
+}
+
+.body p + p {
+  margin-top: 10px;
+}
+
+.resources a {
+  font-size: 12.5px;
+}
+
+.disclaimer {
+  margin-top: 8px;
+  color: #a4a6ac;
+  font-size: 12px;
+}
+
+.credits :is(a, summary):focus-visible {
+  border-radius: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .credits a:hover {
+    text-decoration-color: currentColor;
+  }
+  .group summary:hover svg,
+  .resources a:hover svg {
+    color: #fff;
+  }
+}
+
+.body { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }

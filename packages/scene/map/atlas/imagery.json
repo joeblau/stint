@@ -1,0 +1,232 @@
+{
+  "austin": {
+    "latitude": 30.135469401691942,
+    "longitude": -97.63453002401337,
+    "x0": -1710.7911833661076,
+    "z0": -1684.9119564385633,
+    "x1": 1820.5388150040264,
+    "z1": 1846.4180419315708,
+    "source": "USDA NAIP 60 cm (tx_m_3009751_se_14_060_20240821.tif); USDA NAIP 60 cm (tx_m_3009752_sw_14_060_20240821.tif); USDA NAIP 60 cm (tx_m_3009760_nw_14_060_20240821.tif)",
+    "license": "Public Domain (USDA NAIP); horizon: Copernicus Sentinel-2"
+  },
+  "baku": {
+    "latitude": 40.369707904417574,
+    "longitude": 49.842473082217865,
+    "x0": -1830.4626950676575,
+    "z0": -1845.5295092139668,
+    "x1": 1930.0685884375653,
+    "z1": 1915.001774291256,
+    "source": "Synthetic classified ground 1 m (Overture land use/roads/buildings/water, ESA WorldCover trees, Sentinel-2 tone; no open aerial imagery for AZ) (1.00 m, ortho-classified.tif)",
+    "license": "ODbL-1.0 (OSM/Overture) + CC BY 4.0 (ESA WorldCover) + Copernicus Sentinel-2 data; horizon: Copernicus Sentinel-2"
+  },
+  "barcelona": {
+    "latitude": 41.56916317465862,
+    "longitude": 2.25786752119718,
+    "x0": -1433.8627270592592,
+    "z0": -1470.7124567048681,
+    "x1": 1439.6340382852254,
+    "z1": 1402.7843086396165,
+    "source": "IGN Spain PNOA (25 cm)",
+    "license": "CC BY 4.0 (IGN Spain PNOA); horizon: Copernicus Sentinel-2"
+  },
+  "budapest": {
+    "latitude": 47.582197286633836,
+    "longitude": 19.25014503446935,
+    "x0": -1507.0438146769213,
+    "z0": -1547.7594865272526,
+    "x1": 1404.8917847110718,
+    "z1": 1364.1761128607404,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "interlagos": {
+    "latitude": -23.701218213821335,
+    "longitude": -46.697829615122224,
+    "x0": -1316.354776836573,
+    "z0": -1319.565543105146,
+    "x1": 1427.5480703634153,
+    "z1": 1424.3373040948422,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "lasvegas": {
+    "latitude": 36.115893935027835,
+    "longitude": -115.16674383936999,
+    "x0": -1818.075227793443,
+    "z0": -1920.291554199935,
+    "x1": 1836.1240353678709,
+    "z1": 1733.9077089613788,
+    "source": "USDA NAIP 60 cm (nv_m_3611555_se_11_060_20240516.tif); USDA NAIP 60 cm (nv_m_3611563_ne_11_060_20240516.tif)",
+    "license": "Public Domain (USDA NAIP); horizon: Copernicus Sentinel-2"
+  },
+  "lusail": {
+    "latitude": 25.490837708744273,
+    "longitude": 51.453710036728985,
+    "x0": -1584.0689579028067,
+    "z0": -1545.3628096752666,
+    "x1": 1587.1098982925587,
+    "z1": 1625.8160465200988,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "madrid": {
+    "latitude": 40.47160948408251,
+    "longitude": -3.6204638282011854,
+    "x0": -1605.7129148519016,
+    "z0": -1852.6299982645246,
+    "x1": 1910.7974265473977,
+    "z1": 1663.8803431347746,
+    "source": "IGN Spain PNOA (25 cm); IGN PNOA máxima actualidad orthophoto (15-25 cm) (0.40 m, ortho.tif)",
+    "license": "CC BY 4.0 (scne.es, Instituto Geográfico Nacional); horizon: Copernicus Sentinel-2"
+  },
+  "melbourne": {
+    "latitude": -37.846269093130694,
+    "longitude": 144.97030576261272,
+    "x0": -1728.4766513006207,
+    "z0": -1767.2431708763268,
+    "x1": 1738.5918633032502,
+    "z1": 1699.8253437275441,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "mexicocity": {
+    "latitude": 19.403032442263385,
+    "longitude": -99.08919970012708,
+    "x0": -1653.656676054375,
+    "z0": -1428.0765288067255,
+    "x1": 1491.3336437640578,
+    "z1": 1716.9137910117074,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "miami": {
+    "latitude": 25.959092,
+    "longitude": -80.237371,
+    "x0": -1592.2701473129866,
+    "z0": -1470.4782629157053,
+    "x1": 1611.8656838669729,
+    "z1": 1733.6575682642542,
+    "source": "USDA NAIP 2025-11-17 (30 cm)",
+    "license": "Public Domain (USDA NAIP); horizon: Copernicus Sentinel-2"
+  },
+  "monaco": {
+    "latitude": 43.73488,
+    "longitude": 7.4213,
+    "x0": -974.6497801764116,
+    "z0": -1542.7020048739173,
+    "x1": 1697.8197004851077,
+    "z1": 1129.767475787602,
+    "source": "IGN ORTHO THR 06 (5 cm, 2024)",
+    "license": "Licence Ouverte 2.0 (IGN France); horizon: Copernicus Sentinel-2"
+  },
+  "montreal": {
+    "latitude": 45.505020764305215,
+    "longitude": -73.52608334830768,
+    "x0": -1797.094156306227,
+    "z0": -1881.0226872767462,
+    "x1": 1818.771994525499,
+    "z1": 1734.8434635549797,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "monza": {
+    "latitude": 45.623470812745815,
+    "longitude": 9.286713930962872,
+    "x0": -1773.2784279236012,
+    "z0": -1727.397354307784,
+    "x1": 2094.9144757681634,
+    "z1": 2140.7955493839804,
+    "source": "AGEA 2021 orthophoto - Regione Lombardia (ImageServer BaseMap/Ortofoto2021, 20 cm) (0.50 m, ortho.tif)",
+    "license": "CC BY 4.0 (Regione Lombardia); horizon: Copernicus Sentinel-2"
+  },
+  "sepang": {
+    "latitude": 2.7606244634528934,
+    "longitude": 101.73761813997388,
+    "x0": -1409.5046296961427,
+    "z0": -1458.438594212109,
+    "x1": 1451.512020361905,
+    "z1": 1402.5780558459387,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "shanghai": {
+    "latitude": 31.3399768402222,
+    "longitude": 121.22078921142362,
+    "x0": -1404.7005045103106,
+    "z0": -1538.6271036150697,
+    "x1": 1522.2364916759088,
+    "z1": 1388.3098925711497,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "silverstone": {
+    "latitude": 52.072169747750166,
+    "longitude": -1.016090676003027,
+    "x0": -1754.7617227795386,
+    "z0": -1602.380334333876,
+    "x1": 1660.777563958903,
+    "z1": 1813.1589524045658,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "singapore": {
+    "latitude": 1.2907699014728182,
+    "longitude": 103.85824844664185,
+    "x0": -1593.7995093153704,
+    "z0": -1561.5265210921032,
+    "x1": 1537.4568696827419,
+    "z1": 1569.729857906009,
+    "source": "Sentinel-2 L2A (2026 race week) + Overture vector crisping",
+    "license": "Copernicus Sentinel-2 (ESA) + Overture Maps (CDLA/ODbL)"
+  },
+  "spafrancorchamps": {
+    "latitude": 50.43545780254552,
+    "longitude": 5.969024269473124,
+    "x0": -1912.272719558763,
+    "z0": -2046.6113400618171,
+    "x1": 1849.570263112609,
+    "z1": 1715.2316426095547,
+    "source": "Service public de Wallonie (SPW) · Orthophotos 2024",
+    "license": "SPW open data (attribution SPW)"
+  },
+  "spielberg": {
+    "latitude": 47.223231578615945,
+    "longitude": 14.762047038951575,
+    "x0": -1454.0585129756978,
+    "z0": -1433.7864857422987,
+    "x1": 1501.3844594066459,
+    "z1": 1521.656486640045,
+    "source": "basemap.at Orthofoto (bmaporthofoto30cm, z18) (0.41 m, ortho.tif)",
+    "license": "CC BY 4.0 (basemap.at); horizon: Copernicus Sentinel-2"
+  },
+  "suzuka": {
+    "latitude": 34.844357587714576,
+    "longitude": 136.5329775140789,
+    "x0": -1860.4024201901962,
+    "z0": -1756.044258994144,
+    "x1": 1805.2515115238334,
+    "z1": 1909.6096727198856,
+    "source": "GSI seamless aerial photo z18 (0.6 m) (0.49 m, ortho.tif)",
+    "license": "GSI Japan tile terms of use (attribution 'Geospatial Information Authority of Japan'); horizon: Copernicus Sentinel-2"
+  },
+  "yasmarina": {
+    "latitude": 24.469759689985985,
+    "longitude": 54.605263432618756,
+    "x0": -1677.350876306741,
+    "z0": -1834.3817041333082,
+    "x1": 1738.1640581663517,
+    "z1": 1581.1332303397844,
+    "source": "Copernicus Sentinel-2 L2A TCI (S2C_39RZH_20261206, race week) resampled to 2.5 m (10.00 m, ortho.tif)",
+    "license": "Copernicus Sentinel data 2026 (free, full and open; attribution required); horizon: Copernicus Sentinel-2"
+  },
+  "zandvoort": {
+    "latitude": 52.38775190606367,
+    "longitude": 4.54545177964127,
+    "x0": -1306.7816454086837,
+    "z0": -1374.745110024257,
+    "x1": 1368.1336721517896,
+    "z1": 1300.1702075362164,
+    "source": "PDOK Luchtfoto RGB 0.4 m (Beeldmateriaal Nederland) (0.40 m, ortho.tif)",
+    "license": "CC BY 4.0 (Beeldmateriaal Nederland / PDOK); horizon: Copernicus Sentinel-2"
+  }
+}

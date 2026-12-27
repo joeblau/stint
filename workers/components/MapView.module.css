@@ -1,0 +1,115 @@
+.map {
+  isolation: isolate;
+  overflow: hidden;
+  background: #101a23;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.surface,
+.basemap,
+.shade {
+  pointer-events: none;
+}
+.basemap {
+  visibility: hidden;
+}
+.basemap canvas {
+  position: absolute;
+  inset: 0;
+}
+.shade {
+  background:
+    radial-gradient(ellipse at center, transparent 45%, rgb(4 7 10 / 40%) 105%),
+    linear-gradient(#090d1355, transparent 22%, transparent 79%, #090d1338);
+}
+.overlay {
+  cursor: grab;
+  outline-offset: -2px;
+}
+.overlay:focus:not(:focus-visible) {
+  outline: none;
+}
+.tools {
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  right: calc(var(--edge) + 58px);
+  bottom: max(20px, env(safe-area-inset-bottom));
+  padding: 4px;
+  background: #10141bcb;
+  border: 1px solid #ffffff20;
+  border-radius: 15px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px #0002;
+}
+@media (min-width: 980px) and (min-height: 685px) {
+  .tools:not([hidden]) {
+    display: flex;
+  }
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.tools button:hover {
+  background: #ffffff12;
+}
+.tools button:active {
+  background: #ffffff21;
+}
+.unavailable,
+.credits {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  color: #d6dbe1;
+  background: #0a1017ba;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.unavailable {
+  top: 63%;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.credits {
+  bottom: max(0px, env(safe-area-inset-bottom));
+  font-size: 9px;
+  line-height: 16px;
+  padding: 0 8px;
+  border-radius: 6px 6px 0 0;
+}
+.attribution {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  color: #edf1f4;
+  width: min(360px, calc(100vw - 30px));
+  max-height: calc(100dvh - 44px);
+  overflow: auto;
+  white-space: normal;
+  padding: 15px;
+  border-radius: 14px;
+  background: #12161ef5;
+  border: 1px solid #ffffff24;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.attribution::backdrop {
+  background: #070b1180;
+}
+.attribution p {
+  margin: 7px 0;
+  color: #c7d2da;
+}
+.attribution a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.attribution button {
+  float: right;
+  font-weight: 700;
+}

@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0268,
+  "bankSHA256": "92ba3c6a22452c5f3a522935a366c87a86322d93a7db5bd215107fbad5eee4b0",
+  "centerlineLapTimeS": 93.844,
+  "circuit": "mexicocity",
+  "dRaceRangeM": [
+    -6.6,
+    6.633
+  ],
+  "elapsedS": 6.26,
+  "gainVsCenterlineS": 14.401,
+  "gainVsMinCurvS": 1.643,
+  "kerbStripsMatched": 24,
+  "kerbsSource": "telemetry/geometry/tracks2026/mexico-city.kerbs.json",
+  "lapLengthM": 4299.11,
+  "leftKerbFraction": 0.18,
+  "lineSHA256": "c96a3f008a041a30724ef7d3361880bb620c1b11b015f865b421db8eeb309fef",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 81.085,
+  "minTimeLapTimeS": 79.443,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/MexicocityRoad.bin",
+  "roadSHA256": "e9eb89f4e075c1a047711c42d0ae98a812aec159c594f6707b3450b7ec2eed21",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2154,
+  "street": false,
+  "vMaxKmh": 331.9,
+  "vMinKmh": 47.5,
+  "version": 1
+}

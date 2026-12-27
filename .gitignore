@@ -11,3 +11,16 @@ node_modules/
 .next/
 .open-next/
 .wrangler/
+__pycache__/
+unreal/Assets/
+workers/public/data/replays/
+workers/public/data/venues/
+workers/public/data/cars/
+workers/public/data/tracks/
+workers/public/data/maps/
+workers/public/data/audio/
+workers/public/data/basis/
+workers/tsconfig.tsbuildinfo
+workers/test-results/
+workers/playwright-report/
+workers/public/shell.json

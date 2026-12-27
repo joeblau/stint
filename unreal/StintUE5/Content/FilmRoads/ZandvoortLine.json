@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0232,
+  "bankSHA256": "e9d355c9fa93552ef2d122c7ef2e5f62915853bf20f48a6bf112b9c872a9fbf4",
+  "centerlineLapTimeS": 104.193,
+  "circuit": "zandvoort",
+  "dRaceRangeM": [
+    -6.061,
+    4.868
+  ],
+  "elapsedS": 9.04,
+  "gainVsCenterlineS": 34.077,
+  "gainVsMinCurvS": 1.958,
+  "kerbStripsMatched": 18,
+  "kerbsSource": "telemetry/geometry/tracks2026/zandvoort.kerbs.json",
+  "lapLengthM": 4260.78,
+  "leftKerbFraction": 0.182,
+  "lineSHA256": "1811909bd630ee16ed93f49bf1ff44e7437f4fe28aa73c805feab4b560c482e7",
+  "maxBankDeg": 18.5,
+  "minCurvLapTimeS": 72.073,
+  "minTimeLapTimeS": 70.116,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/ZandvoortRoad.bin",
+  "roadSHA256": "826a3cac9bbea2f1f12f33e204c79efaaf3d9c04bcede335ebcd711d90a07fe9",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2132,
+  "street": false,
+  "vMaxKmh": 327.1,
+  "vMinKmh": 61.9,
+  "version": 1
+}

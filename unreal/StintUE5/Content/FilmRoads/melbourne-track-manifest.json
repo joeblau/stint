@@ -1,0 +1,1197 @@
+{
+  "version": 2,
+  "circuitID": "melbourne",
+  "displayName": "Albert Park",
+  "eventName": "Australian Grand Prix",
+  "circuitName": "Albert Park Circuit",
+  "round": 1,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": -37.846269093130694,
+    "longitude": 144.97030576261272,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110993.54288222693,
+    "lonMetersPerDeg": 88015.58238190119
+  },
+  "lapLengthMeters": 5281.7,
+  "fiaLengthMeters": 5278.0,
+  "stationCount": 2642,
+  "elevationSource": "DTM dtm.tif (EPSG:4283, 4.84 m)",
+  "elevationRangeMeters": {
+    "min": -0.105,
+    "max": 2.189,
+    "span": 2.294
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -47.35,
+    "sunYawDeg": 43.13
+  },
+  "glbFile": "MelbourneVenue.glb",
+  "glbSHA256": "394792e5c7d5d40056ced93aba74f1f3943376d7ce5a66035b3ef1fcdffad3e1",
+  "glbBytes": 50092388,
+  "provenanceFile": "melbourne-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1139.0,
+      -7.4,
+      -1337.5
+    ],
+    "max": [
+      1150.1,
+      137.8,
+      1266.5
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -113900.0,
+      -133750.0,
+      -740.0
+    ],
+    "max": [
+      115010.0,
+      126650.0,
+      13780.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Melbourne_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 2940,
+      "triangles": 1470
+    },
+    {
+      "name": "Permanent_Melbourne_Landmark_Glass",
+      "material": "M_GlassDark",
+      "vertices": 2940,
+      "triangles": 1470
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 21144,
+      "triangles": 21136
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 10572,
+      "triangles": 10568
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2415,
+      "triangles": 805
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 474,
+      "triangles": 472
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 1932,
+      "triangles": 966
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 2480,
+      "triangles": 1240
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 4788,
+      "triangles": 2394
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 7268,
+      "triangles": 3634
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 10572,
+      "triangles": 10568
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 846,
+      "triangles": 282
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 26538,
+      "triangles": 9376
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 660,
+      "triangles": 330
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 52668,
+      "triangles": 26334
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 5328,
+      "triangles": 2664
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 19552,
+      "triangles": 9776
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 10512,
+      "triangles": 5256
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 24808,
+      "triangles": 12404
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 4152,
+      "triangles": 2076
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_BelleEpoque",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 25828,
+      "triangles": 12914
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 2588,
+      "triangles": 1294
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 20496,
+      "triangles": 10248
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 96,
+      "triangles": 48
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 660,
+      "triangles": 330
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 2664,
+      "triangles": 1332
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 13620,
+      "triangles": 6810
+    },
+    {
+      "name": "Permanent_Runoff_Grass",
+      "material": "M_RunoffGrass",
+      "vertices": 3080,
+      "triangles": 1540
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Melbourne TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 293.4,
+      "gltfPositionMeters": [
+        -246.302,
+        8.499060953658077,
+        321.394
+      ],
+      "gltfTargetMeters": [
+        -218.566,
+        1.17791758642275,
+        316.179
+      ],
+      "ue5PositionCm": [
+        -24630.2,
+        32139.4,
+        849.9060953658077
+      ],
+      "ue5TargetCm": [
+        -21856.6,
+        31617.899999999998,
+        117.791758642275
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Melbourne TV Sector 2",
+      "trackDistanceStart": 293.4,
+      "trackDistanceEnd": 586.9,
+      "gltfPositionMeters": [
+        -333.897,
+        8.96583840707849,
+        77.72
+      ],
+      "gltfTargetMeters": [
+        -359.094,
+        1.5208150359199735,
+        91.618
+      ],
+      "ue5PositionCm": [
+        -33389.7,
+        7772.0,
+        896.5838407078489
+      ],
+      "ue5TargetCm": [
+        -35909.4,
+        9161.8,
+        152.08150359199735
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Melbourne TV Sector 3",
+      "trackDistanceStart": 586.9,
+      "trackDistanceEnd": 880.3,
+      "gltfPositionMeters": [
+        -510.098,
+        9.597575834486115,
+        -167.896
+      ],
+      "gltfTargetMeters": [
+        -515.994,
+        2.21650323794956,
+        -140.261
+      ],
+      "ue5PositionCm": [
+        -51009.8,
+        -16789.6,
+        959.7575834486115
+      ],
+      "ue5TargetCm": [
+        -51599.4,
+        -14026.1,
+        221.650323794956
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Melbourne TV Sector 4",
+      "trackDistanceStart": 880.3,
+      "trackDistanceEnd": 1173.7,
+      "gltfPositionMeters": [
+        -715.554,
+        9.198190242888957,
+        -380.702
+      ],
+      "gltfTargetMeters": [
+        -687.305,
+        1.7422611993667556,
+        -377.977
+      ],
+      "ue5PositionCm": [
+        -71555.4,
+        -38070.2,
+        919.8190242888958
+      ],
+      "ue5TargetCm": [
+        -68730.5,
+        -37797.7,
+        174.22611993667556
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Melbourne TV Sector 5",
+      "trackDistanceStart": 1173.7,
+      "trackDistanceEnd": 1467.1,
+      "gltfPositionMeters": [
+        -558.471,
+        9.633926578920507,
+        -575.772
+      ],
+      "gltfTargetMeters": [
+        -578.303,
+        2.1299962381958717,
+        -559.003
+      ],
+      "ue5PositionCm": [
+        -55847.1,
+        -57577.200000000004,
+        963.3926578920507
+      ],
+      "ue5TargetCm": [
+        -57830.3,
+        -55900.3,
+        212.99962381958716
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Melbourne TV Sector 6",
+      "trackDistanceStart": 1467.1,
+      "trackDistanceEnd": 1760.6,
+      "gltfPositionMeters": [
+        -469.682,
+        10.102378376811862,
+        -825.259
+      ],
+      "gltfTargetMeters": [
+        -470.561,
+        2.7861968973489413,
+        -797.58
+      ],
+      "ue5PositionCm": [
+        -46968.200000000004,
+        -82525.9,
+        1010.2378376811862
+      ],
+      "ue5TargetCm": [
+        -47056.1,
+        -79758.0,
+        278.6196897348941
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Melbourne TV Sector 7",
+      "trackDistanceStart": 1760.6,
+      "trackDistanceEnd": 2054.0,
+      "gltfPositionMeters": [
+        -174.129,
+        9.570363971991505,
+        -922.535
+      ],
+      "gltfTargetMeters": [
+        -204.979,
+        2.1702996407282455,
+        -916.968
+      ],
+      "ue5PositionCm": [
+        -17412.899999999998,
+        -92253.5,
+        957.0363971991504
+      ],
+      "ue5TargetCm": [
+        -20497.9,
+        -91696.8,
+        217.02996407282455
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Melbourne TV Sector 8",
+      "trackDistanceStart": 2054.0,
+      "trackDistanceEnd": 2347.4,
+      "gltfPositionMeters": [
+        81.885,
+        9.845072224757299,
+        -801.033
+      ],
+      "gltfTargetMeters": [
+        53.485,
+        2.5139911204159233,
+        -798.605
+      ],
+      "ue5PositionCm": [
+        8188.500000000001,
+        -80103.3,
+        984.5072224757299
+      ],
+      "ue5TargetCm": [
+        5348.5,
+        -79860.5,
+        251.39911204159233
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Melbourne TV Sector 9",
+      "trackDistanceStart": 2347.4,
+      "trackDistanceEnd": 2640.9,
+      "gltfPositionMeters": [
+        148.694,
+        9.877862296563588,
+        -503.18
+      ],
+      "gltfTargetMeters": [
+        128.008,
+        2.534906279000564,
+        -522.58
+      ],
+      "ue5PositionCm": [
+        14869.4,
+        -50318.0,
+        987.7862296563588
+      ],
+      "ue5TargetCm": [
+        12800.800000000001,
+        -52258.00000000001,
+        253.49062790005638
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Melbourne TV Sector 10",
+      "trackDistanceStart": 2640.9,
+      "trackDistanceEnd": 2934.3,
+      "gltfPositionMeters": [
+        8.915,
+        9.849488672214898,
+        -232.971
+      ],
+      "gltfTargetMeters": [
+        34.694,
+        2.3976868915602276,
+        -244.736
+      ],
+      "ue5PositionCm": [
+        891.4999999999999,
+        -23297.1,
+        984.9488672214898
+      ],
+      "ue5TargetCm": [
+        3469.4,
+        -24473.6,
+        239.76868915602276
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Melbourne TV Sector 11",
+      "trackDistanceStart": 2934.3,
+      "trackDistanceEnd": 3227.7,
+      "gltfPositionMeters": [
+        80.2,
+        9.712936517947066,
+        60.869
+      ],
+      "gltfTargetMeters": [
+        90.417,
+        2.3489635473373047,
+        35.312
+      ],
+      "ue5PositionCm": [
+        8020.0,
+        6086.9,
+        971.2936517947065
+      ],
+      "ue5TargetCm": [
+        9041.7,
+        3531.2,
+        234.89635473373048
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Melbourne TV Sector 12",
+      "trackDistanceStart": 3227.7,
+      "trackDistanceEnd": 3521.2,
+      "gltfPositionMeters": [
+        334.933,
+        9.582576391746935,
+        179.97
+      ],
+      "gltfTargetMeters": [
+        318.936,
+        2.099994453820694,
+        202.927
+      ],
+      "ue5PositionCm": [
+        33493.3,
+        17997.0,
+        958.2576391746935
+      ],
+      "ue5TargetCm": [
+        31893.6,
+        20292.7,
+        209.9994453820694
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Melbourne TV Sector 13",
+      "trackDistanceStart": 3521.2,
+      "trackDistanceEnd": 3814.6,
+      "gltfPositionMeters": [
+        591.521,
+        10.077815815744957,
+        330.492
+      ],
+      "gltfTargetMeters": [
+        563.663,
+        2.6141105931807362,
+        337.316
+      ],
+      "ue5PositionCm": [
+        59152.1,
+        33049.200000000004,
+        1007.7815815744957
+      ],
+      "ue5TargetCm": [
+        56366.3,
+        33731.6,
+        261.4110593180736
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Melbourne TV Sector 14",
+      "trackDistanceStart": 3814.6,
+      "trackDistanceEnd": 4108.0,
+      "gltfPositionMeters": [
+        714.725,
+        10.119888674283432,
+        606.618
+      ],
+      "gltfTargetMeters": [
+        688.376,
+        2.7918875266944108,
+        597.427
+      ],
+      "ue5PositionCm": [
+        71472.5,
+        60661.8,
+        1011.9888674283433
+      ],
+      "ue5TargetCm": [
+        68837.59999999999,
+        59742.700000000004,
+        279.1887526694411
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Melbourne TV Sector 15",
+      "trackDistanceStart": 4108.0,
+      "trackDistanceEnd": 4401.4,
+      "gltfPositionMeters": [
+        611.823,
+        9.76599399302857,
+        793.595
+      ],
+      "gltfTargetMeters": [
+        632.692,
+        2.484651029052498,
+        811.72
+      ],
+      "ue5PositionCm": [
+        61182.299999999996,
+        79359.5,
+        976.5993993028569
+      ],
+      "ue5TargetCm": [
+        63269.2,
+        81172.0,
+        248.4651029052498
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Melbourne TV Sector 16",
+      "trackDistanceStart": 4401.4,
+      "trackDistanceEnd": 4694.9,
+      "gltfPositionMeters": [
+        412.288,
+        9.156825226702155,
+        712.286
+      ],
+      "gltfTargetMeters": [
+        400.393,
+        1.702777966776493,
+        737.182
+      ],
+      "ue5PositionCm": [
+        41228.8,
+        71228.59999999999,
+        915.6825226702156
+      ],
+      "ue5TargetCm": [
+        40039.299999999996,
+        73718.2,
+        170.27779667764932
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Melbourne TV Sector 17",
+      "trackDistanceStart": 4694.9,
+      "trackDistanceEnd": 4988.3,
+      "gltfPositionMeters": [
+        168.767,
+        8.979869476363671,
+        738.299
+      ],
+      "gltfTargetMeters": [
+        196.395,
+        1.5162173337310803,
+        728.914
+      ],
+      "ue5PositionCm": [
+        16876.7,
+        73829.9,
+        897.9869476363671
+      ],
+      "ue5TargetCm": [
+        19639.5,
+        72891.4,
+        151.62173337310801
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-18",
+      "name": "Melbourne TV Sector 18",
+      "trackDistanceStart": 4988.3,
+      "trackDistanceEnd": 5281.7,
+      "gltfPositionMeters": [
+        -6.029,
+        9.803286875675777,
+        497.012
+      ],
+      "gltfTargetMeters": [
+        -10.948,
+        2.374604456337629,
+        524.267
+      ],
+      "ue5PositionCm": [
+        -602.9,
+        49701.2,
+        980.3286875675777
+      ],
+      "ue5TargetCm": [
+        -1094.8,
+        52426.700000000004,
+        237.46044563376293
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Melbourne Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5281.7,
+      "gltfPositionMeters": [
+        182.313,
+        136.175,
+        -138.505
+      ],
+      "gltfTargetMeters": [
+        2.313,
+        1.175,
+        1.495
+      ],
+      "ue5PositionCm": [
+        18231.3,
+        -13850.5,
+        13617.5
+      ],
+      "ue5TargetCm": [
+        231.3,
+        149.5,
+        117.5
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 144.9690018,
+    "lat": -37.8500425,
+    "shiftM": 0.204,
+    "declared": true,
+    "offsetM": 2.163,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 0.0,
+    "controlToStartM": 0.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 5272.943,
+        "offsetFromStartM": -12.0,
+        "lateralM": -2.225,
+        "side": "left",
+        "eastM": -107.898,
+        "southM": 428.903,
+        "frontS": 5275.041
+      },
+      {
+        "number": 2,
+        "s": 5264.943,
+        "offsetFromStartM": -20.0,
+        "lateralM": 2.173,
+        "side": "right",
+        "eastM": -99.146,
+        "southM": 431.501,
+        "frontS": 5267.042
+      },
+      {
+        "number": 3,
+        "s": 5256.944,
+        "offsetFromStartM": -27.999,
+        "lateralM": -2.228,
+        "side": "left",
+        "eastM": -96.658,
+        "southM": 440.285,
+        "frontS": 5259.045
+      },
+      {
+        "number": 4,
+        "s": 5248.942,
+        "offsetFromStartM": -36.001,
+        "lateralM": 2.17,
+        "side": "right",
+        "eastM": -87.908,
+        "southM": 442.89,
+        "frontS": 5251.044
+      },
+      {
+        "number": 5,
+        "s": 5240.944,
+        "offsetFromStartM": -43.999,
+        "lateralM": -2.231,
+        "side": "left",
+        "eastM": -85.423,
+        "southM": 451.676,
+        "frontS": 5243.043
+      },
+      {
+        "number": 6,
+        "s": 5232.942,
+        "offsetFromStartM": -52.001,
+        "lateralM": 2.167,
+        "side": "right",
+        "eastM": -76.676,
+        "southM": 454.287,
+        "frontS": 5235.044
+      },
+      {
+        "number": 7,
+        "s": 5224.944,
+        "offsetFromStartM": -59.999,
+        "lateralM": -2.234,
+        "side": "left",
+        "eastM": -74.194,
+        "southM": 463.073,
+        "frontS": 5227.043
+      },
+      {
+        "number": 8,
+        "s": 5216.943,
+        "offsetFromStartM": -68.0,
+        "lateralM": 2.164,
+        "side": "right",
+        "eastM": -65.446,
+        "southM": 465.686,
+        "frontS": 5219.042
+      },
+      {
+        "number": 9,
+        "s": 5208.943,
+        "offsetFromStartM": -76.0,
+        "lateralM": -2.237,
+        "side": "left",
+        "eastM": -62.969,
+        "southM": 474.474,
+        "frontS": 5211.044
+      },
+      {
+        "number": 10,
+        "s": 5200.943,
+        "offsetFromStartM": -84.0,
+        "lateralM": 2.161,
+        "side": "right",
+        "eastM": -54.223,
+        "southM": 477.091,
+        "frontS": 5203.043
+      },
+      {
+        "number": 11,
+        "s": 5192.943,
+        "offsetFromStartM": -92.0,
+        "lateralM": -2.24,
+        "side": "left",
+        "eastM": -51.752,
+        "southM": 485.88,
+        "frontS": 5195.044
+      },
+      {
+        "number": 12,
+        "s": 5184.942,
+        "offsetFromStartM": -100.001,
+        "lateralM": 2.158,
+        "side": "right",
+        "eastM": -43.006,
+        "southM": 488.5,
+        "frontS": 5187.043
+      },
+      {
+        "number": 13,
+        "s": 5176.943,
+        "offsetFromStartM": -108.0,
+        "lateralM": -2.243,
+        "side": "left",
+        "eastM": -40.534,
+        "southM": 497.289,
+        "frontS": 5179.043
+      },
+      {
+        "number": 14,
+        "s": 5168.943,
+        "offsetFromStartM": -116.0,
+        "lateralM": 2.155,
+        "side": "right",
+        "eastM": -31.789,
+        "southM": 499.91,
+        "frontS": 5171.043
+      },
+      {
+        "number": 15,
+        "s": 5160.942,
+        "offsetFromStartM": -124.001,
+        "lateralM": -2.246,
+        "side": "left",
+        "eastM": -29.32,
+        "southM": 508.699,
+        "frontS": 5163.046
+      },
+      {
+        "number": 16,
+        "s": 5152.943,
+        "offsetFromStartM": -132.0,
+        "lateralM": 2.152,
+        "side": "right",
+        "eastM": -20.575,
+        "southM": 511.325,
+        "frontS": 5155.042
+      },
+      {
+        "number": 17,
+        "s": 5144.943,
+        "offsetFromStartM": -140.0,
+        "lateralM": -2.249,
+        "side": "left",
+        "eastM": -18.11,
+        "southM": 520.116,
+        "frontS": 5147.044
+      },
+      {
+        "number": 18,
+        "s": 5136.943,
+        "offsetFromStartM": -148.0,
+        "lateralM": 2.149,
+        "side": "right",
+        "eastM": -9.365,
+        "southM": 522.74,
+        "frontS": 5139.043
+      },
+      {
+        "number": 19,
+        "s": 5128.945,
+        "offsetFromStartM": -155.999,
+        "lateralM": -2.252,
+        "side": "left",
+        "eastM": -6.9,
+        "southM": 531.533,
+        "frontS": 5131.041
+      },
+      {
+        "number": 20,
+        "s": 5120.942,
+        "offsetFromStartM": -164.001,
+        "lateralM": 2.146,
+        "side": "right",
+        "eastM": 1.845,
+        "southM": 534.161,
+        "frontS": 5123.041
+      },
+      {
+        "number": 21,
+        "s": 5112.942,
+        "offsetFromStartM": -172.001,
+        "lateralM": -2.255,
+        "side": "left",
+        "eastM": 4.309,
+        "southM": 542.95,
+        "frontS": 5115.046
+      },
+      {
+        "number": 22,
+        "s": 5104.942,
+        "offsetFromStartM": -180.001,
+        "lateralM": 2.143,
+        "side": "right",
+        "eastM": 13.05,
+        "southM": 545.58,
+        "frontS": 5107.043
+      }
+    ],
+    "gridStripesS": [
+      0.0
+    ],
+    "lightsS": 0.0,
+    "polePaintGapM": 9.339
+  },
+  "centerlineSource": "circuits/melbourne.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-Melbourne.csv (TUMFTM widths, spatial ICP RMS 5.29 m)",
+  "tumRegistration": {
+    "file": "tumftm-Melbourne.csv",
+    "method": "spatial",
+    "rmsM": 5.291,
+    "rmsInlierM": 1.832,
+    "inlierFraction": 0.926,
+    "p95M": 12.821,
+    "mirror": true,
+    "rotationDeg": 1.209,
+    "stationsMatched": 0.93
+  },
+  "tunnelSpans": [],
+  "overpasses": [],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 203.97,
+      "station": 102,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 133.65,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4783.85,
+      "station": 2393,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -127.71,
+      "level": -1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 711.1,
+    "source": "circuits/melbourne.ref.geojson role=pit",
+    "widthM": 10.4,
+    "entryStation": 2362,
+    "exitStation": 85,
+    "entryS": 4721.88,
+    "exitS": 169.98,
+    "samples": 237,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MelbourneBank.bin",
+  "overrideSHA256": "b46096e774e95f81824a1dab10bc1703441f98136d0c0d4d313d08d116a19f2d",
+  "overrideInputsSHA256": "1db994c43dc29e1364e920b35fccdaa5605acb7a8a923b7886392edcb87e6f20",
+  "venueBoundsMeters": {
+    "min": [
+      -2588.11,
+      -5.6,
+      -4548.02
+    ],
+    "max": [
+      1150.06,
+      326.24,
+      1266.5
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:4283, 4.84 m)",
+    "file": "dtm.tif",
+    "resolutionM": 4.841,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:4283, 4.84 m)",
+        "resolutionM": 4.841,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:4283",
+        "gridCellM": 4.841,
+        "coveragePct": 100.0,
+        "license": "CC BY 4.0 (Commonwealth of Australia, Geoscience Australia)",
+        "source": "Geoscience Australia DEM 5 m Grid of Australia derived from LiDAR (DEM_LiDAR_5m_2025, bare earth; Victorian surveys incl. Port Phillip Bay)",
+        "retrieved": "2026-12-14T20:12:22Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.188
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.2, \"bridgeShapes\": 34, \"buildingPct\": 41.4, \"buildings\": 3251, \"landcover\": true, \"maxRemovalM\": 24.63, \"outsideFilePct\": 56.9, \"pixels\": 15180, \"removedPct\": 62.2, \"treePct\": 30.8, \"waterPct\": 11.0}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.19 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:4283, 4.84 m)",
+    "reverse": false,
+    "reference": "location-3-43.json",
+    "medianErrorM": 2.64,
+    "p95ErrorM": 4.91,
+    "maxGapM": 84,
+    "lapWeight": 0.0,
+    "referenceSpanM": 2.42,
+    "rawSpanM": 2.29,
+    "spanM": 2.29,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Melbourne_Landmark_Steel",
+      "Permanent_Melbourne_Landmark_Glass",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_BelleEpoque",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Runoff_Gravel",
+      "Permanent_Runoff_Grass",
+      "Shoulder_Melbourne",
+      "Land_Melbourne",
+      "Detail_Melbourne"
+    ],
+    "pitMerge": {
+      "stations": 55,
+      "taper": 17,
+      "maxHeightAdjustmentM": 0.7649
+    },
+    "bridges": 0,
+    "instances": 24792,
+    "hism": {
+      "count": 40,
+      "mode": "ground",
+      "seated": 40,
+      "maxAdjustmentM": 0.686,
+      "sourceSHA256": "2c6f7bee036f5aec8f9299077f77461be64388eb257acf77efbf8d06327d0a98"
+    },
+    "water": {
+      "bodies": 2,
+      "shifted": 2,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 2544,
+        "maxExtentM": 309.0
+      },
+      "structure": {
+        "clusters": 116,
+        "maxExtentM": 333.9
+      }
+    },
+    "detail": {
+      "pieces": 6391,
+      "attached": 6356
+    },
+    "bank": true
+  }
+}

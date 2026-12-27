@@ -1,0 +1,1219 @@
+{
+  "version": 2,
+  "circuitID": "interlagos",
+  "displayName": "Interlagos",
+  "eventName": "S\u00e3o Paulo Grand Prix",
+  "circuitName": "Aut\u00f3dromo Jos\u00e9 Carlos Pace - Interlagos",
+  "round": 20,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": -23.701218213821335,
+    "longitude": -46.697829615122224,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110753.91039718852,
+    "lonMetersPerDeg": 101985.33719566556
+  },
+  "lapLengthMeters": 4292.9,
+  "fiaLengthMeters": 4309.0,
+  "stationCount": 2147,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": -0.285,
+    "max": 40.002,
+    "span": 40.287
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -52.07,
+    "sunYawDeg": 2.99
+  },
+  "glbFile": "InterlagosVenue.glb",
+  "glbSHA256": "470864deb69c7c88660d02cf76aed185ac30106f0af76cab4280724fce5846bd",
+  "glbBytes": 50332992,
+  "provenanceFile": "interlagos-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -701.5,
+      -22.2,
+      -888.9
+    ],
+    "max": [
+      805.9,
+      159.7,
+      997.4
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -70150.0,
+      -88890.0,
+      -2220.0
+    ],
+    "max": [
+      80590.0,
+      99740.0,
+      15970.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Interlagos_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 2560,
+      "triangles": 1280
+    },
+    {
+      "name": "Permanent_Interlagos_Landmark_Membrane",
+      "material": "M_StadiumRoof",
+      "vertices": 5120,
+      "triangles": 2560
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 17184,
+      "triangles": 17176
+    },
+    {
+      "name": "Permanent_Track_Asphalt_Resurfaced",
+      "material": "M_AsphaltResurfaced",
+      "vertices": 4240,
+      "triangles": 4216
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 8592,
+      "triangles": 8588
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2220,
+      "triangles": 740
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 916,
+      "triangles": 914
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 3720,
+      "triangles": 1860
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 3360,
+      "triangles": 1680
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 4644,
+      "triangles": 2322
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 7308,
+      "triangles": 3654
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 8592,
+      "triangles": 8588
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 333,
+      "triangles": 111
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 46381,
+      "triangles": 15507
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 36924,
+      "triangles": 18462
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 8604,
+      "triangles": 4302
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 1512,
+      "triangles": 756
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 15680,
+      "triangles": 7840
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 8204,
+      "triangles": 4102
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 7856,
+      "triangles": 3928
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 1516,
+      "triangles": 758
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 34564,
+      "triangles": 17282
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 256,
+      "triangles": 128
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 44936,
+      "triangles": 22468
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 112,
+      "triangles": 56
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 4692,
+      "triangles": 2346
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 4056,
+      "triangles": 2028
+    },
+    {
+      "name": "Permanent_Runoff_AsphaltPaint",
+      "material": "M_RunoffAsphaltPaint",
+      "vertices": 544,
+      "triangles": 272
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Interlagos TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 238.5,
+      "gltfPositionMeters": [
+        -205.755,
+        49.070576076901325,
+        412.622
+      ],
+      "gltfTargetMeters": [
+        -187.119,
+        41.44052877374569,
+        391.518
+      ],
+      "ue5PositionCm": [
+        -20575.5,
+        41262.200000000004,
+        4907.0576076901325
+      ],
+      "ue5TargetCm": [
+        -18711.9,
+        39151.799999999996,
+        4144.052877374569
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Interlagos TV Sector 2",
+      "trackDistanceStart": 238.5,
+      "trackDistanceEnd": 477.0,
+      "gltfPositionMeters": [
+        -52.566,
+        41.8205087227437,
+        572.396
+      ],
+      "gltfTargetMeters": [
+        -81.57,
+        36.63975615819233,
+        568.911
+      ],
+      "ue5PositionCm": [
+        -5256.6,
+        57239.6,
+        4182.050872274371
+      ],
+      "ue5TargetCm": [
+        -8156.999999999999,
+        56891.09999999999,
+        3663.9756158192326
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-03",
+      "name": "Interlagos TV Sector 3",
+      "trackDistanceStart": 477.0,
+      "trackDistanceEnd": 715.5,
+      "gltfPositionMeters": [
+        154.692,
+        31.0557645794757,
+        568.815
+      ],
+      "gltfTargetMeters": [
+        130.075,
+        23.924968551221635,
+        553.85
+      ],
+      "ue5PositionCm": [
+        15469.2,
+        56881.50000000001,
+        3105.57645794757
+      ],
+      "ue5TargetCm": [
+        13007.499999999998,
+        55385.0,
+        2392.4968551221637
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Interlagos TV Sector 4",
+      "trackDistanceStart": 715.5,
+      "trackDistanceEnd": 954.0,
+      "gltfPositionMeters": [
+        229.391,
+        26.80850531016651,
+        338.835
+      ],
+      "gltfTargetMeters": [
+        245.776,
+        19.70723018592866,
+        361.939
+      ],
+      "ue5PositionCm": [
+        22939.1,
+        33883.5,
+        2680.850531016651
+      ],
+      "ue5TargetCm": [
+        24577.600000000002,
+        36193.9,
+        1970.7230185928659
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Interlagos TV Sector 5",
+      "trackDistanceStart": 954.0,
+      "trackDistanceEnd": 1192.5,
+      "gltfPositionMeters": [
+        336.673,
+        20.71622810854036,
+        123.737
+      ],
+      "gltfTargetMeters": [
+        312.184,
+        13.782463176455535,
+        133.633
+      ],
+      "ue5PositionCm": [
+        33667.3,
+        12373.699999999999,
+        2071.622810854036
+      ],
+      "ue5TargetCm": [
+        31218.4,
+        13363.300000000001,
+        1378.2463176455535
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Interlagos TV Sector 6",
+      "trackDistanceStart": 1192.5,
+      "trackDistanceEnd": 1431.0,
+      "gltfPositionMeters": [
+        357.022,
+        16.35954832959896,
+        -117.349
+      ],
+      "gltfTargetMeters": [
+        374.075,
+        9.245004284730978,
+        -96.188
+      ],
+      "ue5PositionCm": [
+        35702.2,
+        -11734.9,
+        1635.954832959896
+      ],
+      "ue5TargetCm": [
+        37407.5,
+        -9618.800000000001,
+        924.5004284730978
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Interlagos TV Sector 7",
+      "trackDistanceStart": 1431.0,
+      "trackDistanceEnd": 1669.5,
+      "gltfPositionMeters": [
+        205.159,
+        7.080894849585565,
+        -228.017
+      ],
+      "gltfTargetMeters": [
+        227.792,
+        -0.413818264171938,
+        -210.589
+      ],
+      "ue5PositionCm": [
+        20515.899999999998,
+        -22801.7,
+        708.0894849585566
+      ],
+      "ue5TargetCm": [
+        22779.2,
+        -21058.9,
+        -41.3818264171938
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Interlagos TV Sector 8",
+      "trackDistanceStart": 1669.5,
+      "trackDistanceEnd": 1908.0,
+      "gltfPositionMeters": [
+        75.676,
+        12.323492223304612,
+        -18.095
+      ],
+      "gltfTargetMeters": [
+        66.077,
+        3.9565154064915853,
+        -43.792
+      ],
+      "ue5PositionCm": [
+        7567.6,
+        -1809.5,
+        1232.349222330461
+      ],
+      "ue5TargetCm": [
+        6607.7,
+        -4379.2,
+        395.6515406491585
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Interlagos TV Sector 9",
+      "trackDistanceStart": 1908.0,
+      "trackDistanceEnd": 2146.5,
+      "gltfPositionMeters": [
+        -106.006,
+        24.87407515436334,
+        150.692
+      ],
+      "gltfTargetMeters": [
+        -89.31,
+        16.553578126845874,
+        127.889
+      ],
+      "ue5PositionCm": [
+        -10600.6,
+        15069.2,
+        2487.407515436334
+      ],
+      "ue5TargetCm": [
+        -8931.0,
+        12788.9,
+        1655.3578126845873
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Interlagos TV Sector 10",
+      "trackDistanceStart": 2146.5,
+      "trackDistanceEnd": 2385.0,
+      "gltfPositionMeters": [
+        -239.239,
+        32.663604785488566,
+        -47.644
+      ],
+      "gltfTargetMeters": [
+        -217.861,
+        25.304737637204983,
+        -29.814
+      ],
+      "ue5PositionCm": [
+        -23923.9,
+        -4764.4,
+        3266.3604785488565
+      ],
+      "ue5TargetCm": [
+        -21786.1,
+        -2981.4,
+        2530.4737637204985
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-11",
+      "name": "Interlagos TV Sector 11",
+      "trackDistanceStart": 2385.0,
+      "trackDistanceEnd": 2623.4,
+      "gltfPositionMeters": [
+        -82.821,
+        25.688447170755197,
+        -147.203
+      ],
+      "gltfTargetMeters": [
+        -88.89,
+        17.684020422158774,
+        -120.209
+      ],
+      "ue5PositionCm": [
+        -8282.1,
+        -14720.300000000001,
+        2568.84471707552
+      ],
+      "ue5TargetCm": [
+        -8889.0,
+        -12020.9,
+        1768.4020422158774
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Interlagos TV Sector 12",
+      "trackDistanceStart": 2623.4,
+      "trackDistanceEnd": 2861.9,
+      "gltfPositionMeters": [
+        -122.749,
+        33.31778684798056,
+        -319.064
+      ],
+      "gltfTargetMeters": [
+        -150.822,
+        26.06149026002683,
+        -310.383
+      ],
+      "ue5PositionCm": [
+        -12274.9,
+        -31906.4,
+        3331.7786847980556
+      ],
+      "ue5TargetCm": [
+        -15082.2,
+        -31038.3,
+        2606.149026002683
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-13",
+      "name": "Interlagos TV Sector 13",
+      "trackDistanceStart": 2861.9,
+      "trackDistanceEnd": 3100.4,
+      "gltfPositionMeters": [
+        73.319,
+        17.66333483277712,
+        -207.143
+      ],
+      "gltfTargetMeters": [
+        45.925,
+        11.636742071942114,
+        -215.841
+      ],
+      "ue5PositionCm": [
+        7331.900000000001,
+        -20714.3,
+        1766.333483277712
+      ],
+      "ue5TargetCm": [
+        4592.5,
+        -21584.100000000002,
+        1163.6742071942115
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-14",
+      "name": "Interlagos TV Sector 14",
+      "trackDistanceStart": 3100.4,
+      "trackDistanceEnd": 3338.9,
+      "gltfPositionMeters": [
+        178.968,
+        18.089207728706867,
+        -441.92
+      ],
+      "gltfTargetMeters": [
+        172.248,
+        10.35211328218154,
+        -411.459
+      ],
+      "ue5PositionCm": [
+        17896.8,
+        -44192.0,
+        1808.9207728706867
+      ],
+      "ue5TargetCm": [
+        17224.8,
+        -41145.9,
+        1035.211328218154
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-15",
+      "name": "Interlagos TV Sector 15",
+      "trackDistanceStart": 3338.9,
+      "trackDistanceEnd": 3577.4,
+      "gltfPositionMeters": [
+        -71.109,
+        37.59948791157862,
+        -471.476
+      ],
+      "gltfTargetMeters": [
+        -47.793,
+        28.721985465450643,
+        -453.517
+      ],
+      "ue5PositionCm": [
+        -7110.9,
+        -47147.6,
+        3759.948791157862
+      ],
+      "ue5TargetCm": [
+        -4779.3,
+        -45351.7,
+        2872.1985465450643
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Interlagos TV Sector 16",
+      "trackDistanceStart": 3577.4,
+      "trackDistanceEnd": 3815.9,
+      "gltfPositionMeters": [
+        -247.413,
+        47.20935551094328,
+        -298.335
+      ],
+      "gltfTargetMeters": [
+        -219.47,
+        39.76608489015828,
+        -305.606
+      ],
+      "ue5PositionCm": [
+        -24741.300000000003,
+        -29833.499999999996,
+        4720.935551094328
+      ],
+      "ue5TargetCm": [
+        -21947.0,
+        -30560.6,
+        3976.608489015828
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Interlagos TV Sector 17",
+      "trackDistanceStart": 3815.9,
+      "trackDistanceEnd": 4054.4,
+      "gltfPositionMeters": [
+        -301.969,
+        44.57802873514809,
+        -61.939
+      ],
+      "gltfTargetMeters": [
+        -273.888,
+        37.34560986355415,
+        -72.239
+      ],
+      "ue5PositionCm": [
+        -30196.899999999998,
+        -6193.9,
+        4457.802873514809
+      ],
+      "ue5TargetCm": [
+        -27388.8,
+        -7223.900000000001,
+        3734.560986355415
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Interlagos TV Sector 18",
+      "trackDistanceStart": 4054.4,
+      "trackDistanceEnd": 4292.9,
+      "gltfPositionMeters": [
+        -264.553,
+        43.13779637194739,
+        182.098
+      ],
+      "gltfTargetMeters": [
+        -245.7,
+        35.45205800520606,
+        160.834
+      ],
+      "ue5PositionCm": [
+        -26455.3,
+        18209.800000000003,
+        4313.779637194739
+      ],
+      "ue5TargetCm": [
+        -24570.0,
+        16083.4,
+        3545.2058005206063
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Interlagos Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4292.9,
+      "gltfPositionMeters": [
+        176.543,
+        156.079,
+        -137.565
+      ],
+      "gltfTargetMeters": [
+        -3.457,
+        21.079,
+        2.435
+      ],
+      "ue5PositionCm": [
+        17654.3,
+        -13756.5,
+        15607.9
+      ],
+      "ue5TargetCm": [
+        -345.7,
+        243.5,
+        2107.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -46.6999406,
+    "lat": -23.7037372,
+    "shiftM": 4292.837,
+    "declared": true,
+    "offsetM": 0.002,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 4235.939,
+    "controlToStartM": 60.0,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 4283.959,
+        "offsetFromStartM": -11.981,
+        "lateralM": 2.131,
+        "side": "right",
+        "eastM": -220.435,
+        "southM": 267.927,
+        "frontS": 4286.057
+      },
+      {
+        "number": 2,
+        "s": 4275.916,
+        "offsetFromStartM": -20.023,
+        "lateralM": -2.187,
+        "side": "left",
+        "eastM": -218.192,
+        "southM": 259.075,
+        "frontS": 4278.015
+      },
+      {
+        "number": 3,
+        "s": 4267.956,
+        "offsetFromStartM": -27.983,
+        "lateralM": 2.285,
+        "side": "right",
+        "eastM": -224.467,
+        "southM": 252.442,
+        "frontS": 4270.057
+      },
+      {
+        "number": 4,
+        "s": 4259.937,
+        "offsetFromStartM": -36.003,
+        "lateralM": -2.083,
+        "side": "left",
+        "eastM": -222.226,
+        "southM": 243.592,
+        "frontS": 4262.03
+      },
+      {
+        "number": 5,
+        "s": 4251.932,
+        "offsetFromStartM": -44.007,
+        "lateralM": 2.307,
+        "side": "right",
+        "eastM": -228.499,
+        "southM": 236.958,
+        "frontS": 4254.033
+      },
+      {
+        "number": 6,
+        "s": 4243.943,
+        "offsetFromStartM": -51.996,
+        "lateralM": -2.111,
+        "side": "left",
+        "eastM": -226.253,
+        "southM": 228.109,
+        "frontS": 4246.04
+      },
+      {
+        "number": 7,
+        "s": 4235.932,
+        "offsetFromStartM": -60.007,
+        "lateralM": 2.269,
+        "side": "right",
+        "eastM": -232.521,
+        "southM": 221.471,
+        "frontS": 4238.029
+      },
+      {
+        "number": 8,
+        "s": 4227.942,
+        "offsetFromStartM": -67.998,
+        "lateralM": -2.15,
+        "side": "left",
+        "eastM": -230.263,
+        "southM": 212.623,
+        "frontS": 4230.037
+      },
+      {
+        "number": 9,
+        "s": 4219.932,
+        "offsetFromStartM": -76.008,
+        "lateralM": 2.231,
+        "side": "right",
+        "eastM": -236.523,
+        "southM": 205.976,
+        "frontS": 4222.025
+      },
+      {
+        "number": 10,
+        "s": 4211.942,
+        "offsetFromStartM": -83.998,
+        "lateralM": -2.188,
+        "side": "left",
+        "eastM": -234.253,
+        "southM": 197.132,
+        "frontS": 4214.038
+      },
+      {
+        "number": 11,
+        "s": 4203.932,
+        "offsetFromStartM": -92.007,
+        "lateralM": 2.193,
+        "side": "right",
+        "eastM": -240.498,
+        "southM": 190.47,
+        "frontS": 4206.026
+      },
+      {
+        "number": 12,
+        "s": 4195.943,
+        "offsetFromStartM": -99.996,
+        "lateralM": -2.226,
+        "side": "left",
+        "eastM": -238.204,
+        "southM": 181.634,
+        "frontS": 4198.042
+      },
+      {
+        "number": 13,
+        "s": 4187.932,
+        "offsetFromStartM": -108.007,
+        "lateralM": 2.155,
+        "side": "right",
+        "eastM": -244.429,
+        "southM": 174.957,
+        "frontS": 4190.031
+      },
+      {
+        "number": 14,
+        "s": 4179.943,
+        "offsetFromStartM": -115.996,
+        "lateralM": -2.264,
+        "side": "left",
+        "eastM": -242.111,
+        "southM": 166.127,
+        "frontS": 4182.045
+      },
+      {
+        "number": 15,
+        "s": 4171.932,
+        "offsetFromStartM": -124.007,
+        "lateralM": 2.117,
+        "side": "right",
+        "eastM": -248.316,
+        "southM": 159.426,
+        "frontS": 4174.029
+      },
+      {
+        "number": 16,
+        "s": 4163.943,
+        "offsetFromStartM": -131.996,
+        "lateralM": -2.302,
+        "side": "left",
+        "eastM": -245.962,
+        "southM": 150.604,
+        "frontS": 4166.043
+      },
+      {
+        "number": 17,
+        "s": 4155.932,
+        "offsetFromStartM": -140.008,
+        "lateralM": 2.078,
+        "side": "right",
+        "eastM": -252.145,
+        "southM": 143.884,
+        "frontS": 4158.03
+      },
+      {
+        "number": 18,
+        "s": 4147.942,
+        "offsetFromStartM": -147.997,
+        "lateralM": -2.34,
+        "side": "left",
+        "eastM": -249.753,
+        "southM": 135.071,
+        "frontS": 4150.043
+      },
+      {
+        "number": 19,
+        "s": 4139.935,
+        "offsetFromStartM": -156.004,
+        "lateralM": 2.052,
+        "side": "right",
+        "eastM": -255.904,
+        "southM": 128.322,
+        "frontS": 4142.032
+      },
+      {
+        "number": 20,
+        "s": 4131.936,
+        "offsetFromStartM": -164.004,
+        "lateralM": -2.345,
+        "side": "left",
+        "eastM": -253.472,
+        "southM": 119.522,
+        "frontS": 4134.038
+      },
+      {
+        "number": 21,
+        "s": 4123.938,
+        "offsetFromStartM": -172.002,
+        "lateralM": 2.062,
+        "side": "right",
+        "eastM": -259.584,
+        "southM": 112.738,
+        "frontS": 4126.036
+      },
+      {
+        "number": 22,
+        "s": 4115.935,
+        "offsetFromStartM": -180.005,
+        "lateralM": -2.331,
+        "side": "left",
+        "eastM": -257.108,
+        "southM": 103.951,
+        "frontS": 4118.037
+      }
+    ],
+    "gridStripesS": [
+      0.0,
+      4235.939
+    ],
+    "lightsS": 0.0,
+    "polePaintGapM": 9.282
+  },
+  "centerlineSource": "circuits/interlagos.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-SaoPaulo.csv (TUMFTM widths, spatial ICP RMS 2.28 m)",
+  "tumRegistration": {
+    "file": "tumftm-SaoPaulo.csv",
+    "method": "spatial",
+    "rmsM": 2.282,
+    "rmsInlierM": 2.282,
+    "inlierFraction": 1.0,
+    "p95M": 4.625,
+    "mirror": true,
+    "rotationDeg": 0.787,
+    "stationsMatched": 0.999
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 261.06,
+      "station": 131,
+      "kind": "footbridge",
+      "clearanceM": 5.8,
+      "deckDepthM": 2.6,
+      "widthM": 6.0,
+      "spanM": 46.0,
+      "yawDeg": -14.3,
+      "trackYawDeg": 67.355,
+      "gltfMeters": [
+        -149.917,
+        39.415,
+        532.6
+      ],
+      "label": "Paddock footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 262.01,
+      "station": 131,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -14.32,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1189.78,
+      "station": 595,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 22.4,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4220.91,
+      "station": 2111,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -19.2,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "left",
+    "lengthM": 1372.6,
+    "source": "circuits/interlagos.ref.geojson role=pit",
+    "widthM": 10.0,
+    "entryStation": 1929,
+    "exitStation": 496,
+    "entryS": 3856.91,
+    "exitS": 991.78,
+    "samples": 458,
+    "tunnelSamples": 0
+  },
+  "bankFile": "InterlagosBank.bin",
+  "overrideSHA256": "21f0faea1a3aeb2b5ef6a13de64ff92bffa1d4eb7df586dda9301d2bc3efe915",
+  "overrideInputsSHA256": "dd917d9749a3a6dbb7563a79ec8f028a99cdb0ee610e908a8bea61ac6abfe523",
+  "venueBoundsMeters": {
+    "min": [
+      -701.45,
+      -20.24,
+      -888.86
+    ],
+    "max": [
+      805.93,
+      83.66,
+      997.42
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.4, \"bridgeShapes\": 16, \"buildingPct\": 67.8, \"buildings\": 3875, \"landcover\": true, \"maxRemovalM\": 15.73, \"outsideFilePct\": 68.6, \"pixels\": 7912, \"removedPct\": 73.4, \"treePct\": 13.9, \"waterPct\": 1.5}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-12-55.json",
+    "medianErrorM": 2.22,
+    "p95ErrorM": 5.64,
+    "maxGapM": 62,
+    "lapWeight": 1.0,
+    "referenceSpanM": 42.97,
+    "rawSpanM": 40.29,
+    "spanM": 42.97,
+    "maxAdjustmentM": 6.52,
+    "landVertexFixes": 1,
+    "meshes": [
+      "Permanent_Interlagos_Landmark_Steel",
+      "Permanent_Interlagos_Landmark_Membrane",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_Asphalt_Resurfaced",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Runoff_AsphaltPaint",
+      "Shoulder_Interlagos",
+      "Land_Interlagos",
+      "Detail_Interlagos"
+    ],
+    "pitMerge": {
+      "stations": 93,
+      "taper": 83,
+      "maxHeightAdjustmentM": 2.5882
+    },
+    "bridges": 1,
+    "instances": 21331,
+    "hism": {
+      "count": 380,
+      "mode": "ground",
+      "seated": 380,
+      "maxAdjustmentM": 4.844,
+      "sourceSHA256": "a3546ab26d4005cf57ecf661351978221092e31cd6c1fcd056f0ff700268498f"
+    },
+    "water": {
+      "bodies": 3,
+      "shifted": 3,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 3148,
+        "maxExtentM": 297.4
+      },
+      "structure": {
+        "clusters": 5,
+        "maxExtentM": 397.7
+      }
+    },
+    "detail": {
+      "pieces": 2817,
+      "attached": 2815
+    },
+    "bank": true
+  }
+}

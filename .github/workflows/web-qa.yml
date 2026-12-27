@@ -1,0 +1,176 @@
+name: Web QA
+
+on:
+  pull_request:
+    paths:
+      - 'packages/**'
+      - 'workers/**'
+      - 'tools/**'
+      - 'apple/Stint/Models/**'
+      - 'apple/Stint/Resources/**'
+      - 'apple/races/**'
+      - 'apple/Scripts/score_instruments.py'
+      - 'apple/README.md'
+      - 'telemetry/reports/season-2026/sources/**'
+      - 'telemetry/src/gltf-writer.ts'
+      - 'unreal/StintUE5/Content/**'
+      - 'package.json'
+      - 'bun.lock'
+      - 'playwright.config.ts'
+      - 'tsconfig.web.json'
+      - '.github/workflows/**'
+  workflow_dispatch:
+    inputs:
+      full:
+        type: boolean
+        description: Run full browser and benchmark gates on the provisioned Mac
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  trajectory:
+    uses: ./.github/workflows/trajectory.yml
+  monza-refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - name: Check the full refitted Monza recording at 60 Hz
+        run: >
+          bun run trajectory:audit --motion-audit --strict-zero --reoptimize
+          --circuit monza apple/races/2026-09-06-monza.json
+          --report build/trajectory/refit.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monza-refit
+          path: build/trajectory/refit.json*
+          retention-days: 7
+  portable:
+    needs: trajectory
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun test tools/web-export/venues/venues.test.ts -t 'all portable circuits'
+  worker:
+    needs: trajectory
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bun install --frozen-lockfile
+      - run: bun run web:check
+      - run: bun run web:test
+      - run: bun run web:worker
+      - run: bunx --no-install playwright install chromium
+      - name: Verify local workerd and the public demo
+        run: |
+          (cd workers && exec bunx --no-install opennextjs-cloudflare preview --port 8787) >"$RUNNER_TEMP/preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:8787/stint/shell.json > /dev/null
+          bun run web:smoke
+          STINT_BASE_URL=http://127.0.0.1:8787 bun run web:e2e --project=chromium-canvas2d-fallback --grep "first launch|selected backend|keyboard controls"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: public-demo-browser-failures
+          path: workers/test-results/**/*.png
+          retention-days: 7
+
+  # Only manual default-branch runs may access approved reference data.
+  # Never upload fixtures, traces, screenshots or logs from this host.
+  release:
+    needs: [worker, trajectory, portable, monza-refit]
+    if: github.event_name == 'workflow_dispatch' && inputs.full && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: [self-hosted, macOS, ARM64, stint-qa]
+    timeout-minutes: 180
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      STINT_PRODUCTION: '1'
+      STINT_BASE_URL: http://127.0.0.1:20000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bun install --frozen-lockfile
+      - run: bunx --no-install playwright install chromium firefox webkit
+      - run: bun run web:build
+      - name: Prepare verified reference assets on the dedicated runner
+        run: |
+          test -n "$STINT_QA_REPLAYS"
+          mv workers/public/data/replays "$RUNNER_TEMP/stint-preview"
+          bun tools/bench/stage-fixtures.ts >"$RUNNER_TEMP/stint-fixtures.log" 2>&1 || {
+            echo "::error::Check the approved replay index and full-detail asset manifests on the dedicated runner."
+            exit 1
+          }
+      - name: Browser matrix and Mac benchmark gates
+        run: |
+          bun run --cwd workers start >"$RUNNER_TEMP/stint-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 "$STINT_BASE_URL/stint" > /dev/null
+          kill -0 "$pid"
+          result=0
+          bun run web:e2e --workers=1 --update-snapshots=none >"$RUNNER_TEMP/stint-e2e.log" 2>&1 || {
+            echo "::error::Browser matrix failed. Review the dedicated runner locally."
+            result=1
+          }
+          run_benchmark() {
+            local engine="$1"
+            shift
+            local start="$RUNNER_TEMP/stint-$engine-start"
+            touch "$start"
+            bun run web:bench "$@" >"$RUNNER_TEMP/stint-$engine.log" 2>&1 || result=1
+            local report
+            report=$(find build/bench -name "*-mac-$engine.json" -newer "$start" -print | sort | tail -1)
+            if test -n "$report"; then
+              bun run web:bench:check "$report" || result=1
+            else
+              echo "::error::Missing $engine benchmark report. Inspect the runner locally."
+              result=1
+            fi
+          }
+          mkdir -p build/bench
+          run_benchmark chromium
+          run_benchmark webkit --webkit
+          exit "$result"
+      - name: Remove staged fixtures and traces
+        if: always()
+        run: |
+          if test -d "$RUNNER_TEMP/stint-preview"; then
+            rm -rf workers/public/data/replays workers/public/data/venues workers/public/data/cars workers/test-results
+            mv "$RUNNER_TEMP/stint-preview" workers/public/data/replays
+          fi

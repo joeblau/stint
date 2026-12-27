@@ -1,0 +1,14 @@
+Stint · Season globe
+
+Earth Day Map, Earth Night Map and Earth Clouds
+Solar System Scope by INOVE, based on NASA Blue Marble imagery.
+https://www.solarsystemscope.com/textures/
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+The three downloaded textures are unmodified. Stint combines them with
+custom atmospheric and lighting effects in the renderer.
+
+Gulfstream G650ER
+This work is based on "Gulfstream G650ER" (https://sketchfab.com/3d-models/gulfstream-g650er-b88fa0194c2b49ef8560337ab96d7579) by Luca Martina (https://sketchfab.com/LucaMartina) licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+Stint simplifies the mesh, computes normals, adds paint and converts the
+model to binary glTF for interactive flights.

@@ -4,15 +4,47 @@
   "packageManager": "bun@1.4.0",
   "workspaces": [
     "apple",
-    "workers"
+    "workers",
+    "packages/*"
   ],
   "scripts": {
     "dev": "turbo run dev",
     "mac:stint": "turbo run mac:stint",
     "ipad:stint": "turbo run ipad:stint",
-    "ipad:stint:sim": "turbo run ipad:stint:sim"
+    "ipad:stint:sim": "turbo run ipad:stint:sim",
+    "web:assets": "bun tools/web-export/prepare.ts --refresh",
+    "web:ingest": "bash tools/web-export/ingest/ingest.sh",
+    "web:replays": "bash tools/web-export/replays/export.sh",
+    "web:build": "bun run --cwd workers build",
+    "web:worker": "bun run --cwd workers build:worker",
+    "web:bundle": "bun tools/web-export/release.ts",
+    "web:check": "tsc -p tsconfig.web.json && bun run --cwd workers check && bun tools/web-export/notices.ts --check",
+    "web:test": "bun test --timeout=90000 packages workers/tests/unit tools/web-export tools/bench",
+    "web:e2e": "playwright test",
+    "trajectory:audit": "bun tools/web-export/replays/ccd-audit.ts",
+    "trajectory:parity": "bun packages/replay-core/history/tests/parity.ts tools/web-export/replays/fixtures",
+    "web:replays:portable": "bun tools/web-export/replays/portable.ts",
+    "web:bench": "bun tools/bench/run-mac.ts",
+    "web:bench:ipad": "bun tools/bench/run-ipad.ts",
+    "web:bench:check": "bun tools/bench/check-budgets.ts",
+    "web:deploy:r2": "bun tools/web-export/deploy-r2.ts",
+    "web:rollback": "bun tools/web-export/deploy-r2.ts --rollback",
+    "web:smoke": "bun tools/web-export/smoke.ts"
   },
   "devDependencies": {
-    "turbo": "^2.5.0"
+    "@gpu-tex-enc/basis": "1.16.4",
+    "@playwright/test": "^1.66.1",
+    "@stint/replay-core": "workspace:*",
+    "@stint/scene": "workspace:*",
+    "@types/bun": "^1.3.0",
+    "@types/opentype.js": "^1.3.10",
+    "@types/three": "^0.188.0",
+    "aws4fetch": "^1.0.20",
+    "meshoptimizer": "^1.3.0",
+    "opentype.js": "1.3.4",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0",
+    "turbo": "^2.5.0",
+    "typescript": "^5.9.3"
   }
 }

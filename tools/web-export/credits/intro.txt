@@ -1,0 +1,64 @@
+Stint · Sources, attributions and licenses
+==========================================
+
+Stint is an independent race viewer by Joe Blau.
+https://github.com/joeblau/stint
+
+The spatial viewing concept was inspired by Lapz.
+https://www.lapz.io/
+
+Stint has no affiliation with Lapz or the Formula 1 companies. F1, Formula 1,
+Grand Prix and related trademarks belong to Formula One Licensing B.V.
+References to teams, drivers and events identify the subject of the replay.
+
+These notices include materials used by the web viewer, the native app
+and the preparation tools. Each source retains its own license. A particular
+race or installation may use only a subset of these assets.
+
+01   Race data and timing
+02   Season globe and flight model
+03   Cars and race audio
+04   Circuits and survey data
+05   Maps and aerial imagery by venue
+06   Venue materials and scenery
+07   Software, fonts and icons
+08   TUMFTM source license texts
+
+01   Race data and timing
+=========================
+
+Historical timing, car positions and telemetry
+© OpenF1 · https://openf1.org/
+API documentation · https://openf1.org/docs/
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Stint aligns location data to a circuit, filters inconsistent samples,
+fits smooth motion paths and derives timing and presentation information.
+Reconstructed motion and simulations may differ from actual events.
+OpenF1-derived data is credited and shared under CC BY-NC-SA 4.0.
+Third-party marks, recordings and other media retain separate rights.
+In particular, team radio is subject to the rights of its original owners.
+
+The 2026 schedule and driver grid reflect Stint's season snapshot.
+https://www.formula1.com/en/racing/2026
+https://www.formula1.com/en/teams
+https://www.formula1.com/en/drivers
+
+02   Season globe and flight model
+==================================
+
+Stint · Season globe
+
+Earth Day Map, Earth Night Map and Earth Clouds
+Solar System Scope by INOVE, based on NASA Blue Marble imagery.
+https://www.solarsystemscope.com/textures/
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+The three downloaded textures are unmodified. Stint combines them with
+custom atmospheric and lighting effects in the renderer.
+
+Gulfstream G650ER
+This work is based on "Gulfstream G650ER" (https://sketchfab.com/3d-models/gulfstream-g650er-b88fa0194c2b49ef8560337ab96d7579) by Luca Martina (https://sketchfab.com/LucaMartina) licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+Stint simplifies the mesh, computes normals, adds paint and converts the
+model to binary glTF for interactive flights.

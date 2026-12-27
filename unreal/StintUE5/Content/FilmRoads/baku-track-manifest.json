@@ -1,0 +1,1345 @@
+{
+  "version": 2,
+  "circuitID": "baku",
+  "displayName": "Baku",
+  "eventName": "Azerbaijan Grand Prix",
+  "circuitName": "Baku City Circuit",
+  "round": 15,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 40.369707904417574,
+    "longitude": 49.842473082217865,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111041.71688577732,
+    "lonMetersPerDeg": 84931.6189697167
+  },
+  "lapLengthMeters": 5974.8,
+  "fiaLengthMeters": 6003.0,
+  "stationCount": 2988,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": 0.476,
+    "max": 29.927,
+    "span": 29.45
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "golden",
+    "night": false,
+    "sunPitchDeg": -31.89,
+    "sunYawDeg": -34.4
+  },
+  "glbFile": "BakuVenue.glb",
+  "glbSHA256": "e7f17d7ccbfd4384801451b4acd798e4417301d65e5e4c6fb9fc30234146731b",
+  "glbBytes": 54445668,
+  "provenanceFile": "baku-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1401.1,
+      -23.4,
+      -1132.5
+    ],
+    "max": [
+      1499.1,
+      181.5,
+      1216.0
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -140110.0,
+      -113250.0,
+      -2340.0
+    ],
+    "max": [
+      149910.0,
+      121600.0,
+      18150.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Baku_OldCityWall",
+      "material": "M_Limestone",
+      "vertices": 47766,
+      "triangles": 23506
+    },
+    {
+      "name": "Permanent_Baku_Landmarks",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 80,
+      "triangles": 40
+    },
+    {
+      "name": "Permanent_Baku_LandmarkRoofs",
+      "material": "M_Concrete",
+      "vertices": 130,
+      "triangles": 54
+    },
+    {
+      "name": "Temporary_Baku_EscapeTecpro",
+      "material": "M_Tecpro",
+      "vertices": 36,
+      "triangles": 18
+    },
+    {
+      "name": "Permanent_Baku_Landmark_Accent",
+      "material": "M_FloodlightLED",
+      "vertices": 96,
+      "triangles": 48
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 23912,
+      "triangles": 23904
+    },
+    {
+      "name": "Permanent_Track_Asphalt_Resurfaced",
+      "material": "M_AsphaltResurfaced",
+      "vertices": 1048,
+      "triangles": 1008
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 11956,
+      "triangles": 11952
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1911,
+      "triangles": 637
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 490,
+      "triangles": 488
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 1980,
+      "triangles": 990
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 2192,
+      "triangles": 1096
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 2008,
+      "triangles": 1004
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 4200,
+      "triangles": 2100
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 11956,
+      "triangles": 11952
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1092,
+      "triangles": 364
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 41980,
+      "triangles": 15680
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 63768,
+      "triangles": 31884
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 2148,
+      "triangles": 1074
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 21972,
+      "triangles": 10986
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 12676,
+      "triangles": 6338
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 10068,
+      "triangles": 5034
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 1940,
+      "triangles": 970
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_BelleEpoque",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 48500,
+      "triangles": 24250
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 1068,
+      "triangles": 534
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 8860,
+      "triangles": 4430
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 16,
+      "triangles": 8
+    },
+    {
+      "name": "Permanent_Track_EscapeLanes",
+      "material": "M_AsphaltMain",
+      "vertices": 888,
+      "triangles": 296
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Baku TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 331.9,
+      "gltfPositionMeters": [
+        962.099,
+        10.751027013523608,
+        -326.913
+      ],
+      "gltfTargetMeters": [
+        939.019,
+        3.3614688674977535,
+        -341.137
+      ],
+      "ue5PositionCm": [
+        96209.90000000001,
+        -32691.300000000003,
+        1075.1027013523608
+      ],
+      "ue5TargetCm": [
+        93901.9,
+        -34113.7,
+        336.1468867497754
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Baku TV Sector 2",
+      "trackDistanceStart": 331.9,
+      "trackDistanceEnd": 663.9,
+      "gltfPositionMeters": [
+        983.973,
+        11.250899659099174,
+        -573.304
+      ],
+      "gltfTargetMeters": [
+        1010.676,
+        3.776057746543756,
+        -568.499
+      ],
+      "ue5PositionCm": [
+        98397.29999999999,
+        -57330.399999999994,
+        1125.0899659099173
+      ],
+      "ue5TargetCm": [
+        101067.6,
+        -56849.9,
+        377.6057746543756
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Baku TV Sector 3",
+      "trackDistanceStart": 663.9,
+      "trackDistanceEnd": 995.8,
+      "gltfPositionMeters": [
+        773.589,
+        12.257479738147266,
+        -628.735
+      ],
+      "gltfTargetMeters": [
+        779.947,
+        4.825252350423287,
+        -655.108
+      ],
+      "ue5PositionCm": [
+        77358.90000000001,
+        -62873.5,
+        1225.7479738147265
+      ],
+      "ue5TargetCm": [
+        77994.7,
+        -65510.799999999996,
+        482.5252350423287
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Baku TV Sector 4",
+      "trackDistanceStart": 995.8,
+      "trackDistanceEnd": 1327.7,
+      "gltfPositionMeters": [
+        469.15,
+        11.947113638302973,
+        -498.205
+      ],
+      "gltfTargetMeters": [
+        474.707,
+        4.4680423276391315,
+        -524.761
+      ],
+      "ue5PositionCm": [
+        46915.0,
+        -49820.5,
+        1194.7113638302974
+      ],
+      "ue5TargetCm": [
+        47470.7,
+        -52476.1,
+        446.80423276391315
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Baku TV Sector 5",
+      "trackDistanceStart": 1327.7,
+      "trackDistanceEnd": 1659.7,
+      "gltfPositionMeters": [
+        147.406,
+        12.502466961624782,
+        -399.967
+      ],
+      "gltfTargetMeters": [
+        172.253,
+        5.1479764138953,
+        -387.923
+      ],
+      "ue5PositionCm": [
+        14740.6,
+        -39996.7,
+        1250.2466961624782
+      ],
+      "ue5TargetCm": [
+        17225.3,
+        -38792.3,
+        514.79764138953
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-06",
+      "name": "Baku TV Sector 6",
+      "trackDistanceStart": 1659.7,
+      "trackDistanceEnd": 1991.6,
+      "gltfPositionMeters": [
+        129.146,
+        11.287373482910219,
+        -137.769
+      ],
+      "gltfTargetMeters": [
+        152.535,
+        3.933024908781985,
+        -123.97
+      ],
+      "ue5PositionCm": [
+        12914.599999999999,
+        -13776.900000000001,
+        1128.7373482910218
+      ],
+      "ue5TargetCm": [
+        15253.5,
+        -12397.0,
+        393.3024908781985
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Baku TV Sector 7",
+      "trackDistanceStart": 1991.6,
+      "trackDistanceEnd": 2323.5,
+      "gltfPositionMeters": [
+        -66.92,
+        10.275739855000257,
+        101.358
+      ],
+      "gltfTargetMeters": [
+        -66.68,
+        3.6089681771779403,
+        74.816
+      ],
+      "ue5PositionCm": [
+        -6692.0,
+        10135.800000000001,
+        1027.5739855000256
+      ],
+      "ue5TargetCm": [
+        -6668.000000000001,
+        7481.6,
+        360.896817717794
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Baku TV Sector 8",
+      "trackDistanceStart": 2323.5,
+      "trackDistanceEnd": 2655.5,
+      "gltfPositionMeters": [
+        -328.415,
+        12.01550783712941,
+        302.269
+      ],
+      "gltfTargetMeters": [
+        -330.483,
+        4.142561251406378,
+        276.316
+      ],
+      "ue5PositionCm": [
+        -32841.5,
+        30226.9,
+        1201.550783712941
+      ],
+      "ue5TargetCm": [
+        -33048.3,
+        27631.6,
+        414.25612514063783
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Baku TV Sector 9",
+      "trackDistanceStart": 2655.5,
+      "trackDistanceEnd": 2987.4,
+      "gltfPositionMeters": [
+        -548.063,
+        20.858605017302065,
+        110.888
+      ],
+      "gltfTargetMeters": [
+        -521.893,
+        13.372412111721452,
+        95.853
+      ],
+      "ue5PositionCm": [
+        -54806.299999999996,
+        11088.800000000001,
+        2085.8605017302066
+      ],
+      "ue5TargetCm": [
+        -52189.3,
+        9585.3,
+        1337.2412111721453
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-10",
+      "name": "Baku TV Sector 10",
+      "trackDistanceStart": 2987.4,
+      "trackDistanceEnd": 3319.3,
+      "gltfPositionMeters": [
+        -818.548,
+        33.29900720783447,
+        111.986
+      ],
+      "gltfTargetMeters": [
+        -793.541,
+        25.551604951973996,
+        123.475
+      ],
+      "ue5PositionCm": [
+        -81854.8,
+        11198.6,
+        3329.900720783447
+      ],
+      "ue5TargetCm": [
+        -79354.1,
+        12347.5,
+        2555.1604951973995
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Baku TV Sector 11",
+      "trackDistanceStart": 3319.3,
+      "trackDistanceEnd": 3651.3,
+      "gltfPositionMeters": [
+        -999.894,
+        36.18622467496914,
+        387.792
+      ],
+      "gltfTargetMeters": [
+        -974.274,
+        28.890798937657753,
+        377.948
+      ],
+      "ue5PositionCm": [
+        -99989.4,
+        38779.2,
+        3618.622467496914
+      ],
+      "ue5TargetCm": [
+        -97427.4,
+        37794.799999999996,
+        2889.079893765775
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Baku TV Sector 12",
+      "trackDistanceStart": 3651.3,
+      "trackDistanceEnd": 3983.2,
+      "gltfPositionMeters": [
+        -903.726,
+        24.20929727762297,
+        699.366
+      ],
+      "gltfTargetMeters": [
+        -907.846,
+        18.29512505997445,
+        672.549
+      ],
+      "ue5PositionCm": [
+        -90372.6,
+        69936.6,
+        2420.929727762297
+      ],
+      "ue5TargetCm": [
+        -90784.6,
+        67254.9,
+        1829.5125059974448
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Baku TV Sector 13",
+      "trackDistanceStart": 3983.2,
+      "trackDistanceEnd": 4315.2,
+      "gltfPositionMeters": [
+        -599.145,
+        11.077329197606165,
+        753.565
+      ],
+      "gltfTargetMeters": [
+        -626.024,
+        3.7954257135454084,
+        757.295
+      ],
+      "ue5PositionCm": [
+        -59914.5,
+        75356.5,
+        1107.7329197606166
+      ],
+      "ue5TargetCm": [
+        -62602.4,
+        75729.5,
+        379.5425713545408
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Baku TV Sector 14",
+      "trackDistanceStart": 4315.2,
+      "trackDistanceEnd": 4647.1,
+      "gltfPositionMeters": [
+        -396.956,
+        11.168514387078757,
+        502.103
+      ],
+      "gltfTargetMeters": [
+        -424.143,
+        3.731143989527677,
+        499.513
+      ],
+      "ue5PositionCm": [
+        -39695.6,
+        50210.3,
+        1116.8514387078756
+      ],
+      "ue5TargetCm": [
+        -42414.299999999996,
+        49951.299999999996,
+        373.1143989527677
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Baku TV Sector 15",
+      "trackDistanceStart": 4647.1,
+      "trackDistanceEnd": 4979.0,
+      "gltfPositionMeters": [
+        -226.932,
+        11.545630477107451,
+        238.889
+      ],
+      "gltfTargetMeters": [
+        -252.413,
+        4.153015853592973,
+        231.694
+      ],
+      "ue5PositionCm": [
+        -22693.199999999997,
+        23888.9,
+        1154.5630477107452
+      ],
+      "ue5TargetCm": [
+        -25241.300000000003,
+        23169.399999999998,
+        415.3015853592973
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Baku TV Sector 16",
+      "trackDistanceStart": 4979.0,
+      "trackDistanceEnd": 5311.0,
+      "gltfPositionMeters": [
+        28.371,
+        10.912123639653878,
+        22.027
+      ],
+      "gltfTargetMeters": [
+        22.511,
+        3.564653523932791,
+        48.542
+      ],
+      "ue5PositionCm": [
+        2837.1,
+        2202.7000000000003,
+        1091.2123639653878
+      ],
+      "ue5TargetCm": [
+        2251.1,
+        4854.2,
+        356.4653523932791
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Baku TV Sector 17",
+      "trackDistanceStart": 5311.0,
+      "trackDistanceEnd": 5642.9,
+      "gltfPositionMeters": [
+        351.228,
+        11.64968955169584,
+        -68.004
+      ],
+      "gltfTargetMeters": [
+        327.848,
+        4.151687988322605,
+        -81.745
+      ],
+      "ue5PositionCm": [
+        35122.8,
+        -6800.400000000001,
+        1164.968955169584
+      ],
+      "ue5TargetCm": [
+        32784.8,
+        -8174.5,
+        415.1687988322605
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Baku TV Sector 18",
+      "trackDistanceStart": 5642.9,
+      "trackDistanceEnd": 5974.8,
+      "gltfPositionMeters": [
+        639.546,
+        10.751840967631876,
+        -238.272
+      ],
+      "gltfTargetMeters": [
+        633.259,
+        3.421535074565636,
+        -211.861
+      ],
+      "ue5PositionCm": [
+        63954.600000000006,
+        -23827.2,
+        1075.1840967631877
+      ],
+      "ue5TargetCm": [
+        63325.9,
+        -21186.1,
+        342.1535074565636
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Baku Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5974.8,
+      "gltfPositionMeters": [
+        159.703,
+        141.849,
+        -129.799
+      ],
+      "gltfTargetMeters": [
+        -20.297,
+        6.849,
+        10.201
+      ],
+      "ue5PositionCm": [
+        15970.3,
+        -12979.9,
+        14184.9
+      ],
+      "ue5TargetCm": [
+        -2029.7,
+        1020.1,
+        684.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 49.8517072,
+    "lat": 40.3721915,
+    "shiftM": 5974.414,
+    "declared": true,
+    "offsetM": 0.002,
+    "gridS": 111.44,
+    "gantryS": 111.44,
+    "timingS": 0.442,
+    "controlToStartM": 111.0,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 99.44,
+        "offsetFromStartM": -12.002,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 876.588,
+        "southM": -312.795,
+        "frontS": 101.541
+      },
+      {
+        "number": 2,
+        "s": 91.444,
+        "offsetFromStartM": -19.998,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 867.504,
+        "southM": -313.713,
+        "frontS": 93.536
+      },
+      {
+        "number": 3,
+        "s": 83.436,
+        "offsetFromStartM": -28.005,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 861.867,
+        "southM": -306.533,
+        "frontS": 85.545
+      },
+      {
+        "number": 4,
+        "s": 75.437,
+        "offsetFromStartM": -36.004,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 852.783,
+        "southM": -307.443,
+        "frontS": 77.543
+      },
+      {
+        "number": 5,
+        "s": 67.437,
+        "offsetFromStartM": -44.005,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 847.149,
+        "southM": -300.259,
+        "frontS": 69.546
+      },
+      {
+        "number": 6,
+        "s": 59.443,
+        "offsetFromStartM": -51.999,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 838.062,
+        "southM": -301.162,
+        "frontS": 61.54
+      },
+      {
+        "number": 7,
+        "s": 51.442,
+        "offsetFromStartM": -60.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 832.438,
+        "southM": -293.976,
+        "frontS": 53.541
+      },
+      {
+        "number": 8,
+        "s": 43.442,
+        "offsetFromStartM": -68.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 823.349,
+        "southM": -294.877,
+        "frontS": 45.543
+      },
+      {
+        "number": 9,
+        "s": 35.443,
+        "offsetFromStartM": -75.998,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 817.726,
+        "southM": -287.69,
+        "frontS": 37.541
+      },
+      {
+        "number": 10,
+        "s": 27.445,
+        "offsetFromStartM": -83.997,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 808.638,
+        "southM": -288.592,
+        "frontS": 29.537
+      },
+      {
+        "number": 11,
+        "s": 19.446,
+        "offsetFromStartM": -91.995,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 803.01,
+        "southM": -281.396,
+        "frontS": 21.538
+      },
+      {
+        "number": 12,
+        "s": 11.441,
+        "offsetFromStartM": -100.001,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 793.929,
+        "southM": -282.297,
+        "frontS": 13.546
+      },
+      {
+        "number": 13,
+        "s": 3.442,
+        "offsetFromStartM": -108.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 788.3,
+        "southM": -275.109,
+        "frontS": 5.54
+      },
+      {
+        "number": 14,
+        "s": 5970.266,
+        "offsetFromStartM": -116.002,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 779.215,
+        "southM": -276.018,
+        "frontS": 5972.37
+      },
+      {
+        "number": 15,
+        "s": 5962.273,
+        "offsetFromStartM": -123.996,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 773.582,
+        "southM": -268.827,
+        "frontS": 5964.365
+      },
+      {
+        "number": 16,
+        "s": 5954.27,
+        "offsetFromStartM": -131.998,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 764.499,
+        "southM": -269.737,
+        "frontS": 5956.368
+      },
+      {
+        "number": 17,
+        "s": 5946.265,
+        "offsetFromStartM": -140.003,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 758.858,
+        "southM": -262.557,
+        "frontS": 5948.37
+      },
+      {
+        "number": 18,
+        "s": 5938.267,
+        "offsetFromStartM": -148.001,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 749.775,
+        "southM": -263.492,
+        "frontS": 5940.37
+      },
+      {
+        "number": 19,
+        "s": 5930.268,
+        "offsetFromStartM": -156.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 744.114,
+        "southM": -256.329,
+        "frontS": 5932.368
+      },
+      {
+        "number": 20,
+        "s": 5922.268,
+        "offsetFromStartM": -164.001,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 735.036,
+        "southM": -257.277,
+        "frontS": 5924.372
+      },
+      {
+        "number": 21,
+        "s": 5914.268,
+        "offsetFromStartM": -172.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 729.366,
+        "southM": -250.124,
+        "frontS": 5916.368
+      },
+      {
+        "number": 22,
+        "s": 5906.269,
+        "offsetFromStartM": -179.999,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 720.285,
+        "southM": -251.067,
+        "frontS": 5908.368
+      }
+    ],
+    "gridStripesS": [
+      111.442,
+      0.442
+    ],
+    "lightsS": 111.442,
+    "polePaintGapM": 9.489
+  },
+  "centerlineSource": "circuits/baku.ref.geojson (role=centerline)",
+  "widthSource": "default_half_m + 5 override range(s)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 383.34,
+      "station": 192,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 38.0,
+      "yawDeg": -26.914,
+      "trackYawDeg": -116.914,
+      "gltfMeters": [
+        1059.233,
+        2.649,
+        -463.194
+      ],
+      "label": "generic footbridge after T1",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5694.78,
+      "station": 2848,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 38.0,
+      "yawDeg": 67.288,
+      "trackYawDeg": -22.712,
+      "gltfMeters": [
+        526.504,
+        2.587,
+        -166.502
+      ],
+      "label": "generic footbridge over the main straight",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 383.92,
+      "station": 192,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -23.08,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1285.81,
+      "station": 643,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -62.18,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 1291.81,
+      "station": 646,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -62.52,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 1667.75,
+      "station": 834,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -39.71,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 1671.74,
+      "station": 836,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -40.28,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 1731.74,
+      "station": 866,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -23.09,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2435.6,
+      "station": 1218,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -135.87,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2853.26,
+      "station": 1427,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -22.98,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 2853.26,
+      "station": 1427,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -22.79,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 3501.13,
+      "station": 1751,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -167.98,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4073.02,
+      "station": 2037,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 146.1,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4144.97,
+      "station": 2073,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -11.09,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4782.91,
+      "station": 2392,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -135.87,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 5418.87,
+      "station": 2710,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 66.5,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 5694.85,
+      "station": 2848,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 67.16,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 5922.83,
+      "station": 2962,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 71.64,
+      "level": -1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "left",
+    "lengthM": 735.9,
+    "source": "override pit.polyline_ll",
+    "widthM": 9.0,
+    "entryStation": 2829,
+    "exitStation": 217,
+    "entryS": 5656.85,
+    "exitS": 433.92,
+    "samples": 245,
+    "tunnelSamples": 0
+  },
+  "bankFile": "BakuBank.bin",
+  "overrideSHA256": "a18110fe1a24e37d57294de14b5a3a252ae8fcb32ca0eef92f68d86d695cdfd1",
+  "overrideInputsSHA256": "d1ee6b0f162072526a65d18c0d764a42631088029b639d83e94f31c4e5c78ca0",
+  "venueBoundsMeters": {
+    "min": [
+      -1440.96,
+      -21.91,
+      -1132.47
+    ],
+    "max": [
+      1588.66,
+      238.39,
+      1215.98
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.3, \"bridgeShapes\": 23, \"buildingPct\": 53.5, \"buildings\": 2763, \"landcover\": true, \"maxRemovalM\": 28.97, \"outsideFilePct\": 55.9, \"pixels\": 17441, \"removedPct\": 58.7, \"treePct\": 7.6, \"waterPct\": 30.2}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-63-49.json",
+    "medianErrorM": 1.71,
+    "p95ErrorM": 4.72,
+    "maxGapM": 78,
+    "lapWeight": 1.0,
+    "referenceSpanM": 26.73,
+    "rawSpanM": 29.45,
+    "spanM": 26.73,
+    "maxAdjustmentM": 2.19,
+    "landVertexFixes": 1,
+    "meshes": [
+      "Permanent_Baku_OldCityWall",
+      "Permanent_Baku_Landmarks",
+      "Permanent_Baku_LandmarkRoofs",
+      "Temporary_Baku_EscapeTecpro",
+      "Permanent_Baku_Landmark_Accent",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_Asphalt_Resurfaced",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_BelleEpoque",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Track_EscapeLanes",
+      "Shoulder_Baku",
+      "Land_Baku",
+      "Detail_Baku"
+    ],
+    "pitMerge": {
+      "stations": 242,
+      "taper": 3,
+      "maxHeightAdjustmentM": 3.5151
+    },
+    "bridges": 2,
+    "instances": 2747,
+    "hism": {
+      "count": 873,
+      "mode": "ground",
+      "seated": 873,
+      "maxAdjustmentM": 3.264,
+      "sourceSHA256": "a8cbe5b7dfa9f92ec92af254c04f94f9ffde095b03fcffa860ea042ed09feb08"
+    },
+    "water": {
+      "bodies": 37,
+      "shifted": 36,
+      "kept": 1
+    },
+    "rigid": {
+      "building": {
+        "clusters": 1982,
+        "maxExtentM": 260.6
+      },
+      "structure": {
+        "clusters": 10,
+        "maxExtentM": 184.9
+      }
+    },
+    "detail": {
+      "pieces": 12906,
+      "attached": 12888
+    },
+    "bank": true
+  }
+}

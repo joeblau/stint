@@ -1,0 +1,1242 @@
+{
+  "version": 2,
+  "circuitID": "spielberg",
+  "displayName": "Spielberg",
+  "eventName": "Austrian Grand Prix",
+  "circuitName": "Red Bull Ring",
+  "round": 8,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 47.223231578615945,
+    "longitude": 14.762047038951575,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111175.16059656677,
+    "lonMetersPerDeg": 75738.67930328124
+  },
+  "lapLengthMeters": 4313.9,
+  "fiaLengthMeters": 4326.0,
+  "stationCount": 2158,
+  "elevationSource": "DTM dtm.tif (EPSG:3035, 1.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.035,
+    "max": 63.371,
+    "span": 63.405
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -52.37,
+    "sunYawDeg": -26.7
+  },
+  "glbFile": "SpielbergVenue.glb",
+  "glbSHA256": "6b15db920a20894e6ec137efdc506e1818dbec57d7f7b1de25dc01a424e67f71",
+  "glbBytes": 45321936,
+  "provenanceFile": "spielberg-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1024.9,
+      -12.6,
+      -770.7
+    ],
+    "max": [
+      1068.1,
+      338.9,
+      860.4
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -102490.0,
+      -77070.0,
+      -1260.0
+    ],
+    "max": [
+      106810.0,
+      86040.0,
+      33890.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Spielberg_Bull_Steel",
+      "material": "M_WeatheringSteel",
+      "vertices": 1938,
+      "triangles": 938
+    },
+    {
+      "name": "Permanent_Spielberg_Bull_Gold",
+      "material": "M_GoldLeaf",
+      "vertices": 240,
+      "triangles": 120
+    },
+    {
+      "name": "Permanent_Spielberg_Wing_Steel",
+      "material": "M_Steel",
+      "vertices": 2720,
+      "triangles": 1360
+    },
+    {
+      "name": "Permanent_Spielberg_Wing_Glass",
+      "material": "M_GlassDark",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 17272,
+      "triangles": 17264
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 8636,
+      "triangles": 8632
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1974,
+      "triangles": 658
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 668,
+      "triangles": 666
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2712,
+      "triangles": 1356
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 3712,
+      "triangles": 1856
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 7204,
+      "triangles": 3602
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 10916,
+      "triangles": 5458
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 8636,
+      "triangles": 8632
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 96,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 2171,
+      "triangles": 727
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 9888,
+      "triangles": 4944
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 36396,
+      "triangles": 18198
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 672,
+      "triangles": 336
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 15652,
+      "triangles": 7826
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 7292,
+      "triangles": 3646
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 14572,
+      "triangles": 7286
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 2528,
+      "triangles": 1264
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 56,
+      "triangles": 28
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 9888,
+      "triangles": 4944
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 4776,
+      "triangles": 2388
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 204,
+      "triangles": 102
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Spielberg TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 239.7,
+      "gltfPositionMeters": [
+        232.722,
+        8.389651710562532,
+        380.834
+      ],
+      "gltfTargetMeters": [
+        241.836,
+        0.9714104568157824,
+        353.772
+      ],
+      "ue5PositionCm": [
+        23272.2,
+        38083.4,
+        838.9651710562532
+      ],
+      "ue5TargetCm": [
+        24183.600000000002,
+        35377.2,
+        97.14104568157825
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Spielberg TV Sector 2",
+      "trackDistanceStart": 239.7,
+      "trackDistanceEnd": 479.3,
+      "gltfPositionMeters": [
+        0.76,
+        16.694203477116982,
+        441.454
+      ],
+      "gltfTargetMeters": [
+        10.283,
+        8.12226851910969,
+        415.742
+      ],
+      "ue5PositionCm": [
+        76.0,
+        44145.4,
+        1669.4203477116982
+      ],
+      "ue5TargetCm": [
+        1028.3,
+        41574.200000000004,
+        812.226851910969
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Spielberg TV Sector 3",
+      "trackDistanceStart": 479.3,
+      "trackDistanceEnd": 719.0,
+      "gltfPositionMeters": [
+        -154.793,
+        27.207016589994975,
+        299.452
+      ],
+      "gltfTargetMeters": [
+        -165.605,
+        19.87030099672435,
+        325.016
+      ],
+      "ue5PositionCm": [
+        -15479.300000000001,
+        29945.2,
+        2720.7016589994973
+      ],
+      "ue5TargetCm": [
+        -16560.5,
+        32501.600000000002,
+        1987.030099672435
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Spielberg TV Sector 4",
+      "trackDistanceStart": 719.0,
+      "trackDistanceEnd": 958.7,
+      "gltfPositionMeters": [
+        -281.836,
+        29.020290059580486,
+        98.735
+      ],
+      "gltfTargetMeters": [
+        -294.975,
+        21.232198229013438,
+        123.119
+      ],
+      "ue5PositionCm": [
+        -28183.600000000002,
+        9873.5,
+        2902.0290059580484
+      ],
+      "ue5TargetCm": [
+        -29497.500000000004,
+        12311.9,
+        2123.219822901344
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Spielberg TV Sector 5",
+      "trackDistanceStart": 958.7,
+      "trackDistanceEnd": 1198.3,
+      "gltfPositionMeters": [
+        -384.504,
+        37.63373249250279,
+        -120.814
+      ],
+      "gltfTargetMeters": [
+        -397.866,
+        29.190999579616122,
+        -92.936
+      ],
+      "ue5PositionCm": [
+        -38450.4,
+        -12081.4,
+        3763.3732492502786
+      ],
+      "ue5TargetCm": [
+        -39786.6,
+        -9293.6,
+        2919.0999579616123
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-06",
+      "name": "Spielberg TV Sector 6",
+      "trackDistanceStart": 1198.3,
+      "trackDistanceEnd": 1438.0,
+      "gltfPositionMeters": [
+        -553.17,
+        62.188947139292495,
+        -297.473
+      ],
+      "gltfTargetMeters": [
+        -556.347,
+        52.86812237952628,
+        -271.306
+      ],
+      "ue5PositionCm": [
+        -55316.99999999999,
+        -29747.300000000003,
+        6218.8947139292495
+      ],
+      "ue5TargetCm": [
+        -55634.7,
+        -27130.6,
+        5286.812237952628
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Spielberg TV Sector 7",
+      "trackDistanceStart": 1438.0,
+      "trackDistanceEnd": 1677.6,
+      "gltfPositionMeters": [
+        -431.766,
+        69.71962983623945,
+        -372.993
+      ],
+      "gltfTargetMeters": [
+        -448.197,
+        62.91929735466923,
+        -350.731
+      ],
+      "ue5PositionCm": [
+        -43176.6,
+        -37299.3,
+        6971.962983623945
+      ],
+      "ue5TargetCm": [
+        -44819.7,
+        -35073.1,
+        6291.929735466923
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Spielberg TV Sector 8",
+      "trackDistanceStart": 1677.6,
+      "trackDistanceEnd": 1917.3,
+      "gltfPositionMeters": [
+        -199.831,
+        60.586431933460275,
+        -292.733
+      ],
+      "gltfTargetMeters": [
+        -210.992,
+        53.53024079263701,
+        -317.511
+      ],
+      "ue5PositionCm": [
+        -19983.1,
+        -29273.3,
+        6058.643193346027
+      ],
+      "ue5TargetCm": [
+        -21099.2,
+        -31751.100000000002,
+        5353.0240792637005
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Spielberg TV Sector 9",
+      "trackDistanceStart": 1917.3,
+      "trackDistanceEnd": 2157.0,
+      "gltfPositionMeters": [
+        41.307,
+        52.54433028542578,
+        -260.58
+      ],
+      "gltfTargetMeters": [
+        26.181,
+        45.84837521262206,
+        -283.626
+      ],
+      "ue5PositionCm": [
+        4130.7,
+        -26058.0,
+        5254.433028542578
+      ],
+      "ue5TargetCm": [
+        2618.1,
+        -28362.6,
+        4584.837521262206
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Spielberg TV Sector 10",
+      "trackDistanceStart": 2157.0,
+      "trackDistanceEnd": 2396.6,
+      "gltfPositionMeters": [
+        179.674,
+        39.4628937024397,
+        -177.983
+      ],
+      "gltfTargetMeters": [
+        173.088,
+        32.92367409623531,
+        -204.382
+      ],
+      "ue5PositionCm": [
+        17967.4,
+        -17798.3,
+        3946.28937024397
+      ],
+      "ue5TargetCm": [
+        17308.8,
+        -20438.2,
+        3292.367409623531
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Spielberg TV Sector 11",
+      "trackDistanceStart": 2396.6,
+      "trackDistanceEnd": 2636.3,
+      "gltfPositionMeters": [
+        -58.603,
+        38.769253109469034,
+        -110.358
+      ],
+      "gltfTargetMeters": [
+        -38.298,
+        31.12187332940076,
+        -129.238
+      ],
+      "ue5PositionCm": [
+        -5860.3,
+        -11035.800000000001,
+        3876.925310946903
+      ],
+      "ue5TargetCm": [
+        -3829.8,
+        -12923.8,
+        3112.187332940076
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Spielberg TV Sector 12",
+      "trackDistanceStart": 2636.3,
+      "trackDistanceEnd": 2876.0,
+      "gltfPositionMeters": [
+        -281.212,
+        37.263897583837895,
+        -89.535
+      ],
+      "gltfTargetMeters": [
+        -254.595,
+        30.70901295368412,
+        -100.858
+      ],
+      "ue5PositionCm": [
+        -28121.199999999997,
+        -8953.5,
+        3726.3897583837897
+      ],
+      "ue5TargetCm": [
+        -25459.5,
+        -10085.800000000001,
+        3070.901295368412
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-13",
+      "name": "Spielberg TV Sector 13",
+      "trackDistanceStart": 2876.0,
+      "trackDistanceEnd": 3115.6,
+      "gltfPositionMeters": [
+        -160.681,
+        21.110983747304612,
+        140.269
+      ],
+      "gltfTargetMeters": [
+        -162.931,
+        14.181904426724598,
+        111.667
+      ],
+      "ue5PositionCm": [
+        -16068.1,
+        14026.900000000001,
+        2111.0983747304613
+      ],
+      "ue5TargetCm": [
+        -16293.1,
+        11166.7,
+        1418.1904426724598
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-14",
+      "name": "Spielberg TV Sector 14",
+      "trackDistanceStart": 3115.6,
+      "trackDistanceEnd": 3355.3,
+      "gltfPositionMeters": [
+        43.116,
+        23.392157240817106,
+        0.561
+      ],
+      "gltfTargetMeters": [
+        35.144,
+        15.919227682221916,
+        27.085
+      ],
+      "ue5PositionCm": [
+        4311.6,
+        56.10000000000001,
+        2339.2157240817105
+      ],
+      "ue5TargetCm": [
+        3514.3999999999996,
+        2708.5,
+        1591.9227682221915
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Spielberg TV Sector 15",
+      "trackDistanceStart": 3355.3,
+      "trackDistanceEnd": 3595.0,
+      "gltfPositionMeters": [
+        287.812,
+        30.6024173883767,
+        -16.657
+      ],
+      "gltfTargetMeters": [
+        272.802,
+        22.73767499591949,
+        6.412
+      ],
+      "ue5PositionCm": [
+        28781.2,
+        -1665.7,
+        3060.2417388376703
+      ],
+      "ue5TargetCm": [
+        27280.2,
+        641.2,
+        2273.767499591949
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Spielberg TV Sector 16",
+      "trackDistanceStart": 3595.0,
+      "trackDistanceEnd": 3834.6,
+      "gltfPositionMeters": [
+        529.226,
+        29.959832176463113,
+        23.875
+      ],
+      "gltfTargetMeters": [
+        512.597,
+        22.998366948714487,
+        1.433
+      ],
+      "ue5PositionCm": [
+        52922.6,
+        2387.5,
+        2995.9832176463115
+      ],
+      "ue5TargetCm": [
+        51259.7,
+        143.3,
+        2299.836694871449
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Spielberg TV Sector 17",
+      "trackDistanceStart": 3834.6,
+      "trackDistanceEnd": 4074.3,
+      "gltfPositionMeters": [
+        666.151,
+        16.469122464120577,
+        176.754
+      ],
+      "gltfTargetMeters": [
+        639.971,
+        10.258489338603267,
+        168.087
+      ],
+      "ue5PositionCm": [
+        66615.09999999999,
+        17675.399999999998,
+        1646.9122464120578
+      ],
+      "ue5TargetCm": [
+        63997.1,
+        16808.699999999997,
+        1025.8489338603267
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Spielberg TV Sector 18",
+      "trackDistanceStart": 4074.3,
+      "trackDistanceEnd": 4313.9,
+      "gltfPositionMeters": [
+        450.362,
+        9.72806776978706,
+        273.011
+      ],
+      "gltfTargetMeters": [
+        471.625,
+        2.5639566102508318,
+        291.975
+      ],
+      "ue5PositionCm": [
+        45036.200000000004,
+        27301.100000000002,
+        972.806776978706
+      ],
+      "ue5TargetCm": [
+        47162.5,
+        29197.500000000004,
+        256.3956610250832
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Spielberg Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4313.9,
+      "gltfPositionMeters": [
+        172.317,
+        160.559,
+        -136.006
+      ],
+      "gltfTargetMeters": [
+        -7.683,
+        25.559,
+        3.994
+      ],
+      "ue5PositionCm": [
+        17231.7,
+        -13600.6,
+        16055.9
+      ],
+      "ue5TargetCm": [
+        -768.3,
+        399.4,
+        2555.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 14.7667193,
+    "lat": 47.2203192,
+    "shiftM": 4188.345,
+    "declared": true,
+    "offsetM": 2.643,
+    "gridS": 120.08,
+    "gantryS": 120.08,
+    "timingS": 0.377,
+    "controlToStartM": 119.7,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 108.077,
+        "offsetFromStartM": -12.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 250.037,
+        "southM": 353.831,
+        "frontS": 110.179
+      },
+      {
+        "number": 2,
+        "s": 100.077,
+        "offsetFromStartM": -20.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 256.625,
+        "southM": 347.511,
+        "frontS": 102.176
+      },
+      {
+        "number": 3,
+        "s": 92.077,
+        "offsetFromStartM": -28.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 265.489,
+        "southM": 349.698,
+        "frontS": 94.177
+      },
+      {
+        "number": 4,
+        "s": 84.077,
+        "offsetFromStartM": -36.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 272.083,
+        "southM": 343.382,
+        "frontS": 86.177
+      },
+      {
+        "number": 5,
+        "s": 76.077,
+        "offsetFromStartM": -44.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 280.948,
+        "southM": 345.565,
+        "frontS": 78.177
+      },
+      {
+        "number": 6,
+        "s": 68.075,
+        "offsetFromStartM": -52.002,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 287.546,
+        "southM": 339.25,
+        "frontS": 70.172
+      },
+      {
+        "number": 7,
+        "s": 60.077,
+        "offsetFromStartM": -60.0,
+        "lateralM": -2.202,
+        "side": "left",
+        "eastM": 296.402,
+        "southM": 341.481,
+        "frontS": 62.178
+      },
+      {
+        "number": 8,
+        "s": 52.075,
+        "offsetFromStartM": -68.002,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 303.048,
+        "southM": 335.216,
+        "frontS": 54.171
+      },
+      {
+        "number": 9,
+        "s": 44.074,
+        "offsetFromStartM": -76.003,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 311.893,
+        "southM": 337.507,
+        "frontS": 46.17
+      },
+      {
+        "number": 10,
+        "s": 36.078,
+        "offsetFromStartM": -83.999,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": 318.525,
+        "southM": 331.229,
+        "frontS": 38.181
+      },
+      {
+        "number": 11,
+        "s": 28.076,
+        "offsetFromStartM": -92.001,
+        "lateralM": -2.199,
+        "side": "left",
+        "eastM": 327.386,
+        "southM": 333.427,
+        "frontS": 30.175
+      },
+      {
+        "number": 12,
+        "s": 20.078,
+        "offsetFromStartM": -99.999,
+        "lateralM": 2.202,
+        "side": "right",
+        "eastM": 333.972,
+        "southM": 327.105,
+        "frontS": 22.18
+      },
+      {
+        "number": 13,
+        "s": 12.074,
+        "offsetFromStartM": -108.003,
+        "lateralM": -2.198,
+        "side": "left",
+        "eastM": 342.851,
+        "southM": 329.242,
+        "frontS": 14.17
+      },
+      {
+        "number": 14,
+        "s": 4.08,
+        "offsetFromStartM": -115.997,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": 349.344,
+        "southM": 322.825,
+        "frontS": 6.188
+      },
+      {
+        "number": 15,
+        "s": 4310.903,
+        "offsetFromStartM": -123.996,
+        "lateralM": -2.202,
+        "side": "left",
+        "eastM": 358.251,
+        "southM": 324.781,
+        "frontS": 4313.006
+      },
+      {
+        "number": 16,
+        "s": 4302.895,
+        "offsetFromStartM": -132.003,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 364.746,
+        "southM": 318.365,
+        "frontS": 4304.985
+      },
+      {
+        "number": 17,
+        "s": 4294.898,
+        "offsetFromStartM": -140.001,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 373.623,
+        "southM": 320.523,
+        "frontS": 4296.997
+      },
+      {
+        "number": 18,
+        "s": 4286.9,
+        "offsetFromStartM": -147.999,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 380.18,
+        "southM": 314.172,
+        "frontS": 4289.005
+      },
+      {
+        "number": 19,
+        "s": 4278.901,
+        "offsetFromStartM": -155.997,
+        "lateralM": -2.203,
+        "side": "left",
+        "eastM": 389.056,
+        "southM": 316.28,
+        "frontS": 4281.007
+      },
+      {
+        "number": 20,
+        "s": 4270.9,
+        "offsetFromStartM": -163.998,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 395.633,
+        "southM": 309.956,
+        "frontS": 4273.0
+      },
+      {
+        "number": 21,
+        "s": 4262.898,
+        "offsetFromStartM": -172.001,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 404.503,
+        "southM": 312.115,
+        "frontS": 4264.996
+      },
+      {
+        "number": 22,
+        "s": 4254.898,
+        "offsetFromStartM": -180.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 411.064,
+        "southM": 305.764,
+        "frontS": 4256.998
+      }
+    ],
+    "gridStripesS": [
+      120.077,
+      0.377
+    ],
+    "lightsS": 120.077,
+    "polePaintGapM": 9.48
+  },
+  "centerlineSource": "apple/Stint/Resources/spielberg.surface.geojson (road_edge midline)",
+  "widthSource": "spielberg.surface.geojson (measured polygon boundary rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 788.68,
+      "station": 395,
+      "kind": "ad_arch",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.4,
+      "widthM": 2.5,
+      "spanM": 27.0,
+      "yawDeg": -30.529,
+      "trackYawDeg": -120.529,
+      "gltfMeters": [
+        -272.458,
+        19.149,
+        163.213
+      ],
+      "label": "T1-T2 advertising bridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1125.65,
+      "station": 563,
+      "kind": "ad_arch",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.4,
+      "widthM": 2.5,
+      "spanM": 29.0,
+      "yawDeg": -41.202,
+      "trackYawDeg": -131.202,
+      "gltfMeters": [
+        -426.887,
+        31.668,
+        -133.289
+      ],
+      "label": "T2-T3 advertising bridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 367.71,
+      "station": 184,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 74.39,
+      "level": -1,
+      "class": "residential"
+    },
+    {
+      "s": 1141.49,
+      "station": 571,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 133.43,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 3366.28,
+      "station": 1684,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 86.11,
+      "level": -1,
+      "class": "unclassified"
+    },
+    {
+      "s": 3774.15,
+      "station": 1888,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -48.2,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 1001.9,
+    "source": "override pit.polyline_ll",
+    "widthM": 6.0,
+    "entryStation": 1922,
+    "exitStation": 299,
+    "entryS": 3842.14,
+    "exitS": 597.66,
+    "samples": 334,
+    "tunnelSamples": 0
+  },
+  "bankFile": "SpielbergBank.bin",
+  "overrideSHA256": "6c1a3e0e297213fc4dff8ca5c1c50f4267cd08fedf62251a5ab0d976796d0aec",
+  "overrideInputsSHA256": "49db064402c7a4a8abdb1461afde87f24ce74c3641e0b52262139cdc43c00654",
+  "venueBoundsMeters": {
+    "min": [
+      -1024.94,
+      -10.62,
+      -770.73
+    ],
+    "max": [
+      1068.13,
+      228.9,
+      860.45
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:3035, 1.00 m)",
+    "file": "dtm.tif",
+    "resolutionM": 1.0,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:3035, 1.00 m)",
+        "resolutionM": 1.0,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:3035",
+        "gridCellM": 1.0,
+        "coveragePct": 100.0,
+        "license": "CC BY 4.0 (BEV - Bundesamt fuer Eich- und Vermessungswesen)",
+        "source": "BEV ALS DTM Hoehenraster 1 m (Stichtag 15.09.2025), bare earth",
+        "retrieved": "2026-12-14T20:08:14Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 1.518
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.6, \"bridgeShapes\": 26, \"buildingPct\": 13.8, \"buildings\": 288, \"landcover\": true, \"maxRemovalM\": 126.91, \"outsideFilePct\": 65.9, \"pixels\": 12012, \"removedPct\": 52.6, \"treePct\": 41.9, \"waterPct\": 0.0}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +1.52 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:3035, 1.00 m)",
+    "reverse": false,
+    "reference": "location-12-59.json",
+    "medianErrorM": 2.47,
+    "p95ErrorM": 5.45,
+    "maxGapM": 78,
+    "lapWeight": 0.0,
+    "referenceSpanM": 63.39,
+    "rawSpanM": 63.41,
+    "spanM": 63.4,
+    "maxAdjustmentM": 0.02,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Spielberg_Bull_Steel",
+      "Permanent_Spielberg_Bull_Gold",
+      "Permanent_Spielberg_Wing_Steel",
+      "Permanent_Spielberg_Wing_Glass",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Runoff_Gravel",
+      "Shoulder_Spielberg",
+      "Land_Spielberg",
+      "Detail_Spielberg"
+    ],
+    "pitMerge": {
+      "stations": 51,
+      "taper": 18,
+      "maxHeightAdjustmentM": 0.6309
+    },
+    "bridges": 2,
+    "chicaneGrade": {
+      "rightEdgeCount": 10,
+      "maxAdjustmentM": 0.1102
+    },
+    "instances": 16764,
+    "hism": {
+      "count": 380,
+      "mode": "ground",
+      "seated": 380,
+      "maxAdjustmentM": 0.278,
+      "sourceSHA256": "2d46e93844523bcfa497c79ea0fcf88073061a0bb4603414c740c4c6e35baa05"
+    },
+    "water": {
+      "bodies": 3,
+      "shifted": 3,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 247,
+        "maxExtentM": 300.5
+      },
+      "structure": {
+        "clusters": 9,
+        "maxExtentM": 409.7
+      }
+    },
+    "detail": {
+      "pieces": 4492,
+      "attached": 4466
+    },
+    "bank": true
+  }
+}

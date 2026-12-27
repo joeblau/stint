@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0095,
+  "bankSHA256": "b0f467a67a985a08bdc4b5701a228544ef773bcc858f12c06d7862785426d803",
+  "centerlineLapTimeS": 118.323,
+  "circuit": "lasvegas",
+  "dRaceRangeM": [
+    -6.067,
+    6.238
+  ],
+  "elapsedS": 8.55,
+  "gainVsCenterlineS": 27.845,
+  "gainVsMinCurvS": 1.578,
+  "kerbStripsMatched": 26,
+  "kerbsSource": "telemetry/geometry/tracks2026/las-vegas.kerbs.json",
+  "lapLengthM": 6180.34,
+  "leftKerbFraction": 0.085,
+  "lineSHA256": "ca80051b8550b580e40648d909631db5d2d172f9cccf5f9f6d64ebfef0bce584",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 92.056,
+  "minTimeLapTimeS": 90.478,
+  "rightKerbFraction": 0.092,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/LasvegasRoad.bin",
+  "roadSHA256": "fa013a8b6e6dc8267fefa1da8af59448e3540a3fd781bf4dcd9ec2ca2629fb1c",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 3090,
+  "street": true,
+  "vMaxKmh": 334.8,
+  "vMinKmh": 73.6,
+  "version": 1
+}

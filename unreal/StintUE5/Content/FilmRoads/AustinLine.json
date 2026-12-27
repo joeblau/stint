@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0271,
+  "bankSHA256": "7318d2781720f7c09253dc5e99c6a8236dd1160c5b8983f14e968a1cdcf0158c",
+  "centerlineLapTimeS": 129.404,
+  "circuit": "austin",
+  "dRaceRangeM": [
+    -5.952,
+    7.178
+  ],
+  "elapsedS": 8.68,
+  "gainVsCenterlineS": 32.076,
+  "gainVsMinCurvS": 3.84,
+  "kerbStripsMatched": 32,
+  "kerbsSource": "telemetry/geometry/tracks2026/austin.kerbs.json",
+  "lapLengthM": 5519.07,
+  "leftKerbFraction": 0.179,
+  "lineSHA256": "a7d38c60f9032543bbff6e6bb44c3e8fcdbbb565285cf23d1b69357b6b7c3e2b",
+  "maxBankDeg": 2.62,
+  "minCurvLapTimeS": 101.168,
+  "minTimeLapTimeS": 97.328,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/AustinRoad.bin",
+  "roadSHA256": "db71e72b6a561b40ca2b2d3991c1e5a73fd12ab86e5995553cee820d7eb83650",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2760,
+  "street": false,
+  "vMaxKmh": 326.1,
+  "vMinKmh": 37.2,
+  "version": 1
+}

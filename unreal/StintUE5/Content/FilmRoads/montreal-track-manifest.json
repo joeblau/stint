@@ -1,0 +1,1256 @@
+{
+  "version": 2,
+  "circuitID": "montreal",
+  "displayName": "Montr\u00e9al",
+  "eventName": "Canadian Grand Prix",
+  "circuitName": "Circuit Gilles-Villeneuve",
+  "round": 5,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 45.505020764305215,
+    "longitude": -73.52608334830768,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111141.61403408794,
+    "lonMetersPerDeg": 78151.16738854985
+  },
+  "lapLengthMeters": 4359.8,
+  "fiaLengthMeters": 4361.0,
+  "stationCount": 2181,
+  "elevationSource": "DTM dtm.tif (EPSG:3979, 1.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.011,
+    "max": 5.214,
+    "span": 5.225
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -39.24,
+    "sunYawDeg": -10.02
+  },
+  "glbFile": "MontrealVenue.glb",
+  "glbSHA256": "c26d05b56a11340599359abd473b53781240d695b66fee262ca4384c34fabf20",
+  "glbBytes": 41839416,
+  "provenanceFile": "montreal-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -721.6,
+      -9.1,
+      -1450.1
+    ],
+    "max": [
+      741.5,
+      145.1,
+      1304.2
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -72160.0,
+      -145010.0,
+      -910.0
+    ],
+    "max": [
+      74150.0,
+      130420.0,
+      14510.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Montreal_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 8040,
+      "triangles": 4020
+    },
+    {
+      "name": "Permanent_Montreal_Landmark_Glass",
+      "material": "M_GlassDark",
+      "vertices": 1320,
+      "triangles": 660
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 17456,
+      "triangles": 17448
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 8728,
+      "triangles": 8724
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2148,
+      "triangles": 716
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 550,
+      "triangles": 548
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2232,
+      "triangles": 1116
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 1352,
+      "triangles": 676
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 1312,
+      "triangles": 656
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 2920,
+      "triangles": 1460
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 8728,
+      "triangles": 8724
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1659,
+      "triangles": 553
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 1667,
+      "triangles": 569
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 792,
+      "triangles": 396
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 46296,
+      "triangles": 23148
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 2952,
+      "triangles": 1476
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 16680,
+      "triangles": 8340
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 9404,
+      "triangles": 4702
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 18188,
+      "triangles": 9094
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 2920,
+      "triangles": 1460
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 2600,
+      "triangles": 1300
+    },
+    {
+      "name": "Permanent_Track_Kerbs_C",
+      "material": "M_KerbC",
+      "vertices": 256,
+      "triangles": 128
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 400,
+      "triangles": 200
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 376,
+      "triangles": 188
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 4464,
+      "triangles": 2232
+    },
+    {
+      "name": "Permanent_Runoff_PaintedPaint",
+      "material": "M_RunoffPaintedPaint",
+      "vertices": 188,
+      "triangles": 94
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Montreal TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 242.2,
+      "gltfPositionMeters": [
+        295.061,
+        8.834,
+        683.046
+      ],
+      "gltfTargetMeters": [
+        273.767,
+        1.369,
+        664.367
+      ],
+      "ue5PositionCm": [
+        29506.1,
+        68304.6,
+        883.4
+      ],
+      "ue5TargetCm": [
+        27376.7,
+        66436.7,
+        136.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Montreal TV Sector 2",
+      "trackDistanceStart": 242.2,
+      "trackDistanceEnd": 484.4,
+      "gltfPositionMeters": [
+        311.849,
+        10.074,
+        900.979
+      ],
+      "gltfTargetMeters": [
+        314.199,
+        2.327,
+        870.622
+      ],
+      "ue5PositionCm": [
+        31184.899999999998,
+        90097.90000000001,
+        1007.4
+      ],
+      "ue5TargetCm": [
+        31419.9,
+        87062.2,
+        232.7
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-03",
+      "name": "Montreal TV Sector 3",
+      "trackDistanceStart": 484.4,
+      "trackDistanceEnd": 726.6,
+      "gltfPositionMeters": [
+        69.189,
+        13.433,
+        807.882
+      ],
+      "gltfTargetMeters": [
+        95.03,
+        6.045,
+        801.674
+      ],
+      "ue5PositionCm": [
+        6918.9,
+        80788.2,
+        1343.3
+      ],
+      "ue5TargetCm": [
+        9503.0,
+        80167.4,
+        604.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Montreal TV Sector 4",
+      "trackDistanceStart": 726.6,
+      "trackDistanceEnd": 968.8,
+      "gltfPositionMeters": [
+        -47.544,
+        9.128,
+        614.035
+      ],
+      "gltfTargetMeters": [
+        -21.037,
+        2.066,
+        613.078
+      ],
+      "ue5PositionCm": [
+        -4754.4,
+        61403.5,
+        912.8
+      ],
+      "ue5TargetCm": [
+        -2103.7,
+        61307.799999999996,
+        206.6
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Montreal TV Sector 5",
+      "trackDistanceStart": 968.8,
+      "trackDistanceEnd": 1211.1,
+      "gltfPositionMeters": [
+        -178.062,
+        8.797,
+        406.929
+      ],
+      "gltfTargetMeters": [
+        -156.83,
+        1.421,
+        422.795
+      ],
+      "ue5PositionCm": [
+        -17806.2,
+        40692.899999999994,
+        879.7
+      ],
+      "ue5TargetCm": [
+        -15683.000000000002,
+        42279.5,
+        142.1
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Montreal TV Sector 6",
+      "trackDistanceStart": 1211.1,
+      "trackDistanceEnd": 1453.3,
+      "gltfPositionMeters": [
+        -258.827,
+        11.871,
+        260.72
+      ],
+      "gltfTargetMeters": [
+        -232.362,
+        4.245,
+        251.047
+      ],
+      "ue5PositionCm": [
+        -25882.7,
+        26072.000000000004,
+        1187.1000000000001
+      ],
+      "ue5TargetCm": [
+        -23236.2,
+        25104.7,
+        424.5
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-07",
+      "name": "Montreal TV Sector 7",
+      "trackDistanceStart": 1453.3,
+      "trackDistanceEnd": 1695.5,
+      "gltfPositionMeters": [
+        -320.114,
+        12.176,
+        15.585
+      ],
+      "gltfTargetMeters": [
+        -298.419,
+        4.798,
+        30.357
+      ],
+      "ue5PositionCm": [
+        -32011.399999999998,
+        1558.5,
+        1217.6
+      ],
+      "ue5TargetCm": [
+        -29841.899999999998,
+        3035.7,
+        479.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Montreal TV Sector 8",
+      "trackDistanceStart": 1695.5,
+      "trackDistanceEnd": 1937.7,
+      "gltfPositionMeters": [
+        -305.52,
+        12.04,
+        -230.592
+      ],
+      "gltfTargetMeters": [
+        -287.985,
+        4.664,
+        -210.877
+      ],
+      "ue5PositionCm": [
+        -30552.0,
+        -23059.2,
+        1204.0
+      ],
+      "ue5TargetCm": [
+        -28798.5,
+        -21087.7,
+        466.4
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Montreal TV Sector 9",
+      "trackDistanceStart": 1937.7,
+      "trackDistanceEnd": 2179.9,
+      "gltfPositionMeters": [
+        -168.889,
+        11.701,
+        -405.938
+      ],
+      "gltfTargetMeters": [
+        -196.061,
+        4.319,
+        -413.979
+      ],
+      "ue5PositionCm": [
+        -16888.9,
+        -40593.799999999996,
+        1170.1000000000001
+      ],
+      "ue5TargetCm": [
+        -19606.100000000002,
+        -41397.9,
+        431.9
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-10",
+      "name": "Montreal TV Sector 10",
+      "trackDistanceStart": 2179.9,
+      "trackDistanceEnd": 2422.1,
+      "gltfPositionMeters": [
+        -90.808,
+        11.708,
+        -647.249
+      ],
+      "gltfTargetMeters": [
+        -113.996,
+        4.316,
+        -635.064
+      ],
+      "ue5PositionCm": [
+        -9080.800000000001,
+        -64724.9,
+        1170.8
+      ],
+      "ue5TargetCm": [
+        -11399.6,
+        -63506.399999999994,
+        431.59999999999997
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Montreal TV Sector 11",
+      "trackDistanceStart": 2422.1,
+      "trackDistanceEnd": 2664.3,
+      "gltfPositionMeters": [
+        -80.894,
+        11.57,
+        -895.393
+      ],
+      "gltfTargetMeters": [
+        -98.001,
+        4.187,
+        -875.37
+      ],
+      "ue5PositionCm": [
+        -8089.400000000001,
+        -89539.3,
+        1157.0
+      ],
+      "ue5TargetCm": [
+        -9800.1,
+        -87537.0,
+        418.70000000000005
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Montreal TV Sector 12",
+      "trackDistanceStart": 2664.3,
+      "trackDistanceEnd": 2906.5,
+      "gltfPositionMeters": [
+        -104.111,
+        11.329,
+        -950.5
+      ],
+      "gltfTargetMeters": [
+        -82.001,
+        3.945,
+        -967.495
+      ],
+      "ue5PositionCm": [
+        -10411.1,
+        -95050.0,
+        1132.9
+      ],
+      "ue5TargetCm": [
+        -8200.1,
+        -96749.5,
+        394.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Montreal TV Sector 13",
+      "trackDistanceStart": 2906.5,
+      "trackDistanceEnd": 3148.8,
+      "gltfPositionMeters": [
+        24.858,
+        10.304,
+        -734.448
+      ],
+      "gltfTargetMeters": [
+        -1.41,
+        2.947,
+        -741.469
+      ],
+      "ue5PositionCm": [
+        2485.8,
+        -73444.8,
+        1030.4
+      ],
+      "ue5TargetCm": [
+        -141.0,
+        -74146.90000000001,
+        294.7
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Montreal TV Sector 14",
+      "trackDistanceStart": 3148.8,
+      "trackDistanceEnd": 3391.0,
+      "gltfPositionMeters": [
+        99.718,
+        8.781,
+        -501.022
+      ],
+      "gltfTargetMeters": [
+        75.331,
+        1.399,
+        -512.471
+      ],
+      "ue5PositionCm": [
+        9971.800000000001,
+        -50102.2,
+        878.1
+      ],
+      "ue5TargetCm": [
+        7533.1,
+        -51247.1,
+        139.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Montreal TV Sector 15",
+      "trackDistanceStart": 3391.0,
+      "trackDistanceEnd": 3633.2,
+      "gltfPositionMeters": [
+        148.739,
+        8.396,
+        -264.297
+      ],
+      "gltfTargetMeters": [
+        124.689,
+        1.009,
+        -275.526
+      ],
+      "ue5PositionCm": [
+        14873.9,
+        -26429.700000000004,
+        839.6000000000001
+      ],
+      "ue5TargetCm": [
+        12468.9,
+        -27552.600000000002,
+        100.89999999999999
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Montreal TV Sector 16",
+      "trackDistanceStart": 3633.2,
+      "trackDistanceEnd": 3875.4,
+      "gltfPositionMeters": [
+        199.095,
+        8.649,
+        -25.446
+      ],
+      "gltfTargetMeters": [
+        175.356,
+        1.206,
+        -36.807
+      ],
+      "ue5PositionCm": [
+        19909.5,
+        -2544.6000000000004,
+        864.8999999999999
+      ],
+      "ue5TargetCm": [
+        17535.6,
+        -3680.7000000000003,
+        120.6
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Montreal TV Sector 17",
+      "trackDistanceStart": 3875.4,
+      "trackDistanceEnd": 4117.6,
+      "gltfPositionMeters": [
+        169.387,
+        8.521,
+        209.314
+      ],
+      "gltfTargetMeters": [
+        187.606,
+        1.147,
+        189.101
+      ],
+      "ue5PositionCm": [
+        16938.7,
+        20931.399999999998,
+        852.1000000000001
+      ],
+      "ue5TargetCm": [
+        18760.6,
+        18910.1,
+        114.7
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Montreal TV Sector 18",
+      "trackDistanceStart": 4117.6,
+      "trackDistanceEnd": 4359.8,
+      "gltfPositionMeters": [
+        219.582,
+        8.552,
+        446.088
+      ],
+      "gltfTargetMeters": [
+        237.719,
+        1.152,
+        425.893
+      ],
+      "ue5PositionCm": [
+        21958.2,
+        44608.8,
+        855.1999999999999
+      ],
+      "ue5TargetCm": [
+        23771.899999999998,
+        42589.299999999996,
+        115.19999999999999
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Montreal Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4359.8,
+      "gltfPositionMeters": [
+        177.842,
+        136.987,
+        -163.906
+      ],
+      "gltfTargetMeters": [
+        -2.158,
+        1.987,
+        -23.906
+      ],
+      "ue5PositionCm": [
+        17784.2,
+        -16390.6,
+        13698.7
+      ],
+      "ue5TargetCm": [
+        -215.8,
+        -2390.6,
+        198.7
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -73.5227131,
+    "lat": 45.5000971,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.007,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 0.0,
+    "controlToStartM": 0.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 4350.561,
+        "offsetFromStartM": -11.999,
+        "lateralM": -2.052,
+        "side": "left",
+        "eastM": 263.064,
+        "southM": 535.028,
+        "frontS": 4352.661
+      },
+      {
+        "number": 2,
+        "s": 4342.559,
+        "offsetFromStartM": -20.002,
+        "lateralM": 2.343,
+        "side": "right",
+        "eastM": 257.103,
+        "southM": 528.113,
+        "frontS": 4344.659
+      },
+      {
+        "number": 3,
+        "s": 4334.561,
+        "offsetFromStartM": -27.999,
+        "lateralM": -2.062,
+        "side": "left",
+        "eastM": 259.752,
+        "southM": 519.375,
+        "frontS": 4336.661
+      },
+      {
+        "number": 4,
+        "s": 4326.559,
+        "offsetFromStartM": -36.002,
+        "lateralM": 2.333,
+        "side": "right",
+        "eastM": 253.791,
+        "southM": 512.46,
+        "frontS": 4328.659
+      },
+      {
+        "number": 5,
+        "s": 4318.561,
+        "offsetFromStartM": -43.999,
+        "lateralM": -2.073,
+        "side": "left",
+        "eastM": 256.439,
+        "southM": 503.722,
+        "frontS": 4320.661
+      },
+      {
+        "number": 6,
+        "s": 4310.559,
+        "offsetFromStartM": -52.002,
+        "lateralM": 2.322,
+        "side": "right",
+        "eastM": 250.478,
+        "southM": 496.806,
+        "frontS": 4312.659
+      },
+      {
+        "number": 7,
+        "s": 4302.561,
+        "offsetFromStartM": -59.999,
+        "lateralM": -2.083,
+        "side": "left",
+        "eastM": 253.126,
+        "southM": 488.069,
+        "frontS": 4304.661
+      },
+      {
+        "number": 8,
+        "s": 4294.559,
+        "offsetFromStartM": -68.002,
+        "lateralM": 2.312,
+        "side": "right",
+        "eastM": 247.165,
+        "southM": 481.153,
+        "frontS": 4296.659
+      },
+      {
+        "number": 9,
+        "s": 4286.561,
+        "offsetFromStartM": -75.999,
+        "lateralM": -2.094,
+        "side": "left",
+        "eastM": 249.813,
+        "southM": 472.415,
+        "frontS": 4288.661
+      },
+      {
+        "number": 10,
+        "s": 4278.559,
+        "offsetFromStartM": -84.002,
+        "lateralM": 2.301,
+        "side": "right",
+        "eastM": 243.852,
+        "southM": 465.5,
+        "frontS": 4280.659
+      },
+      {
+        "number": 11,
+        "s": 4270.561,
+        "offsetFromStartM": -91.999,
+        "lateralM": -2.104,
+        "side": "left",
+        "eastM": 246.501,
+        "southM": 456.762,
+        "frontS": 4272.661
+      },
+      {
+        "number": 12,
+        "s": 4262.559,
+        "offsetFromStartM": -100.002,
+        "lateralM": 2.291,
+        "side": "right",
+        "eastM": 240.54,
+        "southM": 449.846,
+        "frontS": 4264.659
+      },
+      {
+        "number": 13,
+        "s": 4254.561,
+        "offsetFromStartM": -107.999,
+        "lateralM": -2.114,
+        "side": "left",
+        "eastM": 243.188,
+        "southM": 441.109,
+        "frontS": 4256.661
+      },
+      {
+        "number": 14,
+        "s": 4246.559,
+        "offsetFromStartM": -116.002,
+        "lateralM": 2.281,
+        "side": "right",
+        "eastM": 237.227,
+        "southM": 434.193,
+        "frontS": 4248.659
+      },
+      {
+        "number": 15,
+        "s": 4238.562,
+        "offsetFromStartM": -123.999,
+        "lateralM": -2.125,
+        "side": "left",
+        "eastM": 239.875,
+        "southM": 425.455,
+        "frontS": 4240.661
+      },
+      {
+        "number": 16,
+        "s": 4230.559,
+        "offsetFromStartM": -132.002,
+        "lateralM": 2.27,
+        "side": "right",
+        "eastM": 233.914,
+        "southM": 418.54,
+        "frontS": 4232.659
+      },
+      {
+        "number": 17,
+        "s": 4222.561,
+        "offsetFromStartM": -139.999,
+        "lateralM": -2.135,
+        "side": "left",
+        "eastM": 236.562,
+        "southM": 409.802,
+        "frontS": 4224.661
+      },
+      {
+        "number": 18,
+        "s": 4214.559,
+        "offsetFromStartM": -148.002,
+        "lateralM": 2.26,
+        "side": "right",
+        "eastM": 230.601,
+        "southM": 402.887,
+        "frontS": 4216.659
+      },
+      {
+        "number": 19,
+        "s": 4206.561,
+        "offsetFromStartM": -155.999,
+        "lateralM": -2.146,
+        "side": "left",
+        "eastM": 233.249,
+        "southM": 394.149,
+        "frontS": 4208.661
+      },
+      {
+        "number": 20,
+        "s": 4198.559,
+        "offsetFromStartM": -164.002,
+        "lateralM": 2.249,
+        "side": "right",
+        "eastM": 227.288,
+        "southM": 387.233,
+        "frontS": 4200.659
+      },
+      {
+        "number": 21,
+        "s": 4190.561,
+        "offsetFromStartM": -171.999,
+        "lateralM": -2.156,
+        "side": "left",
+        "eastM": 229.937,
+        "southM": 378.496,
+        "frontS": 4192.661
+      },
+      {
+        "number": 22,
+        "s": 4182.559,
+        "offsetFromStartM": -180.002,
+        "lateralM": 2.239,
+        "side": "right",
+        "eastM": 223.976,
+        "southM": 371.58,
+        "frontS": 4184.659
+      }
+    ],
+    "gridStripesS": [
+      0.0
+    ],
+    "lightsS": 0.0,
+    "polePaintGapM": 9.328
+  },
+  "centerlineSource": "circuits/montreal.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-Montreal.csv (TUMFTM widths, spatial ICP RMS 0.55 m)",
+  "tumRegistration": {
+    "file": "tumftm-Montreal.csv",
+    "method": "spatial",
+    "rmsM": 0.553,
+    "rmsInlierM": 0.553,
+    "inlierFraction": 1.0,
+    "p95M": 1.052,
+    "mirror": true,
+    "rotationDeg": 1.05,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 1927.21,
+      "station": 964,
+      "kind": "road",
+      "clearanceM": 6.0,
+      "deckDepthM": 1.6,
+      "widthM": 30.0,
+      "spanM": 34.0,
+      "yawDeg": 15.702,
+      "trackYawDeg": -74.298,
+      "gltfMeters": [
+        -260.728,
+        3.701,
+        -321.506
+      ],
+      "label": "road and cycle overpass",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2241.64,
+      "station": 1122,
+      "kind": "footbridge",
+      "clearanceM": 5.5,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 20.31,
+      "yawDeg": 12.363,
+      "trackYawDeg": -77.637,
+      "gltfMeters": [
+        -125.244,
+        3.318,
+        -580.201
+      ],
+      "label": "footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 1918.95,
+      "station": 960,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 13.78,
+      "level": 1,
+      "class": "unclassified"
+    },
+    {
+      "s": 1924.95,
+      "station": 963,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -168.19,
+      "level": 1,
+      "class": "tertiary"
+    },
+    {
+      "s": 1930.95,
+      "station": 966,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -168.29,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1934.95,
+      "station": 968,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -170.23,
+      "level": 1,
+      "class": "unclassified"
+    },
+    {
+      "s": 1938.95,
+      "station": 970,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -170.32,
+      "level": 1,
+      "class": "cycleway"
+    },
+    {
+      "s": 2242.62,
+      "station": 1122,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 12.05,
+      "level": 1,
+      "class": "pedestrian"
+    }
+  ],
+  "pit": {
+    "side": "left",
+    "lengthM": 826.2,
+    "source": "OSM ways [413000959] (pit.osm_way_ids)",
+    "widthM": 7.2,
+    "entryStation": 1948,
+    "exitStation": 198,
+    "entryS": 3894.24,
+    "exitS": 395.48,
+    "samples": 275,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MontrealBank.bin",
+  "overrideSHA256": "aebe9236e3aa929449bdb7947ef7c2bd0497a3ff9e2d373fbf65f99697eb0e18",
+  "overrideInputsSHA256": "21fdf6988b3efec7c547582948ffd04679b7960e347e2c0faca89cf7e313f83c",
+  "venueBoundsMeters": {
+    "min": [
+      -3804.64,
+      -7.07,
+      -1450.09
+    ],
+    "max": [
+      808.32,
+      207.0,
+      1395.62
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:3979, 1.00 m)",
+    "file": "dtm.tif",
+    "resolutionM": 1.0,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:3979, 1.00 m)",
+        "resolutionM": 1.0,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:3979",
+        "gridCellM": 1.0,
+        "coveragePct": 100.0,
+        "license": "Open Government Licence - Canada (Natural Resources Canada)",
+        "source": "NRCan HRDEM mosaic DTM 1 m (CanElevation)",
+        "retrieved": "2026-12-14T20:06:15Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.904
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 4.1, \"bridgeShapes\": 144, \"buildingPct\": 7.2, \"buildings\": 104, \"landcover\": true, \"maxRemovalM\": 40.22, \"outsideFilePct\": 64.5, \"pixels\": 13310, \"removedPct\": 35.8, \"treePct\": 29.4, \"waterPct\": 45.9}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.90 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:3979, 1.00 m)",
+    "reverse": false,
+    "reference": "location-12-68.json",
+    "medianErrorM": 2.09,
+    "p95ErrorM": 4.72,
+    "maxGapM": 42,
+    "lapWeight": 0.0,
+    "referenceSpanM": 5.2,
+    "rawSpanM": 5.22,
+    "spanM": 5.22,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Montreal_Landmark_Steel",
+      "Permanent_Montreal_Landmark_Glass",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Track_Kerbs_C",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_PaintedPaint",
+      "Shoulder_Montreal",
+      "Land_Montreal",
+      "Detail_Montreal"
+    ],
+    "pitMerge": {
+      "stations": 0
+    },
+    "bridges": 1,
+    "instances": 15211,
+    "hism": {
+      "count": 426,
+      "mode": "ground",
+      "seated": 426,
+      "maxAdjustmentM": 2.376,
+      "sourceSHA256": "e2e969a96b5675cacb103b4605ee2b3f94eb44159bb9d04aaf00a9cb842da56e"
+    },
+    "water": {
+      "bodies": 8,
+      "shifted": 0,
+      "kept": 8
+    },
+    "rigid": {
+      "building": {
+        "clusters": 89,
+        "maxExtentM": 326.3
+      },
+      "structure": {
+        "clusters": 33,
+        "maxExtentM": 151.0
+      }
+    },
+    "detail": {
+      "pieces": 4647,
+      "attached": 4624
+    },
+    "bank": true
+  }
+}

@@ -1,0 +1,1483 @@
+{
+  "version": 2,
+  "circuitID": "miami",
+  "displayName": "Miami",
+  "eventName": "Miami Grand Prix",
+  "circuitName": "Miami International Autodrome",
+  "round": 4,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 25.959092,
+    "longitude": -80.237371,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110787.36618176091,
+    "lonMetersPerDeg": 100152.36452963925
+  },
+  "lapLengthMeters": 5410.8,
+  "fiaLengthMeters": 5412.0,
+  "stationCount": 2710,
+  "elevationSource": "LiDAR 1m DTM (EPSG:6438 / NAVD88 (US survey feet -> metres x 1200/3937))",
+  "elevationRangeMeters": {
+    "min": -0.23,
+    "max": 3.176,
+    "span": 3.406
+  },
+  "maxBankingDegrees": 2.98,
+  "lighting": {
+    "mode": "miami_sun",
+    "night": false,
+    "sunPitchDeg": -79.48,
+    "sunYawDeg": -73.73
+  },
+  "glbFile": "MiamiVenue.glb",
+  "glbSHA256": "ee967025576cf742119d00b7aeb1bc19c92d96ba134674a91d83d5ff241465d7",
+  "glbBytes": 54024640,
+  "provenanceFile": "miami-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1162.2,
+      -5.3,
+      -585.8
+    ],
+    "max": [
+      1181.4,
+      131.6,
+      848.8
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -116220.0,
+      -58580.0,
+      -530.0
+    ],
+    "max": [
+      118140.0,
+      84880.0,
+      13160.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Miami_HardRockStadium_Bowl",
+      "material": "M_Concrete",
+      "vertices": 37856,
+      "triangles": 18928
+    },
+    {
+      "name": "Permanent_Miami_HardRockStadium_Roof",
+      "material": "M_StadiumRoof",
+      "vertices": 5376,
+      "triangles": 2688
+    },
+    {
+      "name": "Permanent_Miami_HardRockStadium_Spires",
+      "material": "M_Steel",
+      "vertices": 1392,
+      "triangles": 696
+    },
+    {
+      "name": "Permanent_Miami_FootbridgeTrusses",
+      "material": "M_Steel",
+      "vertices": 7660,
+      "triangles": 3830
+    },
+    {
+      "name": "Permanent_Miami_ElevatedHighways",
+      "material": "M_AsphaltMain",
+      "vertices": 340,
+      "triangles": 328
+    },
+    {
+      "name": "Permanent_Miami_HighwayPiers",
+      "material": "M_Concrete",
+      "vertices": 2852,
+      "triangles": 1584
+    },
+    {
+      "name": "Temporary_Miami_MarinaWater",
+      "material": "M_Water",
+      "vertices": 24,
+      "triangles": 12
+    },
+    {
+      "name": "Temporary_Miami_MarinaBoardwalk",
+      "material": "M_TeakDeck",
+      "vertices": 24,
+      "triangles": 12
+    },
+    {
+      "name": "Temporary_Miami_MarinaClub",
+      "material": "M_YachtWhite",
+      "vertices": 5856,
+      "triangles": 2928
+    },
+    {
+      "name": "Temporary_Miami_MarinaGlazing",
+      "material": "M_GlassDark",
+      "vertices": 96,
+      "triangles": 48
+    },
+    {
+      "name": "Temporary_Miami_MarinaFascia",
+      "material": "M_MiamiNavy",
+      "vertices": 1296,
+      "triangles": 648
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 21688,
+      "triangles": 21680
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 10844,
+      "triangles": 10840
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1806,
+      "triangles": 602
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 492,
+      "triangles": 490
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2568,
+      "triangles": 1284
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 3940,
+      "triangles": 1970
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 7496,
+      "triangles": 3748
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 11436,
+      "triangles": 5718
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 10844,
+      "triangles": 10840
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 129,
+      "triangles": 43
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 13681,
+      "triangles": 4617
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 53880,
+      "triangles": 26940
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 7128,
+      "triangles": 3564
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 20336,
+      "triangles": 10168
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 10816,
+      "triangles": 5408
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 2508,
+      "triangles": 1254
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 200,
+      "triangles": 100
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 19736,
+      "triangles": 9868
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 2360,
+      "triangles": 1180
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 576,
+      "triangles": 288
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 192,
+      "triangles": 96
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 21024,
+      "triangles": 10512
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 108,
+      "triangles": 54
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 136,
+      "triangles": 68
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 864,
+      "triangles": 432
+    },
+    {
+      "name": "Permanent_Runoff_PaintedPaint",
+      "material": "M_RunoffPaintedPaint",
+      "vertices": 10756,
+      "triangles": 5378
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Miami TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 300.6,
+      "gltfPositionMeters": [
+        23.133,
+        9.317,
+        -14.476
+      ],
+      "gltfTargetMeters": [
+        -3.386,
+        1.965,
+        -2.096
+      ],
+      "ue5PositionCm": [
+        2313.2999999999997,
+        -1447.6000000000001,
+        931.7
+      ],
+      "ue5TargetCm": [
+        -338.6,
+        -209.60000000000002,
+        196.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Miami TV Sector 2",
+      "trackDistanceStart": 300.6,
+      "trackDistanceEnd": 601.2,
+      "gltfPositionMeters": [
+        153.61,
+        8.861,
+        159.099
+      ],
+      "gltfTargetMeters": [
+        182.457,
+        1.425,
+        171.435
+      ],
+      "ue5PositionCm": [
+        15361.000000000002,
+        15909.9,
+        886.1
+      ],
+      "ue5TargetCm": [
+        18245.7,
+        17143.5,
+        142.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Miami TV Sector 3",
+      "trackDistanceStart": 601.2,
+      "trackDistanceEnd": 901.8,
+      "gltfPositionMeters": [
+        -9.212,
+        10.046,
+        391.967
+      ],
+      "gltfTargetMeters": [
+        6.261,
+        2.638,
+        369.013
+      ],
+      "ue5PositionCm": [
+        -921.1999999999999,
+        39196.7,
+        1004.5999999999999
+      ],
+      "ue5TargetCm": [
+        626.1,
+        36901.299999999996,
+        263.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Miami TV Sector 4",
+      "trackDistanceStart": 901.8,
+      "trackDistanceEnd": 1202.4,
+      "gltfPositionMeters": [
+        -288.189,
+        9.219,
+        261.321
+      ],
+      "gltfTargetMeters": [
+        -262.835,
+        1.916,
+        250.026
+      ],
+      "ue5PositionCm": [
+        -28818.9,
+        26132.100000000002,
+        921.9
+      ],
+      "ue5TargetCm": [
+        -26283.499999999996,
+        25002.600000000002,
+        191.6
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Miami TV Sector 5",
+      "trackDistanceStart": 1202.4,
+      "trackDistanceEnd": 1503.0,
+      "gltfPositionMeters": [
+        -561.58,
+        9.606,
+        246.694
+      ],
+      "gltfTargetMeters": [
+        -534.194,
+        2.383,
+        239.981
+      ],
+      "ue5PositionCm": [
+        -56158.00000000001,
+        24669.399999999998,
+        960.6
+      ],
+      "ue5TargetCm": [
+        -53419.399999999994,
+        23998.1,
+        238.3
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Miami TV Sector 6",
+      "trackDistanceStart": 1503.0,
+      "trackDistanceEnd": 1803.6,
+      "gltfPositionMeters": [
+        -748.755,
+        8.597,
+        332.26
+      ],
+      "gltfTargetMeters": [
+        -739.084,
+        1.208,
+        304.273
+      ],
+      "ue5PositionCm": [
+        -74875.5,
+        33226.0,
+        859.6999999999999
+      ],
+      "ue5TargetCm": [
+        -73908.4,
+        30427.300000000003,
+        120.8
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-07",
+      "name": "Miami TV Sector 7",
+      "trackDistanceStart": 1803.6,
+      "trackDistanceEnd": 2104.2,
+      "gltfPositionMeters": [
+        -437.695,
+        8.836,
+        333.107
+      ],
+      "gltfTargetMeters": [
+        -452.998,
+        1.429,
+        357.418
+      ],
+      "ue5PositionCm": [
+        -43769.5,
+        33310.700000000004,
+        883.6
+      ],
+      "ue5TargetCm": [
+        -45299.799999999996,
+        35741.8,
+        142.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Miami TV Sector 8",
+      "trackDistanceStart": 2104.2,
+      "trackDistanceEnd": 2404.8,
+      "gltfPositionMeters": [
+        -133.261,
+        9.121,
+        349.214
+      ],
+      "gltfTargetMeters": [
+        -155.815,
+        1.748,
+        364.93
+      ],
+      "ue5PositionCm": [
+        -13326.1,
+        34921.4,
+        912.1
+      ],
+      "ue5TargetCm": [
+        -15581.5,
+        36493.0,
+        174.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Miami TV Sector 9",
+      "trackDistanceStart": 2404.8,
+      "trackDistanceEnd": 2705.4,
+      "gltfPositionMeters": [
+        153.876,
+        8.597,
+        447.279
+      ],
+      "gltfTargetMeters": [
+        134.442,
+        1.202,
+        427.497
+      ],
+      "ue5PositionCm": [
+        15387.6,
+        44727.9,
+        859.6999999999999
+      ],
+      "ue5TargetCm": [
+        13444.2,
+        42749.700000000004,
+        120.19999999999999
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Miami TV Sector 10",
+      "trackDistanceStart": 2705.4,
+      "trackDistanceEnd": 3006.0,
+      "gltfPositionMeters": [
+        444.669,
+        8.385,
+        352.267
+      ],
+      "gltfTargetMeters": [
+        421.166,
+        1.031,
+        335.41
+      ],
+      "ue5PositionCm": [
+        44466.9,
+        35226.7,
+        838.5
+      ],
+      "ue5TargetCm": [
+        42116.6,
+        33541.0,
+        103.1
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Miami TV Sector 11",
+      "trackDistanceStart": 3006.0,
+      "trackDistanceEnd": 3306.6,
+      "gltfPositionMeters": [
+        677.899,
+        8.851,
+        156.924
+      ],
+      "gltfTargetMeters": [
+        672.715,
+        1.419,
+        188.518
+      ],
+      "ue5PositionCm": [
+        67789.9,
+        15692.400000000001,
+        885.1000000000001
+      ],
+      "ue5TargetCm": [
+        67271.5,
+        18851.8,
+        141.9
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Miami TV Sector 12",
+      "trackDistanceStart": 3306.6,
+      "trackDistanceEnd": 3607.2,
+      "gltfPositionMeters": [
+        782.032,
+        10.932,
+        11.077
+      ],
+      "gltfTargetMeters": [
+        753.373,
+        2.618,
+        18.628
+      ],
+      "ue5PositionCm": [
+        78203.2,
+        1107.7,
+        1093.2
+      ],
+      "ue5TargetCm": [
+        75337.3,
+        1862.8,
+        261.8
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-13",
+      "name": "Miami TV Sector 13",
+      "trackDistanceStart": 3607.2,
+      "trackDistanceEnd": 3907.8,
+      "gltfPositionMeters": [
+        579.686,
+        8.723,
+        -99.038
+      ],
+      "gltfTargetMeters": [
+        596.446,
+        1.222,
+        -120.377
+      ],
+      "ue5PositionCm": [
+        57968.600000000006,
+        -9903.8,
+        872.3000000000001
+      ],
+      "ue5TargetCm": [
+        59644.600000000006,
+        -12037.699999999999,
+        122.2
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Miami TV Sector 14",
+      "trackDistanceStart": 3907.8,
+      "trackDistanceEnd": 4208.4,
+      "gltfPositionMeters": [
+        281.463,
+        8.909,
+        -153.438
+      ],
+      "gltfTargetMeters": [
+        296.677,
+        1.467,
+        -130.945
+      ],
+      "ue5PositionCm": [
+        28146.300000000003,
+        -15343.8,
+        890.9000000000001
+      ],
+      "ue5TargetCm": [
+        29667.7,
+        -13094.5,
+        146.70000000000002
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Miami TV Sector 15",
+      "trackDistanceStart": 4208.4,
+      "trackDistanceEnd": 4509.0,
+      "gltfPositionMeters": [
+        -20.082,
+        8.892,
+        -119.819
+      ],
+      "gltfTargetMeters": [
+        -3.087,
+        1.496,
+        -141.616
+      ],
+      "ue5PositionCm": [
+        -2008.2,
+        -11981.9,
+        889.1999999999999
+      ],
+      "ue5TargetCm": [
+        -308.70000000000005,
+        -14161.600000000002,
+        149.6
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Miami TV Sector 16",
+      "trackDistanceStart": 4509.0,
+      "trackDistanceEnd": 4809.6,
+      "gltfPositionMeters": [
+        -319.731,
+        8.875,
+        -177.826
+      ],
+      "gltfTargetMeters": [
+        -304.736,
+        1.476,
+        -155.196
+      ],
+      "ue5PositionCm": [
+        -31973.1,
+        -17782.6,
+        887.5
+      ],
+      "ue5TargetCm": [
+        -30473.6,
+        -15519.6,
+        147.6
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Miami TV Sector 17",
+      "trackDistanceStart": 4809.6,
+      "trackDistanceEnd": 5110.2,
+      "gltfPositionMeters": [
+        -549.072,
+        9.093,
+        -95.419
+      ],
+      "gltfTargetMeters": [
+        -547.314,
+        1.514,
+        -124.114
+      ],
+      "ue5PositionCm": [
+        -54907.2,
+        -9541.9,
+        909.3
+      ],
+      "ue5TargetCm": [
+        -54731.399999999994,
+        -12411.4,
+        151.4
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Miami TV Sector 18",
+      "trackDistanceStart": 5110.2,
+      "trackDistanceEnd": 5410.8,
+      "gltfPositionMeters": [
+        -255.782,
+        8.815,
+        -151.278
+      ],
+      "gltfTargetMeters": [
+        -270.76,
+        1.427,
+        -125.092
+      ],
+      "ue5PositionCm": [
+        -25578.2,
+        -15127.8,
+        881.5
+      ],
+      "ue5TargetCm": [
+        -27076.0,
+        -12509.2,
+        142.70000000000002
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-heli",
+      "name": "Miami Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5410.8,
+      "gltfPositionMeters": [
+        168.122,
+        135.612,
+        -19.41
+      ],
+      "gltfTargetMeters": [
+        -11.878,
+        0.612,
+        120.59
+      ],
+      "ue5PositionCm": [
+        16812.2,
+        -1941.0,
+        13561.2
+      ],
+      "ue5TargetCm": [
+        -1187.8,
+        12059.0,
+        61.2
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -80.2386781,
+    "lat": 25.9598234,
+    "shiftM": 5256.895,
+    "declared": true,
+    "offsetM": 2.986,
+    "gridS": 136.89,
+    "gantryS": 146.01,
+    "timingS": 5390.337,
+    "controlToStartM": 158.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 132.472,
+        "offsetFromStartM": -4.42,
+        "lateralM": -2.563,
+        "side": "left",
+        "eastM": -17.146,
+        "southM": -13.2,
+        "frontS": 134.577
+      },
+      {
+        "number": 2,
+        "s": 124.432,
+        "offsetFromStartM": -12.459,
+        "lateralM": 1.775,
+        "side": "right",
+        "eastM": -26.264,
+        "southM": -13.67,
+        "frontS": 126.529
+      },
+      {
+        "number": 3,
+        "s": 116.437,
+        "offsetFromStartM": -20.455,
+        "lateralM": -2.634,
+        "side": "left",
+        "eastM": -30.751,
+        "southM": -21.621,
+        "frontS": 118.541
+      },
+      {
+        "number": 4,
+        "s": 108.451,
+        "offsetFromStartM": -28.44,
+        "lateralM": 1.8,
+        "side": "right",
+        "eastM": -39.869,
+        "southM": -22.091,
+        "frontS": 110.55
+      },
+      {
+        "number": 5,
+        "s": 100.423,
+        "offsetFromStartM": -36.469,
+        "lateralM": -2.546,
+        "side": "left",
+        "eastM": -44.356,
+        "southM": -30.042,
+        "frontS": 102.523
+      },
+      {
+        "number": 6,
+        "s": 92.45,
+        "offsetFromStartM": -44.442,
+        "lateralM": 1.902,
+        "side": "right",
+        "eastM": -53.474,
+        "southM": -30.512,
+        "frontS": 94.551
+      },
+      {
+        "number": 7,
+        "s": 84.437,
+        "offsetFromStartM": -52.454,
+        "lateralM": -2.474,
+        "side": "left",
+        "eastM": -57.96,
+        "southM": -38.464,
+        "frontS": 86.535
+      },
+      {
+        "number": 8,
+        "s": 76.435,
+        "offsetFromStartM": -60.456,
+        "lateralM": 1.917,
+        "side": "right",
+        "eastM": -67.078,
+        "southM": -38.933,
+        "frontS": 78.537
+      },
+      {
+        "number": 9,
+        "s": 68.452,
+        "offsetFromStartM": -68.439,
+        "lateralM": -2.513,
+        "side": "left",
+        "eastM": -71.565,
+        "southM": -46.885,
+        "frontS": 70.551
+      },
+      {
+        "number": 10,
+        "s": 60.425,
+        "offsetFromStartM": -76.466,
+        "lateralM": 1.835,
+        "side": "right",
+        "eastM": -80.683,
+        "southM": -47.354,
+        "frontS": 62.527
+      },
+      {
+        "number": 11,
+        "s": 52.466,
+        "offsetFromStartM": -84.425,
+        "lateralM": -2.642,
+        "side": "left",
+        "eastM": -85.17,
+        "southM": -55.306,
+        "frontS": 54.566
+      },
+      {
+        "number": 12,
+        "s": 44.432,
+        "offsetFromStartM": -92.46,
+        "lateralM": 1.697,
+        "side": "right",
+        "eastM": -94.288,
+        "southM": -55.775,
+        "frontS": 46.528
+      },
+      {
+        "number": 13,
+        "s": 36.428,
+        "offsetFromStartM": -100.463,
+        "lateralM": -2.696,
+        "side": "left",
+        "eastM": -98.774,
+        "southM": -63.727,
+        "frontS": 38.532
+      },
+      {
+        "number": 14,
+        "s": 28.445,
+        "offsetFromStartM": -108.447,
+        "lateralM": 1.739,
+        "side": "right",
+        "eastM": -107.892,
+        "southM": -64.196,
+        "frontS": 30.547
+      },
+      {
+        "number": 15,
+        "s": 20.45,
+        "offsetFromStartM": -116.441,
+        "lateralM": -2.666,
+        "side": "left",
+        "eastM": -112.379,
+        "southM": -72.148,
+        "frontS": 22.545
+      },
+      {
+        "number": 16,
+        "s": 12.416,
+        "offsetFromStartM": -124.475,
+        "lateralM": 1.66,
+        "side": "right",
+        "eastM": -121.497,
+        "southM": -72.617,
+        "frontS": 14.521
+      },
+      {
+        "number": 17,
+        "s": 4.532,
+        "offsetFromStartM": -132.359,
+        "lateralM": -2.925,
+        "side": "left",
+        "eastM": -125.983,
+        "southM": -80.569,
+        "frontS": 6.614
+      },
+      {
+        "number": 18,
+        "s": 5407.815,
+        "offsetFromStartM": -140.522,
+        "lateralM": 1.106,
+        "side": "right",
+        "eastM": -135.101,
+        "southM": -81.038,
+        "frontS": 5409.917
+      },
+      {
+        "number": 19,
+        "s": 5400.054,
+        "offsetFromStartM": -148.284,
+        "lateralM": -3.715,
+        "side": "left",
+        "eastM": -139.588,
+        "southM": -88.99,
+        "frontS": 5402.16
+      },
+      {
+        "number": 20,
+        "s": 5391.841,
+        "offsetFromStartM": -156.496,
+        "lateralM": 0.317,
+        "side": "right",
+        "eastM": -148.706,
+        "southM": -89.459,
+        "frontS": 5393.939
+      },
+      {
+        "number": 21,
+        "s": 5384.03,
+        "offsetFromStartM": -164.307,
+        "lateralM": -4.401,
+        "side": "left",
+        "eastM": -153.193,
+        "southM": -97.411,
+        "frontS": 5386.126
+      },
+      {
+        "number": 22,
+        "s": 5375.854,
+        "offsetFromStartM": -172.483,
+        "lateralM": -0.313,
+        "side": "right",
+        "eastM": -162.309,
+        "southM": -97.879,
+        "frontS": 5377.954
+      }
+    ],
+    "gridStripesS": [
+      136.891,
+      5390.337
+    ],
+    "lightsS": 145.1,
+    "polePaintGapM": 1.765
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/miami/route.geojson",
+  "widthSource": "miami.surface.geojson (measured polygon boundary rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 273.94,
+      "station": 137,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 48.0,
+      "yawDeg": 121.841,
+      "trackYawDeg": 31.841,
+      "gltfMeters": [
+        101.476,
+        0.496,
+        63.019
+      ],
+      "label": "T1 footbridge (spans track and pit lane)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 602.85,
+      "station": 302,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 25.12,
+      "yawDeg": 205.501,
+      "trackYawDeg": 115.501,
+      "gltfMeters": [
+        134.736,
+        0.262,
+        303.576
+      ],
+      "label": "T3 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1449.83,
+      "station": 726,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 0.35,
+      "widthM": 1.1,
+      "spanM": 25.13,
+      "yawDeg": -78.674,
+      "trackYawDeg": -168.674,
+      "gltfMeters": [
+        -613.437,
+        0.593,
+        186.022
+      ],
+      "label": "T6 footbridge (open deck)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1744.99,
+      "station": 874,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 0.35,
+      "widthM": 1.1,
+      "spanM": 25.54,
+      "yawDeg": 90.224,
+      "trackYawDeg": 0.224,
+      "gltfMeters": [
+        -659.647,
+        0.656,
+        325.193
+      ],
+      "label": "T8 footbridge (open deck, marina access)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2590.68,
+      "station": 1297,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 24.33,
+      "yawDeg": 80.741,
+      "trackYawDeg": -9.259,
+      "gltfMeters": [
+        169.968,
+        0.522,
+        421.705
+      ],
+      "label": "T10 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3014.59,
+      "station": 1509,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 27.06,
+      "yawDeg": 62.141,
+      "trackYawDeg": -27.859,
+      "gltfMeters": [
+        564.274,
+        0.039,
+        270.878
+      ],
+      "label": "T11 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3380.99,
+      "station": 1694,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 23.55,
+      "yawDeg": 82.297,
+      "trackYawDeg": -7.703,
+      "gltfMeters": [
+        701.992,
+        0.203,
+        68.986
+      ],
+      "label": "T13 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3520.53,
+      "station": 1764,
+      "kind": "road",
+      "clearanceM": 5.17,
+      "deckDepthM": 1.4,
+      "widthM": 14.0,
+      "spanM": 25.64,
+      "yawDeg": -8.7,
+      "trackYawDeg": -89.108,
+      "gltfMeters": [
+        737.819,
+        1.903,
+        -31.288
+      ],
+      "label": "Turnpike ramp A",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3574.59,
+      "station": 1791,
+      "kind": "road",
+      "clearanceM": 15.13,
+      "deckDepthM": 2.0,
+      "widthM": 17.0,
+      "spanM": 24.33,
+      "yawDeg": -152.1,
+      "trackYawDeg": -72.686,
+      "gltfMeters": [
+        752.998,
+        1.686,
+        -83.016
+      ],
+      "label": "Turnpike flyover ramp B",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3652.09,
+      "station": 1830,
+      "kind": "road",
+      "clearanceM": 5.0,
+      "deckDepthM": 0.6,
+      "widthM": 20.0,
+      "spanM": 22.33,
+      "yawDeg": -85.076,
+      "trackYawDeg": -175.076,
+      "gltfMeters": [
+        702.354,
+        0.159,
+        -116.443
+      ],
+      "label": "Turnpike ramp C",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4586.34,
+      "station": 2297,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 24.09,
+      "yawDeg": -87.422,
+      "trackYawDeg": -177.422,
+      "gltfMeters": [
+        -230.822,
+        0.493,
+        -151.868
+      ],
+      "label": "back straight footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5298.88,
+      "station": 2654,
+      "kind": "footbridge",
+      "clearanceM": 5.05,
+      "deckDepthM": 2.65,
+      "widthM": 4.0,
+      "spanM": 27.83,
+      "yawDeg": 97.943,
+      "trackYawDeg": 7.943,
+      "gltfMeters": [
+        -232.994,
+        0.393,
+        -123.855
+      ],
+      "label": "T18 footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 1449.56,
+      "station": 726,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 99.98,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1746.98,
+      "station": 875,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 90.48,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 3520.52,
+      "station": 1764,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -8.74,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 3574.51,
+      "station": 1791,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -151.9,
+      "level": 2,
+      "class": "motorway"
+    },
+    {
+      "s": 3650.5,
+      "station": 1829,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 143.68,
+      "level": 1,
+      "class": "motorway"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 739.2,
+    "source": "override pit.polyline_ll",
+    "widthM": 12.0,
+    "entryStation": 2558,
+    "exitStation": 251,
+    "entryS": 5106.96,
+    "exitS": 500.76,
+    "samples": 246,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MiamiBank.bin",
+  "overrideSHA256": "c8a872b11ccb44a1d2f4832807e3b4460e6cd0c6696420d78090bb002d130ea1",
+  "overrideInputsSHA256": "3ddd1477aa0084fd17609f6aeed1ea6a2046ece858d82dc237364e4fdf7c3f6d",
+  "venueBoundsMeters": {
+    "min": [
+      -1162.21,
+      -3.37,
+      -585.8
+    ],
+    "max": [
+      1181.36,
+      127.62,
+      848.8
+    ]
+  },
+  "elevationKind": "lidar",
+  "elevationModel": {
+    "kind": "lidar",
+    "name": "LiDAR 1m DTM (EPSG:6438 / NAVD88 (US survey feet -> metres x 1200/3937))",
+    "file": null,
+    "resolutionM": 1.0,
+    "layers": [
+      {
+        "kind": "lidar",
+        "name": "LiDAR 1m DTM (EPSG:6438 / NAVD88 (US survey feet -> metres x 1200/3937))",
+        "resolutionM": 1.0,
+        "datumOffsetM": 0.0,
+        "tiles": 4,
+        "license": "Public Domain (USGS 3DEP)"
+      }
+    ],
+    "fallback": {
+      "kind": "dsm",
+      "name": "Copernicus GLO-30 DSM",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": []
+  },
+  "filmRoad": {
+    "source": "LiDAR 1m DTM (EPSG:6438 / NAVD88 (US survey feet -> metres x 1200/3937))",
+    "reverse": false,
+    "reference": "location-81-30.json",
+    "medianErrorM": 2.29,
+    "p95ErrorM": 5.23,
+    "maxGapM": 56,
+    "lapWeight": 0.0,
+    "referenceSpanM": 3.38,
+    "rawSpanM": 3.41,
+    "spanM": 3.41,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Miami_HardRockStadium_Bowl",
+      "Permanent_Miami_HardRockStadium_Roof",
+      "Permanent_Miami_HardRockStadium_Spires",
+      "Permanent_Miami_FootbridgeTrusses",
+      "Permanent_Miami_ElevatedHighways",
+      "Permanent_Miami_HighwayPiers",
+      "Temporary_Miami_MarinaWater",
+      "Temporary_Miami_MarinaBoardwalk",
+      "Temporary_Miami_MarinaClub",
+      "Temporary_Miami_MarinaGlazing",
+      "Temporary_Miami_MarinaFascia",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_PaintedPaint",
+      "Shoulder_Miami",
+      "Land_Miami",
+      "Detail_Miami"
+    ],
+    "pitMerge": {
+      "stations": 30,
+      "taper": 14,
+      "maxHeightAdjustmentM": 0.09,
+      "pitOverlapLoweredM": 0.04508
+    },
+    "bridges": 7,
+    "chicaneGrade": {
+      "rightEdgeCount": 10,
+      "maxAdjustmentM": 0.1854
+    },
+    "instances": 2542,
+    "hism": {
+      "count": 794,
+      "mode": "ground",
+      "seated": 794,
+      "maxAdjustmentM": 2.734,
+      "sourceSHA256": "6e925747dc5d74dfd0ef8f9e1e0ebf0fe22c8866639673918c624f58cd810a28"
+    },
+    "water": {
+      "bodies": 3,
+      "shifted": 3,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 622,
+        "maxExtentM": 250.7
+      },
+      "structure": {
+        "clusters": 11,
+        "maxExtentM": 338.2
+      }
+    },
+    "detail": {
+      "pieces": 5382,
+      "attached": 5100
+    },
+    "bank": true
+  }
+}

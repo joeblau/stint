@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0274,
+  "bankSHA256": "aa32ba1b883505fa1994355c042e8d5d8cb47dcd62dffac6b2642815321e1f75",
+  "centerlineLapTimeS": 109.061,
+  "circuit": "barcelona",
+  "dRaceRangeM": [
+    -5.005,
+    4.662
+  ],
+  "elapsedS": 7.34,
+  "gainVsCenterlineS": 33.978,
+  "gainVsMinCurvS": 2.579,
+  "kerbStripsMatched": 32,
+  "kerbsSource": "telemetry/geometry/tracks2026/catalunya.kerbs.json",
+  "lapLengthM": 4668.6,
+  "leftKerbFraction": 0.162,
+  "lineSHA256": "dbe370350ae303b68720fb80184f50590dfdfa14c016f6319fee8792cfad9613",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 77.662,
+  "minTimeLapTimeS": 75.082,
+  "rightKerbFraction": 0.123,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/BarcelonaRoad.bin",
+  "roadSHA256": "6bb11c9496c170756c7985564719ca78183d97ffba7cddfcbdf45885105216a2",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2334,
+  "street": false,
+  "vMaxKmh": 328.1,
+  "vMinKmh": 78.2,
+  "version": 1
+}

@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0321,
+  "bankSHA256": "02f6729a80b098420e9e2798ee636733d7e86db56f9d79438d33b60fa5d437e6",
+  "centerlineLapTimeS": 99.465,
+  "circuit": "lusail",
+  "dRaceRangeM": [
+    -5.2,
+    5.084
+  ],
+  "elapsedS": 7.92,
+  "gainVsCenterlineS": 14.193,
+  "gainVsMinCurvS": 2.709,
+  "kerbStripsMatched": 26,
+  "kerbsSource": "telemetry/geometry/tracks2026/lusail.kerbs.json",
+  "lapLengthM": 5420.76,
+  "leftKerbFraction": 0.208,
+  "lineSHA256": "1e97bb4773a4bf9bcb11b5af506fb2b597c52feb5dacd03c74031a334f6b6ff2",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 87.982,
+  "minTimeLapTimeS": 85.273,
+  "rightKerbFraction": 0.009,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/LusailRoad.bin",
+  "roadSHA256": "a548f07bb38e0e4f4b256febd48b2dba036f9eb40743f00e8aac534a81e0389f",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2710,
+  "street": false,
+  "vMaxKmh": 326.2,
+  "vMinKmh": 77.0,
+  "version": 1
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Stint · Race Replays",
+  "short_name": "Stint",
+  "start_url": "/stint/calendar",
+  "scope": "/stint/",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
+  "icons": [
+    { "src": "/stint/icon.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}

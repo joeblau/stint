@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0231,
+  "bankSHA256": "14bfc6ff8d1d4fcc65f29a4bf8775871bd3d728b0a6dcdcced5178c5bbc5d63c",
+  "centerlineLapTimeS": 113.516,
+  "circuit": "shanghai",
+  "dRaceRangeM": [
+    -5.529,
+    5.422
+  ],
+  "elapsedS": 9.46,
+  "gainVsCenterlineS": 19.911,
+  "gainVsMinCurvS": 1.332,
+  "kerbStripsMatched": 22,
+  "kerbsSource": "telemetry/geometry/tracks2026/shanghai.kerbs.json",
+  "lapLengthM": 5455.58,
+  "leftKerbFraction": 0.152,
+  "lineSHA256": "f0928554f1d1447fe9cba92710b9cd955eacc1c3a0d4a5ffacd55e41303ddba6",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 94.937,
+  "minTimeLapTimeS": 93.604,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/ShanghaiRoad.bin",
+  "roadSHA256": "83aea334911a3863d49fe2f724d11d781991dcd583a87ecca9fdd3efcd570631",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2727,
+  "street": false,
+  "vMaxKmh": 331.9,
+  "vMinKmh": 24.4,
+  "version": 1
+}

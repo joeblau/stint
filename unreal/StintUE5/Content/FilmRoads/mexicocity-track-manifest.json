@@ -1,0 +1,1380 @@
+{
+  "version": 2,
+  "circuitID": "mexicocity",
+  "displayName": "Mexico City",
+  "eventName": "Mexico City Grand Prix",
+  "circuitName": "Aut\u00f3dromo Hermanos Rodr\u00edguez",
+  "round": 19,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 19.403032442263385,
+    "longitude": -99.08919970012708,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110696.92022537204,
+    "lonMetersPerDeg": 105035.89854111496
+  },
+  "lapLengthMeters": 4304.3,
+  "fiaLengthMeters": 4304.0,
+  "stationCount": 2154,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": -0.228,
+    "max": 3.484,
+    "span": 3.711
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -43.29,
+    "sunYawDeg": -44.39
+  },
+  "glbFile": "MexicocityVenue.glb",
+  "glbSHA256": "46a6349ddc52f121fe33f08689ec3eb7a9316b0c86d2629434f12362573cfd76",
+  "glbBytes": 50974784,
+  "provenanceFile": "mexicocity-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1225.4,
+      -2.6,
+      -792.5
+    ],
+    "max": [
+      1063.5,
+      116.2,
+      1083.0
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -122540.0,
+      -79250.0,
+      -260.0
+    ],
+    "max": [
+      106350.0,
+      108300.0,
+      11620.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Mexicocity_Stadium_Seats",
+      "material": "M_Spectators",
+      "vertices": 22184,
+      "triangles": 11092
+    },
+    {
+      "name": "Permanent_Mexicocity_Stadium_Treads",
+      "material": "M_Concrete",
+      "vertices": 22184,
+      "triangles": 11092
+    },
+    {
+      "name": "Permanent_Mexicocity_Stadium_Frame",
+      "material": "M_Concrete",
+      "vertices": 7640,
+      "triangles": 3820
+    },
+    {
+      "name": "Permanent_Mexicocity_Landmark_Tridente",
+      "material": "M_StadiumRoof",
+      "vertices": 536,
+      "triangles": 204
+    },
+    {
+      "name": "Permanent_Mexicocity_Landmark_TridenteSupports",
+      "material": "M_Steel",
+      "vertices": 1176,
+      "triangles": 588
+    },
+    {
+      "name": "Permanent_Mexicocity_Landmark_PalacioDome",
+      "material": "M_CopperRoof",
+      "vertices": 1836,
+      "triangles": 612
+    },
+    {
+      "name": "Permanent_Mexicocity_Landmark_PalacioDrum",
+      "material": "M_Concrete",
+      "vertices": 2208,
+      "triangles": 1104
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 17240,
+      "triangles": 17232
+    },
+    {
+      "name": "Permanent_Track_Asphalt_Resurfaced",
+      "material": "M_AsphaltResurfaced",
+      "vertices": 9120,
+      "triangles": 9104
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 8620,
+      "triangles": 8616
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1782,
+      "triangles": 594
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 530,
+      "triangles": 528
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 1692,
+      "triangles": 846
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 3124,
+      "triangles": 1562
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 5908,
+      "triangles": 2954
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 9160,
+      "triangles": 4580
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 8620,
+      "triangles": 8616
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 27,
+      "triangles": 9
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 26576,
+      "triangles": 9312
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 42876,
+      "triangles": 21438
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 4116,
+      "triangles": 2058
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 15664,
+      "triangles": 7832
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 8688,
+      "triangles": 4344
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 2444,
+      "triangles": 1222
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 200,
+      "triangles": 100
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 12052,
+      "triangles": 6026
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 1748,
+      "triangles": 874
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 320,
+      "triangles": 160
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 54060,
+      "triangles": 27030
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Track_Kerbs_C",
+      "material": "M_KerbC",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 200,
+      "triangles": 100
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 680,
+      "triangles": 340
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 3900,
+      "triangles": 1950
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Mexicocity TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 239.1,
+      "gltfPositionMeters": [
+        -473.445,
+        10.421420443615542,
+        -319.156
+      ],
+      "gltfTargetMeters": [
+        -485.926,
+        3.0656850197385204,
+        -344.53
+      ],
+      "ue5PositionCm": [
+        -47344.5,
+        -31915.600000000002,
+        1042.142044361554
+      ],
+      "ue5TargetCm": [
+        -48592.6,
+        -34453.0,
+        306.56850197385205
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Mexicocity TV Sector 2",
+      "trackDistanceStart": 239.1,
+      "trackDistanceEnd": 478.3,
+      "gltfPositionMeters": [
+        -235.61,
+        10.286375778913731,
+        -285.463
+      ],
+      "gltfTargetMeters": [
+        -248.036,
+        2.88281417207356,
+        -312.709
+      ],
+      "ue5PositionCm": [
+        -23561.0,
+        -28546.300000000003,
+        1028.6375778913732
+      ],
+      "ue5TargetCm": [
+        -24803.6,
+        -31270.9,
+        288.281417207356
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Mexicocity TV Sector 3",
+      "trackDistanceStart": 478.3,
+      "trackDistanceEnd": 717.4,
+      "gltfPositionMeters": [
+        6.562,
+        10.210372849590776,
+        -305.266
+      ],
+      "gltfTargetMeters": [
+        -11.794,
+        2.7996091207733147,
+        -283.785
+      ],
+      "ue5PositionCm": [
+        656.2,
+        -30526.600000000002,
+        1021.0372849590776
+      ],
+      "ue5TargetCm": [
+        -1179.4,
+        -28378.500000000004,
+        279.96091207733144
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Mexicocity TV Sector 4",
+      "trackDistanceStart": 717.4,
+      "trackDistanceEnd": 956.5,
+      "gltfPositionMeters": [
+        239.143,
+        10.012782180439586,
+        -229.672
+      ],
+      "gltfTargetMeters": [
+        226.367,
+        2.6163122138060952,
+        -254.192
+      ],
+      "ue5PositionCm": [
+        23914.3,
+        -22967.2,
+        1001.2782180439586
+      ],
+      "ue5TargetCm": [
+        22636.7,
+        -25419.2,
+        261.63122138060953
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Mexicocity TV Sector 5",
+      "trackDistanceStart": 956.5,
+      "trackDistanceEnd": 1195.6,
+      "gltfPositionMeters": [
+        481.593,
+        9.796455802736643,
+        -240.465
+      ],
+      "gltfTargetMeters": [
+        462.077,
+        2.4331894634898963,
+        -221.153
+      ],
+      "ue5PositionCm": [
+        48159.3,
+        -24046.5,
+        979.6455802736643
+      ],
+      "ue5TargetCm": [
+        46207.7,
+        -22115.3,
+        243.31894634898964
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Mexicocity TV Sector 6",
+      "trackDistanceStart": 1195.6,
+      "trackDistanceEnd": 1434.8,
+      "gltfPositionMeters": [
+        606.573,
+        9.78482874306994,
+        -72.463
+      ],
+      "gltfTargetMeters": [
+        602.81,
+        2.4710461594931967,
+        -99.96
+      ],
+      "ue5PositionCm": [
+        60657.299999999996,
+        -7246.299999999999,
+        978.4828743069941
+      ],
+      "ue5TargetCm": [
+        60280.99999999999,
+        -9996.0,
+        247.10461594931968
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Mexicocity TV Sector 7",
+      "trackDistanceStart": 1434.8,
+      "trackDistanceEnd": 1673.9,
+      "gltfPositionMeters": [
+        592.839,
+        10.011515389523606,
+        129.637
+      ],
+      "gltfTargetMeters": [
+        582.053,
+        2.58319151175089,
+        104.442
+      ],
+      "ue5PositionCm": [
+        59283.90000000001,
+        12963.7,
+        1001.1515389523605
+      ],
+      "ue5TargetCm": [
+        58205.3,
+        10444.199999999999,
+        258.319151175089
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Mexicocity TV Sector 8",
+      "trackDistanceStart": 1673.9,
+      "trackDistanceEnd": 1913.0,
+      "gltfPositionMeters": [
+        431.198,
+        10.379636938426211,
+        312.533
+      ],
+      "gltfTargetMeters": [
+        457.913,
+        2.9313401281131513,
+        309.868
+      ],
+      "ue5PositionCm": [
+        43119.799999999996,
+        31253.300000000003,
+        1037.963693842621
+      ],
+      "ue5TargetCm": [
+        45791.3,
+        30986.8,
+        293.13401281131513
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Mexicocity TV Sector 9",
+      "trackDistanceStart": 1913.0,
+      "trackDistanceEnd": 2152.2,
+      "gltfPositionMeters": [
+        299.436,
+        11.257875213637025,
+        511.951
+      ],
+      "gltfTargetMeters": [
+        329.887,
+        3.777653927058405,
+        510.425
+      ],
+      "ue5PositionCm": [
+        29943.6,
+        51195.100000000006,
+        1125.7875213637026
+      ],
+      "ue5TargetCm": [
+        32988.7,
+        51042.5,
+        377.7653927058405
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-10",
+      "name": "Mexicocity TV Sector 10",
+      "trackDistanceStart": 2152.2,
+      "trackDistanceEnd": 2391.3,
+      "gltfPositionMeters": [
+        240.189,
+        12.013363605475003,
+        674.76
+      ],
+      "gltfTargetMeters": [
+        266.746,
+        4.68630537646156,
+        662.796
+      ],
+      "ue5PositionCm": [
+        24018.899999999998,
+        67476.0,
+        1201.3363605475004
+      ],
+      "ue5TargetCm": [
+        26674.6,
+        66279.6,
+        468.630537646156
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-11",
+      "name": "Mexicocity TV Sector 11",
+      "trackDistanceStart": 2391.3,
+      "trackDistanceEnd": 2630.4,
+      "gltfPositionMeters": [
+        294.223,
+        10.677491652187713,
+        423.97
+      ],
+      "gltfTargetMeters": [
+        269.773,
+        3.3631704567980423,
+        436.936
+      ],
+      "ue5PositionCm": [
+        29422.300000000003,
+        42397.0,
+        1067.7491652187714
+      ],
+      "ue5TargetCm": [
+        26977.300000000003,
+        43693.6,
+        336.3170456798042
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Mexicocity TV Sector 12",
+      "trackDistanceStart": 2630.4,
+      "trackDistanceEnd": 2869.5,
+      "gltfPositionMeters": [
+        200.05,
+        10.26405970928835,
+        222.813
+      ],
+      "gltfTargetMeters": [
+        184.509,
+        2.937087290025258,
+        245.528
+      ],
+      "ue5PositionCm": [
+        20005.0,
+        22281.3,
+        1026.4059709288351
+      ],
+      "ue5TargetCm": [
+        18450.899999999998,
+        24552.8,
+        293.7087290025258
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Mexicocity TV Sector 13",
+      "trackDistanceStart": 2869.5,
+      "trackDistanceEnd": 3108.7,
+      "gltfPositionMeters": [
+        -47.666,
+        10.286123601188391,
+        164.425
+      ],
+      "gltfTargetMeters": [
+        -19.125,
+        2.875369426185186,
+        156.376
+      ],
+      "ue5PositionCm": [
+        -4766.599999999999,
+        16442.5,
+        1028.6123601188392
+      ],
+      "ue5TargetCm": [
+        -1912.5,
+        15637.6,
+        287.5369426185186
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-14",
+      "name": "Mexicocity TV Sector 14",
+      "trackDistanceStart": 3108.7,
+      "trackDistanceEnd": 3347.8,
+      "gltfPositionMeters": [
+        -186.12,
+        10.306519127548787,
+        -28.001
+      ],
+      "gltfTargetMeters": [
+        -181.762,
+        2.905211392579897,
+        -1.158
+      ],
+      "ue5PositionCm": [
+        -18612.0,
+        -2800.1,
+        1030.6519127548788
+      ],
+      "ue5TargetCm": [
+        -18176.2,
+        -115.8,
+        290.5211392579897
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Mexicocity TV Sector 15",
+      "trackDistanceStart": 3347.8,
+      "trackDistanceEnd": 3586.9,
+      "gltfPositionMeters": [
+        -425.54,
+        10.2326521690959,
+        -75.613
+      ],
+      "gltfTargetMeters": [
+        -412.937,
+        2.8729708273680035,
+        -50.868
+      ],
+      "ue5PositionCm": [
+        -42554.0,
+        -7561.3,
+        1023.26521690959
+      ],
+      "ue5TargetCm": [
+        -41293.700000000004,
+        -5086.8,
+        287.29708273680035
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Mexicocity TV Sector 16",
+      "trackDistanceStart": 3586.9,
+      "trackDistanceEnd": 3826.0,
+      "gltfPositionMeters": [
+        -592.731,
+        9.86560493939737,
+        -140.968
+      ],
+      "gltfTargetMeters": [
+        -613.367,
+        2.388105523313378,
+        -123.786
+      ],
+      "ue5PositionCm": [
+        -59273.1,
+        -14096.8,
+        986.560493939737
+      ],
+      "ue5TargetCm": [
+        -61336.7,
+        -12378.6,
+        238.8105523313378
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Mexicocity TV Sector 17",
+      "trackDistanceStart": 3826.0,
+      "trackDistanceEnd": 4065.2,
+      "gltfPositionMeters": [
+        -733.054,
+        10.07496997049191,
+        -260.066
+      ],
+      "gltfTargetMeters": [
+        -719.415,
+        2.737607216707053,
+        -235.229
+      ],
+      "ue5PositionCm": [
+        -73305.4,
+        -26006.6,
+        1007.496997049191
+      ],
+      "ue5TargetCm": [
+        -71941.5,
+        -23522.9,
+        273.76072167070527
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Mexicocity TV Sector 18",
+      "trackDistanceStart": 4065.2,
+      "trackDistanceEnd": 4304.3,
+      "gltfPositionMeters": [
+        -708.139,
+        9.61719171001317,
+        -395.517
+      ],
+      "gltfTargetMeters": [
+        -721.669,
+        2.2301647007373093,
+        -368.962
+      ],
+      "ue5PositionCm": [
+        -70813.9,
+        -39551.7,
+        961.719171001317
+      ],
+      "ue5TargetCm": [
+        -72166.9,
+        -36896.2,
+        223.01647007373094
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-heli",
+      "name": "Mexicocity Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4304.3,
+      "gltfPositionMeters": [
+        182.874,
+        136.899,
+        -136.385
+      ],
+      "gltfTargetMeters": [
+        2.874,
+        1.899,
+        3.615
+      ],
+      "ue5PositionCm": [
+        18287.4,
+        -13638.5,
+        13689.9
+      ],
+      "ue5TargetCm": [
+        287.4,
+        361.5,
+        189.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -99.0949202,
+    "lat": 19.4062875,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.01,
+    "gridS": 134.14,
+    "gantryS": 136.1,
+    "timingS": 4203.246,
+    "controlToStartM": 230.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 130.142,
+        "offsetFromStartM": -3.995,
+        "lateralM": -1.648,
+        "side": "left",
+        "eastM": -471.627,
+        "southM": -344.672,
+        "frontS": 132.243
+      },
+      {
+        "number": 2,
+        "s": 122.133,
+        "offsetFromStartM": -12.004,
+        "lateralM": 2.734,
+        "side": "right",
+        "eastM": -480.179,
+        "southM": -341.476,
+        "frontS": 124.232
+      },
+      {
+        "number": 3,
+        "s": 114.131,
+        "offsetFromStartM": -20.005,
+        "lateralM": -1.668,
+        "side": "left",
+        "eastM": -487.477,
+        "southM": -346.968,
+        "frontS": 116.228
+      },
+      {
+        "number": 4,
+        "s": 106.144,
+        "offsetFromStartM": -27.993,
+        "lateralM": 2.754,
+        "side": "right",
+        "eastM": -496.005,
+        "southM": -343.699,
+        "frontS": 108.242
+      },
+      {
+        "number": 5,
+        "s": 98.125,
+        "offsetFromStartM": -36.011,
+        "lateralM": -1.609,
+        "side": "left",
+        "eastM": -503.332,
+        "southM": -349.146,
+        "frontS": 100.226
+      },
+      {
+        "number": 6,
+        "s": 90.147,
+        "offsetFromStartM": -43.989,
+        "lateralM": 2.831,
+        "side": "right",
+        "eastM": -511.856,
+        "southM": -345.875,
+        "frontS": 92.247
+      },
+      {
+        "number": 7,
+        "s": 82.125,
+        "offsetFromStartM": -52.011,
+        "lateralM": -1.529,
+        "side": "left",
+        "eastM": -519.183,
+        "southM": -351.322,
+        "frontS": 84.225
+      },
+      {
+        "number": 8,
+        "s": 74.148,
+        "offsetFromStartM": -59.989,
+        "lateralM": 2.912,
+        "side": "right",
+        "eastM": -527.707,
+        "southM": -348.051,
+        "frontS": 76.248
+      },
+      {
+        "number": 9,
+        "s": 66.125,
+        "offsetFromStartM": -68.011,
+        "lateralM": -1.448,
+        "side": "left",
+        "eastM": -535.035,
+        "southM": -353.498,
+        "frontS": 68.225
+      },
+      {
+        "number": 10,
+        "s": 58.148,
+        "offsetFromStartM": -75.989,
+        "lateralM": 2.993,
+        "side": "right",
+        "eastM": -543.559,
+        "southM": -350.227,
+        "frontS": 60.248
+      },
+      {
+        "number": 11,
+        "s": 50.126,
+        "offsetFromStartM": -84.011,
+        "lateralM": -1.367,
+        "side": "left",
+        "eastM": -550.886,
+        "southM": -355.674,
+        "frontS": 52.226
+      },
+      {
+        "number": 12,
+        "s": 42.148,
+        "offsetFromStartM": -91.989,
+        "lateralM": 3.074,
+        "side": "right",
+        "eastM": -559.41,
+        "southM": -352.403,
+        "frontS": 44.248
+      },
+      {
+        "number": 13,
+        "s": 34.126,
+        "offsetFromStartM": -100.011,
+        "lateralM": -1.286,
+        "side": "left",
+        "eastM": -566.737,
+        "southM": -357.85,
+        "frontS": 36.226
+      },
+      {
+        "number": 14,
+        "s": 26.148,
+        "offsetFromStartM": -107.988,
+        "lateralM": 3.155,
+        "side": "right",
+        "eastM": -575.261,
+        "southM": -354.579,
+        "frontS": 28.248
+      },
+      {
+        "number": 15,
+        "s": 18.127,
+        "offsetFromStartM": -116.01,
+        "lateralM": -1.205,
+        "side": "left",
+        "eastM": -582.588,
+        "southM": -360.026,
+        "frontS": 20.226
+      },
+      {
+        "number": 16,
+        "s": 10.146,
+        "offsetFromStartM": -123.991,
+        "lateralM": 3.231,
+        "side": "right",
+        "eastM": -591.112,
+        "southM": -356.755,
+        "frontS": 12.247
+      },
+      {
+        "number": 17,
+        "s": 2.134,
+        "offsetFromStartM": -132.002,
+        "lateralM": -1.145,
+        "side": "left",
+        "eastM": -598.434,
+        "southM": -362.204,
+        "frontS": 4.234
+      },
+      {
+        "number": 18,
+        "s": 4293.25,
+        "offsetFromStartM": -139.995,
+        "lateralM": 3.255,
+        "side": "right",
+        "eastM": -606.98,
+        "southM": -359.007,
+        "frontS": 4295.349
+      },
+      {
+        "number": 19,
+        "s": 4285.258,
+        "offsetFromStartM": -147.987,
+        "lateralM": -1.166,
+        "side": "left",
+        "eastM": -614.24,
+        "southM": -364.543,
+        "frontS": 4287.357
+      },
+      {
+        "number": 20,
+        "s": 4277.242,
+        "offsetFromStartM": -156.004,
+        "lateralM": 3.205,
+        "side": "right",
+        "eastM": -622.804,
+        "southM": -361.377,
+        "frontS": 4279.342
+      },
+      {
+        "number": 21,
+        "s": 4269.259,
+        "offsetFromStartM": -163.987,
+        "lateralM": -1.225,
+        "side": "left",
+        "eastM": -630.064,
+        "southM": -366.914,
+        "frontS": 4271.359
+      },
+      {
+        "number": 22,
+        "s": 4261.242,
+        "offsetFromStartM": -172.004,
+        "lateralM": 3.144,
+        "side": "right",
+        "eastM": -638.627,
+        "southM": -363.748,
+        "frontS": 4263.342
+      }
+    ],
+    "gridStripesS": [
+      134.137,
+      4203.246
+    ],
+    "lightsS": 135.086,
+    "polePaintGapM": 1.469
+  },
+  "centerlineSource": "circuits/mexicocity.ref.geojson (role=centerline)",
+  "widthSource": "circuits/mexicocity.ref.geojson (edge rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 504.67,
+      "station": 252,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 25.64,
+      "yawDeg": 96.348,
+      "trackYawDeg": 6.348,
+      "gltfMeters": [
+        -101.267,
+        2.29,
+        -293.59
+      ],
+      "label": "advertisement footbridge before SC2",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 894.18,
+      "station": 447,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 23.91,
+      "yawDeg": 97.841,
+      "trackYawDeg": 7.841,
+      "gltfMeters": [
+        285.812,
+        1.723,
+        -246.006
+      ],
+      "label": "footbridge on the run to T1",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 915.86,
+      "station": 458,
+      "kind": "road",
+      "clearanceM": 5.5,
+      "deckDepthM": 1.4,
+      "widthM": 10.0,
+      "spanM": 23.76,
+      "yawDeg": 97.841,
+      "trackYawDeg": 7.841,
+      "gltfMeters": [
+        307.608,
+        1.623,
+        -243.004
+      ],
+      "label": "road bridge on the run to T1",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1567.55,
+      "station": 784,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 23.57,
+      "yawDeg": 211.102,
+      "trackYawDeg": 121.102,
+      "gltfMeters": [
+        573.787,
+        1.656,
+        118.143
+      ],
+      "label": "footbridge T3-T4 straight",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1872.79,
+      "station": 937,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 23.28,
+      "yawDeg": 212.326,
+      "trackYawDeg": 122.326,
+      "gltfMeters": [
+        415.694,
+        2.025,
+        380.171
+      ],
+      "label": "footbridge before T4",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3983.82,
+      "station": 1994,
+      "kind": "grandstand_wing",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.0,
+      "widthM": 40.0,
+      "spanM": 23.86,
+      "yawDeg": -83.747,
+      "trackYawDeg": -173.747,
+      "gltfMeters": [
+        -761.028,
+        0.577,
+        -240.445
+      ],
+      "label": "stadium stand passage (track under the Foro Sol west stand; 40 m = the stand depth over the track)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4046.18,
+      "station": 2025,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 0.8,
+      "widthM": 4.0,
+      "spanM": 26.37,
+      "yawDeg": 8.284,
+      "trackYawDeg": -81.716,
+      "gltfMeters": [
+        -804.756,
+        0.72,
+        -268.864
+      ],
+      "label": "footbridge at T16",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 322.03,
+      "station": 161,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 106.94,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 504.05,
+      "station": 252,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -82.8,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 894.08,
+      "station": 447,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -82.39,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 916.08,
+      "station": 458,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -80.65,
+      "level": 1,
+      "class": "unclassified"
+    },
+    {
+      "s": 1567.27,
+      "station": 784,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 30.42,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1873.3,
+      "station": 937,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 31.85,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 4046.37,
+      "station": 2025,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 9.2,
+      "level": 1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 795.5,
+    "source": "OSM ways [638504647, 772763791] (pit.osm_way_ids)",
+    "widthM": 10.4,
+    "entryStation": 2035,
+    "exitStation": 284,
+    "entryS": 4066.36,
+    "exitS": 568.05,
+    "samples": 265,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MexicocityBank.bin",
+  "overrideSHA256": "b6245b7b3a8f4a07174dba1a6925f5035481bd682ae9899674c106d43a9b3f77",
+  "overrideInputsSHA256": "8800e658207602d2f42bc70654f843a84b10bbf0cfaef3492c007385d15e9c32",
+  "venueBoundsMeters": {
+    "min": [
+      -1225.4,
+      -0.57,
+      -792.47
+    ],
+    "max": [
+      1063.52,
+      34.81,
+      1082.95
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 7.0, \"bridgeShapes\": 99, \"buildingPct\": 59.7, \"buildings\": 2869, \"landcover\": true, \"maxRemovalM\": 29.97, \"outsideFilePct\": 62.1, \"pixels\": 10120, \"removedPct\": 86.7, \"treePct\": 38.6, \"waterPct\": 0.5}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-44-50.json",
+    "medianErrorM": 2.82,
+    "p95ErrorM": 5.8,
+    "maxGapM": 50,
+    "lapWeight": 0.9,
+    "referenceSpanM": 2.7,
+    "rawSpanM": 3.71,
+    "spanM": 2.67,
+    "maxAdjustmentM": 1.91,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Mexicocity_Stadium_Seats",
+      "Permanent_Mexicocity_Stadium_Treads",
+      "Permanent_Mexicocity_Stadium_Frame",
+      "Permanent_Mexicocity_Landmark_Tridente",
+      "Permanent_Mexicocity_Landmark_TridenteSupports",
+      "Permanent_Mexicocity_Landmark_PalacioDome",
+      "Permanent_Mexicocity_Landmark_PalacioDrum",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_Asphalt_Resurfaced",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Track_Kerbs_C",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Asphalt",
+      "Shoulder_Mexicocity",
+      "Land_Mexicocity",
+      "Detail_Mexicocity"
+    ],
+    "pitMerge": {
+      "stations": 39,
+      "taper": 7,
+      "maxHeightAdjustmentM": 0.3605
+    },
+    "bridges": 5,
+    "instances": 32285,
+    "hism": {
+      "count": 354,
+      "mode": "ground",
+      "seated": 354,
+      "maxAdjustmentM": 0.921,
+      "sourceSHA256": "5d68fafa1b4a18bcadf5377a131c56da27a74f775c778f78042ae9b913f1b6a4"
+    },
+    "water": {
+      "bodies": 1,
+      "shifted": 1,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 2478,
+        "maxExtentM": 304.7
+      },
+      "structure": {
+        "clusters": 19,
+        "maxExtentM": 300.0
+      }
+    },
+    "detail": {
+      "pieces": 5912,
+      "attached": 5904
+    },
+    "bank": true
+  }
+}

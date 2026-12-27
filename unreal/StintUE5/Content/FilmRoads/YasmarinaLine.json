@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0232,
+  "bankSHA256": "d3f59f096038d64f9b25656d2d124d20607a0e32f01b19019f48a64cdfc6a79d",
+  "centerlineLapTimeS": 115.027,
+  "circuit": "yasmarina",
+  "dRaceRangeM": [
+    -6.01,
+    5.579
+  ],
+  "elapsedS": 7.49,
+  "gainVsCenterlineS": 27.772,
+  "gainVsMinCurvS": 2.717,
+  "kerbStripsMatched": 22,
+  "kerbsSource": "telemetry/geometry/tracks2026/yas-marina.kerbs.json",
+  "lapLengthM": 5279.97,
+  "leftKerbFraction": 0.153,
+  "lineSHA256": "c305d0888406433cf38dcab054dfca51ccb5299b7ea5ace360b9c2f36626bb79",
+  "maxBankDeg": 5.0,
+  "minCurvLapTimeS": 89.972,
+  "minTimeLapTimeS": 87.255,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/YasmarinaRoad.bin",
+  "roadSHA256": "aa50d4fb63fbc56836aeef1b2744e8e445cdcdaa0452e4e497dcd595769a0052",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2643,
+  "street": false,
+  "vMaxKmh": 326.0,
+  "vMinKmh": 40.6,
+  "version": 1
+}
