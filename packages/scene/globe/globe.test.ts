@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import { circuits, season } from '@stint/replay-core/catalog';
 import { GlobeItinerary, distanceKm, durationLabel, greatCircle, location, unit } from './geodesy';
-import { flightCenter, pins, seasonRoutes } from './routes';
+import { drawRoutes, drawSky, flightCenter, pins, seasonRoutes, sizeCanvas } from './routes';
+import { canvasEarth } from './fallback';
 import { projectGlobePoint, framing, locationAt, MAX_ZOOM, Orbit } from './view';
 
 const monza = season.find(c => c.id === 'monza')!;
@@ -229,5 +230,118 @@ test('all caption rectangles avoid pins and other captions at every layout size'
         expect(groups.some(({ label: l }) => l && l !== label && intersects(l.x, l.y, l.w, l.h))).toBeFalse();
       }
     }
+  }
+});
+
+function injectGlobal(target: object, name: string, value: unknown) {
+  const descriptor = Object.getOwnPropertyDescriptor(target, name);
+  Object.defineProperty(target, name, { configurable: true, value });
+  return () => {
+    if (descriptor) Object.defineProperty(target, name, descriptor);
+    else Reflect.deleteProperty(target, name);
+  };
+}
+
+test('routes.ts handles HTMLCanvasElement.prototype.getContext("2d") returning null without crashing', () => {
+  class FakeCanvasElement {
+    width = 0;
+    height = 0;
+    getContext(_type: string): CanvasRenderingContext2D | null {
+      return null;
+    }
+  }
+  const restore = [injectGlobal(globalThis, 'HTMLCanvasElement', FakeCanvasElement)];
+  const originalGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
+    if (type === '2d') return null;
+    return originalGetContext.call(this, type as never);
+  } as typeof HTMLCanvasElement.prototype.getContext;
+  try {
+    const canvas = new HTMLCanvasElement() as unknown as HTMLCanvasElement;
+    const sized = sizeCanvas(canvas, 800, 600);
+    expect(sized.ctx).toBeNull();
+    expect(sized.changed).toBeTrue();
+    expect(canvas.width).toBe(800);
+    expect(canvas.height).toBe(600);
+    expect(sizeCanvas(canvas, 800, 600)).toEqual({ ctx: null, changed: false });
+
+    expect(drawSky(canvas, 800, 600)).toBeFalse();
+
+    const orbit = new Orbit(monza);
+    orbit.fly(monza, madrid, 0);
+    const frame = orbit.frame(800, 600, 1500);
+    expect(frame.jet).toBeDefined();
+    expect(
+      drawRoutes(canvas, frame, seasonRoutes(season), monza, new Set([season[0].id]), orbit.trail, 0.5),
+    ).toBeFalse();
+  } finally {
+    HTMLCanvasElement.prototype.getContext = originalGetContext;
+    for (const undo of restore.reverse()) undo();
+  }
+});
+
+test('fallback.ts handles null 2D contexts on primary and offscreen atlas canvases cleanly', () => {
+  let createdImages = 0;
+  const loadedImages: Array<{ width: number; height: number; crossOrigin: string; src: string; onload: (() => void) | null }> = [];
+  class FakeImage {
+    width = 16;
+    height = 8;
+    crossOrigin = '';
+    src = '';
+    onload: (() => void) | null = null;
+    constructor() {
+      createdImages++;
+      loadedImages.push(this);
+    }
+  }
+  class FakeCanvasElement {
+    width = 0;
+    height = 0;
+    style = { cssText: '' };
+    getContext(_type: string): CanvasRenderingContext2D | null {
+      return null;
+    }
+  }
+  const restore = [
+    injectGlobal(globalThis, 'HTMLCanvasElement', FakeCanvasElement),
+    injectGlobal(globalThis, 'Image', FakeImage),
+    injectGlobal(globalThis, 'document', { createElement: () => new HTMLCanvasElement() }),
+  ];
+  const originalGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string) {
+    if (type === '2d') return null;
+    return originalGetContext.call(this, type as never);
+  } as typeof HTMLCanvasElement.prototype.getContext;
+  try {
+    const primary = new HTMLCanvasElement() as unknown as HTMLCanvasElement;
+    let invalidated = 0;
+    const earth = canvasEarth(primary, () => { invalidated++; });
+    expect(earth.available).toBeFalse();
+    expect(createdImages).toBe(0);
+    const frame = new Orbit(monza).frame(800, 600, 0);
+    expect(earth.draw(frame, false, false)).toBeFalse();
+    earth.dispose();
+    expect(invalidated).toBe(0);
+
+    // Primary canvas succeeds, while offscreen atlas canvas getContext("2d") returns null.
+    const primaryWithCtx = new HTMLCanvasElement() as unknown as HTMLCanvasElement;
+    primaryWithCtx.getContext = ((type: string) =>
+      type === '2d'
+        ? ({
+            createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+            putImageData() {},
+          } as unknown as CanvasRenderingContext2D)
+        : null) as HTMLCanvasElement['getContext'];
+    const partialEarth = canvasEarth(primaryWithCtx, () => { invalidated++; });
+    expect(partialEarth.available).toBeTrue();
+    expect(createdImages).toBe(3);
+    for (const img of loadedImages) img.onload?.();
+    expect(invalidated).toBe(0);
+    expect(partialEarth.draw(frame, false, false)).toBeFalse();
+    partialEarth.dispose();
+    expect(loadedImages.every(img => img.onload === null)).toBeTrue();
+  } finally {
+    HTMLCanvasElement.prototype.getContext = originalGetContext;
+    for (const undo of restore.reverse()) undo();
   }
 });

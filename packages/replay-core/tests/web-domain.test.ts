@@ -6,6 +6,7 @@ import { teams, modelAliases } from "../grid";
 import { parseHexColor, relativeLuminance, contrastInk, computeHUDLayout } from "../palette";
 import { lightingIsDay, lightingTimeLabel } from "../sun";
 import { validateReplay } from "../validate";
+import { parseManifest, poseBytes, TELEMETRY_BYTES, US } from "../history/wire";
 import { RaceTiming } from "../timing";
 import { TelemetryEstimator } from "../telemetryEstimator";
 import { movingStartDelay, type RaceData } from "../trajectory/types";
@@ -101,4 +102,160 @@ test("brand colors, contrast and compact breakpoint", () => {
   expect(contrastInk("#FFFFFF")).toBe("#0B0B0B");
   expect(computeHUDLayout(375)).toMatchObject({compact:true,playerWidth:240,standingsWidth:155});
   expect(computeHUDLayout(800)).toMatchObject({compact:false,playerWidth:254,standingsWidth:245});
+});
+
+function manifestWith(overrides: {
+  drivers?: { id: string; name: string; number: number; color: string; team: string }[];
+  durationUs?: number;
+  firstPlaybackUs?: number;
+  film?: Record<string, unknown>;
+} = {}) {
+  const hash = "a".repeat(64);
+  const drivers = overrides.drivers ?? grid.slice(0, 2);
+  const durationUs = overrides.durationUs ?? 60 * US;
+  const firstPlaybackUs = overrides.firstPlaybackUs ?? 0;
+  const stepUs = 100_000;
+  const padding = 11;
+  const chunks = [];
+  for (let startUs = 0; startUs < durationUs; startUs += 30 * US) {
+    const endUs = Math.min(startUs + 30 * US, durationUs);
+    const n = String(chunks.length).padStart(4, "0");
+    chunks.push({
+      startUs,
+      endUs,
+      path: `chunks/p${n}.bin`,
+      bytes: poseBytes({ startUs, endUs }, stepUs, drivers.length, padding),
+      sha256: hash,
+      telemetry: {
+        path: `chunks/t${n}.bin`,
+        bytes: 4 * (drivers.length + 1) + 2 * drivers.length * TELEMETRY_BYTES,
+        sha256: hash,
+      },
+    });
+  }
+  return {
+    version: 1,
+    circuitId: "monza",
+    year: 2026,
+    title: "Monza",
+    source: "historical",
+    revision: hash,
+    durationUs,
+    firstPlaybackUs,
+    stepUs,
+    padding,
+    length: 5793,
+    trajectoryVersion: 2,
+    lineSHA256: hash,
+    roadSHA256: hash,
+    replaySHA256: hash,
+    drivers,
+    chunks,
+    extras: { path: "extras.json", bytes: 2, sha256: hash },
+    audio: [],
+    ...(overrides.film !== undefined ? { film: overrides.film } : {}),
+  };
+}
+
+function sampleFilm(start: number) {
+  return {
+    circuit: "monza",
+    title: "Monza",
+    start,
+    hero: "NOR",
+    omitted: [],
+    firstEye: [0, 5, 0],
+    secondEye: [10, 8, 10],
+    longLens: 12,
+    broadcast: true,
+    ceiling: 40,
+    orbit: 0.7,
+  };
+}
+
+test("manifest and native replay validation reject duplicate driver numbers", () => {
+  const duplicateNumbers = structuredClone(race);
+  duplicateNumbers.recordings[1].driver = { ...duplicateNumbers.recordings[1].driver, number: duplicateNumbers.recordings[0].driver.number };
+  expect(() => validateReplay(duplicateNumbers)).toThrow("Invalid or duplicate driver.");
+
+  const duplicateIds = structuredClone(race);
+  duplicateIds.recordings[1].driver = { ...duplicateIds.recordings[1].driver, id: duplicateIds.recordings[0].driver.id };
+  expect(() => validateReplay(duplicateIds)).toThrow("Invalid or duplicate driver.");
+
+  // Distinct driver IDs and numbers are accepted even when a numeric ID equals another car's number.
+  const crossNamespace = structuredClone(race);
+  crossNamespace.recordings[0].driver = { ...crossNamespace.recordings[0].driver, id: "44", number: 7 };
+  crossNamespace.recordings[1].driver = { ...crossNamespace.recordings[1].driver, id: "HAM", number: 44 };
+  expect(validateReplay(crossNamespace).recordings).toHaveLength(2);
+
+  expect(() => parseManifest(manifestWith({
+    drivers: [
+      { id: "NOR", name: "Lando Norris", number: 44, color: "#FF8000", team: "McLaren" },
+      { id: "HAM", name: "Lewis Hamilton", number: 44, color: "#E8002D", team: "Ferrari" },
+    ],
+  }))).toThrow("driver");
+
+  expect(parseManifest(manifestWith({
+    drivers: [
+      { id: "44", name: "Reserve 44", number: 7, color: "#112233", team: "Haas" },
+      { id: "HAM", name: "Lewis Hamilton", number: 44, color: "#E8002D", team: "Ferrari" },
+    ],
+  })).drivers).toHaveLength(2);
+});
+
+test("parseManifest enforces playable film window bounds", () => {
+  expect(parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 10 * US,
+    film: sampleFilm(10),
+  })).film?.start).toBe(10);
+
+  expect(parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 10 * US,
+    film: sampleFilm(30),
+  })).film?.start).toBe(30);
+
+  // Microsecond-aligned firstPlaybackUs must round-trip without false rejection.
+  expect(parseManifest(manifestWith({
+    durationUs: 31_250_000,
+    firstPlaybackUs: 1_250_000,
+    film: sampleFilm(1.25),
+  })).film?.start).toBe(1.25);
+
+  // Start before firstPlaybackTime.
+  expect(() => parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 10 * US,
+    film: sampleFilm(9.999999),
+  }))).toThrow("film");
+  expect(() => parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 0,
+    film: sampleFilm(-0.001),
+  }))).toThrow("film");
+
+  // 30-second film window extending past duration (including issue #101 repro: 60s with start=45).
+  expect(() => parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 0,
+    film: sampleFilm(45),
+  }))).toThrow("film");
+  expect(() => parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 0,
+    film: sampleFilm(30.000001),
+  }))).toThrow("film");
+
+  // Replay shorter than 30 seconds or playable span shorter than 30 seconds.
+  expect(() => parseManifest(manifestWith({
+    durationUs: 29_999_999,
+    firstPlaybackUs: 0,
+    film: sampleFilm(0),
+  }))).toThrow("film");
+  expect(() => parseManifest(manifestWith({
+    durationUs: 60 * US,
+    firstPlaybackUs: 35 * US,
+    film: sampleFilm(35),
+  }))).toThrow("film");
 });

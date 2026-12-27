@@ -2,11 +2,13 @@ import type { Driver } from "@stint/replay-core/types";
 import { parseExtras } from "@stint/replay-core/events";
 import type { fit, Geo } from "./align";
 import type { Endpoint, Row } from "./schema";
-import { audioURL } from "./limits";
+import { audioURL, replayJsonLimit } from "./limits";
 
 export type Feeds = Partial<Record<Endpoint, Row[]>>;
 const between = (n: number | undefined, lo: number, hi: number) => (n != null && n >= lo && n <= hi ? n : undefined);
-const position = (n?: number) => (Number.isInteger(n) ? between(n, 1, 24) : undefined);
+const intBetween = (n: number | undefined, lo: number, hi: number) =>
+  Number.isSafeInteger(n) ? between(n, lo, hi) : undefined;
+const position = (n?: number) => intBetween(n, 1, 24);
 const duration = (n?: number) => between(n, Number.MIN_VALUE, 86400);
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 function bearing(a: Geo, b: Geo) {
@@ -42,6 +44,56 @@ export function channels(car?: Row) {
   };
 }
 export const compounds: Record<string, string> = { SOFT: "S", MEDIUM: "M", HARD: "H", INTERMEDIATE: "I", WET: "W" };
+
+export function canonicalStartingGrid(rows?: Row[]): Map<number, number> {
+  const grid = new Map<number, number>();
+  if (!rows) return grid;
+  for (const row of rows) {
+    const pos = position(row.position);
+    if (pos == null) continue;
+    const existing = grid.get(row.driverNumber);
+    if (existing != null && existing !== pos) {
+      throw Error(
+        "Conflicting OpenF1 starting_grid positions for driver #" +
+          row.driverNumber +
+          " (" +
+          existing +
+          " vs " +
+          pos +
+          ").",
+      );
+    }
+    grid.set(row.driverNumber, pos);
+  }
+  return grid;
+}
+
+export function serializeReplayBlob(
+  replay: Record<string, unknown> & { recordings: unknown[] },
+  limit = replayJsonLimit,
+  options: { release?: boolean } = {},
+): Blob {
+  const encoder = new TextEncoder();
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  let bytes = 0;
+  const push = (chunk: string) => {
+    const encoded = encoder.encode(chunk);
+    if ((bytes += encoded.byteLength) > limit) throw RangeError("Serialized replay exceeds size limit.");
+    parts.push(encoded);
+  };
+  const { recordings, ...meta } = replay;
+  const prefix = JSON.stringify(meta);
+  push(prefix.length > 2 ? prefix.slice(0, -1) + ',"recordings":[' : '{"recordings":[');
+  for (let i = 0; i < recordings.length; i++) {
+    if (i > 0) push(",");
+    push(JSON.stringify(recordings[i]));
+    if (options.release) recordings[i] = null;
+  }
+  if (options.release) recordings.length = 0;
+  push("]}");
+  return new Blob(parts, { type: "application/json" });
+}
+
 export function recording(
   driver: Driver,
   locations: Row[],
@@ -50,23 +102,34 @@ export function recording(
   transform: ReturnType<typeof fit>,
   start: number,
   end: number,
+  startingGrid?: ReadonlyMap<number, number>,
 ) {
   const mine = (rows?: Row[]) => rows?.filter((x) => x.driverNumber === driver.number) ?? [];
+  const gridPositions = startingGrid ?? canonicalStartingGrid(feeds.starting_grid);
   const positions = mine(feeds.position),
     pos = latest(positions),
     interval = latest(mine(feeds.intervals), 10),
-    car = latest(telemetry, 2);
+    car = latest(mine(telemetry), 2);
   type Sample = Geo & { time: number; heading: number; racePosition?: number; gapToLeader?: number } & Partial<
       ReturnType<typeof channels>
     >;
   const samples: Sample[] = [];
   for (const fix of locations) {
+    if (fix.driverNumber !== driver.number) continue;
     const time = fix.date - start;
     if (time < 0 || fix.date > end || time <= (samples.at(-1)?.time ?? -1)) continue;
+    const pt = transform.point(fix);
+    if (
+      !Number.isFinite(pt.latitude) ||
+      !Number.isFinite(pt.longitude) ||
+      Math.abs(pt.latitude) > 85 ||
+      Math.abs(pt.longitude) > 180
+    )
+      continue;
     const racePosition = position(pos(fix.date)?.position),
       gap = interval(fix.date)?.gapToLeader;
     samples.push({
-      ...transform.point(fix),
+      ...pt,
       time,
       heading: 0,
       racePosition,
@@ -94,7 +157,7 @@ export function recording(
     samples,
     stints,
     pitStops,
-    gridPosition: position(mine(feeds.starting_grid)[0]?.position) ?? position(positions[0]?.position),
+    gridPosition: gridPositions.get(driver.number) ?? position(positions[0]?.position),
   };
 }
 
@@ -152,26 +215,33 @@ export function extras(
   start: number,
   end: number,
   names: Map<string, string> = new Map(),
+  startingGrid?: ReadonlyMap<number, number>,
 ) {
   const drivers = new Map(grid.map((d) => [d.number, d]));
   const id = (n: number) => drivers.get(n)?.id ?? String(n);
   const time = (date: number) => clamp(date - start, 0, end - start);
   const slice = (source: Row[] = [], before = 60, after = 300) =>
     source.filter((x) => x.date >= start - before && x.date <= end + after);
-  const raceControl = slice(data.race_control)
-    .filter((x) => x.message || x.flag)
-    .map((x, i) => ({
-      id: "rc-" + i,
+  const raceControl = [];
+  for (const x of slice(data.race_control)) {
+    const message = x.message?.trim() || undefined;
+    const flag = x.flag?.trim() || undefined;
+    if (!message && !flag) continue;
+    const scope = x.scope?.trim() || undefined;
+    const category = x.category?.trim() || (flag ? "Flag" : "Other");
+    raceControl.push({
+      id: "rc-" + raceControl.length,
       // Keep post-race notices separate from seekable events at the finish.
       time: Math.max(0, x.date - start),
-      message: x.message ?? x.flag,
-      flag: x.flag,
-      scope: x.scope,
-      category: x.category ?? (x.flag ? "Flag" : "Other"),
-      sector: between(x.sector, 1, 999),
-      driverNumber: between(x.driverNumber, 0, 999),
-      lapNumber: between(x.lapNumber, 1, 999),
-    }));
+      message: message ?? flag,
+      flag,
+      scope,
+      category,
+      sector: intBetween(x.sector, 1, 999),
+      driverNumber: intBetween(x.driverNumber, 0, 999),
+      lapNumber: intBetween(x.lapNumber, 1, 999),
+    });
+  }
   const weather = new Map();
   for (const x of slice(data.weather, 3600)) {
     const air = between(x.airTemperature, -60, 100),
@@ -236,19 +306,22 @@ export function extras(
       isPitOutLap: x.isPitOutLap ?? false,
     });
   }
-  const gridRows = new Map(data.starting_grid?.map((x) => [x.driverNumber, x])),
-    result = new Map(data.session_result?.map((x) => [x.driverNumber, x]));
-  const classifications = [...new Set([...gridRows.keys(), ...result.keys()])].map((n) => {
-    const row = result.get(n);
-    return {
-      driverID: id(n),
-      gridPosition: position(gridRows.get(n)?.position),
-      finishPosition: position(row?.position),
-      points: between(row?.points, 0, 100),
-      lapsCompleted: between(row?.numberOfLaps, 0, 999),
-      status: row?.dsq ? "dsq" : row?.dns ? "dns" : row?.dnf ? "dnf" : "finished",
-    };
-  });
+  const gridPositions = startingGrid ?? canonicalStartingGrid(data.starting_grid);
+  const result = new Map<number, Row>();
+  for (const row of data.session_result ?? []) {
+    const finishPosition = position(row.position);
+    const status = row.dsq ? "dsq" : row.dns ? "dns" : row.dnf ? "dnf" : "finished";
+    if (status === "finished" && finishPosition == null) continue;
+    result.set(row.driverNumber, row);
+  }
+  const classifications = [...result.entries()].map(([n, row]) => ({
+    driverID: id(n),
+    gridPosition: gridPositions.get(n),
+    finishPosition: position(row.position),
+    points: between(row.points, 0, 100),
+    lapsCompleted: intBetween(row.numberOfLaps, 0, 999),
+    status: (row.dsq ? "dsq" : row.dns ? "dns" : row.dnf ? "dnf" : "finished") as "finished" | "dnf" | "dns" | "dsq",
+  }));
   return parseExtras({
     raceControl,
     weather: [...weather.values()],

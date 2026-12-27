@@ -20,6 +20,10 @@ export interface Preferences {
   favorites: StandingColumn[];
   quality: "auto" | "high" | "low";
 }
+
+export type PreferencesPatch = Omit<Partial<Preferences>, "volumes"> & {
+  volumes?: Partial<Preferences["volumes"]>;
+};
 export interface ViewProps {
   active: boolean;
   circuit: Circuit;
@@ -65,7 +69,7 @@ export interface HUDProps extends ViewProps {
   onOverview(): void;
   onLighting(lighting: Lighting): void;
   onWeather(override: WeatherOverride): void;
-  onPreferences(patch: Partial<Preferences>): void;
+  onPreferences(patch: PreferencesPatch): void;
   onInteracting(active: boolean): void;
   onSettings(): void;
 }

@@ -1,6 +1,7 @@
 import { circuits } from "@stint/replay-core/catalog";
 import { parseExtras } from "@stint/replay-core/events";
-import { MAX_MANIFEST_BYTES, replayFiles, replayKey, type ReplayManifest } from "@stint/replay-core/history/wire";
+import { decodeChunk } from "@stint/replay-core/history/binary";
+import { MAX_MANIFEST_BYTES, replayFiles, replayKey, type ReplayChunk, type ReplayManifest } from "@stint/replay-core/history/wire";
 import { parseTiming } from "@stint/replay-core/timing";
 import type { Circuit } from "@stint/replay-core/types";
 import { readManifest } from "../history/manifest";
@@ -90,7 +91,64 @@ export async function inspectFolder(input: readonly File[], signal?: AbortSignal
     bytes += file.size;
   }
   const folder: Folder = { manifest, manifestBytes, files: payload };
+  await validateFolderChunks(folder, signal);
   return { circuit, folder, bytes };
+}
+
+function exactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  if (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength && bytes.buffer instanceof ArrayBuffer) {
+    return bytes.buffer;
+  }
+  return bytes.slice().buffer;
+}
+
+/** Decode and semantically validate one pose+telemetry chunk pair using the
+ * playback decoder before publication (#76). */
+export function decodeChunkPair(
+  manifest: ReplayManifest,
+  chunk: ReplayChunk,
+  poseBytes: Uint8Array,
+  telemetryBytes: Uint8Array,
+) {
+  return decodeChunk(
+    {
+      chunk,
+      stepUs: manifest.stepUs,
+      padding: manifest.padding,
+      driverCount: manifest.drivers.length,
+    },
+    exactArrayBuffer(poseBytes),
+    exactArrayBuffer(telemetryBytes),
+  );
+}
+
+/** Semantically validate every pose+telemetry chunk pair in a converted folder
+ * before allowing it to be saved (#76). */
+export async function validateFolderChunks(folder: Folder, signal?: AbortSignal): Promise<void> {
+  const { manifest, files } = folder;
+  for (const chunk of manifest.chunks) {
+    signal?.throwIfAborted();
+    const poseFile = files.get(chunk.path);
+    const telemetryFile = files.get(chunk.telemetry.path);
+    if (!poseFile || !telemetryFile) {
+      throw new Error("Select the complete replay folder again.");
+    }
+    const [poseBuf, telemetryBuf] = await Promise.all([
+      poseFile.arrayBuffer(),
+      telemetryFile.arrayBuffer(),
+    ]);
+    signal?.throwIfAborted();
+    decodeChunk(
+      {
+        chunk,
+        stepUs: manifest.stepUs,
+        padding: manifest.padding,
+        driverCount: manifest.drivers.length,
+      },
+      poseBuf,
+      telemetryBuf,
+    );
+  }
 }
 
 /** Never fall back to a network request, including for optional radio clips. */

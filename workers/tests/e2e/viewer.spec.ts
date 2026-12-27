@@ -34,13 +34,13 @@ test("calendar round trips, history and copied links remember a paused moment", 
   await page.getByTestId("follow-toggle").click();
   await position(page).press("Shift+ArrowRight");
   await expect(position(page)).toHaveValue("72.125");
-  await expect(page).toHaveURL(/driver=44.*follow=1.*t=72.125.*paused=1/);
+  await expect(page).toHaveURL(/driver=ID%3AHAM.*follow=1.*t=72.125.*paused=1/);
   await button(page, "Copy replay link").click();
   await expect(page.getByText("Replay link copied")).toBeVisible();
   const share = new URL(await page.evaluate(() => sessionStorage.getItem("copied-link")!));
   expect(share.pathname).toBe("/stint/race/2026/monza");
   expect(Object.fromEntries(share.searchParams)).toMatchObject({
-    source: "demo", driver: "44", follow: "1", t: "72.125", paused: "1",
+    source: "demo", driver: "ID:HAM", follow: "1", t: "72.125", paused: "1",
   });
   await button(page, "Calendar").click();
   await expect(page.getByTestId("open-calendar-race")).toBeVisible();

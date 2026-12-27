@@ -4,7 +4,9 @@ import { useSyncExternalStore } from "react";
 import { circuits } from "@stint/replay-core/catalog";
 import { nativeManifest, type HistoricalInput, type SavedRace } from "@stint/replay-core/history/native";
 import { MAX_MANIFEST_BYTES, replayKey } from "@stint/replay-core/history/wire";
-import { migrate } from "./content";
+import { migrate, notifyLibraryChanged } from "./content";
+import { bumpMaintenanceEpoch, readMaintenanceEpoch } from "./db";
+import { withMaintenanceLock } from "./lock";
 import { transcode, type NativeInput, type SourceInput, type Progress } from "./stintpack";
 export { replayKey };
 import type { Circuit } from "@stint/replay-core/types";
@@ -18,12 +20,50 @@ const empty: Saved = {};
 const idle: State = { status: "idle", bytes: 0, total: 0 };
 const selections = new WeakMap<ReplayImport, Folder | NativeInput>();
 const revisions = new Map<string, string>();
+export interface ExternalJob {
+  readonly id: string;
+  readonly epoch: number;
+  readonly controller: AbortController;
+  release(): void;
+}
+
 const states = new Map<string, State>();
 const jobs = new Map<string, AbortController>();
+const externalJobs = new Map<string, ExternalJob>();
 const subscribers = new Set<() => void>();
+
+export function currentMaintenanceEpoch(): number {
+  return readMaintenanceEpoch();
+}
+
+export function beginExternalJob(id: string, controller = new AbortController()): ExternalJob {
+  if (clearing) throw new Error("Offline storage is being cleared. Try again once it finishes.");
+  const key = id.replace(/^preview-/, "");
+  if (jobs.has(key) || externalJobs.has(key)) {
+    throw new Error("Another download is active for this circuit.");
+  }
+  let released = false;
+  const handle: ExternalJob = {
+    id: key,
+    epoch: readMaintenanceEpoch(),
+    controller,
+    release() {
+      if (released) return;
+      released = true;
+      if (externalJobs.get(key) === handle) {
+        externalJobs.delete(key);
+        publish();
+      }
+    },
+  };
+  externalJobs.set(key, handle);
+  publish();
+  return handle;
+}
 let saved: Saved = empty;
 let channel: BroadcastChannel | undefined;
 let generation = 0;
+let clearing = false;
 
 function publish() {
   for (const subscriber of subscribers) subscriber();
@@ -57,7 +97,22 @@ function subscribe(callback: () => void) {
       if (typeof BroadcastChannel === "function") {
         channel = new BroadcastChannel("stint-offline");
         channel.onmessage = event => {
-          if (event.data === "*") window.dispatchEvent(new Event("stint:storage-cleared"));
+          const data = event.data;
+          const isClearAll =
+            data === "*" || (typeof data === "object" && data !== null && (data as { id?: unknown }).id === "*");
+          if (isClearAll) {
+            for (const job of externalJobs.values()) {
+              job.controller.abort();
+            }
+          }
+          const musicCleared =
+            data === "*" ||
+            (isClearAll &&
+              (data as { musicCleared?: unknown }).musicCleared !== false &&
+              (data as { clearMusic?: unknown }).clearMusic !== false);
+          if (musicCleared && typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+            window.dispatchEvent(new Event("stint:storage-cleared"));
+          }
           void refresh();
         };
       }
@@ -74,11 +129,24 @@ function subscribe(callback: () => void) {
   };
 }
 
-async function changed(id: string) {
+export function subscribeOffline(callback: () => void) {
+  return subscribe(callback);
+}
+
+async function changed(id: string, options?: { deletedImported?: boolean; musicCleared?: boolean }) {
+  const broadcastPayload =
+    id === "*" && options?.musicCleared !== undefined
+      ? { id: "*", musicCleared: options.musicCleared }
+      : id;
   try {
-    channel?.postMessage(id);
-    navigator.serviceWorker?.controller?.postMessage({ type: "stint-library", id });
+    if (channel) {
+      channel.postMessage(broadcastPayload);
+    } else if (typeof BroadcastChannel === "function") {
+      const bc = new BroadcastChannel("stint-offline");
+      try { bc.postMessage(broadcastPayload); } finally { bc.close(); }
+    }
   } catch { /* Storage and worker access can be revoked after page load. */ }
+  notifyLibraryChanged(id, options?.deletedImported ? { deletedImported: true } : undefined);
   await refresh();
 }
 
@@ -143,6 +211,8 @@ interface Options {
   onProgress?: (progress: Progress) => void;
   strictMotion?: boolean;
   preview?: boolean;
+  expectedEpoch?: number;
+  externalJob?: ExternalJob;
 }
 
 export function saveHistorical(input: HistoricalInput & { missing?: string[] }, options: Options = {}) {
@@ -163,20 +233,32 @@ export async function importReplay(selection: ReplayImport, options: Options = {
 }
 
 async function install(id: string, input: Folder | SourceInput, options: Options, missing?: string[]) {
-  if (jobs.has(id)) throw new Error("Another download is active for this circuit.");
+  if (clearing) throw new Error("Offline storage is being cleared. Try again once it finishes.");
+  const key = id.replace(/^preview-/, "");
+  const activeExternal = externalJobs.get(key);
+  if (jobs.has(key) || (activeExternal && activeExternal !== options.externalJob)) {
+    throw new Error("Another download is active for this circuit.");
+  }
+  const expectedEpoch = options.expectedEpoch ?? options.externalJob?.epoch ?? readMaintenanceEpoch();
   const job = new AbortController();
-  jobs.set(id, job);
+  jobs.set(key, job);
   const signal = options.signal ? AbortSignal.any([options.signal, job.signal]) : job.signal;
   const progress = (value: Progress) => {
     if (signal.aborted) return;
-    states.set(id, { status: "downloading", bytes: value.bytes, total: value.total });
+    states.set(key, { status: "downloading", bytes: value.bytes, total: value.total });
     publish();
     options.onProgress?.(value);
   };
+  let epochMismatch = false;
   try {
     signal.throwIfAborted();
     progress({ bytes: 0, total: 0, stage: "Checking replay" });
     await download(id, signal, ({ bytes, total }) => progress({ bytes, total, stage: "Saving replay" }), async () => {
+      // Runs inside `withMaintenanceLock("shared", ...)` before `save()` publishes (#74).
+      if (readMaintenanceEpoch() !== expectedEpoch) {
+        epochMismatch = true;
+        throw new Error("Offline storage was cleared while downloading.");
+      }
       const folder = "manifest" in input ? input : await transcode(input, signal, progress);
       if (missing?.length) folder.missing = missing;
       return folder;
@@ -185,13 +267,18 @@ async function install(id: string, input: Folder | SourceInput, options: Options
     signal.throwIfAborted();
     throw new Error(message(error), { cause: error });
   } finally {
-    jobs.delete(id);
-    await changed(id);
+    jobs.delete(key);
+    if (epochMismatch) await refresh();
+    else await changed(id);
   }
 }
 
 export function useActiveDownload(): string | undefined {
-  return useSyncExternalStore(subscribe, () => jobs.keys().next().value, () => undefined);
+  return useSyncExternalStore(
+    subscribe,
+    () => jobs.keys().next().value ?? externalJobs.keys().next().value,
+    () => undefined,
+  );
 }
 
 export async function registerOffline() {
@@ -232,7 +319,11 @@ export function useSavedRevision(id: string) {
 
 export async function run(id: string, remove = false, reportError = false) {
   const key = id.replace(/^preview-/, "");
-  if (jobs.has(key)) {
+  if (clearing) {
+    if (reportError) throw new Error("Offline storage is being cleared. Try again once it finishes.");
+    return;
+  }
+  if (jobs.has(key) || externalJobs.has(key)) {
     if (reportError) throw new Error("Another download is active for this circuit.");
     return;
   }
@@ -282,18 +373,88 @@ export function useDownload({ id }: Circuit, source?: "historical" | "preview") 
 }
 
 export async function clearOfflineStorage() {
-  if (jobs.size) throw new Error("Cancel the active download first.");
-  const { records } = await import("./content");
-  for (const { id } of await records()) await erase(id);
-  const { openDB, committed, clearCache } = await import("./db");
-  await clearCache();
-  const stores = ["derived_motion", "custom_audio"];
-  const tx = (await openDB()).transaction(stores, "readwrite");
-  for (const name of stores) tx.objectStore(name).clear();
-  await committed(tx);
-  const { clearMusicFile } = await import("../audio/music-store");
-  await clearMusicFile();
-  await caches.delete("stint-runtime-v1");
-  window.dispatchEvent(new Event("stint:storage-cleared"));
-  await changed("*");
+  if (jobs.size || externalJobs.size) throw new Error("Cancel the active download first.");
+  if (clearing) throw new Error("Offline storage is already being cleared.");
+  clearing = true;
+  let mutated = false;
+  let musicCleared = false;
+  try {
+    await withMaintenanceLock("exclusive", async () => {
+      if (jobs.size || externalJobs.size) throw new Error("Cancel the active download first.");
+      mutated = true;
+      const errors: unknown[] = [];
+
+      try {
+        // 1. Delete all pack rows (v2 + legacy), tombstone & sweep EVERY key in Cache Storage
+        // `stint-content-v1` and EVERY file in OPFS `stint/content`, and remove `blobs` rows
+        // only after physical removal succeeds (#62, #74).
+        const { clearAllContent } = await import("./content");
+        try {
+          await clearAllContent({ hasMaintenanceLock: true });
+        } catch (error) {
+          errors.push(error);
+        }
+
+        // 2. Clear OpenF1 HTTP cache (IDB + OPFS).
+        const { openDB, committed, clearCache } = await import("./db");
+        try {
+          await clearCache({ hasMaintenanceLock: true });
+        } catch (error) {
+          errors.push(error);
+        }
+
+        // 3. Clear derived_motion in IDB. Never call custom_audio.clear() directly because
+        // music-store maintains monotonic revisions/tombstones in custom_audio (#97).
+        try {
+          const tx = (await openDB()).transaction("derived_motion", "readwrite");
+          tx.objectStore("derived_motion").clear();
+          await committed(tx);
+        } catch (error) {
+          errors.push(error);
+        }
+
+        // 4. Clear custom music via music-store under the exclusive maintenance lock (#97).
+        try {
+          const musicStore = await import("../audio/music-store") as typeof import("../audio/music-store") & {
+            clearMusicStorage?: (options?: { hasMaintenanceLock?: boolean }) => Promise<void>;
+          };
+          if ("clearMusicStorage" in musicStore && typeof musicStore.clearMusicStorage === "function") {
+            await musicStore.clearMusicStorage({ hasMaintenanceLock: true });
+          } else {
+            const tx = (await openDB()).transaction("custom_audio", "readwrite");
+            tx.objectStore("custom_audio").delete("music");
+            await committed(tx);
+            await musicStore.clearMusicFile();
+          }
+          musicCleared = true;
+        } catch (error) {
+          errors.push(error);
+        }
+
+        // 5. Delete runtime cache.
+        if (typeof globalThis.caches !== "undefined") {
+          try {
+            await caches.delete("stint-runtime-v1");
+          } catch (error) {
+            errors.push(error);
+          }
+        }
+      } finally {
+        // Bump persisted maintenance epoch BEFORE releasing the exclusive lock so
+        // stale in-flight cache/historical writes started before Clear All abort (#74).
+        bumpMaintenanceEpoch();
+      }
+
+      if (errors.length === 1) throw errors[0];
+      if (errors.length > 1) throw new AggregateError(errors, "Failed to clear all offline storage.");
+    });
+  } finally {
+    clearing = false;
+    if (mutated) {
+      if (musicCleared && typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new Event("stint:storage-cleared"));
+      }
+      await changed("*", { deletedImported: true, musicCleared }).catch(() => {});
+    }
+  }
 }

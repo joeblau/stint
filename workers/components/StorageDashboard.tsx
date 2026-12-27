@@ -17,6 +17,32 @@ function size(bytes = 0) {
   return (bytes / 1_048_576).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " MiB";
 }
 
+export interface StorageSnapshot {
+  entries: Entry[];
+  usage: StorageEstimate;
+  persistent: boolean;
+  bytes: number;
+  installed: boolean;
+}
+
+export async function runGuardedRefresh(options: {
+  generationRef: { current: number };
+  mountedRef: { current: boolean };
+  load: () => Promise<StorageSnapshot>;
+  commit: (snapshot: StorageSnapshot) => void;
+}): Promise<boolean> {
+  const generation = ++options.generationRef.current;
+  try {
+    const snapshot = await options.load();
+    if (!options.mountedRef.current || generation !== options.generationRef.current) return false;
+    options.commit(snapshot);
+    return true;
+  } catch (reason) {
+    if (!options.mountedRef.current || generation !== options.generationRef.current) return false;
+    throw reason;
+  }
+}
+
 async function droppedFolder(entry: FileSystemEntry, signal: AbortSignal) {
   if (!entry.isDirectory) throw new Error("Drop a single replay folder.");
   const files: File[] = [];
@@ -53,6 +79,8 @@ export default function StorageDashboard({ onOpen }: { onOpen: (circuit: Circuit
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const abort = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const refreshGenerationRef = useRef(0);
   const [selection, setSelection] = useState<ReplayImport>();
   const [preview, setPreview] = useState(false);
   const [strictMotion, setStrictMotion] = useState(false);
@@ -67,19 +95,42 @@ export default function StorageDashboard({ onOpen }: { onOpen: (circuit: Circuit
   const [installed, setInstalled] = useState(false);
   const active = useActiveDownload();
   const saved = useSavedReplays();
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      refreshGenerationRef.current += 1;
+    };
+  }, []);
   const report = useCallback((reason: unknown) => {
+    if (!mountedRef.current) return;
     if (reason instanceof Error && reason.name === "AbortError") return;
     setError(reason instanceof Error ? reason.message : "Storage unavailable.");
   }, []);
   const refresh = useCallback(async () => {
-    const [packs, estimate, persisted, http] = await Promise.all([
-      library(), navigator.storage?.estimate?.(), navigator.storage?.persisted?.(), cacheSize(),
-    ]);
-    setEntries(packs);
-    setUsage(estimate ?? {});
-    setPersistent(!!persisted);
-    setBytes(http);
-    setInstalled(!!navigator.serviceWorker?.controller);
+    await runGuardedRefresh({
+      generationRef: refreshGenerationRef,
+      mountedRef,
+      load: async () => {
+        const [packs, estimate, persisted, http] = await Promise.all([
+          library(), navigator.storage?.estimate?.(), navigator.storage?.persisted?.(), cacheSize(),
+        ]);
+        return {
+          entries: packs,
+          usage: estimate ?? {},
+          persistent: !!persisted,
+          bytes: http,
+          installed: !!navigator.serviceWorker?.controller,
+        };
+      },
+      commit: (snapshot) => {
+        setEntries(snapshot.entries);
+        setUsage(snapshot.usage);
+        setPersistent(snapshot.persistent);
+        setBytes(snapshot.bytes);
+        setInstalled(snapshot.installed);
+      },
+    });
   }, []);
   useEffect(() => { void refresh().catch(report); }, [saved, refresh, report]);
   const inspect = useCallback(async (files: FileList | FileSystemEntry) => {
@@ -94,9 +145,12 @@ export default function StorageDashboard({ onOpen }: { onOpen: (circuit: Circuit
     try {
       const picked = "isDirectory" in files ? await droppedFolder(files, job.signal) : files;
       const selection = await inspectImport(picked, job.signal);
-      if (!job.signal.aborted) setSelection(selection);
+      if (!job.signal.aborted && mountedRef.current) setSelection(selection);
     } catch (error) { if (!job.signal.aborted) report(error); }
-    finally { abort.current = null; setProgress(undefined); }
+    finally {
+      abort.current = null;
+      if (mountedRef.current) setProgress(undefined);
+    }
   }, [report]);
   useEffect(() => {
     const parent = root.current?.closest("dialog");
@@ -108,7 +162,7 @@ export default function StorageDashboard({ onOpen }: { onOpen: (circuit: Circuit
       else setError("Choose one replay folder using the folder picker.");
     }
     function over(e: DragEvent) { e.preventDefault(); }
-    function changed() { setInstalled(!!navigator.serviceWorker?.controller); }
+    function changed() { if (mountedRef.current) setInstalled(!!navigator.serviceWorker?.controller); }
     navigator.serviceWorker?.addEventListener("controllerchange", changed);
     parent?.addEventListener("dragover", over);
     parent?.addEventListener("drop", drop);
@@ -124,17 +178,30 @@ export default function StorageDashboard({ onOpen }: { onOpen: (circuit: Circuit
     const job = abort.current = new AbortController();
     setProgress({ stage: "Checking replay", bytes: 0, total: 0 });
     try {
-      await importReplay(selection, { signal: job.signal, onProgress: setProgress, preview, strictMotion });
+      await importReplay(selection, {
+        signal: job.signal,
+        onProgress: (next) => { if (mountedRef.current) setProgress(next); },
+        preview,
+        strictMotion,
+      });
+      if (!mountedRef.current) return;
       setNotice(selection.title + " saved offline.");
       await refresh();
     } catch (error) { report(error); }
-    finally { abort.current = null; setProgress(undefined); setSelection(undefined); }
+    finally {
+      abort.current = null;
+      if (mountedRef.current) {
+        setProgress(undefined);
+        setSelection(undefined);
+      }
+    }
   };
   async function remove() {
     dialog.current?.close();
     setError("");
     if (confirm === "*") await clearOfflineStorage();
     else await run(confirm, true, true);
+    if (!mountedRef.current) return;
     setNotice(confirm === "*" ? "Offline data cleared." : "Offline copy removed.");
     await refresh();
   }
@@ -156,6 +223,7 @@ export default function StorageDashboard({ onOpen }: { onOpen: (circuit: Circuit
       {!persistent && <button onClick={async () => {
         try {
           const granted = await navigator.storage?.persist?.();
+          if (!mountedRef.current) return;
           setPersistent(!!granted);
           if (!granted) setNotice("This browser did not grant persistent storage.");
         } catch (e) { report(e); }

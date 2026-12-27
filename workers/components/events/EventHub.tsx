@@ -53,7 +53,7 @@ export function EventControls() {
   const descriptions = {
     radio: radio.current ? "Playing a call" : radioSignal ? "Radio call available" : undefined,
     weather: weatherLabel + (weatherOverride === "auto" ? "" : ", manual override"),
-    control: flagTitle(status.flag, status.sectors) + (replay.manifest?.verified ? ", verified race pack" : ""),
+    control: (status.hasFlagFeed ? flagTitle(status.flag, status.sectors) : "No flag feed") + (replay.manifest?.verified ? ", verified race pack" : ""),
   };
   const buttons = [
     { id: "radio", Icon: Radio, signal: radioSignal ? "radio" : undefined },
@@ -77,7 +77,7 @@ export function EventControls() {
       ))}
       {panel && (
         <Panel title={titles[panel]} position={panel} onClose={() => show(null)}>
-          {panel === "control" && <RaceControlPanel replay={replay} frame={frame} prefs={hud.prefs} flag={status.flag} onSeek={seek} />}
+          {panel === "control" && <RaceControlPanel replay={replay} frame={frame} prefs={hud.prefs} flag={status.flag} hasFlagFeed={status.hasFlagFeed} onSeek={seek} />}
           {panel === "radio" && <RadioPanel replay={replay} frame={frame} radio={radio} selectedDriverId={hud.selectedDriverId}
                                            onSeek={seek} onSelectDriver={onSelectDriver} />}
           {panel === "weather" && <WeatherPanel weather={weather} weatherOverride={weatherOverride}

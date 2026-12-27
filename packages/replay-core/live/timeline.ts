@@ -29,10 +29,55 @@ const header = 16,
   t = header + POSE_BYTES;
 export const fixBytes = t + TELEMETRY_BYTES;
 
+export const MAX_GRID_POSITION = 24;
+const UINT32_MAX = 0xffffffff;
+const INT32_MAX = 0x7fffffff;
+const INT8_MAX = 127;
+
+const isFloat32 = (value: number) =>
+  typeof value === "number" && Number.isFinite(value) && Number.isFinite(Math.fround(value));
+const isUint32 = (value: number) =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= UINT32_MAX;
+
+/** Verify every numeric field fits its binary wire domain without overflow,
+ * narrowing to Infinity, truncation, or Int8/Uint32 wraparound. */
+export function isValidFix(fix: Fix): boolean {
+  if (!fix || typeof fix !== "object") return false;
+  if (!Number.isSafeInteger(fix.seq) || fix.seq < 0) return false;
+  if (!isUint32(fix.number) || fix.number < 1) return false;
+  if (!isUint32(fix.lap) || fix.lap < 1) return false;
+  if (
+    typeof fix.time !== "number" ||
+    !Number.isFinite(fix.time) ||
+    fix.time < 0 ||
+    fix.time > 86400 ||
+    !Number.isSafeInteger(Math.round(fix.time * 1e6))
+  )
+    return false;
+  if (![fix.x, fix.y, fix.z, fix.yaw, fix.s, fix.distance].every(isFloat32)) return false;
+  if (fix.distance < 0) return false;
+  if (
+    fix.position !== undefined &&
+    (!Number.isInteger(fix.position) || fix.position < 1 || fix.position > MAX_GRID_POSITION)
+  )
+    return false;
+  if (fix.speedKPH !== undefined && (!isFloat32(fix.speedKPH) || fix.speedKPH < 0)) return false;
+  if (fix.throttle !== undefined && (!isFloat32(fix.throttle) || fix.throttle < 0)) return false;
+  if (fix.brake !== undefined && (!isFloat32(fix.brake) || fix.brake < 0)) return false;
+  if (fix.rpm !== undefined && (!Number.isInteger(fix.rpm) || fix.rpm < 0 || fix.rpm > INT32_MAX)) return false;
+  if (fix.gear !== undefined && (!Number.isInteger(fix.gear) || fix.gear < 0 || fix.gear > INT8_MAX)) return false;
+  if (fix.drs !== undefined && typeof fix.drs !== "boolean") return false;
+  return true;
+}
+
+export function validateFix(fix: Fix): void {
+  if (!isValidFix(fix)) throw new RangeError("Invalid live fix.");
+}
+
 // Wire-v1 reserves negative whole numbers for lapped gaps. Never interpret
 // an arbitrary feed string (OUT, PIT, empty) as elapsed seconds.
 function encodeGap(value: Fix["gap"]) {
-  if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? value : NaN;
+  if (typeof value === "number") return isFloat32(value) && value >= 0 ? value : NaN;
   const laps = value?.trim().match(/^\+?([1-9]\d{0,2})\s*LAPS?$/i);
   return laps ? -Number(laps[1]) : NaN;
 }
@@ -44,6 +89,7 @@ function decodeGap(value: number) {
 
 /** uint64-safe sequence ID, driver number and lap precede wire-v1 pose and telemetry records. */
 export function encodeFix(fix: Fix) {
+  validateFix(fix);
   const b = new DataView(new ArrayBuffer(fixBytes));
   b.setFloat64(0, fix.seq, true);
   b.setUint32(8, fix.number, true);
@@ -77,8 +123,11 @@ export function decodeFix(buffer: ArrayBuffer): Fix {
   const b = new DataView(buffer);
   const pose = (offset: number) => b.getFloat32(header + offset * 4, true);
   const optional = (value: number) => (Number.isFinite(value) && value >= 0 ? value : undefined);
-  const drs = optional(b.getInt8(t + Field.drs));
-  const fix = {
+  const rawDrs = b.getInt8(t + Field.drs);
+  if (rawDrs !== -1 && rawDrs !== 0 && rawDrs !== 1) throw Error("Invalid live frame.");
+  const rawPosition = b.getInt8(t + Field.position);
+  if (rawPosition !== -1 && (rawPosition < 1 || rawPosition > MAX_GRID_POSITION)) throw Error("Invalid live frame.");
+  const fix: Fix = {
     seq: b.getFloat64(0, true),
     number: b.getUint32(8, true),
     lap: b.getUint32(12, true),
@@ -96,15 +145,10 @@ export function decodeFix(buffer: ArrayBuffer): Fix {
     throttle: optional(b.getFloat32(t + Field.throttle, true)),
     brake: optional(b.getFloat32(t + Field.brake, true)),
     gear: optional(b.getInt8(t + Field.gear)),
-    drs: drs == null ? undefined : !!drs,
-    position: optional(b.getInt8(t + Field.position)),
+    drs: rawDrs === -1 ? undefined : !!rawDrs,
+    position: rawPosition === -1 ? undefined : rawPosition,
   };
-  if (
-    !Number.isSafeInteger(fix.seq) ||
-    !(fix.time >= 0 && fix.time <= 86400) ||
-    ![fix.x, fix.y, fix.z, fix.yaw, fix.s, fix.distance].every(Number.isFinite)
-  )
-    throw Error("Invalid live frame.");
+  if (!isValidFix(fix)) throw Error("Invalid live frame.");
   return fix;
 }
 

@@ -49,7 +49,11 @@ export default function StintApp({ children }: { children: React.ReactNode }) {
   const [transitioning, setTransition] = useState<"race" | "calendar">();
   const flightComplete = useCallback(() => setTransition(undefined), []);
   const intent = useRef(false);
-  useEffect(() => { setWelcome(launch.recordLaunch(location.search)); }, []);
+  useEffect(() => {
+    let active = true;
+    void launch.recordLaunchAsync(location.search).then(first => { if (active) setWelcome(first); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     if (failure || reducedMotion) { intent.current = false; setTransition(undefined); }
     else if (intent.current && racing && !pending) {

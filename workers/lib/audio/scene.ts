@@ -40,7 +40,13 @@ export function driverHash(id: string) {
   for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 16777619);
   return (hash >>> 0) || 1;
 }
+/** Deterministic 24-bit phase/cursor seed exact in Float32; never used as voice identity. */
+export function driverSeed(id: string) {
+  const hash = driverHash(id);
+  return ((hash ^ (hash >>> 24)) & 0xffffff) || 1;
+}
 
+const maxVoiceId = 0xffffff; // Exact integer precision limit in Float32 cells.
 const rad = Math.PI / 180;
 export function doppler(rpm: number, closing: number, map: boolean) {
   return clamp(rpm * .05 * 343 / clamp(343 - closing, map ? 210 : 205, 520), 70, map ? 1650 : 1750);
@@ -49,12 +55,29 @@ export function doppler(rpm: number, closing: number, map: boolean) {
 export class SceneWriter {
   data: Acoustics = {};
   private readonly units = new Map<string, number>();
+  private readonly voiceIds = new Map<string, number>();
+  private nextVoiceId = 1;
 
   install(replay: Replay) {
     this.units.clear();
+    this.voiceIds.clear();
+    if (this.nextVoiceId > maxVoiceId - Math.max(replay.drivers.length, 64)) this.nextVoiceId = 1;
     for (const driver of replay.drivers) {
       this.units.set(driver.id, unitFor(driver.team || grid.find(d => d.id === driver.id)?.team || ""));
+      this.voiceId(driver.id);
     }
+  }
+  voiceId(driverId: string) {
+    let id = this.voiceIds.get(driverId);
+    if (id === undefined) {
+      if (this.nextVoiceId > maxVoiceId) {
+        this.voiceIds.clear();
+        this.nextVoiceId = 1;
+      }
+      id = this.nextVoiceId++;
+      this.voiceIds.set(driverId, id);
+    }
+    return id;
   }
   supplier(car: CarState) { return this.units.get(car.driver.id) ?? unitFor(car.driver.team); }
 
@@ -115,12 +138,13 @@ export class SceneWriter {
       while (i < s.length && s[i+2] >= gain) i += S.stride;
       if (i >= s.length) continue;
       s.copyWithin(i + S.stride, i, s.length - S.stride);
-      const hash = driverHash(car.driver.id), speed = (car.speedKPH ?? 0) / 3.6;
+      const id = this.voiceId(car.driver.id), seed = driverSeed(car.driver.id);
+      const speed = (car.speedKPH ?? 0) / 3.6;
       const angle = (map ? car.mapHeading : car.heading) * rad;
       const relX = vx - Math.sin(angle)*speed, relZ = vz + Math.cos(angle)*speed;
       const rel = Math.hypot(relX, relZ);
       const rpm = car.rpm && car.rpm > 2000 ? car.rpm : Math.min(12200, 4200 + speed * 116);
-      s[i] = hash >>> 16; s[i+1] = hash & 65535; s[i+2] = gain;
+      s[i] = id; s[i+1] = seed; s[i+2] = gain;
       s[i+3] = clamp(.5 + (map ? .46 : .48) * (dx*rightX + dz*rightZ) / d);
       s[i+4] = doppler(rpm, (dx*relX + dz*relZ)/d, map);
       s[i+5] = clamp(1 / (1 + d*.024), .16, 1);

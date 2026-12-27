@@ -130,6 +130,40 @@ test("stale cached OpenF1 session or driver rows cannot be saved as the requeste
   expect(saves).toBe(0);
 });
 
+test("downstream parse failure on a proxied response invalidates and retries once with x-stint-refresh", async () => {
+  const seenRefresh: boolean[] = [];
+  let removed = 0;
+  let saved = 0;
+  let now = 0;
+  const client = new OpenF1Client(new AbortController().signal, {
+    now: () => now,
+    sleep: async (ms) => {
+      now += ms;
+    },
+    read: async () => undefined,
+    remove: async () => {
+      removed++;
+    },
+    write: async () => {
+      saved++;
+    },
+    fetch: async (_url, init) => {
+      const refresh = new Headers(init.headers).get("x-stint-refresh") === "1";
+      seenRefresh.push(refresh);
+      return refresh
+        ? Response.json([{ session_key: 111, driver_number: 16 }])
+        : new Response('[{"session_key":111,"driver_number":16', {
+            headers: { "content-type": "application/json" },
+          });
+    },
+  });
+  const rows = await client.get("drivers", { session_key: "111", driver_number: "16" });
+  expect(rows).toHaveLength(1);
+  expect(seenRefresh).toEqual([false, true]);
+  expect(removed).toBe(1);
+  expect(saved).toBe(1);
+});
+
 test("late cache read rejects after the downloader has been cancelled", async () => {
   const stage = new AbortController();
   const client = new OpenF1Client(stage.signal, {

@@ -253,7 +253,7 @@ export function rectify(input: unknown, options: Options = {}) {
     const d = rec.driver,
       number = clamp(Math.trunc(Number.isFinite(d.number) ? d.number : 0), 0, 999);
     const id = text(d.id, 8) || String(number);
-    if (byID.has(id) && byID.get(id)!.samples.length >= rec.samples.length) continue;
+    if (byID.has(id)) throw new Error(`Duplicate driver ID "${id}"`);
     byID.set(id, {
       ...rec,
       driver: {

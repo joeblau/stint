@@ -1,5 +1,5 @@
 import { openCache, saveCache, invalidateCache } from "../offline/db";
-import { decode, type Endpoint } from "./schema";
+import { decode, type Endpoint, type Row } from "./schema";
 import { audioLimit, audioURL, bounded, jsonLimit } from "./limits";
 
 export const embargoError =
@@ -52,9 +52,11 @@ export class OpenF1Client {
     this.refresh.add(key);
     return this.io.remove(key).catch(() => {});
   }
-  private async request(url: string, audio: boolean, refresh = false) {
+  private async request(url: string, audio: boolean, refresh = false, maxBytes?: number) {
     const { now, fetch, sleep } = this.io,
-      limit = audio ? audioLimit : jsonLimit;
+      baseLimit = audio ? audioLimit : jsonLimit,
+      limit = maxBytes == null ? baseLimit : Math.min(baseLimit, maxBytes);
+    if (limit <= 0) throw RangeError("OpenF1 response exceeds size limit.");
     const attempts = audio ? 2 : 4;
     for (let attempt = 0; attempt < attempts; attempt++) {
       this.signal.throwIfAborted();
@@ -109,12 +111,29 @@ export class OpenF1Client {
       const params = search(query),
         key = source + endpoint + "?" + params;
       const parse = (data: ArrayBuffer) => {
-        const rows = decode(endpoint, JSON.parse(new TextDecoder().decode(data)));
+        const raw = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(data));
+        const rows = decode(endpoint, raw);
+        if (
+          (query.session_key || query.driver_number) &&
+          raw.some((item: unknown) => {
+            if (!item || typeof item !== "object" || Array.isArray(item)) return true;
+            const record = item as Record<string, unknown>;
+            return (
+              (query.session_key &&
+                (!Number.isSafeInteger(record.session_key) || String(record.session_key) !== query.session_key)) ||
+              (query.driver_number &&
+                (!Number.isSafeInteger(record.driver_number) || String(record.driver_number) !== query.driver_number))
+            );
+          })
+        )
+          throw Error("OpenF1 returned data for another session or driver.");
         if (
           rows.some(
             (row) =>
-              (query.session_key && row.sessionKey != null && String(row.sessionKey) !== query.session_key) ||
-              (query.driver_number && row.driverNumber != null && String(row.driverNumber) !== query.driver_number),
+              (query.session_key &&
+                (!Number.isSafeInteger(row.sessionKey) || String(row.sessionKey) !== query.session_key)) ||
+              (query.driver_number &&
+                (!Number.isSafeInteger(row.driverNumber) || String(row.driverNumber) !== query.driver_number)),
           )
         )
           throw Error("OpenF1 returned data for another session or driver.");
@@ -134,8 +153,18 @@ export class OpenF1Client {
         }
       }
       const url = this.io.proxy ? this.io.proxy + "?endpoint=" + endpoint + "&" + params : key;
-      const bytes = await this.request(url, false, this.refresh.has(key)),
+      const refreshed = this.refresh.has(key);
+      let bytes = await this.request(url, false, refreshed);
+      let rows: Row[];
+      try {
         rows = parse(bytes);
+      } catch (error) {
+        if (refreshed) throw error;
+        await this.invalidate(endpoint, query);
+        if (!this.io.proxy) throw error;
+        bytes = await this.request(url, false, true);
+        rows = parse(bytes);
+      }
       this.refresh.delete(key);
       if (rows.length && query.session_key) await this.io.write(key, bytes).catch(() => {});
       this.signal.throwIfAborted();
@@ -144,13 +173,23 @@ export class OpenF1Client {
     this.serial = pending.catch(() => {});
     return pending;
   }
-  async binary(raw: string) {
+  async binary(raw: string, maxBytes = audioLimit) {
     this.signal.throwIfAborted();
+    const limit = Math.min(audioLimit, maxBytes);
+    if (limit <= 0) throw RangeError("OpenF1 response exceeds size limit.");
     const key = audioURL(raw);
     const cached = await this.io.read(key).catch(() => undefined);
     this.signal.throwIfAborted();
-    if (cached?.byteLength && cached.byteLength <= audioLimit) return cached;
-    const bytes = await this.request(this.io.proxy ? this.io.proxy + "?audio=" + encodeURIComponent(key) : key, true);
+    if (cached?.byteLength) {
+      if (cached.byteLength <= limit) return cached;
+      throw RangeError("OpenF1 response exceeds size limit.");
+    }
+    const bytes = await this.request(
+      this.io.proxy ? this.io.proxy + "?audio=" + encodeURIComponent(key) : key,
+      true,
+      false,
+      limit,
+    );
     await this.io.write(key, bytes).catch(() => {});
     this.signal.throwIfAborted();
     return bytes;

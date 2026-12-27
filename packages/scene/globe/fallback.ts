@@ -8,43 +8,71 @@ interface Atlas {
   image: HTMLImageElement;
 }
 
+export interface CanvasEarth {
+  readonly available: boolean;
+  draw(frame: Frame, preparing: boolean, moving: boolean): boolean;
+  dispose(): void;
+}
+
 /**
  * Perspective fallback for disabled or lost GL contexts. Read the atlases
  * once and sample the visible cap. Routes use the same projection as WebGL.
  */
-export function canvasEarth(canvas: HTMLCanvasElement, invalidate: () => void) {
-  const context = canvas.getContext('2d')!;
+export function canvasEarth(canvas: HTMLCanvasElement, invalidate: () => void): CanvasEarth {
+  const context = canvas.getContext('2d');
+  if (!context) {
+    return {
+      available: false,
+      draw: () => false,
+      dispose() {},
+    };
+  }
+  const ctx2d = context;
+  let disposed = false;
   function atlas(name: string): Atlas {
     const image = new Image();
     const result: Atlas = { image, width: 0 };
     image.crossOrigin = 'anonymous';
     image.onload = () => {
+      if (disposed || !image.width || !image.height) return;
       const source = document.createElement('canvas');
-      source.width = result.width = image.width;
+      source.width = image.width;
       source.height = image.height;
-      const ctx = source.getContext('2d')!;
-      ctx.drawImage(image, 0, 0);
-      result.data = ctx.getImageData(0, 0, source.width, source.height).data;
-      invalidate();
+      const ctx = source.getContext('2d');
+      if (!ctx) return;
+      try {
+        ctx.drawImage(image, 0, 0);
+        result.data = ctx.getImageData(0, 0, source.width, source.height).data;
+        result.width = image.width;
+        invalidate();
+      } catch {
+        result.data = undefined;
+        result.width = 0;
+      }
     };
     image.src = dataUrl('globe/2k_earth_' + name + '.jpg');
     return result;
   }
   const day = atlas('daymap'), night = atlas('nightmap'), clouds = atlas('clouds');
-  let buffer: ImageData;
+  let buffer: ImageData | undefined;
 
   function draw(frame: Frame, _preparing: boolean, moving: boolean) {
+    if (disposed) return false;
     const { width, height, cx, cy, radius } = frame;
-    const quality = Math.min(window.devicePixelRatio || 1, (moving ? 400 : 1250) / Math.min(radius * 2, Math.max(width, height)));
+    const deviceRatio = (typeof window !== 'undefined' ? window.devicePixelRatio : globalThis.devicePixelRatio) || 1;
+    const maxSpan = Math.min(radius * 2, Math.max(width, height));
+    if (maxSpan <= 0) return false;
+    const quality = Math.min(deviceRatio, (moving ? 400 : 1250) / maxSpan);
     const left = Math.max(0, cx - radius), top = Math.max(0, cy - radius);
     const w = Math.ceil((Math.min(width, cx + radius) - left) * quality);
     const h = Math.ceil((Math.min(height, cy + radius) - top) * quality);
+    if (w <= 0 || h <= 0) return false;
     if (!buffer || w !== canvas.width || h !== canvas.height) {
       canvas.width = w;
       canvas.height = h;
-      buffer = context.createImageData(w, h);
+      buffer = ctx2d.createImageData(w, h);
     }
-    canvas.style.cssText = `left:${left}px;top:${top}px;width:${w / quality}px;height:${h / quality}px`;
+    if (canvas.style) canvas.style.cssText = `left:${left}px;top:${top}px;width:${w / quality}px;height:${h / quality}px`;
     const { east, north, up } = basis(frame);
     const atlasWidth = day.width || night.width || clouds.width;
     const atlasHeight = atlasWidth / 2;
@@ -78,14 +106,16 @@ export function canvasEarth(canvas: HTMLCanvasElement, invalidate: () => void) {
         pixels[out + 3] = Math.min(1, z2 * radius * quality * .5) * 255;
       }
     }
-    context.putImageData(buffer, 0, 0);
+    ctx2d.putImageData(buffer, 0, 0);
     return false;
   }
   function dispose() {
+    if (disposed) return;
+    disposed = true;
     for (const map of [day, night, clouds]) {
       map.image.onload = null;
       map.data = undefined;
     }
   }
-  return { draw, dispose };
+  return { available: true, draw, dispose };
 }

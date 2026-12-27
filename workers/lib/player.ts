@@ -45,7 +45,7 @@ export class Player {
         this.clock.extend(live.duration);
         // Late official results can arrive after the position stream stops.
         // Refresh paused frames without advancing a spectator's TV delay.
-        if (metadataChanged && !this.clock.running && this.requestTime == null) {
+        if (metadataChanged && live.duration > 0 && this.requestTime == null) {
           this.sample();
           this.notify();
         }
@@ -54,6 +54,9 @@ export class Player {
           this.notify();
         }
         if (this.clock.time < live.firstPlaybackTime && !this.scrubbing) this.seek(live.firstPlaybackTime);
+        if (live.duration > 0 && this.clock.time > live.duration - .000001 && !this.scrubbing) {
+          this.seek(live.duration - .000001);
+        }
         this.waitForFeed(live.stalled || this.clock.time >= live.duration ||
           (this.followingLive && live.duration - live.firstPlaybackTime < live.delay));
       };

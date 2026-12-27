@@ -3,7 +3,15 @@
 import { useSyncExternalStore } from "react";
 import { Download, X } from "lucide-react";
 import type { Circuit } from "@stint/replay-core/types";
-import { replayKey, saveHistorical, useActiveDownload, useMissingData, useSavedReplays } from "@/lib/offline";
+import {
+  beginExternalJob,
+  replayKey,
+  saveHistorical,
+  useActiveDownload,
+  useMissingData,
+  useSavedReplays,
+  type ExternalJob,
+} from "@/lib/offline";
 import styles from "./Sync.module.css";
 
 interface Job {
@@ -34,8 +42,20 @@ export const useOpenF1Download = () =>
 
 async function start(circuit: Circuit, year: number) {
   if (active) return;
+  const key = replayKey(circuit.id, year);
   const controller = new AbortController(),
     { signal } = controller;
+  let externalJob: ExternalJob;
+  try {
+    externalJob = beginExternalJob(key, controller);
+  } catch (error) {
+    failure = {
+      key,
+      message: error instanceof Error ? error.message : "Download failed.",
+    };
+    publish();
+    return;
+  }
   const cancel = () => controller.abort();
   window.addEventListener("pagehide", cancel);
   window.addEventListener("stint:storage-cleared", cancel);
@@ -71,6 +91,8 @@ async function start(circuit: Circuit, year: number) {
     update(0.94, "Rectifying replay data…");
     await saveHistorical(result, {
       signal,
+      expectedEpoch: externalJob.epoch,
+      externalJob,
       onProgress: ({ stage = "Saving replay", bytes, total }) => {
         const progress = /saving/i.test(stage)
           ? 0.97 + 0.01 * (total ? bytes / total : 0)
@@ -83,13 +105,14 @@ async function start(circuit: Circuit, year: number) {
   } catch (error) {
     if (!signal.aborted)
       failure = {
-        key: replayKey(circuit.id, year),
+        key,
         message: error instanceof Error ? error.message : "Download failed.",
       };
   } finally {
     window.removeEventListener("pagehide", cancel);
     window.removeEventListener("stint:storage-cleared", cancel);
     worker?.terminate();
+    externalJob.release();
     if (active?.controller === controller) active = null;
     publish();
   }

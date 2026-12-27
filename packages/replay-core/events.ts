@@ -88,6 +88,19 @@ export interface RaceExtras {
   startingRedsUntil?: number;
 }
 
+export const MAX_EVENT_TEXT = 160;
+export const MAX_EVENT_MESSAGE = 8192;
+export const EVENT_STREAM_LIMITS = {
+  raceControl: 4_000,
+  weather: 4_000,
+  teamRadio: 1_000,
+  overtakes: 4_000,
+  lapTelemetry: 8_000,
+  classifications: 64,
+} as const;
+
+type EventStreamName = keyof typeof EVENT_STREAM_LIMITS;
+
 type Row = Record<string, unknown>;
 
 function invalid(field: string): never {
@@ -99,7 +112,7 @@ function object(value: unknown): Row {
   return value as Row;
 }
 
-function text(value: unknown, max = 160): string {
+function text(value: unknown, max = MAX_EVENT_TEXT): string {
   if (typeof value !== "string" || value.length > max) invalid("text");
   return value;
 }
@@ -112,6 +125,18 @@ function number(value: unknown): number {
 function integer(value: unknown): number {
   if (!Number.isSafeInteger(value)) invalid("integer");
   return value as number;
+}
+
+function positiveInteger(value: unknown): number {
+  const n = integer(value);
+  if (n <= 0) invalid("positive integer");
+  return n;
+}
+
+function nonNegativeInteger(value: unknown): number {
+  const n = integer(value);
+  if (n < 0) invalid("non-negative integer");
+  return n;
 }
 
 function seconds(value: unknown): number {
@@ -129,9 +154,9 @@ function sectors(value: unknown): number[] | undefined {
   return value.map(integer);
 }
 
-function rows<T>(input: unknown, name: string, read: (row: Row) => T): T[] {
+function rows<T>(input: unknown, name: EventStreamName, read: (row: Row) => T): T[] {
   if (input === undefined) return [];
-  if (!Array.isArray(input) || input.length > 100_000) invalid(name);
+  if (!Array.isArray(input) || input.length > EVENT_STREAM_LIMITS[name]) invalid(name);
   return input.map((raw) => read(object(raw)));
 }
 
@@ -152,14 +177,26 @@ function remoteClip(raw: unknown) {
 /** Reject corrupt fields at the boundary. Never trust embedded local audio URLs. */
 export function parseExtras(input: unknown): RaceExtras {
   const data = object(input);
-  const stream = <T extends { time: number }>(name: string, read: (row: Row) => T): T[] =>
+  const stream = <T extends { time: number }>(name: EventStreamName, read: (row: Row) => T): T[] =>
     rows(data[name], name, read).sort((a, b) => a.time - b.time);
+  const uniqueStream = <T extends { id: string; time: number }>(
+    name: "raceControl" | "teamRadio" | "overtakes",
+    read: (row: Row) => T,
+  ): T[] => {
+    const seen = new Set<string>();
+    return rows(data[name], name, (row) => {
+      const parsed = read(row);
+      if (seen.has(parsed.id)) invalid(`${name} duplicate id`);
+      seen.add(parsed.id);
+      return parsed;
+    }).sort((a, b) => a.time - b.time);
+  };
   const startingRedsUntil = optional(data.startingRedsUntil, seconds);
   if (startingRedsUntil != null && (startingRedsUntil <= 0 || startingRedsUntil > 5)) invalid("release");
   return {
     startingRedsUntil,
-    raceControl: stream("raceControl", (r) => ({
-      id: text(r.id), time: seconds(r.time), category: text(r.category), message: text(r.message, 8192),
+    raceControl: uniqueStream("raceControl", (r) => ({
+      id: text(r.id), time: seconds(r.time), category: text(r.category), message: text(r.message, MAX_EVENT_MESSAGE),
       flag: optional(r.flag, text), scope: optional(r.scope, text), sector: optional(r.sector, integer),
       driverNumber: optional(r.driverNumber, integer), lapNumber: optional(r.lapNumber, integer),
     })),
@@ -168,7 +205,7 @@ export function parseExtras(input: unknown): RaceExtras {
       humidity: number(r.humidity), pressure: number(r.pressure), rainfall: number(r.rainfall),
       windSpeed: number(r.windSpeed), windDirection: number(r.windDirection),
     })),
-    teamRadio: stream("teamRadio", (r) => {
+    teamRadio: uniqueStream("teamRadio", (r) => {
       const filename = optional(r.localAudioFilename, text);
       if (filename != null && !/^[a-z0-9_-][a-z0-9_.-]*\.(mp3|m4a|ogg|wav|aac|opus)$/i.test(filename)) invalid("radio filename");
       const remoteURL = remoteClip(r.remoteURL);
@@ -178,10 +215,10 @@ export function parseExtras(input: unknown): RaceExtras {
         id: text(r.id), time: seconds(r.time), driverID: text(r.driverID), driverNumber: integer(r.driverNumber),
         driverName: text(r.driverName), teamColor: teamColor.startsWith("#") ? teamColor : "#" + teamColor,
         ...(remoteURL ? {remoteURL} : {}), localAudioFilename: filename, durationSeconds: optional(r.durationSeconds, number),
-        transcript: optional(r.transcript, (v) => text(v, 8192)),
+        transcript: optional(r.transcript, (v) => text(v, MAX_EVENT_MESSAGE)),
       };
     }),
-    overtakes: stream("overtakes", (r) => ({
+    overtakes: uniqueStream("overtakes", (r) => ({
       id: text(r.id), time: seconds(r.time), overtakingDriverID: text(r.overtakingDriverID),
       overtakenDriverID: text(r.overtakenDriverID), position: integer(r.position),
     })),
@@ -197,10 +234,13 @@ export function parseExtras(input: unknown): RaceExtras {
     classifications: rows(data.classifications, "classifications", (r) => {
       const status = r.status;
       if (status !== "finished" && status !== "dnf" && status !== "dns" && status !== "dsq") invalid("classification");
+      const gridPosition = optional(r.gridPosition, positiveInteger);
+      const finishPosition = optional(r.finishPosition, positiveInteger);
+      const lapsCompleted = optional(r.lapsCompleted, nonNegativeInteger);
+      if (status === "finished" && finishPosition == null) invalid("classification finishPosition");
       return {
-        driverID: text(r.driverID), status, gridPosition: optional(r.gridPosition, integer),
-        finishPosition: optional(r.finishPosition, integer), points: optional(r.points, number),
-        lapsCompleted: optional(r.lapsCompleted, integer),
+        driverID: text(r.driverID), status, gridPosition, finishPosition,
+        points: optional(r.points, number), lapsCompleted,
       };
     }),
   };
@@ -232,11 +272,30 @@ export function raceFinished(replay: ReplayEnd, time: number) {
   return replay.source === "historical" && time >= replay.duration;
 }
 
+function isValidClassification(entry: DriverClassification): boolean {
+  if (entry.status !== "finished" && entry.status !== "dnf" && entry.status !== "dns" && entry.status !== "dsq") {
+    return false;
+  }
+  if (entry.gridPosition != null && (!Number.isSafeInteger(entry.gridPosition) || entry.gridPosition <= 0)) {
+    return false;
+  }
+  if (entry.finishPosition != null && (!Number.isSafeInteger(entry.finishPosition) || entry.finishPosition <= 0)) {
+    return false;
+  }
+  if (entry.lapsCompleted != null && (!Number.isSafeInteger(entry.lapsCompleted) || entry.lapsCompleted < 0)) {
+    return false;
+  }
+  return entry.status !== "finished" || (entry.finishPosition != null && entry.finishPosition > 0);
+}
+
 export function finalClassification(replay: ReplayEnd, time: number) {
   if (!raceFinished(replay, time)) return [];
-  return (replay.extras?.classifications ?? []).slice().sort((a, b) =>
-    (a.finishPosition ?? Infinity) - (b.finishPosition ?? Infinity) ||
-    (b.lapsCompleted ?? 0) - (a.lapsCompleted ?? 0));
+  return (replay.extras?.classifications ?? [])
+    .filter(isValidClassification)
+    .slice()
+    .sort((a, b) =>
+      (a.finishPosition ?? Infinity) - (b.finishPosition ?? Infinity) ||
+      (b.lapsCompleted ?? 0) - (a.lapsCompleted ?? 0));
 }
 
 export function activeRadioAt(extras: RaceExtras | undefined, time: number, driverID?: string) {
@@ -315,8 +374,14 @@ interface FlagSnapshot {
   sectors: readonly number[];
 }
 
+interface FlagHistory {
+  length: number;
+  snapshots: FlagSnapshot[];
+  hasFlagFeed: boolean;
+}
+
 const initialFlag: FlagSnapshot = { flag: "green", sectors: [] };
-const flagHistory = new WeakMap<RaceControlEvent[], FlagSnapshot[]>();
+const flagHistory = new WeakMap<readonly RaceControlEvent[], FlagHistory>();
 
 /** A steward mentioning a safety car, or a blue flag for a driver, is not a track-wide order. */
 function flagOrder(event: RaceControlEvent): TrackFlag | undefined {
@@ -350,11 +415,15 @@ function flagOrder(event: RaceControlEvent): TrackFlag | undefined {
   }
 }
 
-function snapshots(events: RaceControlEvent[]): FlagSnapshot[] {
+function historyFor(events: readonly RaceControlEvent[]): FlagHistory {
+  const cached = flagHistory.get(events);
+  if (cached && cached.length === events.length) return cached;
   let track: TrackFlag = "green";
+  let hasFlagFeed = false;
   const sectors = new Map<number, TrackFlag>();
-  const history = events.map((event) => {
+  const snapshots = events.map((event) => {
     const order = flagOrder(event);
+    if (order !== undefined) hasFlagFeed = true;
     const scope = event.scope?.trim().toUpperCase();
     if (event.sector != null && (!scope || scope === "SECTOR")) {
       if (order === "yellow" || order === "doubleYellow") sectors.set(event.sector, order);
@@ -371,17 +440,29 @@ function snapshots(events: RaceControlEvent[]): FlagSnapshot[] {
     }
     return { flag, sectors: [...sectors.keys()].sort((a, b) => a - b) };
   });
+  const history = { length: events.length, snapshots, hasFlagFeed };
   flagHistory.set(events, history);
   return history;
+}
+
+/** True only when raceControl contains at least one recognized track/sector flag order. */
+export function hasFlagCoverage(events: readonly RaceControlEvent[]): boolean {
+  if (!events.length) return false;
+  return historyFor(events).hasFlagFeed;
 }
 
 /** Seeking only indexes snapshots. History never depends on the order of playback. */
 export function trackStatusAt(extras: RaceExtras | undefined, time: number, windowSeconds = 25) {
   const events = extras?.raceControl ?? emptyExtras.raceControl;
+  const history = historyFor(events);
   const i = eventCount(events, time) - 1;
-  const current = i < 0 ? initialFlag : (flagHistory.get(events) ?? snapshots(events))[i];
+  const current = i < 0 ? initialFlag : history.snapshots[i];
   const latest = events[i];
-  return { ...current, latest: latest && time - latest.time <= windowSeconds ? latest : undefined };
+  return {
+    ...current,
+    hasFlagFeed: history.hasFlagFeed,
+    latest: latest && time - latest.time <= windowSeconds ? latest : undefined,
+  };
 }
 
 /** Use explicit, elapsed FIA decisions only. A stopped car, incomplete track, or
@@ -413,6 +494,10 @@ export function retirementsAt(
   }
   // The official classification supersedes earlier announcements on the
   // final frame of a complete historical race, including corrected finishes.
-  if (finished) for (const row of extras.classifications) statuses.set(row.driverID, row.status);
+  if (finished) {
+    for (const row of extras.classifications) {
+      if (isValidClassification(row)) statuses.set(row.driverID, row.status);
+    }
+  }
   return statuses;
 }

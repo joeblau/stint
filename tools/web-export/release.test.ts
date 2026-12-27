@@ -1,10 +1,19 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {
+  assertDataRootsEqual,
+  DEFAULT_DATA_ROOT,
+  dataRootRevision,
+  dataRootsEqual,
+  isRemoteDataRoot,
+  normalizeDataRoot,
+} from "@stint/replay-core/assets";
 import { buildCatalog } from "./catalog";
-import { stageReplays } from "./release";
+import { deriveWorkerRuntimeBinding, stageReplays, stageWorker, verifyStagedRelease } from "./release";
+import { parseShellManifest, resolveConfiguredDataRoot, writeShell, type ShellManifest } from "./shell";
 
 const fixtures = join(import.meta.dir, "replays/fixtures");
 let monza: string;
@@ -15,6 +24,56 @@ function folder() {
   const dir = mkdtempSync(join(tmpdir(), "stint-bundle-"));
   cleanup.push(dir);
   return dir;
+}
+
+const REV_A = "aaaaaaaaaaaaaaaaaaaaaaaa";
+const REV_B = "bbbbbbbbbbbbbbbbbbbbbbbb";
+const ROOT_A = `https://cdn.example/v/${REV_A}`;
+const ROOT_B = `https://cdn.example/v/${REV_B}`;
+
+async function createCopiedWorkerTree(shell: ShellManifest, withCopiedData = true) {
+  const root = folder();
+  const copied = join(root, "assets/stint");
+  const target = join(root, "release");
+  const stage = join(root, "staging");
+  mkdirSync(join(copied, "_next/static/chunks"), { recursive: true });
+  mkdirSync(join(copied, "credits"), { recursive: true });
+  await Bun.write(join(copied, "BUILD_ID"), "test-build");
+  await Bun.write(join(copied, "_next/static/chunks/app.js"), "console.log('ok');");
+  await Bun.write(join(copied, "credits/notices.txt"), "Three.js");
+  await Bun.write(join(copied, "sw.js"), "// sw");
+  await Bun.write(join(copied, "shell.json"), JSON.stringify(shell));
+  await Bun.write(join(copied, "icon.png"), "icon");
+  await Bun.write(join(copied, "favicon.png"), "fav");
+  await Bun.write(join(copied, "site.webmanifest"), "{}");
+  await Bun.write(join(copied, "wordmark.svg"), "<svg/>");
+  await Bun.write(join(copied, "_headers"), "/stint/shell.json\n  Cache-Control: no-cache\n");
+  if (withCopiedData) {
+    await Bun.write(join(copied, "data/tracks/monza.json"), "{}");
+  }
+  return { root, copied, target, stage };
+}
+
+function makeShell(dataRoot: string, overrides: Partial<ShellManifest> = {}): ShellManifest {
+  const revision = dataRootRevision(dataRoot);
+  return {
+    version: "0123456789abcdef01234567",
+    dataRoot,
+    ...(revision ? { dataRevision: revision } : {}),
+    trackHashes: { monza: "a".repeat(64) },
+    files: [
+      "/stint/_next/static/chunks/app.js",
+      "/stint/calendar",
+      "/stint/credits/notices.txt",
+      "/stint/favicon.png",
+      "/stint/icon.png",
+      "/stint/site.webmanifest",
+      "/stint/wordmark.svg",
+    ],
+    assets: [],
+    dev: false,
+    ...overrides,
+  };
 }
 
 async function bundle() {
@@ -87,3 +146,152 @@ test("an approved year-prefixed replay excludes other seasons and undeclared fil
   const staged = new Bun.Glob("**/*").scanSync({ cwd: join(output, key), onlyFiles: true });
   expect([...staged].sort()).toEqual(files.sort());
 }, 30_000);
+
+test("data root normalization and equality enforce canonical versioned prefixes", () => {
+  expect(normalizeDataRoot(undefined)).toBe(DEFAULT_DATA_ROOT);
+  expect(normalizeDataRoot("")).toBe(DEFAULT_DATA_ROOT);
+  expect(normalizeDataRoot("/stint/data/")).toBe(DEFAULT_DATA_ROOT);
+  expect(normalizeDataRoot(`https://CDN.EXAMPLE:443/v/${REV_B}/`)).toBe(ROOT_B);
+  expect(dataRootRevision(DEFAULT_DATA_ROOT)).toBeUndefined();
+  expect(dataRootRevision(ROOT_B)).toBe(REV_B);
+  expect(isRemoteDataRoot(DEFAULT_DATA_ROOT)).toBeFalse();
+  expect(isRemoteDataRoot(ROOT_B)).toBeTrue();
+  expect(dataRootsEqual(`https://CDN.EXAMPLE/v/${REV_B}/`, ROOT_B)).toBeTrue();
+  expect(dataRootsEqual(ROOT_A, ROOT_B)).toBeFalse();
+  expect(dataRootsEqual("http://cdn.example/v/" + REV_A, ROOT_A)).toBeFalse();
+  expect(assertDataRootsEqual(ROOT_B, `https://CDN.EXAMPLE/v/${REV_B}/`, "test")).toBe(ROOT_B);
+  expect(() => assertDataRootsEqual(ROOT_B, ROOT_A, "test")).toThrow(/Data root mismatch/);
+
+  for (const bad of [
+    "/other/data",
+    `http://cdn.example/v/${REV_A}`,
+    `https://user:pass@cdn.example/v/${REV_A}`,
+    `https://cdn.example/v/${REV_A}?foo=1`,
+    `https://cdn.example/v/${REV_A}?`,
+    `https://cdn.example/v/${REV_A}#hash`,
+    `https://cdn.example/v/${REV_A}#`,
+    `https://cdn.example//v/${REV_A}`,
+    `https://cdn.example/a/../v/${REV_A}`,
+    `https://cdn.example/a/%2e%2e/v/${REV_A}`,
+    "https://cdn.example/v/short",
+    `https://cdn.example/v/${REV_A.toUpperCase()}`,
+    ` ${ROOT_A}`,
+  ]) {
+    expect(() => normalizeDataRoot(bad)).toThrow();
+  }
+});
+
+test("writeShell normalizes canonical dataRoot and rejects NEXT_PUBLIC_STINT_DATA_URL vs STINT_DATA_URL divergence", async () => {
+  expect(resolveConfiguredDataRoot({ NEXT_PUBLIC_STINT_DATA_URL: `https://CDN.EXAMPLE/v/${REV_B}/`, STINT_DATA_URL: ROOT_B })).toBe(ROOT_B);
+  expect(() => resolveConfiguredDataRoot({ NEXT_PUBLIC_STINT_DATA_URL: ROOT_B, STINT_DATA_URL: ROOT_A })).toThrow(/Data root mismatch/);
+  expect(() => resolveConfiguredDataRoot({ NEXT_PUBLIC_STINT_DATA_URL: ROOT_B, STINT_DATA_URL: "" })).toThrow(/Data root mismatch/);
+  expect(() => resolveConfiguredDataRoot({ NEXT_PUBLIC_STINT_DATA_URL: undefined, STINT_DATA_URL: ROOT_A })).toThrow(/Data root mismatch/);
+
+  const dir = folder();
+  mkdirSync(join(dir, ".next/static/chunks"), { recursive: true });
+  mkdirSync(join(dir, "public/data/audio"), { recursive: true });
+  await Bun.write(join(dir, ".next/BUILD_ID"), "build-123");
+  await Bun.write(join(dir, ".next/static/chunks/main.js"), "console.log(1);");
+  await Bun.write(join(dir, "public/data/audio/Monza.wav"), "RIFF");
+
+  const outputPath = join(dir, "public/shell.json");
+  await expect(
+    writeShell(false, {
+      workersDir: dir,
+      outputPath,
+      env: { NEXT_PUBLIC_STINT_DATA_URL: ROOT_B, STINT_DATA_URL: ROOT_A },
+    }),
+  ).rejects.toThrow(/Data root mismatch/);
+  expect(existsSync(outputPath)).toBeFalse();
+
+  const manifest = await writeShell(false, {
+    workersDir: dir,
+    outputPath,
+    env: { NEXT_PUBLIC_STINT_DATA_URL: `https://CDN.EXAMPLE:443/v/${REV_B}/` },
+  });
+  expect(manifest.dataRoot).toBe(ROOT_B);
+  expect(manifest.dataRevision).toBe(REV_B);
+  expect(manifest.files.some(file => file.startsWith("/stint/data/"))).toBeFalse();
+
+  expect(() => parseShellManifest({ ...manifest, dataRoot: ROOT_B + "/" })).toThrow(/Non-canonical dataRoot/);
+  expect(() => parseShellManifest({ ...manifest, dataRevision: REV_A })).toThrow(/Inconsistent dataRevision/);
+  expect(() => parseShellManifest({ ...manifest, files: [...manifest.files, "/stint/data/tracks/monza.json"] })).toThrow(
+    /cannot reference bundled/,
+  );
+});
+
+test("stageWorker rejects mismatched env or flags before mutating copied assets and derives STINT_DATA_URL from shell.json", async () => {
+  const remoteShell = makeShell(ROOT_B);
+  const mismatched = await createCopiedWorkerTree(remoteShell, true);
+  await expect(
+    stageWorker(mismatched.stage, {
+      copiedDir: mismatched.copied,
+      targetDir: mismatched.target,
+      env: { NEXT_PUBLIC_STINT_DATA_URL: ROOT_B, STINT_DATA_URL: ROOT_A },
+    }),
+  ).rejects.toThrow(/Data root mismatch/);
+  expect(existsSync(join(mismatched.copied, "data/tracks/monza.json"))).toBeTrue();
+  expect(existsSync(mismatched.target)).toBeFalse();
+
+  await expect(
+    stageWorker(mismatched.stage, {
+      copiedDir: mismatched.copied,
+      targetDir: mismatched.target,
+      env: { NEXT_PUBLIC_STINT_DATA_URL: ROOT_A },
+    }),
+  ).rejects.toThrow(/Data root mismatch/);
+
+  await expect(
+    stageWorker(mismatched.stage, {
+      copiedDir: mismatched.copied,
+      targetDir: mismatched.target,
+      env: {},
+      expectedRevision: REV_A,
+    }),
+  ).rejects.toThrow(/Data root mismatch/);
+
+  const binding = await stageWorker(mismatched.stage, {
+    copiedDir: mismatched.copied,
+    targetDir: mismatched.target,
+    env: {},
+  });
+  expect(binding.dataRoot).toBe(ROOT_B);
+  expect(binding.revision).toBe(REV_B);
+  expect(binding.varArg).toBe(`STINT_DATA_URL:${ROOT_B}`);
+  expect(existsSync(join(mismatched.target, "stint/data"))).toBeFalse();
+  expect(verifyStagedRelease(mismatched.target, { env: {} }).varArg).toBe(`STINT_DATA_URL:${ROOT_B}`);
+
+  // Accidentally placing local /stint/data inside a remote CDN release fails verification.
+  await Bun.write(join(mismatched.target, "stint/data/tracks/monza.json"), "{}");
+  expect(() => verifyStagedRelease(mismatched.target, { env: {} })).toThrow(/must not bundle local/);
+
+  // Bundled /stint/data Worker rejects a CDN STINT_DATA_URL and derives STINT_DATA_URL:/stint/data.
+  const localShell = makeShell(DEFAULT_DATA_ROOT);
+  const bundled = await createCopiedWorkerTree(localShell, false);
+  await expect(
+    stageWorker(bundled.stage, {
+      copiedDir: bundled.copied,
+      targetDir: bundled.target,
+      env: { STINT_DATA_URL: ROOT_A },
+    }),
+  ).rejects.toThrow(/Data root mismatch/);
+
+  const bundledBinding = await stageWorker(bundled.stage, {
+    copiedDir: bundled.copied,
+    targetDir: bundled.target,
+    env: {},
+    stageBundledData: async (out) => {
+      const files = [{ path: "tracks/monza.json", bytes: 2, type: "application/json", sha256: createHash("sha256").update("{}").digest("hex") }];
+      const revision = createHash("sha256").update(JSON.stringify(files)).digest("hex").slice(0, 24);
+      await Bun.write(join(out, "tracks/monza.json"), "{}");
+      await Bun.write(join(out, "release.json"), JSON.stringify({ version: 1, revision, files }));
+      return revision;
+    },
+  });
+  expect(bundledBinding.dataRoot).toBe(DEFAULT_DATA_ROOT);
+  expect(bundledBinding.varArg).toBe("STINT_DATA_URL:/stint/data");
+  expect(verifyStagedRelease(bundled.target, { env: {} }).varArg).toBe("STINT_DATA_URL:/stint/data");
+
+  // Development shell is rejected for staging/deploy.
+  expect(() => deriveWorkerRuntimeBinding(makeShell(ROOT_B, { dev: true }), { env: {} })).toThrow(/development shell/);
+});

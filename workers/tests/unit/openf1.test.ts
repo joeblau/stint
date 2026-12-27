@@ -1,18 +1,42 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { circuits } from "@stint/replay-core/catalog";
+import { rectify } from "@stint/replay-core/trajectory/rectify";
 import { GET } from "../../app/api/openf1/route";
 import { OpenF1Client, busyError, embargoError } from "../../lib/sync/client";
-import { aliases, decode, driverInfo, matches, type Row } from "../../lib/sync/schema";
-import { calibrate, coverage, fit, metersPerDegree, type Geo } from "../../lib/sync/align";
-import { extras, filename, radioSamples, recording } from "../../lib/sync/builder";
+import { proxy } from "../../lib/sync/proxy";
+import { aliases, decode, driverInfo, matches, rowLimits, validateDrivers, type Row } from "../../lib/sync/schema";
+import {
+  calibrate,
+  calibrationCandidates,
+  coverage,
+  fit,
+  metersPerDegree,
+  validateDriverAlignment,
+  type Geo,
+} from "../../lib/sync/align";
+import {
+  canonicalStartingGrid,
+  extras,
+  filename,
+  radioSamples,
+  recording,
+  serializeReplayBlob,
+} from "../../lib/sync/builder";
 import { audioLimit, audioURL, bounded, jsonLimit } from "../../lib/sync/limits";
 import { downloadRace } from "../../lib/sync/download";
 import { buildCatalog } from "../../../tools/web-export/catalog";
 
 const readJSON = (file: string) =>
   JSON.parse(readFileSync(new URL("../../../apple/" + file, import.meta.url), "utf-8"));
-const lap = decode("location", readJSON("StintTests/Fixtures/openf1-monaco-lap.json"));
+const lap = decode(
+  "location",
+  (readJSON("StintTests/Fixtures/openf1-monaco-lap.json") as Record<string, unknown>[]).map((p) => ({
+    ...p,
+    session_key: 11299,
+    driver_number: 16,
+  })),
+);
 const circuit = (id: string): Geo[] =>
   readJSON("Stint/Resources/" + id + ".geojson").features[0].geometry.coordinates.map(
     ([longitude, latitude]: number[]) => ({ longitude, latitude }),
@@ -94,7 +118,9 @@ describe("OpenF1 request queue", () => {
     expect(c.cache.size).toBe(0);
   });
   test("sorts cache keys, permits invalidation and caps declared and streamed bytes", async () => {
-    const { times, client, cache } = mockClient(() => Response.json([{ date, x: 7, y: 9 }]));
+    const { times, client, cache } = mockClient(() =>
+      Response.json([{ session_key: 11299, driver_number: 16, date, x: 7, y: 9 }]),
+    );
     await client.get("location", { ...query, driver_number: "16" });
     await client.get("location", { driver_number: "16", ...query });
     expect(times).toEqual([0]);
@@ -252,14 +278,24 @@ describe("OpenF1 data and calibration", () => {
   });
   test("reports unavailable streams, radio and interrupted driver without warning on empty feeds", async () => {
     const first = lap[0].date;
-    const trace = lap.map(({ date, x, y }) => ({ date: new Date(date * 1000).toISOString(), x, y }));
+    const trace = (driver_number: number) =>
+      lap.map(({ date, x, y }) => ({
+        session_key: 11299,
+        driver_number,
+        date: new Date(date * 1000).toISOString(),
+        x,
+        y,
+      }));
     const data: Record<string, unknown[]> = {
       sessions: [session],
-      team_radio: [{ driver_number: 16, date, recording_url: "https://livetiming.formula1.com/one.mp3" }],
-      drivers: [{ driver_number: 16 }, { driver_number: 4 }],
+      team_radio: [{ session_key: 11299, driver_number: 16, date, recording_url: "https://livetiming.formula1.com/one.mp3" }],
+      drivers: [
+        { session_key: 11299, driver_number: 16 },
+        { session_key: 11299, driver_number: 4 },
+      ],
       laps: [16, 4].flatMap((driver_number) => [
-        { driver_number, lap_number: 1, date_start: date },
-        { driver_number, lap_number: 2, date_start: date, lap_duration: lap.at(-1)!.date - first },
+        { session_key: 11299, driver_number, lap_number: 1, date_start: date },
+        { session_key: 11299, driver_number, lap_number: 2, date_start: date, lap_duration: lap.at(-1)!.date - first },
       ]),
     };
     const client = mockClient((_, url) => {
@@ -267,7 +303,11 @@ describe("OpenF1 data and calibration", () => {
         key = q.get("endpoint")!;
       if (key === "weather" || q.has("audio")) return new Response("Temporarily unavailable", { status: 503 });
       return Response.json(
-        key === "location" ? (q.get("driver_number") === "16" ? trace : [trace[0], trace.at(-1)]) : (data[key] ?? []),
+        key === "location"
+          ? q.get("driver_number") === "16"
+            ? trace(16)
+            : [trace(4)[0], trace(4).at(-1)]
+          : (data[key] ?? []),
       );
     });
     const track = buildCatalog().tracks.find((t) => t.id === "monaco")!;
@@ -285,5 +325,510 @@ describe("OpenF1 data and calibration", () => {
     expect(saved.replay.recordings[0].samples.length).toBe(lap.length);
     expect([...client.cache.keys()].some((k) => k.includes("driver_number=4"))).toBe(false);
     expect(progress.slice(0, 3)).toEqual([0, 0.02, 0.06]);
+  });
+
+  test("#54 rejects omitted session_key or driver_number on scoped queries and requires driver_number on location/car_data", async () => {
+    expect(decode("location", [{ date, x: 7, y: 9 }])).toEqual([]);
+    expect(decode("car_data", [{ date, speed: 200 }])).toEqual([]);
+    expect(decode("car_data", [{ date, driver_number: 16, speed: 200 }])).toHaveLength(1);
+
+    // Omitted session_key rejected by client
+    const missingSession = mockClient(() => Response.json([{ driver_number: 16, date, x: 7, y: 9 }]));
+    await expect(missingSession.client.get("location", { ...query, driver_number: "16" })).rejects.toThrow(
+      /session or driver/,
+    );
+    expect(missingSession.cache.size).toBe(0);
+
+    // Omitted driver_number rejected by client on location and car_data
+    const missingDriverLoc = mockClient(() => Response.json([{ session_key: 11299, date, x: 7, y: 9 }]));
+    await expect(missingDriverLoc.client.get("location", { ...query, driver_number: "16" })).rejects.toThrow(
+      /session or driver/,
+    );
+
+    const missingDriverCar = mockClient(() => Response.json([{ session_key: 11299, date, speed: 250 }]));
+    await expect(missingDriverCar.client.get("car_data", { ...query, driver_number: "16" })).rejects.toThrow(
+      /session or driver/,
+    );
+
+    // Semantically empty object [{}] on session-scoped query rejected (not treated as [])
+    const emptyObj = mockClient(() => Response.json([{}]));
+    await expect(emptyObj.client.get("weather", query)).rejects.toThrow(/session or driver/);
+
+    // recording() refuses to attribute unattributed or other-driver rows
+    const drv = driverInfo(asRow({ driverNumber: 16 }));
+    const rec = recording(
+      drv,
+      [
+        asRow({ date: 1, driverNumber: 16, x: 1, y: 2 }),
+        asRow({ date: 2, driverNumber: 4, x: 99, y: 99 }),
+        asRow({ date: 3, x: 88, y: 88 }),
+        asRow({ date: 4, driverNumber: 16, x: 2, y: 3 }),
+      ],
+      [asRow({ date: 1, driverNumber: 4, speed: 300 }), asRow({ date: 1, driverNumber: 16, speed: 120 })],
+      {},
+      { rms: 0, point: (p) => ({ latitude: p.y, longitude: p.x }) },
+      0,
+      10,
+    )!;
+    expect(rec.samples).toHaveLength(3); // time 0 anchor + date 1 + date 4
+    expect(rec.samples[1].speedKPH).toBe(120);
+  });
+
+  test("#55 validates shared calibration transform against every driver and rejects misaligned later drivers", async () => {
+    const route = circuit("monaco");
+    const first = lap[0].date;
+    const duration = lap.at(-1)!.date - first;
+    const monacoLaps = (driverNumber: number) => [
+      asRow({ driverNumber, lapNumber: 1, dateStart: first }),
+      asRow({ driverNumber, lapNumber: 2, dateStart: first, lapDuration: duration }),
+    ];
+    const transform = calibrate(lap, monacoLaps(16), route)!;
+    expect(validateDriverAlignment(lap, monacoLaps(16), transform, route)).toBe(true);
+
+    // Moderate coordinate offset (~120m shift in raw units: Monaco scale ~0.1m/unit -> +1200 units)
+    const shifted = lap.map((p) => ({ ...p, driverNumber: 4, x: p.x + 1200, y: p.y - 800 }));
+    expect(validateDriverAlignment(shifted, monacoLaps(4), transform, route)).toBe(false);
+
+    // Rotation mismatch (15 degrees)
+    const cos = Math.cos((15 * Math.PI) / 180),
+      sin = Math.sin((15 * Math.PI) / 180);
+    const rotated = lap.map((p) => ({ ...p, driverNumber: 4, x: p.x * cos - p.y * sin, y: p.x * sin + p.y * cos }));
+    expect(validateDriverAlignment(rotated, monacoLaps(4), transform, route)).toBe(false);
+
+    // Scale mismatch (1.2x)
+    const scaled = lap.map((p) => ({ ...p, driverNumber: 4, x: p.x * 1.2, y: p.y * 1.2 }));
+    expect(validateDriverAlignment(scaled, monacoLaps(4), transform, route)).toBe(false);
+
+    // Lap-1 DNF fallback: on-track passes, shifted fails
+    const lap1Only = [asRow({ driverNumber: 4, lapNumber: 1, dateStart: first, lapDuration: duration })];
+    expect(validateDriverAlignment(lap.slice(0, 30), lap1Only, transform, route)).toBe(true);
+    expect(validateDriverAlignment(shifted.slice(0, 30), lap1Only, transform, route)).toBe(false);
+
+    // End-to-end downloadRace: driver #1 calibrates first, misaligned later driver #16 is skipped even with full timing coverage
+    const rawLap = (rows: Row[], driver_number: number) =>
+      rows.map(({ date: d, x, y }) => ({
+        session_key: 11299,
+        driver_number,
+        date: new Date(d * 1000).toISOString(),
+        x,
+        y,
+      }));
+    const data: Record<string, unknown[]> = {
+      sessions: [session],
+      drivers: [
+        { session_key: 11299, driver_number: 1, name_acronym: "VER" },
+        { session_key: 11299, driver_number: 16, name_acronym: "LEC" },
+      ],
+      laps: [1, 16].flatMap((driver_number) => [
+        { session_key: 11299, driver_number, lap_number: 1, date_start: date },
+        { session_key: 11299, driver_number, lap_number: 2, date_start: date, lap_duration: duration },
+      ]),
+    };
+    const client = mockClient((_, url) => {
+      const q = new URL(url, "https://stint.test").searchParams,
+        key = q.get("endpoint")!;
+      if (key === "location") {
+        return Response.json(q.get("driver_number") === "1" ? rawLap(lap, 1) : rawLap(shifted, 16));
+      }
+      return Response.json(data[key] ?? []);
+    });
+    const track = buildCatalog().tracks.find((t) => t.id === "monaco")!;
+    const { saved, missing } = await downloadRace(
+      monaco,
+      track,
+      2026,
+      client.client,
+      () => {},
+      Date.parse(session.date_end) + 1800000,
+    );
+    expect(saved.replay.recordings.map((r) => r.driver.number)).toEqual([1]);
+    expect(missing).toContain("positions for #16");
+    expect([...client.cache.keys()].some((k) => k.includes("driver_number=16"))).toBe(false);
+  });
+
+  test("#56 & #57 never fabricate grid-only drivers or positionless results as finished", () => {
+    const grid = [
+      driverInfo(asRow({ driverNumber: 1, nameAcronym: "VER" })),
+      driverInfo(asRow({ driverNumber: 16, nameAcronym: "LEC" })),
+      driverInfo(asRow({ driverNumber: 4, nameAcronym: "NOR" })),
+      driverInfo(asRow({ driverNumber: 44, nameAcronym: "HAM" })),
+    ];
+    // Grid-only drivers when session_result is absent
+    const gridOnly = extras(
+      {
+        starting_grid: [
+          asRow({ driverNumber: 1, position: 1 }),
+          asRow({ driverNumber: 16, position: 2 }),
+        ],
+      },
+      grid,
+      0,
+      100,
+    );
+    expect(gridOnly.classifications).toEqual([]);
+
+    // Mixed genuine results, positionless partial row, DNF without position, and grid-only driver
+    const mixed = extras(
+      {
+        starting_grid: [
+          asRow({ driverNumber: 1, position: 2 }),
+          asRow({ driverNumber: 16, position: 1 }),
+          asRow({ driverNumber: 4, position: 3 }),
+          asRow({ driverNumber: 44, position: 4 }),
+        ],
+        session_result: [
+          asRow({ driverNumber: 1, position: 1, points: 25, numberOfLaps: 50 }),
+          asRow({ driverNumber: 16 }), // positionless without dnf/dns/dsq -> must be excluded
+          asRow({ driverNumber: 4, dnf: true, numberOfLaps: 12 }), // DNF without position -> valid
+          // #44 is grid-only -> must NOT be fabricated
+        ],
+      },
+      grid,
+      0,
+      100,
+    );
+    expect(mixed.classifications).toEqual([
+      { driverID: "VER", gridPosition: 2, finishPosition: 1, points: 25, lapsCompleted: 50, status: "finished" },
+      { driverID: "NOR", gridPosition: 3, finishPosition: undefined, points: undefined, lapsCompleted: 12, status: "dnf" },
+    ]);
+  });
+
+  test("#58 canonicalizes identical starting_grid rows and rejects conflicting duplicate grid positions", async () => {
+    const identical = [
+      asRow({ driverNumber: 16, position: 2 }),
+      asRow({ driverNumber: 16, position: 2 }),
+      asRow({ driverNumber: 4, position: 1 }),
+    ];
+    const gridMap = canonicalStartingGrid(identical);
+    expect(gridMap.get(16)).toBe(2);
+    expect(gridMap.get(4)).toBe(1);
+
+    const conflicting = [
+      asRow({ driverNumber: 16, position: 2 }),
+      asRow({ driverNumber: 16, position: 5 }),
+    ];
+    expect(() => canonicalStartingGrid(conflicting)).toThrow(/Conflicting.*starting_grid/);
+
+    const drv = driverInfo(asRow({ driverNumber: 16, nameAcronym: "LEC" }));
+    expect(() =>
+      recording(
+        drv,
+        [asRow({ date: 1, driverNumber: 16, x: 1, y: 2 }), asRow({ date: 2, driverNumber: 16, x: 2, y: 3 })],
+        [],
+        { starting_grid: conflicting },
+        { rms: 0, point: (p) => ({ latitude: p.y, longitude: p.x }) },
+        0,
+        10,
+      ),
+    ).toThrow(/Conflicting.*starting_grid/);
+    expect(() =>
+      extras(
+        { starting_grid: conflicting, session_result: [asRow({ driverNumber: 16, position: 1 })] },
+        [drv],
+        0,
+        10,
+      ),
+    ).toThrow(/Conflicting.*starting_grid/);
+
+    // End-to-end downloadRace rejects conflicting starting_grid and invalidates its cache entry
+    const first = lap[0].date;
+    const duration = lap.at(-1)!.date - first;
+    const client = mockClient((_, url) => {
+      const key = new URL(url, "https://stint.test").searchParams.get("endpoint")!;
+      if (key === "sessions") return Response.json([session]);
+      if (key === "drivers") return Response.json([{ session_key: 11299, driver_number: 16, name_acronym: "LEC" }]);
+      if (key === "laps")
+        return Response.json([
+          { session_key: 11299, driver_number: 16, lap_number: 1, date_start: date },
+          { session_key: 11299, driver_number: 16, lap_number: 2, date_start: date, lap_duration: duration },
+        ]);
+      if (key === "starting_grid")
+        return Response.json([
+          { session_key: 11299, driver_number: 16, position: 2 },
+          { session_key: 11299, driver_number: 16, position: 5 },
+        ]);
+      return Response.json([]);
+    });
+    const track = buildCatalog().tracks.find((t) => t.id === "monaco")!;
+    await expect(
+      downloadRace(monaco, track, 2026, client.client, () => {}, Date.parse(session.date_end) + 1800000),
+    ).rejects.toThrow(/Conflicting.*starting_grid/);
+    expect([...client.cache.keys()].some((k) => k.includes("starting_grid"))).toBe(false);
+  });
+
+  test("#59 rejects duplicate driver numbers and colliding OpenF1 driver IDs in schema, downloadRace and rectify", async () => {
+    expect(() =>
+      validateDrivers([
+        driverInfo(asRow({ driverNumber: 1, nameAcronym: "VER" })),
+        driverInfo(asRow({ driverNumber: 33, nameAcronym: "VER" })),
+      ]),
+    ).toThrow(/Duplicate OpenF1 driver ID/);
+    expect(() =>
+      validateDrivers([
+        driverInfo(asRow({ driverNumber: 16, nameAcronym: "LEC" })),
+        driverInfo(asRow({ driverNumber: 16, nameAcronym: "CL1" })),
+      ]),
+    ).toThrow(/Duplicate OpenF1 driver number/);
+
+    // downloadRace rejects colliding driver IDs immediately after fetching drivers
+    const client = mockClient((_, url) => {
+      const key = new URL(url, "https://stint.test").searchParams.get("endpoint")!;
+      if (key === "sessions") return Response.json([session]);
+      if (key === "drivers")
+        return Response.json([
+          { session_key: 11299, driver_number: 1, name_acronym: "VER" },
+          { session_key: 11299, driver_number: 33, name_acronym: "VER" },
+        ]);
+      return Response.json([]);
+    });
+    const track = buildCatalog().tracks.find((t) => t.id === "monaco")!;
+    await expect(
+      downloadRace(monaco, track, 2026, client.client, () => {}, Date.parse(session.date_end) + 1800000),
+    ).rejects.toThrow(/Duplicate OpenF1 driver ID/);
+
+    // rectify() throws instead of silently collapsing duplicate driver IDs
+    const pt = (x: number, y = 0) => ({ latitude: 45 + y / 111320, longitude: 9 + x / (111320 * Math.cos(Math.PI / 4)) });
+    const samples = [0, 1, 2, 3].map((t) => ({ ...pt(t * 20), heading: 90, time: t }));
+    expect(() =>
+      rectify({
+        version: 1,
+        title: "Dup Test",
+        circuit: [pt(0), pt(400), pt(400, 300), pt(0, 300)],
+        recordings: [
+          { driver: { id: "VER", number: 1, name: "Driver A", team: "T", color: "#112233" }, samples },
+          { driver: { id: "VER", number: 33, name: "Driver B", team: "T", color: "#445566" }, samples: samples.slice(0, 3) },
+        ],
+      }),
+    ).toThrow(/Duplicate driver ID/);
+  });
+
+  test("#60 proxy buffers and validates complete historical JSON before edge caching and deletes on refresh", async () => {
+    const store = new Map<string, Response>();
+    let deletes = 0;
+    const mockCache = {
+      async match(req: Request) {
+        return store.get(req.url)?.clone();
+      },
+      async put(req: Request, res: Response) {
+        store.set(req.url, res.clone());
+      },
+      async delete(req: Request) {
+        deletes++;
+        return store.delete(req.url);
+      },
+    };
+    const prevCaches = globalThis.caches;
+    const prevFetch = globalThis.fetch;
+    const pending: Promise<unknown>[] = [];
+    const ctx = { waitUntil: (task: Promise<unknown>) => void pending.push(task) };
+    let upstream: () => Response = () => Response.json([]);
+    Object.defineProperty(globalThis, "caches", { value: { default: mockCache }, configurable: true });
+    globalThis.fetch = (async () => upstream()) as unknown as typeof fetch;
+    try {
+      const req = (extraHeaders?: Record<string, string>) =>
+        new Request("https://stint.test/stint/api/openf1?endpoint=drivers&session_key=11299", {
+          headers: extraHeaders,
+        });
+
+      // 1. Truncated JSON starting with `[{` must NOT be cached
+      upstream = () =>
+        new Response('[{"session_key":11299,"driver_number":16', {
+          headers: { "content-type": "application/json" },
+        });
+      const truncated = await proxy(req(), ctx);
+      await Promise.all(pending.splice(0));
+      expect(truncated.headers.get("cache-control")).toBe("no-store");
+      expect(store.size).toBe(0);
+
+      // 2. Semantically empty `[{}]` must NOT be cached
+      upstream = () => Response.json([{}]);
+      const emptyDecoded = await proxy(req(), ctx);
+      await Promise.all(pending.splice(0));
+      expect(emptyDecoded.headers.get("cache-control")).toBe("no-store");
+      expect(store.size).toBe(0);
+
+      // 3. Empty `[]` must NOT be cached
+      upstream = () => Response.json([]);
+      const emptyArr = await proxy(req(), ctx);
+      await Promise.all(pending.splice(0));
+      expect(emptyArr.headers.get("cache-control")).toBe("no-store");
+      expect(store.size).toBe(0);
+
+      // 4. Mismatched session_key must NOT be cached
+      upstream = () => Response.json([{ session_key: 99999, driver_number: 16 }]);
+      const wrongSession = await proxy(req(), ctx);
+      await Promise.all(pending.splice(0));
+      expect(wrongSession.headers.get("cache-control")).toBe("no-store");
+      expect(store.size).toBe(0);
+
+      // 5. Complete valid historical response with >= 1 matching row IS cached
+      upstream = () => Response.json([{ session_key: 11299, driver_number: 16 }]);
+      const valid = await proxy(req(), ctx);
+      await Promise.all(pending.splice(0));
+      expect(valid.headers.get("cache-control")).toBe("public, max-age=86400");
+      expect(store.size).toBe(1);
+
+      // 6. x-stint-refresh deletes the edge cache entry even when refreshed response is non-cacheable
+      upstream = () => new Response(null, { status: 503 });
+      const refreshed = await proxy(req({ "x-stint-refresh": "1" }), ctx);
+      await Promise.all(pending.splice(0));
+      expect(refreshed.status).toBe(503);
+      expect(deletes).toBe(1);
+      expect(store.size).toBe(0);
+    } finally {
+      Object.defineProperty(globalThis, "caches", { value: prevCaches, configurable: true });
+      globalThis.fetch = prevFetch;
+    }
+  });
+
+  test("#72 message-only race control rows never fabricate flag fields or Flag category", () => {
+    const data = extras(
+      {
+        race_control: [
+          asRow({ date: 10, message: "CAR 4 TRACK LIMITS", flag: "   " }),
+          asRow({ date: 20, message: "5 SECOND PENALTY FOR CAR 16" }),
+        ],
+      },
+      [driverInfo(asRow({ driverNumber: 4 }))],
+      0,
+      100,
+    );
+    expect(data.raceControl).toHaveLength(2);
+    for (const ev of data.raceControl) {
+      expect(ev.flag).toBeUndefined();
+      expect(ev.category).toBe("Other");
+    }
+  });
+
+  test("#73 enforces aggregate audio, telemetry, sample and serialized replay byte budgets", async () => {
+    const first = lap[0].date;
+    const duration = lap.at(-1)!.date - first;
+    const rawLap = lap.map(({ date: d, x, y }) => ({
+      session_key: 11299,
+      driver_number: 16,
+      date: new Date(d * 1000).toISOString(),
+      x,
+      y,
+    }));
+    const radioRows = [0, 1, 2].map((i) => ({
+      session_key: 11299,
+      driver_number: 16,
+      date: new Date((first + i * 5) * 1000).toISOString(),
+      recording_url: `https://livetiming.formula1.com/clip-${i}.mp3`,
+    }));
+    const baseData: Record<string, unknown[]> = {
+      sessions: [session],
+      drivers: [{ session_key: 11299, driver_number: 16, name_acronym: "LEC" }],
+      laps: [
+        { session_key: 11299, driver_number: 16, lap_number: 1, date_start: date },
+        { session_key: 11299, driver_number: 16, lap_number: 2, date_start: date, lap_duration: duration },
+      ],
+      location: rawLap,
+      team_radio: radioRows,
+    };
+    const track = buildCatalog().tracks.find((t) => t.id === "monaco")!;
+
+    // Aggregate audio cap: 3 clips of 1000 bytes each with 2500-byte total budget -> retains 2 clips only
+    const audioClient = mockClient((_, url) => {
+      const q = new URL(url, "https://stint.test").searchParams;
+      if (q.has("audio")) return new Response(new Uint8Array(1000), { headers: { "content-type": "audio/mpeg" } });
+      return Response.json(baseData[q.get("endpoint")!] ?? []);
+    });
+    const audioResult = await downloadRace(
+      monaco,
+      track,
+      2026,
+      audioClient.client,
+      () => {},
+      Date.parse(session.date_end) + 1800000,
+      { totalAudioLimit: 2500 },
+    );
+    expect(Object.keys(audioResult.audio)).toHaveLength(2);
+    expect(Object.values(audioResult.audio).reduce((s, b) => s + b.byteLength, 0)).toBe(2000);
+    expect(audioResult.missing).toEqual(["1 of 3 radio clips"]);
+    expect(audioResult.extras.teamRadio.filter((r) => r.localAudioFilename)).toHaveLength(2);
+
+    // Aggregate telemetry cap
+    const telClient = mockClient((_, url) => {
+      const q = new URL(url, "https://stint.test").searchParams;
+      return Response.json(baseData[q.get("endpoint")!] ?? []);
+    });
+    await expect(
+      downloadRace(monaco, track, 2026, telClient.client, () => {}, Date.parse(session.date_end) + 1800000, {
+        totalTelemetryLimit: 10,
+      }),
+    ).rejects.toThrow(/telemetry row budget/);
+
+    // Aggregate sample cap
+    const sampleClient = mockClient((_, url) => {
+      const q = new URL(url, "https://stint.test").searchParams;
+      return Response.json(baseData[q.get("endpoint")!] ?? []);
+    });
+    await expect(
+      downloadRace(monaco, track, 2026, sampleClient.client, () => {}, Date.parse(session.date_end) + 1800000, {
+        totalSamplesLimit: 10,
+      }),
+    ).rejects.toThrow(/sample budget/);
+
+    // serializeReplayBlob round-trips, releases object graph, and enforces byte budget
+    const replayObj = { version: 1, title: "Test", recordings: [{ id: "A", n: 1 }, { id: "B", n: 2 }] };
+    const blob = serializeReplayBlob(replayObj, 10_000, { release: true });
+    expect(replayObj.recordings).toHaveLength(0);
+    expect(JSON.parse(await blob.text())).toEqual({
+      version: 1,
+      title: "Test",
+      recordings: [{ id: "A", n: 1 }, { id: "B", n: 2 }],
+    });
+    expect(() => serializeReplayBlob({ version: 1, recordings: [{ pad: "x".repeat(200) }] }, 50)).toThrow(
+      /size limit/,
+    );
+  });
+
+  test("#87, #89, #91 & #104 enforce schema domains, row caps, iterative bounds and plausible calibration candidates", () => {
+    // #87: meetingKey optional and only populated for positive safe integer
+    const [withoutMeeting] = decode("sessions", [session]);
+    expect(withoutMeeting.meetingKey).toBeUndefined();
+    const [badMeeting] = decode("sessions", [{ ...session, meeting_key: 0 }, { ...session, meeting_key: 1.5 }]);
+    expect(badMeeting.meetingKey).toBeUndefined();
+    const [goodMeeting] = decode("sessions", [{ ...session, meeting_key: 1234 }]);
+    expect(goodMeeting.meetingKey).toBe(1234);
+
+    // #89: reject fractional/out-of-range positions and Float32-infinite coordinates
+    const [posBad] = decode("position", [{ date, driver_number: 1, position: 2.5 }]);
+    expect(posBad.position).toBeUndefined();
+    const [posWrap] = decode("position", [{ date, driver_number: 1, position: 256 }]);
+    expect(posWrap.position).toBeUndefined();
+    const [posOk] = decode("position", [{ date, driver_number: 1, position: 12 }]);
+    expect(posOk.position).toBe(12);
+    expect(decode("location", [{ date, driver_number: 1, x: 1e40, y: 10 }])).toEqual([]);
+
+    // #91: endpoint row caps and iterative coverage without variadic spread RangeError
+    const tooManyDrivers = Array.from({ length: rowLimits.drivers + 1 }, (_, i) => ({ driver_number: i + 1 }));
+    expect(() => decode("drivers", tooManyDrivers)).toThrow(/row limit/);
+
+    // 150,000 laps would overflow JS variadic argument limit with Math.min(...laps.map(...))
+    const manyLaps = Array.from({ length: 150_000 }, (_, i) =>
+      asRow({ lapNumber: i + 1, dateStart: 1000 + i * 0.01, lapDuration: 0.01 }),
+    );
+    const locs = [asRow({ date: 1000, x: 1, y: 1 }), asRow({ date: 1030, x: 1, y: 1 }), asRow({ date: 1060, x: 1, y: 1 })];
+    expect(() => coverage(locs, manyLaps)).not.toThrow();
+
+    // #104: calibrationCandidates filters implausible durations before sorting and doesn't slice to 3
+    const route = circuit("monaco");
+    const first = lap[0].date;
+    const duration = lap.at(-1)!.date - first;
+    const laps = [
+      asRow({ driverNumber: 16, lapNumber: 2, dateStart: first, lapDuration: 5 }), // corrupt < 20s
+      asRow({ driverNumber: 16, lapNumber: 3, dateStart: first, lapDuration: 10 }), // corrupt < 20s
+      asRow({ driverNumber: 16, lapNumber: 4, dateStart: first, lapDuration: 15 }), // corrupt < 20s
+      asRow({ driverNumber: 16, lapNumber: 5, dateStart: first, lapDuration: 450 }), // > 300s
+      asRow({ driverNumber: 16, lapNumber: 6, dateStart: first + 500, lapDuration: 60 }), // incomplete (no points)
+      asRow({ driverNumber: 16, lapNumber: 7, dateStart: first + 600, lapDuration: 61 }), // incomplete (no points)
+      asRow({ driverNumber: 16, lapNumber: 8, dateStart: first + 700, lapDuration: 62 }), // incomplete (no points)
+      asRow({ driverNumber: 16, lapNumber: 9, dateStart: first, lapDuration: duration }), // 4th plausible lap -> valid!
+    ];
+    const candidates = calibrationCandidates(laps);
+    expect(candidates.map((l) => l.lapNumber)).toEqual([6, 7, 8, 9]);
+    expect(calibrate(lap, laps, route)).toBeDefined();
   });
 });

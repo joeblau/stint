@@ -1,8 +1,9 @@
-import type { Circuit, Track } from "@stint/replay-core/types";
-import { calibrate, coverage, outline } from "./align";
-import { extras, filename, radioSamples, recording, type Feeds } from "./builder";
+import type { Circuit, Driver, Track } from "@stint/replay-core/types";
+import { calibrate, coverage, outline, validateDriverAlignment } from "./align";
+import { canonicalStartingGrid, extras, filename, radioSamples, recording, type Feeds } from "./builder";
 import { embargoError, OpenF1Client } from "./client";
-import { driverInfo, matches, type Endpoint } from "./schema";
+import { defaultBudgets, type DownloadBudgets } from "./limits";
+import { driverInfo, matches, validateDrivers, type Endpoint } from "./schema";
 
 export async function downloadRace(
   circuit: Circuit,
@@ -11,7 +12,9 @@ export async function downloadRace(
   client: OpenF1Client,
   progress: (progress: number, stage: string) => void,
   now = Date.now(),
+  budgets: Partial<DownloadBudgets> = {},
 ) {
+  const limits: DownloadBudgets = { ...defaultBudgets, ...budgets };
   progress(0, "Finding race…");
   const sessions = (await client.get("sessions", { year: String(year), session_name: "Race" })).filter((s) =>
     matches(s, circuit, year),
@@ -33,19 +36,44 @@ export async function downloadRace(
     }
   };
   progress(0.02, "Downloading race timing…");
-  const grid = (await client.get("drivers", query)).map(driverInfo);
+  const rawDrivers = await client.get("drivers", query);
+  let grid: Driver[];
+  try {
+    grid = validateDrivers(rawDrivers.map(driverInfo));
+  } catch (error) {
+    client.signal.throwIfAborted();
+    await client.invalidate("drivers", query);
+    throw error;
+  }
+  const driverByNumber = new Map(grid.map((d) => [d.number, d]));
   const laps = (data.laps = await client.get("laps", query));
   for (const endpoint of ["position", "intervals", "stints"] as const)
     data[endpoint] = await client.get(endpoint, query);
   progress(0.06, "Downloading pits and starting grid…");
   await optional("pit", "pit stops");
   await optional("starting_grid", "starting grid");
-  const start = Math.min(...laps.filter((x) => x.lapNumber === 1 && x.dateStart).map((x) => x.dateStart));
-  const end = Math.max(
-    session.dateEnd,
-    ...laps.filter((x) => x.dateStart && x.lapDuration! > 0).map((x) => x.dateStart + x.lapDuration!),
-  );
-  const drivers = [...new Map(grid.map((d) => [d.number, d])).values()]
+  let startingGrid: Map<number, number>;
+  try {
+    startingGrid = canonicalStartingGrid(data.starting_grid);
+  } catch (error) {
+    client.signal.throwIfAborted();
+    await client.invalidate("starting_grid", query);
+    throw error;
+  }
+  delete data.starting_grid;
+
+  let start = Infinity,
+    end = session.dateEnd,
+    totalLaps = 0;
+  for (const x of laps) {
+    if (x.lapNumber === 1 && x.dateStart && x.dateStart < start) start = x.dateStart;
+    if (x.dateStart && x.lapDuration! > 0) {
+      const lapEnd = x.dateStart + x.lapDuration!;
+      if (lapEnd > end) end = lapEnd;
+    }
+    if (x.lapNumber > totalLaps) totalLaps = x.lapNumber;
+  }
+  let drivers = grid
     .map((driver) => ({ driver, laps: laps.filter((x) => x.driverNumber === driver.number) }))
     .filter((x) => x.laps.length)
     .sort((a, b) => b.laps.length - a.laps.length || a.driver.number - b.driver.number);
@@ -55,24 +83,55 @@ export async function downloadRace(
     recordings = [],
     skipped: string[] = [];
   let transform: ReturnType<typeof calibrate>;
-  for (const [i, { driver, laps }] of drivers.entries()) {
+  let totalTelemetryRows = 0;
+  let totalSamples = 0;
+  for (const [i, { driver, laps: driverLaps }] of drivers.entries()) {
     progress(
       0.1 + (0.68 * i) / drivers.length,
       "Downloading " + driver.name + " · " + (i + 1) + "/" + drivers.length,
     );
     const q = { ...query, driver_number: String(driver.number) },
       locations = await client.get("location", q);
-    const valid = coverage(locations, laps);
-    if (valid) transform ??= calibrate(locations, laps, route);
-    if (!valid || !transform) {
+    if (locations.some((r) => r.sessionKey !== session.sessionKey || r.driverNumber !== driver.number)) {
+      await client.invalidate("location", q);
+      throw Error("OpenF1 returned data for another session or driver.");
+    }
+    if ((totalTelemetryRows += locations.length) > limits.totalTelemetryLimit) {
+      throw RangeError("OpenF1 race exceeds telemetry row budget.");
+    }
+    const valid = coverage(locations, driverLaps);
+    let candidate = transform;
+    if (valid && !candidate) candidate = calibrate(locations, driverLaps, route);
+    const aligned = valid && !!candidate && validateDriverAlignment(locations, driverLaps, candidate, route);
+    if (!aligned) {
       skipped.push("#" + driver.number);
       await client.invalidate("location", q);
       continue;
     }
-    const entry = recording(driver, locations, await client.get("car_data", q), data, transform, start, end);
-    if (entry) recordings.push(entry);
-    else skipped.push("#" + driver.number);
+    transform ??= candidate;
+    const telemetry = await client.get("car_data", q);
+    if (telemetry.some((r) => r.sessionKey !== session.sessionKey || r.driverNumber !== driver.number)) {
+      await client.invalidate("car_data", q);
+      throw Error("OpenF1 returned data for another session or driver.");
+    }
+    if ((totalTelemetryRows += telemetry.length) > limits.totalTelemetryLimit) {
+      throw RangeError("OpenF1 race exceeds telemetry row budget.");
+    }
+    const entry = recording(driver, locations, telemetry, data, transform!, start, end, startingGrid);
+    if (entry) {
+      if ((totalSamples += entry.samples.length) > limits.totalSamplesLimit) {
+        throw RangeError("OpenF1 race exceeds sample budget.");
+      }
+      recordings.push(entry);
+    } else skipped.push("#" + driver.number);
   }
+  // Release per-sample timing streams no longer needed once recordings are built.
+  drivers = [];
+  delete data.position;
+  delete data.intervals;
+  delete data.stints;
+  delete data.pit;
+
   if (!recordings.length) throw Error("No complete location feed could be aligned with " + circuit.title + ".");
   if (skipped.length) missing.push("positions for " + skipped.join(", "));
   progress(0.79, "Downloading race control and weather…");
@@ -84,12 +143,18 @@ export async function downloadRace(
   await optional("team_radio", "team radio");
   const audio: Record<string, ArrayBuffer> = {},
     names = new Map<string, string>();
+  let audioBytes = 0;
   const radio = radioSamples(data.team_radio ?? [], start, end);
   for (const [i, row] of radio.entries()) {
+    const remaining = limits.totalAudioLimit - audioBytes;
+    if (remaining <= 0) break;
     progress(0.84 + (0.09 * i) / radio.length, "Downloading team radio · " + (i + 1) + "/" + radio.length);
-    const name = filename(row, grid.find((d) => d.number === row.driverNumber)?.id ?? String(row.driverNumber), i);
+    const name = filename(row, driverByNumber.get(row.driverNumber)?.id ?? String(row.driverNumber), i);
     try {
-      audio[name] = await client.binary(row.recordingUrl!);
+      const clip = await client.binary(row.recordingUrl!, remaining);
+      if (audioBytes + clip.byteLength > limits.totalAudioLimit) continue;
+      audio[name] = clip;
+      audioBytes += clip.byteLength;
       names.set(row.recordingUrl!, name);
     } catch {
       client.signal.throwIfAborted();
@@ -109,9 +174,9 @@ export async function downloadRace(
       title: (circuit.name || circuit.title) + " " + year,
       circuit: route,
       recordings: recordings.sort((a, b) => (a.gridPosition ?? 99) - (b.gridPosition ?? 99)),
-      totalLaps: Math.max(...laps.map((x) => x.lapNumber)),
+      totalLaps,
       startDate: new Date(start * 1000).toISOString(),
     },
   };
-  return { saved, extras: extras(data, grid, start, end, names), audio, missing };
+  return { saved, extras: extras(data, grid, start, end, names, startingGrid), audio, missing };
 }
