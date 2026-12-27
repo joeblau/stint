@@ -1,0 +1,17 @@
+Additional environment models and materials from Poly Haven
+CC0 1.0 Universal · https://polyhaven.com/license
+https://polyhaven.com/a/concrete_road_barrier
+https://polyhaven.com/a/modular_chainlink_fence
+https://polyhaven.com/a/street_lamp_01
+https://polyhaven.com/a/island_tree_02
+https://polyhaven.com/a/shrub_01
+https://polyhaven.com/a/clean_asphalt
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/precast_concrete_wall
+https://polyhaven.com/a/qwantani_afternoon_puresky
+
+Stint reworks geometry, textures and tree canopies for real-time rendering.
+The grandstand spectator atlas includes generated artwork from ChatGPT.
+Web venues use the calibrated Stint film sets. Portable versions simplify
+trackside scenery and use smaller textures while retaining the original
+triangles that define how tires contact the track.

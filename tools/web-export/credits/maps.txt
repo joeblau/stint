@@ -1,0 +1,37 @@
+Map extracts © OpenStreetMap contributors, Overture Maps Foundation
+https://www.openstreetmap.org/copyright
+https://docs.overturemaps.org/attribution/
+Open Data Commons Open Database License 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+https://cdla.dev/permissive-2-0/
+
+Stint projects and clips selected Overture 2026-11-18.0 transportation,
+building and base features into a local map for each venue. Each decoded
+map document retains its data sources. Images, where included, are credited
+separately below. Aerial views can combine classification, satellite imagery
+and local orthophotos. They are visual reconstructions.
+
+Copernicus DEM GLO-30
+Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and
+© Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS
+by the European Union and ESA. All rights reserved.
+https://registry.opendata.aws/copernicus-dem/
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel
+data (2021) processed by ESA WorldCover consortium.
+https://esa-worldcover.org/en/data-access
+https://creativecommons.org/licenses/by/4.0/
+
+Contains modified Copernicus Sentinel data (2026).
+https://dataspace.copernicus.eu/terms-and-conditions
+
+Additional terrain sources include Mapzen Skadi and NASA/NGA SRTM.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+Additional Monaco survey sources include Région Sud and partners
+(ORTHO THR 06), IGN France and CC0 reference photographs by crash71100.
+Spain · © PNOA Máxima Actualidad, IGN España / Sistema Cartográfico Nacional.
+https://www.ign.es/web/politica-datos
+
+For CC BY 4.0 materials below, the license is available at
+https://creativecommons.org/licenses/by/4.0/

@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0189,
+  "bankSHA256": "ba74a75517d1d320c553ef56106aaafaa55bbf5d649dcb3237701eb9679ae2c1",
+  "centerlineLapTimeS": 79.1,
+  "circuit": "spielberg",
+  "dRaceRangeM": [
+    -6.601,
+    7.346
+  ],
+  "elapsedS": 6.43,
+  "gainVsCenterlineS": 12.545,
+  "gainVsMinCurvS": 1.091,
+  "kerbStripsMatched": 14,
+  "kerbsSource": "telemetry/geometry/tracks2026/spielberg.kerbs.json",
+  "lapLengthM": 4314.82,
+  "leftKerbFraction": 0.122,
+  "lineSHA256": "f1083a559edd05bda938a9857dd4fe0ccb62e310d8ad72183073efea5eae509d",
+  "maxBankDeg": 0.55,
+  "minCurvLapTimeS": 67.645,
+  "minTimeLapTimeS": 66.555,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/SpielbergRoad.bin",
+  "roadSHA256": "9fab274b57e57b3f46f7750c16429dd58ed6507307edbc02fa1357d4cc54002d",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2158,
+  "street": false,
+  "vMaxKmh": 321.0,
+  "vMinKmh": 41.9,
+  "version": 1
+}

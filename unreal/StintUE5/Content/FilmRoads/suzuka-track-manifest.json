@@ -1,0 +1,1289 @@
+{
+  "version": 2,
+  "circuitID": "suzuka",
+  "displayName": "Suzuka",
+  "eventName": "Japanese Grand Prix",
+  "circuitName": "Suzuka International Racing Course",
+  "round": 3,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 34.844357587714576,
+    "longitude": 136.5329775140789,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110937.70323254447,
+    "lonMetersPerDeg": 91460.77434557807
+  },
+  "lapLengthMeters": 5800.9,
+  "fiaLengthMeters": 5807.0,
+  "stationCount": 2901,
+  "elevationSource": "DTM dtm-embankment.tif (EPSG:3857, 4.78 m)",
+  "elevationRangeMeters": {
+    "min": -0.92,
+    "max": 39.595,
+    "span": 40.515
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -42.93,
+    "sunYawDeg": -33.29
+  },
+  "glbFile": "SuzukaVenue.glb",
+  "glbSHA256": "4520d5ff03bee7ad739b0ba57f3ab4b774acfa899c1429db11a918a13d614e73",
+  "glbBytes": 53639440,
+  "provenanceFile": "suzuka-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1430.9,
+      -16.3,
+      -866.5
+    ],
+    "max": [
+      1374.6,
+      166.7,
+      1019.5
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -143090.0,
+      -86650.0,
+      -1630.0
+    ],
+    "max": [
+      137460.0,
+      101950.0,
+      16670.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Suzuka_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 1472,
+      "triangles": 736
+    },
+    {
+      "name": "Permanent_Suzuka_Landmark_Accent",
+      "material": "M_FloodlightLED",
+      "vertices": 640,
+      "triangles": 320
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 23216,
+      "triangles": 23208
+    },
+    {
+      "name": "Permanent_Track_Asphalt_Resurfaced",
+      "material": "M_AsphaltResurfaced",
+      "vertices": 15128,
+      "triangles": 15120
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 11608,
+      "triangles": 11604
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1698,
+      "triangles": 566
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 592,
+      "triangles": 590
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2112,
+      "triangles": 1056
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 8636,
+      "triangles": 4318
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 7200,
+      "triangles": 3600
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 15836,
+      "triangles": 7918
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 11608,
+      "triangles": 11604
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 945,
+      "triangles": 315
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 6177,
+      "triangles": 2179
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 63012,
+      "triangles": 31506
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 840,
+      "triangles": 420
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 6004,
+      "triangles": 3002
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 10800,
+      "triangles": 5400
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 15964,
+      "triangles": 7982
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 3156,
+      "triangles": 1578
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 5116,
+      "triangles": 2558
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 6676,
+      "triangles": 3338
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 9276,
+      "triangles": 4638
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 856,
+      "triangles": 428
+    },
+    {
+      "name": "Permanent_TrackDecks",
+      "material": "M_Concrete",
+      "vertices": 756,
+      "triangles": 398
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 28708,
+      "triangles": 14354
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 860,
+      "triangles": 430
+    },
+    {
+      "name": "Permanent_Runoff_PaintedPaint",
+      "material": "M_RunoffPaintedPaint",
+      "vertices": 480,
+      "triangles": 240
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Suzuka TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 322.3,
+      "gltfPositionMeters": [
+        670.907,
+        22.604,
+        80.011
+      ],
+      "gltfTargetMeters": [
+        642.223,
+        15.67,
+        82.936
+      ],
+      "ue5PositionCm": [
+        67090.7,
+        8001.099999999999,
+        2260.4
+      ],
+      "ue5TargetCm": [
+        64222.299999999996,
+        8293.6,
+        1567.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Suzuka TV Sector 2",
+      "trackDistanceStart": 322.3,
+      "trackDistanceEnd": 644.5,
+      "gltfPositionMeters": [
+        874.681,
+        13.682,
+        329.145
+      ],
+      "gltfTargetMeters": [
+        847.093,
+        6.76,
+        331.265
+      ],
+      "ue5PositionCm": [
+        87468.1,
+        32914.5,
+        1368.2
+      ],
+      "ue5TargetCm": [
+        84709.3,
+        33126.5,
+        676.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Suzuka TV Sector 3",
+      "trackDistanceStart": 644.5,
+      "trackDistanceEnd": 966.8,
+      "gltfPositionMeters": [
+        884.652,
+        9.09,
+        621.119
+      ],
+      "gltfTargetMeters": [
+        899.811,
+        1.255,
+        596.963
+      ],
+      "ue5PositionCm": [
+        88465.20000000001,
+        62111.9,
+        909.0
+      ],
+      "ue5TargetCm": [
+        89981.1,
+        59696.299999999996,
+        125.49999999999999
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Suzuka TV Sector 4",
+      "trackDistanceStart": 966.8,
+      "trackDistanceEnd": 1289.1,
+      "gltfPositionMeters": [
+        650.371,
+        15.575,
+        425.895
+      ],
+      "gltfTargetMeters": [
+        668.337,
+        7.593,
+        405.606
+      ],
+      "ue5PositionCm": [
+        65037.1,
+        42589.5,
+        1557.5
+      ],
+      "ue5TargetCm": [
+        66833.7,
+        40560.6,
+        759.3
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-05",
+      "name": "Suzuka TV Sector 5",
+      "trackDistanceStart": 1289.1,
+      "trackDistanceEnd": 1611.4,
+      "gltfPositionMeters": [
+        424.245,
+        29.33,
+        243.756
+      ],
+      "gltfTargetMeters": [
+        446.577,
+        21.608,
+        226.776
+      ],
+      "ue5PositionCm": [
+        42424.5,
+        24375.6,
+        2933.0
+      ],
+      "ue5TargetCm": [
+        44657.7,
+        22677.600000000002,
+        2160.8
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-06",
+      "name": "Suzuka TV Sector 6",
+      "trackDistanceStart": 1611.4,
+      "trackDistanceEnd": 1933.6,
+      "gltfPositionMeters": [
+        360.296,
+        36.639,
+        -63.629
+      ],
+      "gltfTargetMeters": [
+        363.835,
+        28.079,
+        -36.633
+      ],
+      "ue5PositionCm": [
+        36029.6,
+        -6362.9,
+        3663.9
+      ],
+      "ue5TargetCm": [
+        36383.5,
+        -3663.3,
+        2807.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Suzuka TV Sector 7",
+      "trackDistanceStart": 1933.6,
+      "trackDistanceEnd": 2255.9,
+      "gltfPositionMeters": [
+        44.737,
+        39.655,
+        -6.661
+      ],
+      "gltfTargetMeters": [
+        71.303,
+        32.454,
+        -4.48
+      ],
+      "ue5PositionCm": [
+        4473.7,
+        -666.0999999999999,
+        3965.5
+      ],
+      "ue5TargetCm": [
+        7130.299999999999,
+        -448.00000000000006,
+        3245.4
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Suzuka TV Sector 8",
+      "trackDistanceStart": 2255.9,
+      "trackDistanceEnd": 2578.2,
+      "gltfPositionMeters": [
+        -220.282,
+        33.804,
+        127.023
+      ],
+      "gltfTargetMeters": [
+        -190.358,
+        26.528,
+        132.167
+      ],
+      "ue5PositionCm": [
+        -22028.2,
+        12702.3,
+        3380.4
+      ],
+      "ue5TargetCm": [
+        -19035.8,
+        13216.7,
+        2652.7999999999997
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Suzuka TV Sector 9",
+      "trackDistanceStart": 2578.2,
+      "trackDistanceEnd": 2900.5,
+      "gltfPositionMeters": [
+        -271.993,
+        40.382,
+        -204.138
+      ],
+      "gltfTargetMeters": [
+        -255.687,
+        32.234,
+        -182.473
+      ],
+      "ue5PositionCm": [
+        -27199.3,
+        -20413.8,
+        4038.2
+      ],
+      "ue5TargetCm": [
+        -25568.7,
+        -18247.300000000003,
+        3223.4
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Suzuka TV Sector 10",
+      "trackDistanceStart": 2900.5,
+      "trackDistanceEnd": 3222.7,
+      "gltfPositionMeters": [
+        -327.409,
+        46.866,
+        -154.458
+      ],
+      "gltfTargetMeters": [
+        -332.929,
+        39.329,
+        -180.662
+      ],
+      "ue5PositionCm": [
+        -32740.899999999998,
+        -15445.8,
+        4686.6
+      ],
+      "ue5TargetCm": [
+        -33292.899999999994,
+        -18066.2,
+        3932.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Suzuka TV Sector 11",
+      "trackDistanceStart": 3222.7,
+      "trackDistanceEnd": 3545.0,
+      "gltfPositionMeters": [
+        -649.711,
+        42.269,
+        -127.268
+      ],
+      "gltfTargetMeters": [
+        -626.982,
+        34.934,
+        -141.547
+      ],
+      "ue5PositionCm": [
+        -64971.1,
+        -12726.8,
+        4226.9
+      ],
+      "ue5TargetCm": [
+        -62698.2,
+        -14154.699999999999,
+        3493.3999999999996
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Suzuka TV Sector 12",
+      "trackDistanceStart": 3545.0,
+      "trackDistanceEnd": 3867.3,
+      "gltfPositionMeters": [
+        -812.083,
+        47.805,
+        -402.419
+      ],
+      "gltfTargetMeters": [
+        -825.018,
+        40.38,
+        -379.225
+      ],
+      "ue5PositionCm": [
+        -81208.3,
+        -40241.9,
+        4780.5
+      ],
+      "ue5TargetCm": [
+        -82501.8,
+        -37922.5,
+        4038.0000000000005
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Suzuka TV Sector 13",
+      "trackDistanceStart": 3867.3,
+      "trackDistanceEnd": 4189.5,
+      "gltfPositionMeters": [
+        -989.996,
+        43.799,
+        -291.684
+      ],
+      "gltfTargetMeters": [
+        -985.797,
+        37.468,
+        -318.408
+      ],
+      "ue5PositionCm": [
+        -98999.59999999999,
+        -29168.4,
+        4379.9
+      ],
+      "ue5TargetCm": [
+        -98579.7,
+        -31840.800000000003,
+        3746.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Suzuka TV Sector 14",
+      "trackDistanceStart": 4189.5,
+      "trackDistanceEnd": 4511.8,
+      "gltfPositionMeters": [
+        -715.349,
+        36.682,
+        -111.83
+      ],
+      "gltfTargetMeters": [
+        -721.249,
+        28.88,
+        -137.807
+      ],
+      "ue5PositionCm": [
+        -71534.90000000001,
+        -11183.0,
+        3668.2000000000003
+      ],
+      "ue5TargetCm": [
+        -72124.90000000001,
+        -13780.699999999999,
+        2888.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Suzuka TV Sector 15",
+      "trackDistanceStart": 4511.8,
+      "trackDistanceEnd": 4834.1,
+      "gltfPositionMeters": [
+        -396.513,
+        39.813,
+        -42.666
+      ],
+      "gltfTargetMeters": [
+        -418.472,
+        32.43,
+        -28.471
+      ],
+      "ue5PositionCm": [
+        -39651.299999999996,
+        -4266.599999999999,
+        3981.3
+      ],
+      "ue5TargetCm": [
+        -41847.2,
+        -2847.1,
+        3243.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Suzuka TV Sector 16",
+      "trackDistanceStart": 4834.1,
+      "trackDistanceEnd": 5156.4,
+      "gltfPositionMeters": [
+        -87.747,
+        40.205,
+        55.253
+      ],
+      "gltfTargetMeters": [
+        -110.76,
+        32.678,
+        41.257
+      ],
+      "ue5PositionCm": [
+        -8774.7,
+        5525.3,
+        4020.5
+      ],
+      "ue5TargetCm": [
+        -11076.0,
+        4125.7,
+        3267.7999999999997
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Suzuka TV Sector 17",
+      "trackDistanceStart": 5156.4,
+      "trackDistanceEnd": 5478.6,
+      "gltfPositionMeters": [
+        144.329,
+        45.25,
+        -179.993
+      ],
+      "gltfTargetMeters": [
+        142.426,
+        37.599,
+        -153.554
+      ],
+      "ue5PositionCm": [
+        14432.900000000001,
+        -17999.3,
+        4525.0
+      ],
+      "ue5TargetCm": [
+        14242.599999999999,
+        -15355.4,
+        3759.8999999999996
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Suzuka TV Sector 18",
+      "trackDistanceStart": 5478.6,
+      "trackDistanceEnd": 5800.9,
+      "gltfPositionMeters": [
+        459.072,
+        31.966,
+        -163.597
+      ],
+      "gltfTargetMeters": [
+        429.649,
+        25.32,
+        -158.484
+      ],
+      "ue5PositionCm": [
+        45907.2,
+        -16359.7,
+        3196.6
+      ],
+      "ue5TargetCm": [
+        42964.9,
+        -15848.400000000001,
+        2532.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Suzuka Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5800.9,
+      "gltfPositionMeters": [
+        184.257,
+        160.766,
+        -138.437
+      ],
+      "gltfTargetMeters": [
+        4.257,
+        25.766,
+        1.563
+      ],
+      "ue5PositionCm": [
+        18425.7,
+        -13843.7,
+        16076.6
+      ],
+      "ue5TargetCm": [
+        425.7,
+        156.3,
+        2576.6
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 136.5388599,
+    "lat": 34.8447275,
+    "shiftM": 5174.928,
+    "declared": true,
+    "offsetM": 0.117,
+    "gridS": 263.45,
+    "gantryS": 284.36,
+    "timingS": 5769.194,
+    "controlToStartM": 300.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 258.449,
+        "offsetFromStartM": -5.0,
+        "lateralM": -2.083,
+        "side": "left",
+        "eastM": 705.104,
+        "southM": 156.154,
+        "frontS": 260.549
+      },
+      {
+        "number": 2,
+        "s": 250.45,
+        "offsetFromStartM": -13.0,
+        "lateralM": 2.318,
+        "side": "right",
+        "eastM": 696.627,
+        "southM": 152.762,
+        "frontS": 252.549
+      },
+      {
+        "number": 3,
+        "s": 242.45,
+        "offsetFromStartM": -21.0,
+        "lateralM": -2.081,
+        "side": "left",
+        "eastM": 694.96,
+        "southM": 143.786,
+        "frontS": 244.55
+      },
+      {
+        "number": 4,
+        "s": 234.45,
+        "offsetFromStartM": -28.999,
+        "lateralM": 2.319,
+        "side": "right",
+        "eastM": 686.491,
+        "southM": 140.377,
+        "frontS": 236.549
+      },
+      {
+        "number": 5,
+        "s": 226.45,
+        "offsetFromStartM": -37.0,
+        "lateralM": -2.08,
+        "side": "left",
+        "eastM": 684.84,
+        "southM": 131.397,
+        "frontS": 228.549
+      },
+      {
+        "number": 6,
+        "s": 218.45,
+        "offsetFromStartM": -44.999,
+        "lateralM": 2.321,
+        "side": "right",
+        "eastM": 676.373,
+        "southM": 127.98,
+        "frontS": 220.549
+      },
+      {
+        "number": 7,
+        "s": 210.45,
+        "offsetFromStartM": -53.0,
+        "lateralM": -2.078,
+        "side": "left",
+        "eastM": 674.724,
+        "southM": 119.0,
+        "frontS": 212.549
+      },
+      {
+        "number": 8,
+        "s": 202.45,
+        "offsetFromStartM": -60.999,
+        "lateralM": 2.323,
+        "side": "right",
+        "eastM": 666.256,
+        "southM": 115.588,
+        "frontS": 204.55
+      },
+      {
+        "number": 9,
+        "s": 194.449,
+        "offsetFromStartM": -69.0,
+        "lateralM": -2.077,
+        "side": "left",
+        "eastM": 664.595,
+        "southM": 106.61,
+        "frontS": 196.548
+      },
+      {
+        "number": 10,
+        "s": 186.45,
+        "offsetFromStartM": -77.0,
+        "lateralM": 2.324,
+        "side": "right",
+        "eastM": 656.12,
+        "southM": 103.215,
+        "frontS": 188.55
+      },
+      {
+        "number": 11,
+        "s": 178.449,
+        "offsetFromStartM": -85.001,
+        "lateralM": -2.075,
+        "side": "left",
+        "eastM": 654.435,
+        "southM": 94.241,
+        "frontS": 180.547
+      },
+      {
+        "number": 12,
+        "s": 170.45,
+        "offsetFromStartM": -93.0,
+        "lateralM": 2.326,
+        "side": "right",
+        "eastM": 645.949,
+        "southM": 90.874,
+        "frontS": 172.55
+      },
+      {
+        "number": 13,
+        "s": 162.448,
+        "offsetFromStartM": -101.001,
+        "lateralM": -2.073,
+        "side": "left",
+        "eastM": 644.229,
+        "southM": 81.907,
+        "frontS": 164.546
+      },
+      {
+        "number": 14,
+        "s": 154.449,
+        "offsetFromStartM": -109.0,
+        "lateralM": 2.328,
+        "side": "right",
+        "eastM": 635.727,
+        "southM": 78.578,
+        "frontS": 156.55
+      },
+      {
+        "number": 15,
+        "s": 146.448,
+        "offsetFromStartM": -117.002,
+        "lateralM": -2.072,
+        "side": "left",
+        "eastM": 633.966,
+        "southM": 69.62,
+        "frontS": 148.546
+      },
+      {
+        "number": 16,
+        "s": 138.449,
+        "offsetFromStartM": -125.001,
+        "lateralM": 2.329,
+        "side": "right",
+        "eastM": 625.449,
+        "southM": 66.327,
+        "frontS": 140.549
+      },
+      {
+        "number": 17,
+        "s": 130.447,
+        "offsetFromStartM": -133.002,
+        "lateralM": -2.07,
+        "side": "left",
+        "eastM": 623.654,
+        "southM": 57.376,
+        "frontS": 132.546
+      },
+      {
+        "number": 18,
+        "s": 122.448,
+        "offsetFromStartM": -141.002,
+        "lateralM": 2.331,
+        "side": "right",
+        "eastM": 615.127,
+        "southM": 54.111,
+        "frontS": 124.548
+      },
+      {
+        "number": 19,
+        "s": 114.447,
+        "offsetFromStartM": -149.002,
+        "lateralM": -2.068,
+        "side": "left",
+        "eastM": 613.308,
+        "southM": 45.164,
+        "frontS": 116.546
+      },
+      {
+        "number": 20,
+        "s": 106.448,
+        "offsetFromStartM": -157.002,
+        "lateralM": 2.333,
+        "side": "right",
+        "eastM": 604.774,
+        "southM": 41.916,
+        "frontS": 108.547
+      },
+      {
+        "number": 21,
+        "s": 98.447,
+        "offsetFromStartM": -165.002,
+        "lateralM": -2.067,
+        "side": "left",
+        "eastM": 602.944,
+        "southM": 32.972,
+        "frontS": 100.546
+      },
+      {
+        "number": 22,
+        "s": 90.448,
+        "offsetFromStartM": -173.002,
+        "lateralM": 2.334,
+        "side": "right",
+        "eastM": 594.41,
+        "southM": 29.726,
+        "frontS": 92.547
+      }
+    ],
+    "gridStripesS": [
+      263.45,
+      5769.194
+    ],
+    "lightsS": 284.356,
+    "polePaintGapM": 2.489
+  },
+  "centerlineSource": "apple/Stint/Resources/suzuka.geojson + 2 ref snap range(s)",
+  "widthSource": "tumftm-Suzuka.csv (TUMFTM widths, spatial ICP RMS 1.03 m)",
+  "tumRegistration": {
+    "file": "tumftm-Suzuka.csv",
+    "method": "spatial",
+    "rmsM": 1.029,
+    "rmsInlierM": 1.029,
+    "inlierFraction": 1.0,
+    "p95M": 1.963,
+    "mirror": true,
+    "rotationDeg": 0.873,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [],
+  "deckSpans": [
+    {
+      "kind": "track_on_bridge",
+      "s0": 4865.79,
+      "s1": 4909.8,
+      "stations": [
+        2434,
+        2455
+      ],
+      "flatS0": 4866.82,
+      "flatS1": 4902.82,
+      "deckY": 31.442,
+      "clearanceM": 6.2,
+      "lowerS": 2519.05,
+      "lowerY": 25.22,
+      "parapet": true
+    }
+  ],
+  "crossings": [
+    {
+      "s": 319.9,
+      "station": 160,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 140.5,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 1727.71,
+      "station": 864,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 114.96,
+      "level": null,
+      "class": "footway"
+    },
+    {
+      "s": 1731.71,
+      "station": 866,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -65.28,
+      "level": null,
+      "class": "footway"
+    },
+    {
+      "s": 1975.57,
+      "station": 988,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -124.07,
+      "level": -1,
+      "class": "secondary"
+    },
+    {
+      "s": 2677.2,
+      "station": 1339,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 159.09,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2977.21,
+      "station": 1489,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 164.9,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 3109.23,
+      "station": 1555,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 31.71,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 3251.19,
+      "station": 1626,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 92.44,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4529.21,
+      "station": 2265,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 130.08,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4741.04,
+      "station": 2371,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 118.66,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 5312.84,
+      "station": 2657,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -94.34,
+      "level": -1,
+      "class": "secondary"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 886.5,
+    "source": "override pit.polyline_ll",
+    "widthM": 11.0,
+    "entryStation": 2744,
+    "exitStation": 292,
+    "entryS": 5486.86,
+    "exitS": 583.86,
+    "samples": 296,
+    "tunnelSamples": 0
+  },
+  "bankFile": "SuzukaBank.bin",
+  "overrideSHA256": "2a2ad0103df4d077ed88c76be6ceb394582388f777209e859329b33b8bef1563",
+  "overrideInputsSHA256": "569abb46c86b651b29b480b82121c19a1308d83a99f5764bb4a1dd1e32b0cc2e",
+  "venueBoundsMeters": {
+    "min": [
+      -1430.87,
+      -14.34,
+      -866.48
+    ],
+    "max": [
+      1374.56,
+      80.17,
+      1019.54
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm-embankment.tif (EPSG:3857, 4.78 m)",
+    "file": "dtm-embankment.tif",
+    "resolutionM": 4.777,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm-embankment.tif (EPSG:3857, 4.78 m)",
+        "resolutionM": 4.777,
+        "datumOffsetM": 0.0,
+        "file": "dtm-embankment.tif",
+        "crs": "EPSG:3857",
+        "gridCellM": 4.777,
+        "coveragePct": 100.0,
+        "license": "GSI Japan tile terms of use (attribution 'Geospatial Information Authority of Japan', CC BY 4.0 compatible)",
+        "source": "GSI DEM5A laser DTM (5 m) with DEM5B/5C/DEM10B gap fill + embankment fill at 3 bridge-filtered culverts",
+        "retrieved": "2026-12-14T20:08:32Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.379
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.9, \"bridgeShapes\": 83, \"buildingPct\": 22.3, \"buildings\": 468, \"landcover\": true, \"maxRemovalM\": 28.25, \"outsideFilePct\": 59.3, \"pixels\": 13524, \"removedPct\": 65.7, \"treePct\": 49.5, \"waterPct\": 0.5}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.38 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm-embankment.tif (EPSG:3857, 4.78 m)",
+    "reverse": false,
+    "reference": "location-12-49.json",
+    "medianErrorM": 1.41,
+    "p95ErrorM": 3.85,
+    "maxGapM": 50,
+    "lapWeight": 0.0,
+    "referenceSpanM": 40.18,
+    "rawSpanM": 40.51,
+    "spanM": 40.51,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Suzuka_Landmark_Steel",
+      "Permanent_Suzuka_Landmark_Accent",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_Asphalt_Resurfaced",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Paddock",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_TrackDecks",
+      "Permanent_Runoff_Gravel",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_PaintedPaint",
+      "Shoulder_Suzuka",
+      "Land_Suzuka",
+      "Detail_Suzuka"
+    ],
+    "pitMerge": {
+      "stations": 98,
+      "taper": 16,
+      "maxHeightAdjustmentM": 0.4607
+    },
+    "bridges": 0,
+    "instances": 15243,
+    "hism": {
+      "count": 356,
+      "mode": "ground",
+      "seated": 356,
+      "maxAdjustmentM": 5.762,
+      "sourceSHA256": "5ae357928174d52e6b6452b2f71c2464c7df79a2484c9eeadafcf951fc305d41"
+    },
+    "water": {
+      "bodies": 12,
+      "shifted": 12,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 391,
+        "maxExtentM": 387.0
+      },
+      "structure": {
+        "clusters": 15,
+        "maxExtentM": 382.8
+      }
+    },
+    "detail": {
+      "pieces": 6595,
+      "attached": 6564
+    },
+    "bank": true
+  }
+}

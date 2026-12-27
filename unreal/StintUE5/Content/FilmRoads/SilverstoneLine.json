@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0251,
+  "bankSHA256": "17c54c11e6a656ac2d5347203a640f62d7a7828477ce596075004fee87b6f281",
+  "centerlineLapTimeS": 115.529,
+  "circuit": "silverstone",
+  "dRaceRangeM": [
+    -5.968,
+    5.95
+  ],
+  "elapsedS": 12.7,
+  "gainVsCenterlineS": 27.485,
+  "gainVsMinCurvS": 4.19,
+  "kerbStripsMatched": 28,
+  "kerbsSource": "telemetry/geometry/tracks2026/silverstone.kerbs.json",
+  "lapLengthM": 5890.66,
+  "leftKerbFraction": 0.167,
+  "lineSHA256": "1102ea63f8b43d75b3d8ed8fe17f219608ee77be0bc18279cb50658a6d57bc2b",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 92.234,
+  "minTimeLapTimeS": 88.044,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/SilverstoneRoad.bin",
+  "roadSHA256": "496c1ccb8981dc43d54b5a831e11200f8db0c4c0b754ea2973ec4dc9c36aee92",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2946,
+  "street": false,
+  "vMaxKmh": 329.1,
+  "vMinKmh": 62.2,
+  "version": 1
+}

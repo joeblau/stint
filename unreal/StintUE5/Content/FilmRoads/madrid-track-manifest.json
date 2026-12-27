@@ -1,0 +1,1245 @@
+{
+  "version": 2,
+  "circuitID": "madrid",
+  "displayName": "Madrid",
+  "eventName": "Spanish Grand Prix",
+  "circuitName": "Circuito de Madring",
+  "round": 14,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 40.47160948408251,
+    "longitude": -3.6204638282011854,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111043.68017116752,
+    "lonMetersPerDeg": 84803.5662292066
+  },
+  "lapLengthMeters": 5438.4,
+  "fiaLengthMeters": 5414.0,
+  "stationCount": 2722,
+  "elevationSource": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.39,
+    "max": 24.749,
+    "span": 25.139
+  },
+  "maxBankingDegrees": 13.5,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -49.06,
+    "sunYawDeg": -58.79
+  },
+  "glbFile": "MadridVenue.glb",
+  "glbSHA256": "84817e7ae734577b002e01dc5a4eec2f14efd6ee40eff718cd3a79b93070178d",
+  "glbBytes": 51212216,
+  "provenanceFile": "madrid-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -833.9,
+      -37.2,
+      -1423.3
+    ],
+    "max": [
+      1139.7,
+      146.6,
+      1234.4
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -83390.0,
+      -142330.0,
+      -3720.0
+    ],
+    "max": [
+      113970.0,
+      123440.0,
+      14660.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Madrid_M11TunnelLights",
+      "material": "M_TunnelLight",
+      "vertices": 3400,
+      "triangles": 1700
+    },
+    {
+      "name": "Permanent_Madrid_Landmark_Hospitality",
+      "material": "M_GlassDark",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Permanent_Madrid_Landmark_HospitalityRoof",
+      "material": "M_Concrete",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 21784,
+      "triangles": 21776
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 10892,
+      "triangles": 10888
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2499,
+      "triangles": 833
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 602,
+      "triangles": 600
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2436,
+      "triangles": 1218
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4728,
+      "triangles": 2364
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 4424,
+      "triangles": 2212
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 9152,
+      "triangles": 4576
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 10892,
+      "triangles": 10888
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 354,
+      "triangles": 118
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 8905,
+      "triangles": 3185
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 54804,
+      "triangles": 27402
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 5484,
+      "triangles": 2742
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 20096,
+      "triangles": 10048
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 10884,
+      "triangles": 5442
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 24096,
+      "triangles": 12048
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 4360,
+      "triangles": 2180
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 200,
+      "triangles": 100
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 4672,
+      "triangles": 2336
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 8256,
+      "triangles": 4128
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 1168,
+      "triangles": 584
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 1568,
+      "triangles": 784
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Madrid TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 302.1,
+      "gltfPositionMeters": [
+        181.938,
+        9.342667111413325,
+        710.509
+      ],
+      "gltfTargetMeters": [
+        201.328,
+        1.990951345734436,
+        730.433
+      ],
+      "ue5PositionCm": [
+        18193.8,
+        71050.9,
+        934.2667111413325
+      ],
+      "ue5TargetCm": [
+        20132.8,
+        73043.3,
+        199.0951345734436
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Madrid TV Sector 2",
+      "trackDistanceStart": 302.1,
+      "trackDistanceEnd": 604.3,
+      "gltfPositionMeters": [
+        -74.134,
+        9.454244617651105,
+        794.254
+      ],
+      "gltfTargetMeters": [
+        -45.715,
+        1.977163310490662,
+        790.277
+      ],
+      "ue5PositionCm": [
+        -7413.4,
+        79425.40000000001,
+        945.4244617651104
+      ],
+      "ue5TargetCm": [
+        -4571.5,
+        79027.70000000001,
+        197.7163310490662
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Madrid TV Sector 3",
+      "trackDistanceStart": 604.3,
+      "trackDistanceEnd": 906.4,
+      "gltfPositionMeters": [
+        -199.897,
+        14.291598877775426,
+        511.98
+      ],
+      "gltfTargetMeters": [
+        -210.252,
+        6.583169586873114,
+        537.811
+      ],
+      "ue5PositionCm": [
+        -19989.7,
+        51198.0,
+        1429.1598877775425
+      ],
+      "ue5TargetCm": [
+        -21025.2,
+        53781.100000000006,
+        658.3169586873114
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Madrid TV Sector 4",
+      "trackDistanceStart": 906.4,
+      "trackDistanceEnd": 1208.5,
+      "gltfPositionMeters": [
+        -370.132,
+        18.58935348761354,
+        257.945
+      ],
+      "gltfTargetMeters": [
+        -344.632,
+        11.003141496116973,
+        269.708
+      ],
+      "ue5PositionCm": [
+        -37013.2,
+        25794.5,
+        1858.935348761354
+      ],
+      "ue5TargetCm": [
+        -34463.2,
+        26970.800000000003,
+        1100.3141496116973
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Madrid TV Sector 5",
+      "trackDistanceStart": 1208.5,
+      "trackDistanceEnd": 1510.7,
+      "gltfPositionMeters": [
+        -342.118,
+        22.30952909955285,
+        -30.559
+      ],
+      "gltfTargetMeters": [
+        -312.223,
+        14.755965062016857,
+        -15.202
+      ],
+      "ue5PositionCm": [
+        -34211.8,
+        -3055.9,
+        2230.952909955285
+      ],
+      "ue5TargetCm": [
+        -31222.300000000003,
+        -1520.2,
+        1475.5965062016858
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-06",
+      "name": "Madrid TV Sector 6",
+      "trackDistanceStart": 1510.7,
+      "trackDistanceEnd": 1812.8,
+      "gltfPositionMeters": [
+        -370.794,
+        31.257315184213116,
+        -315.973
+      ],
+      "gltfTargetMeters": [
+        -387.975,
+        22.758357153155398,
+        -293.989
+      ],
+      "ue5PositionCm": [
+        -37079.4,
+        -31597.300000000003,
+        3125.7315184213116
+      ],
+      "ue5TargetCm": [
+        -38797.5,
+        -29398.899999999998,
+        2275.83571531554
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Madrid TV Sector 7",
+      "trackDistanceStart": 1812.8,
+      "trackDistanceEnd": 2114.9,
+      "gltfPositionMeters": [
+        -436.644,
+        23.180481748221105,
+        -578.562
+      ],
+      "gltfTargetMeters": [
+        -413.921,
+        16.462251864486174,
+        -562.507
+      ],
+      "ue5PositionCm": [
+        -43664.4,
+        -57856.200000000004,
+        2318.0481748221105
+      ],
+      "ue5TargetCm": [
+        -41392.1,
+        -56250.7,
+        1646.2251864486173
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Madrid TV Sector 8",
+      "trackDistanceStart": 2114.9,
+      "trackDistanceEnd": 2417.0,
+      "gltfPositionMeters": [
+        -378.082,
+        19.880952582782463,
+        -830.489
+      ],
+      "gltfTargetMeters": [
+        -350.764,
+        11.556253428875738,
+        -825.049
+      ],
+      "ue5PositionCm": [
+        -37808.2,
+        -83048.90000000001,
+        1988.0952582782463
+      ],
+      "ue5TargetCm": [
+        -35076.4,
+        -82504.9,
+        1155.6253428875739
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Madrid TV Sector 9",
+      "trackDistanceStart": 2417.0,
+      "trackDistanceEnd": 2719.2,
+      "gltfPositionMeters": [
+        -190.112,
+        16.08224112049533,
+        -998.704
+      ],
+      "gltfTargetMeters": [
+        -216.79,
+        8.329029368942392,
+        -989.288
+      ],
+      "ue5PositionCm": [
+        -19011.2,
+        -99870.4,
+        1608.224112049533
+      ],
+      "ue5TargetCm": [
+        -21679.0,
+        -98928.8,
+        832.9029368942391
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Madrid TV Sector 10",
+      "trackDistanceStart": 2719.2,
+      "trackDistanceEnd": 3021.3,
+      "gltfPositionMeters": [
+        -211.289,
+        18.215553480243802,
+        -704.517
+      ],
+      "gltfTargetMeters": [
+        -218.579,
+        11.193286964168184,
+        -731.343
+      ],
+      "ue5PositionCm": [
+        -21128.899999999998,
+        -70451.70000000001,
+        1821.5553480243802
+      ],
+      "ue5TargetCm": [
+        -21857.9,
+        -73134.3,
+        1119.3286964168185
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Madrid TV Sector 11",
+      "trackDistanceStart": 3021.3,
+      "trackDistanceEnd": 3323.4,
+      "gltfPositionMeters": [
+        -314.45,
+        17.75624773911372,
+        -463.096
+      ],
+      "gltfTargetMeters": [
+        -315.022,
+        10.60631721721777,
+        -490.957
+      ],
+      "ue5PositionCm": [
+        -31445.0,
+        -46309.6,
+        1775.6247739113721
+      ],
+      "ue5TargetCm": [
+        -31502.2,
+        -49095.7,
+        1060.631721721777
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Madrid TV Sector 12",
+      "trackDistanceStart": 3323.4,
+      "trackDistanceEnd": 3625.6,
+      "gltfPositionMeters": [
+        -212.052,
+        15.672269017893809,
+        -214.074
+      ],
+      "gltfTargetMeters": [
+        -199.568,
+        8.272436020822907,
+        -239.405
+      ],
+      "ue5PositionCm": [
+        -21205.2,
+        -21407.4,
+        1567.226901789381
+      ],
+      "ue5TargetCm": [
+        -19956.800000000003,
+        -23940.5,
+        827.2436020822906
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Madrid TV Sector 13",
+      "trackDistanceStart": 3625.6,
+      "trackDistanceEnd": 3927.7,
+      "gltfPositionMeters": [
+        63.456,
+        14.454947055835925,
+        -191.922
+      ],
+      "gltfTargetMeters": [
+        61.036,
+        6.7836474191069565,
+        -164.174
+      ],
+      "ue5PositionCm": [
+        6345.6,
+        -19192.2,
+        1445.4947055835926
+      ],
+      "ue5TargetCm": [
+        6103.6,
+        -16417.4,
+        678.3647419106957
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Madrid TV Sector 14",
+      "trackDistanceStart": 3927.7,
+      "trackDistanceEnd": 4229.8,
+      "gltfPositionMeters": [
+        273.097,
+        10.145799768109004,
+        41.708
+      ],
+      "gltfTargetMeters": [
+        254.238,
+        2.554936330688176,
+        20.533
+      ],
+      "ue5PositionCm": [
+        27309.699999999997,
+        4170.8,
+        1014.5799768109005
+      ],
+      "ue5TargetCm": [
+        25423.8,
+        2053.3,
+        255.49363306881762
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Madrid TV Sector 15",
+      "trackDistanceStart": 4229.8,
+      "trackDistanceEnd": 4532.0,
+      "gltfPositionMeters": [
+        490.371,
+        10.336263016276352,
+        162.956
+      ],
+      "gltfTargetMeters": [
+        465.225,
+        2.9423961208365514,
+        151.086
+      ],
+      "ue5PositionCm": [
+        49037.1,
+        16295.599999999999,
+        1033.6263016276353
+      ],
+      "ue5TargetCm": [
+        46522.5,
+        15108.600000000002,
+        294.2396120836551
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Madrid TV Sector 16",
+      "trackDistanceStart": 4532.0,
+      "trackDistanceEnd": 4834.1,
+      "gltfPositionMeters": [
+        590.242,
+        10.130331111633229,
+        317.522
+      ],
+      "gltfTargetMeters": [
+        578.401,
+        2.5950899242463703,
+        342.763
+      ],
+      "ue5PositionCm": [
+        59024.2,
+        31752.2,
+        1013.0331111633229
+      ],
+      "ue5TargetCm": [
+        57840.1,
+        34276.299999999996,
+        259.50899242463703
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Madrid TV Sector 17",
+      "trackDistanceStart": 4834.1,
+      "trackDistanceEnd": 5136.2,
+      "gltfPositionMeters": [
+        735.471,
+        10.354990512658846,
+        565.816
+      ],
+      "gltfTargetMeters": [
+        710.482,
+        2.9374446094190994,
+        553.537
+      ],
+      "ue5PositionCm": [
+        73547.1,
+        56581.600000000006,
+        1035.4990512658846
+      ],
+      "ue5TargetCm": [
+        71048.2,
+        55353.700000000004,
+        293.74446094190995
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Madrid TV Sector 18",
+      "trackDistanceStart": 5136.2,
+      "trackDistanceEnd": 5438.4,
+      "gltfPositionMeters": [
+        487.245,
+        10.384279908527446,
+        705.45
+      ],
+      "gltfTargetMeters": [
+        499.155,
+        2.9900297055293894,
+        680.363
+      ],
+      "ue5PositionCm": [
+        48724.5,
+        70545.0,
+        1038.4279908527446
+      ],
+      "ue5TargetCm": [
+        49915.5,
+        68036.3,
+        299.00297055293896
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Madrid Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5438.4,
+      "gltfPositionMeters": [
+        168.788,
+        142.309,
+        -153.745
+      ],
+      "gltfTargetMeters": [
+        -11.212,
+        7.309,
+        -13.745
+      ],
+      "ue5PositionCm": [
+        16878.8,
+        -15374.5,
+        14230.9
+      ],
+      "ue5TargetCm": [
+        -1121.2,
+        -1374.5,
+        730.9
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -3.616321,
+    "lat": 40.4652531,
+    "shiftM": 0.285,
+    "declared": true,
+    "offsetM": 0.005,
+    "gridS": 0.0,
+    "gantryS": 0.0,
+    "timingS": 5239.35,
+    "controlToStartM": 199.0,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 5426.351,
+        "offsetFromStartM": -12.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 362.777,
+        "southM": 701.621,
+        "frontS": 5428.45
+      },
+      {
+        "number": 2,
+        "s": 5418.351,
+        "offsetFromStartM": -20.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 371.408,
+        "southM": 704.597,
+        "frontS": 5420.451
+      },
+      {
+        "number": 3,
+        "s": 5410.35,
+        "offsetFromStartM": -28.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 378.543,
+        "southM": 698.902,
+        "frontS": 5412.451
+      },
+      {
+        "number": 4,
+        "s": 5402.351,
+        "offsetFromStartM": -36.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 387.175,
+        "southM": 701.877,
+        "frontS": 5404.451
+      },
+      {
+        "number": 5,
+        "s": 5394.351,
+        "offsetFromStartM": -44.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 394.313,
+        "southM": 696.185,
+        "frontS": 5396.45
+      },
+      {
+        "number": 6,
+        "s": 5386.351,
+        "offsetFromStartM": -52.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 402.944,
+        "southM": 699.163,
+        "frontS": 5388.45
+      },
+      {
+        "number": 7,
+        "s": 5378.35,
+        "offsetFromStartM": -60.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 410.081,
+        "southM": 693.47,
+        "frontS": 5380.45
+      },
+      {
+        "number": 8,
+        "s": 5370.35,
+        "offsetFromStartM": -68.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 418.712,
+        "southM": 696.449,
+        "frontS": 5372.449
+      },
+      {
+        "number": 9,
+        "s": 5362.35,
+        "offsetFromStartM": -76.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 425.85,
+        "southM": 690.755,
+        "frontS": 5364.449
+      },
+      {
+        "number": 10,
+        "s": 5354.35,
+        "offsetFromStartM": -84.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 434.479,
+        "southM": 693.737,
+        "frontS": 5356.45
+      },
+      {
+        "number": 11,
+        "s": 5346.35,
+        "offsetFromStartM": -92.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 441.616,
+        "southM": 688.042,
+        "frontS": 5348.45
+      },
+      {
+        "number": 12,
+        "s": 5338.351,
+        "offsetFromStartM": -100.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 450.246,
+        "southM": 691.023,
+        "frontS": 5340.45
+      },
+      {
+        "number": 13,
+        "s": 5330.351,
+        "offsetFromStartM": -108.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 457.384,
+        "southM": 685.329,
+        "frontS": 5332.451
+      },
+      {
+        "number": 14,
+        "s": 5322.351,
+        "offsetFromStartM": -116.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 466.015,
+        "southM": 688.308,
+        "frontS": 5324.451
+      },
+      {
+        "number": 15,
+        "s": 5314.35,
+        "offsetFromStartM": -124.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 473.152,
+        "southM": 682.613,
+        "frontS": 5316.45
+      },
+      {
+        "number": 16,
+        "s": 5306.35,
+        "offsetFromStartM": -132.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 481.784,
+        "southM": 685.59,
+        "frontS": 5308.45
+      },
+      {
+        "number": 17,
+        "s": 5298.351,
+        "offsetFromStartM": -140.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 488.919,
+        "southM": 679.895,
+        "frontS": 5300.451
+      },
+      {
+        "number": 18,
+        "s": 5290.35,
+        "offsetFromStartM": -148.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 497.55,
+        "southM": 682.872,
+        "frontS": 5292.451
+      },
+      {
+        "number": 19,
+        "s": 5282.351,
+        "offsetFromStartM": -156.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 504.686,
+        "southM": 677.175,
+        "frontS": 5284.45
+      },
+      {
+        "number": 20,
+        "s": 5274.35,
+        "offsetFromStartM": -164.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 513.318,
+        "southM": 680.149,
+        "frontS": 5276.45
+      },
+      {
+        "number": 21,
+        "s": 5266.35,
+        "offsetFromStartM": -172.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 520.451,
+        "southM": 674.449,
+        "frontS": 5268.451
+      },
+      {
+        "number": 22,
+        "s": 5258.35,
+        "offsetFromStartM": -180.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 529.084,
+        "southM": 677.421,
+        "frontS": 5260.45
+      }
+    ],
+    "gridStripesS": [
+      0.0,
+      5239.35
+    ],
+    "lightsS": 0.0,
+    "polePaintGapM": 9.34
+  },
+  "centerlineSource": "circuits/madrid.ref.geojson (role=centerline)",
+  "widthSource": "default_half_m",
+  "tumRegistration": {},
+  "tunnelSpans": [
+    {
+      "s0": 1414.97,
+      "s1": 1480.46,
+      "lengthM": 65.49,
+      "stations": [
+        709,
+        741
+      ],
+      "name": "M-11 underpass 1 (after T6)",
+      "explicit": true,
+      "shell": false,
+      "shellHalfWidthM": 7.7
+    },
+    {
+      "s0": 3890.3,
+      "s1": 4016.9,
+      "lengthM": 126.59,
+      "stations": [
+        1948,
+        2010
+      ],
+      "name": "M-11 underpass 2 (T17-T18)",
+      "explicit": true,
+      "shell": false,
+      "shellHalfWidthM": 7.7
+    }
+  ],
+  "overpasses": [
+    {
+      "s": 1448.37,
+      "station": 725,
+      "kind": "road",
+      "clearanceM": 5.6,
+      "deckDepthM": 1.4,
+      "widthM": 60.0,
+      "spanM": 24.4,
+      "yawDeg": -15.677,
+      "trackYawDeg": -105.677,
+      "gltfMeters": [
+        -312.923,
+        14.028,
+        -95.98
+      ],
+      "label": "M-11 motorway deck, underpass 1",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3953.21,
+      "station": 1979,
+      "kind": "road",
+      "clearanceM": 6.0,
+      "deckDepthM": 1.6,
+      "widthM": 118.0,
+      "spanM": 24.4,
+      "yawDeg": 150.561,
+      "trackYawDeg": 60.561,
+      "gltfMeters": [
+        172.586,
+        2.177,
+        -63.824
+      ],
+      "label": "M-11 motorway and access roads deck, underpass 2",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4021.69,
+      "station": 2013,
+      "kind": "footbridge",
+      "clearanceM": null,
+      "deckDepthM": null,
+      "widthM": null,
+      "spanM": null,
+      "yawDeg": 80.45,
+      "trackYawDeg": 55.543,
+      "gltfMeters": [
+        204.101,
+        1.682,
+        -3.653
+      ],
+      "label": "footbridge",
+      "confirmed": false,
+      "source": "overture"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 3935.7,
+      "station": 1970,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -43.27,
+      "level": 1,
+      "class": "trunk"
+    },
+    {
+      "s": 4021.69,
+      "station": 2013,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 80.45,
+      "level": 1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 901.9,
+    "source": "circuits/madrid.ref.geojson role=pit",
+    "widthM": 9.0,
+    "entryStation": 2485,
+    "exitStation": 260,
+    "entryS": 4964.58,
+    "exitS": 519.18,
+    "samples": 301,
+    "tunnelSamples": 0
+  },
+  "bankFile": "MadridBank.bin",
+  "overrideSHA256": "6ef29457e5da6cedd199ab78635ad59e5a326a40e3e09efbcce48c652eb8aed9",
+  "overrideInputsSHA256": "16a66d10d093cc69b4f0b44226bfb0a4273b02fab874f388f1d7248984514fb8",
+  "venueBoundsMeters": {
+    "min": [
+      -833.95,
+      -35.18,
+      -1423.33
+    ],
+    "max": [
+      1139.65,
+      48.07,
+      1234.39
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+    "file": "dtm.tif",
+    "resolutionM": 5.0,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+        "resolutionM": 5.0,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:25830",
+        "gridCellM": 5.0,
+        "coveragePct": 100.0,
+        "license": "CC BY 4.0 (scne.es, Instituto Geogr\u00e1fico Nacional)",
+        "source": "IGN PNOA MDT05 (5 m LiDAR DTM)",
+        "retrieved": "2026-12-14T21:22:58Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.993
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 2.0, \"bridgeShapes\": 78, \"buildingPct\": 24.7, \"buildings\": 513, \"landcover\": true, \"maxRemovalM\": 23.2, \"outsideFilePct\": 58.9, \"pixels\": 14391, \"removedPct\": 36.9, \"treePct\": 13.9, \"waterPct\": 0.0}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.99 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:25830, 5.00 m)",
+    "reverse": false,
+    "reference": "location-63-49.json",
+    "medianErrorM": 2.09,
+    "p95ErrorM": 5.19,
+    "maxGapM": 86,
+    "lapWeight": 0.0,
+    "referenceSpanM": 24.42,
+    "rawSpanM": 25.14,
+    "spanM": 25.11,
+    "maxAdjustmentM": 0.04,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Madrid_M11TunnelLights",
+      "Permanent_Madrid_Landmark_Hospitality",
+      "Permanent_Madrid_Landmark_HospitalityRoof",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Shoulder_Madrid",
+      "Land_Madrid",
+      "Detail_Madrid"
+    ],
+    "pitMerge": {
+      "stations": 7,
+      "taper": 7,
+      "maxHeightAdjustmentM": 0.2802
+    },
+    "bridges": 0,
+    "instances": 2512,
+    "hism": {
+      "count": 448,
+      "mode": "ground",
+      "seated": 448,
+      "maxAdjustmentM": 3.854,
+      "sourceSHA256": "75cc8b2e6e7939db80523a7d361722d3cdb4ce369c8a79efbdf3ca2b43b06a70"
+    },
+    "water": {
+      "bodies": 10,
+      "shifted": 10,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 455,
+        "maxExtentM": 332.6
+      },
+      "structure": {
+        "clusters": 12,
+        "maxExtentM": 276.7
+      }
+    },
+    "detail": {
+      "pieces": 6531,
+      "attached": 6526
+    },
+    "bank": true
+  }
+}

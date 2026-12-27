@@ -1,0 +1,1230 @@
+{
+  "version": 2,
+  "circuitID": "budapest",
+  "displayName": "Hungaroring",
+  "eventName": "Hungarian Grand Prix",
+  "circuitName": "Hungaroring",
+  "round": 11,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 47.582197286633836,
+    "longitude": 19.25014503446935,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111182.155503817,
+    "lonMetersPerDeg": 75225.92687410816
+  },
+  "lapLengthMeters": 4370.1,
+  "fiaLengthMeters": 4381.0,
+  "stationCount": 2186,
+  "elevationSource": "DTM dtm.tif (EPSG:4326, 2.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.974,
+    "max": 36.224,
+    "span": 37.198
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -44.72,
+    "sunYawDeg": -23.09
+  },
+  "glbFile": "BudapestVenue.glb",
+  "glbSHA256": "f11e5536cda027bacd068f8462f64ed9e73c02da3cec373a2bb2982f6e64fb83",
+  "glbBytes": 45745184,
+  "provenanceFile": "budapest-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1012.0,
+      -28.5,
+      -1112.7
+    ],
+    "max": [
+      903.3,
+      212.9,
+      935.0
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -101200.0,
+      -111270.0,
+      -2850.0
+    ],
+    "max": [
+      90330.0,
+      93500.0,
+      21290.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 17496,
+      "triangles": 17488
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 8748,
+      "triangles": 8744
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1836,
+      "triangles": 612
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 712,
+      "triangles": 710
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2664,
+      "triangles": 1332
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4868,
+      "triangles": 2434
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 9344,
+      "triangles": 4672
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 14212,
+      "triangles": 7106
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 8748,
+      "triangles": 8744
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 81,
+      "triangles": 27
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 1202,
+      "triangles": 414
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 36816,
+      "triangles": 18408
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 6552,
+      "triangles": 3276
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 6264,
+      "triangles": 3132
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 6544,
+      "triangles": 3272
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 8672,
+      "triangles": 4336
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 18752,
+      "triangles": 9376
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 3732,
+      "triangles": 1866
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 1884,
+      "triangles": 942
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 856,
+      "triangles": 428
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 256,
+      "triangles": 128
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 192,
+      "triangles": 96
+    },
+    {
+      "name": "Permanent_Runoff_Asphalt",
+      "material": "M_RunoffAsphalt",
+      "vertices": 31932,
+      "triangles": 15966
+    },
+    {
+      "name": "Permanent_Runoff_Grass",
+      "material": "M_RunoffGrass",
+      "vertices": 4384,
+      "triangles": 2192
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 18512,
+      "triangles": 9256
+    },
+    {
+      "name": "Permanent_Runoff_Sadu",
+      "material": "M_RunoffSadu",
+      "vertices": 732,
+      "triangles": 366
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Budapest TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 242.8,
+      "gltfPositionMeters": [
+        -197.993,
+        44.599424167079114,
+        287.63
+      ],
+      "gltfTargetMeters": [
+        -199.488,
+        37.20123223724669,
+        315.41
+      ],
+      "ue5PositionCm": [
+        -19799.3,
+        28763.0,
+        4459.942416707911
+      ],
+      "ue5TargetCm": [
+        -19948.8,
+        31541.000000000004,
+        3720.123223724669
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Budapest TV Sector 2",
+      "trackDistanceStart": 242.8,
+      "trackDistanceEnd": 485.6,
+      "gltfPositionMeters": [
+        -389.758,
+        41.03617266687773,
+        136.815
+      ],
+      "gltfTargetMeters": [
+        -391.189,
+        34.15490414242895,
+        164.445
+      ],
+      "ue5PositionCm": [
+        -38975.799999999996,
+        13681.5,
+        4103.617266687773
+      ],
+      "ue5TargetCm": [
+        -39118.9,
+        16444.5,
+        3415.4904142428945
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Budapest TV Sector 3",
+      "trackDistanceStart": 485.6,
+      "trackDistanceEnd": 728.3,
+      "gltfPositionMeters": [
+        -612.49,
+        34.386075230424126,
+        9.96
+      ],
+      "gltfTargetMeters": [
+        -581.142,
+        27.402260638603195,
+        14.513
+      ],
+      "ue5PositionCm": [
+        -61249.0,
+        996.0000000000001,
+        3438.6075230424126
+      ],
+      "ue5TargetCm": [
+        -58114.200000000004,
+        1451.3,
+        2740.2260638603193
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-04",
+      "name": "Budapest TV Sector 4",
+      "trackDistanceStart": 728.3,
+      "trackDistanceEnd": 971.1,
+      "gltfPositionMeters": [
+        -368.18,
+        30.406746962555555,
+        -7.005
+      ],
+      "gltfTargetMeters": [
+        -394.244,
+        23.014974923603965,
+        2.395
+      ],
+      "ue5PositionCm": [
+        -36818.0,
+        -700.5,
+        3040.6746962555553
+      ],
+      "ue5TargetCm": [
+        -39424.4,
+        239.5,
+        2301.4974923603963
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Budapest TV Sector 5",
+      "trackDistanceStart": 971.1,
+      "trackDistanceEnd": 1213.9,
+      "gltfPositionMeters": [
+        -192.787,
+        28.55416206424469,
+        177.196
+      ],
+      "gltfTargetMeters": [
+        -202.887,
+        22.11124449769394,
+        150.38
+      ],
+      "ue5PositionCm": [
+        -19278.7,
+        17719.6,
+        2855.416206424469
+      ],
+      "ue5TargetCm": [
+        -20288.7,
+        15038.0,
+        2211.124449769394
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-06",
+      "name": "Budapest TV Sector 6",
+      "trackDistanceStart": 1213.9,
+      "trackDistanceEnd": 1456.7,
+      "gltfPositionMeters": [
+        -212.444,
+        12.68723390238287,
+        -36.159
+      ],
+      "gltfTargetMeters": [
+        -188.762,
+        6.581201802200053,
+        -18.028
+      ],
+      "ue5PositionCm": [
+        -21244.399999999998,
+        -3615.9,
+        1268.723390238287
+      ],
+      "ue5TargetCm": [
+        -18876.2,
+        -1802.8,
+        658.1201802200053
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-07",
+      "name": "Budapest TV Sector 7",
+      "trackDistanceStart": 1456.7,
+      "trackDistanceEnd": 1699.5,
+      "gltfPositionMeters": [
+        -104.535,
+        10.129511658700999,
+        -263.421
+      ],
+      "gltfTargetMeters": [
+        -92.248,
+        2.53490141397923,
+        -239.531
+      ],
+      "ue5PositionCm": [
+        -10453.5,
+        -26342.1,
+        1012.9511658700999
+      ],
+      "ue5TargetCm": [
+        -9224.800000000001,
+        -23953.100000000002,
+        253.490141397923
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Budapest TV Sector 8",
+      "trackDistanceStart": 1699.5,
+      "trackDistanceEnd": 1942.3,
+      "gltfPositionMeters": [
+        54.721,
+        19.31693489700654,
+        -463.364
+      ],
+      "gltfTargetMeters": [
+        32.345,
+        11.54849651332945,
+        -445.194
+      ],
+      "ue5PositionCm": [
+        5472.099999999999,
+        -46336.399999999994,
+        1931.693489700654
+      ],
+      "ue5TargetCm": [
+        3234.5,
+        -44519.4,
+        1154.849651332945
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Budapest TV Sector 9",
+      "trackDistanceStart": 1942.3,
+      "trackDistanceEnd": 2185.0,
+      "gltfPositionMeters": [
+        13.945,
+        22.685162501857135,
+        -704.957
+      ],
+      "gltfTargetMeters": [
+        9.899,
+        14.553305564160977,
+        -677.661
+      ],
+      "ue5PositionCm": [
+        1394.5,
+        -70495.7,
+        2268.5162501857135
+      ],
+      "ue5TargetCm": [
+        989.8999999999999,
+        -67766.09999999999,
+        1455.3305564160978
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-10",
+      "name": "Budapest TV Sector 10",
+      "trackDistanceStart": 2185.0,
+      "trackDistanceEnd": 2427.8,
+      "gltfPositionMeters": [
+        200.432,
+        31.461055373194434,
+        -549.28
+      ],
+      "gltfTargetMeters": [
+        204.356,
+        23.673127820827503,
+        -574.829
+      ],
+      "ue5PositionCm": [
+        20043.199999999997,
+        -54928.0,
+        3146.1055373194436
+      ],
+      "ue5TargetCm": [
+        20435.6,
+        -57482.899999999994,
+        2367.3127820827503
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Budapest TV Sector 11",
+      "trackDistanceStart": 2427.8,
+      "trackDistanceEnd": 2670.6,
+      "gltfPositionMeters": [
+        250.477,
+        32.16495041686946,
+        -339.441
+      ],
+      "gltfTargetMeters": [
+        266.308,
+        24.834057502460347,
+        -360.294
+      ],
+      "ue5PositionCm": [
+        25047.7,
+        -33944.1,
+        3216.495041686946
+      ],
+      "ue5TargetCm": [
+        26630.8,
+        -36029.4,
+        2483.4057502460346
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Budapest TV Sector 12",
+      "trackDistanceStart": 2670.6,
+      "trackDistanceEnd": 2913.4,
+      "gltfPositionMeters": [
+        436.159,
+        35.67741639235209,
+        -203.737
+      ],
+      "gltfTargetMeters": [
+        417.978,
+        27.965259899791615,
+        -222.363
+      ],
+      "ue5PositionCm": [
+        43615.9,
+        -20373.7,
+        3567.7416392352093
+      ],
+      "ue5TargetCm": [
+        41797.8,
+        -22236.3,
+        2796.5259899791613
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Budapest TV Sector 13",
+      "trackDistanceStart": 2913.4,
+      "trackDistanceEnd": 3156.2,
+      "gltfPositionMeters": [
+        476.101,
+        39.24640848166199,
+        9.619
+      ],
+      "gltfTargetMeters": [
+        449.862,
+        31.470476721841393,
+        7.791
+      ],
+      "ue5PositionCm": [
+        47610.1,
+        961.9,
+        3924.640848166199
+      ],
+      "ue5TargetCm": [
+        44986.200000000004,
+        779.1,
+        3147.047672184139
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Budapest TV Sector 14",
+      "trackDistanceStart": 3156.2,
+      "trackDistanceEnd": 3399.0,
+      "gltfPositionMeters": [
+        365.86,
+        40.833112259647415,
+        206.753
+      ],
+      "gltfTargetMeters": [
+        391.868,
+        33.84679057152098,
+        208.613
+      ],
+      "ue5PositionCm": [
+        36586.0,
+        20675.3,
+        4083.3112259647414
+      ],
+      "ue5TargetCm": [
+        39186.8,
+        20861.3,
+        3384.679057152098
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Budapest TV Sector 15",
+      "trackDistanceStart": 3399.0,
+      "trackDistanceEnd": 3641.7,
+      "gltfPositionMeters": [
+        217.824,
+        36.969530274584976,
+        416.586
+      ],
+      "gltfTargetMeters": [
+        229.734,
+        30.158738518387114,
+        388.248
+      ],
+      "ue5PositionCm": [
+        21782.4,
+        41658.6,
+        3696.9530274584977
+      ],
+      "ue5TargetCm": [
+        22973.4,
+        38824.799999999996,
+        3015.8738518387113
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-16",
+      "name": "Budapest TV Sector 16",
+      "trackDistanceStart": 3641.7,
+      "trackDistanceEnd": 3884.5,
+      "gltfPositionMeters": [
+        19.837,
+        32.00403705675928,
+        237.775
+      ],
+      "gltfTargetMeters": [
+        42.349,
+        24.385745225928623,
+        254.916
+      ],
+      "ue5PositionCm": [
+        1983.7,
+        23777.5,
+        3200.403705675928
+      ],
+      "ue5TargetCm": [
+        4234.9,
+        25491.6,
+        2438.574522592862
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-17",
+      "name": "Budapest TV Sector 17",
+      "trackDistanceStart": 3884.5,
+      "trackDistanceEnd": 4127.3,
+      "gltfPositionMeters": [
+        155.448,
+        39.93072024351065,
+        418.673
+      ],
+      "gltfTargetMeters": [
+        127.405,
+        32.09519197609665,
+        413.716
+      ],
+      "ue5PositionCm": [
+        15544.800000000001,
+        41867.3,
+        3993.072024351065
+      ],
+      "ue5TargetCm": [
+        12740.5,
+        41371.6,
+        3209.519197609665
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-18",
+      "name": "Budapest TV Sector 18",
+      "trackDistanceStart": 4127.3,
+      "trackDistanceEnd": 4370.1,
+      "gltfPositionMeters": [
+        -7.863,
+        43.36889413133353,
+        437.359
+      ],
+      "gltfTargetMeters": [
+        -9.278,
+        36.02709826732996,
+        465.038
+      ],
+      "ue5PositionCm": [
+        -786.3000000000001,
+        43735.9,
+        4336.889413133354
+      ],
+      "ue5TargetCm": [
+        -927.8000000000001,
+        46503.8,
+        3602.709826732996
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Budapest Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4370.1,
+      "gltfPositionMeters": [
+        187.452,
+        158.502,
+        -148.135
+      ],
+      "gltfTargetMeters": [
+        7.452,
+        23.502,
+        -8.135
+      ],
+      "ue5PositionCm": [
+        18745.2,
+        -14813.5,
+        15850.2
+      ],
+      "ue5TargetCm": [
+        745.2,
+        -813.5,
+        2350.2
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 19.2487261,
+    "lat": 47.5787042,
+    "shiftM": 0.0,
+    "declared": true,
+    "offsetM": 0.0,
+    "gridS": 40.0,
+    "gantryS": 40.0,
+    "timingS": 0.0,
+    "controlToStartM": 40.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 36.464,
+        "offsetFromStartM": -3.536,
+        "lateralM": -2.087,
+        "side": "left",
+        "eastM": -136.763,
+        "southM": 367.554,
+        "frontS": 38.564
+      },
+      {
+        "number": 2,
+        "s": 28.468,
+        "offsetFromStartM": -11.532,
+        "lateralM": 2.319,
+        "side": "right",
+        "eastM": -127.755,
+        "southM": 369.042,
+        "frontS": 30.568
+      },
+      {
+        "number": 3,
+        "s": 20.464,
+        "offsetFromStartM": -19.536,
+        "lateralM": -2.075,
+        "side": "left",
+        "eastM": -124.188,
+        "southM": 377.447,
+        "frontS": 22.564
+      },
+      {
+        "number": 4,
+        "s": 12.468,
+        "offsetFromStartM": -27.532,
+        "lateralM": 2.332,
+        "side": "right",
+        "eastM": -115.18,
+        "southM": 378.935,
+        "frontS": 14.568
+      },
+      {
+        "number": 5,
+        "s": 4.464,
+        "offsetFromStartM": -35.535,
+        "lateralM": -2.062,
+        "side": "left",
+        "eastM": -111.613,
+        "southM": 387.339,
+        "frontS": 6.564
+      },
+      {
+        "number": 6,
+        "s": 4368.371,
+        "offsetFromStartM": -43.532,
+        "lateralM": 2.344,
+        "side": "right",
+        "eastM": -102.605,
+        "southM": 388.827,
+        "frontS": 4370.471
+      },
+      {
+        "number": 7,
+        "s": 4360.367,
+        "offsetFromStartM": -51.535,
+        "lateralM": -2.049,
+        "side": "left",
+        "eastM": -99.037,
+        "southM": 397.231,
+        "frontS": 4362.467
+      },
+      {
+        "number": 8,
+        "s": 4352.371,
+        "offsetFromStartM": -59.532,
+        "lateralM": 2.357,
+        "side": "right",
+        "eastM": -90.029,
+        "southM": 398.719,
+        "frontS": 4354.471
+      },
+      {
+        "number": 9,
+        "s": 4344.367,
+        "offsetFromStartM": -67.535,
+        "lateralM": -2.037,
+        "side": "left",
+        "eastM": -86.462,
+        "southM": 407.124,
+        "frontS": 4346.467
+      },
+      {
+        "number": 10,
+        "s": 4336.371,
+        "offsetFromStartM": -75.532,
+        "lateralM": 2.369,
+        "side": "right",
+        "eastM": -77.454,
+        "southM": 408.612,
+        "frontS": 4338.471
+      },
+      {
+        "number": 11,
+        "s": 4328.368,
+        "offsetFromStartM": -83.535,
+        "lateralM": -2.024,
+        "side": "left",
+        "eastM": -73.887,
+        "southM": 417.016,
+        "frontS": 4330.468
+      },
+      {
+        "number": 12,
+        "s": 4320.371,
+        "offsetFromStartM": -91.532,
+        "lateralM": 2.382,
+        "side": "right",
+        "eastM": -64.879,
+        "southM": 418.504,
+        "frontS": 4322.471
+      },
+      {
+        "number": 13,
+        "s": 4312.368,
+        "offsetFromStartM": -99.535,
+        "lateralM": -2.012,
+        "side": "left",
+        "eastM": -61.311,
+        "southM": 426.908,
+        "frontS": 4314.468
+      },
+      {
+        "number": 14,
+        "s": 4304.371,
+        "offsetFromStartM": -107.532,
+        "lateralM": 2.395,
+        "side": "right",
+        "eastM": -52.303,
+        "southM": 428.396,
+        "frontS": 4306.471
+      },
+      {
+        "number": 15,
+        "s": 4296.368,
+        "offsetFromStartM": -115.535,
+        "lateralM": -1.999,
+        "side": "left",
+        "eastM": -48.736,
+        "southM": 436.801,
+        "frontS": 4298.468
+      },
+      {
+        "number": 16,
+        "s": 4288.371,
+        "offsetFromStartM": -123.532,
+        "lateralM": 2.407,
+        "side": "right",
+        "eastM": -39.728,
+        "southM": 438.289,
+        "frontS": 4290.471
+      },
+      {
+        "number": 17,
+        "s": 4280.368,
+        "offsetFromStartM": -131.535,
+        "lateralM": -1.987,
+        "side": "left",
+        "eastM": -36.161,
+        "southM": 446.693,
+        "frontS": 4282.468
+      },
+      {
+        "number": 18,
+        "s": 4272.371,
+        "offsetFromStartM": -139.532,
+        "lateralM": 2.42,
+        "side": "right",
+        "eastM": -27.152,
+        "southM": 448.181,
+        "frontS": 4274.471
+      },
+      {
+        "number": 19,
+        "s": 4264.368,
+        "offsetFromStartM": -147.535,
+        "lateralM": -1.974,
+        "side": "left",
+        "eastM": -23.585,
+        "southM": 456.586,
+        "frontS": 4266.468
+      },
+      {
+        "number": 20,
+        "s": 4256.371,
+        "offsetFromStartM": -155.532,
+        "lateralM": 2.432,
+        "side": "right",
+        "eastM": -14.577,
+        "southM": 458.074,
+        "frontS": 4258.471
+      },
+      {
+        "number": 21,
+        "s": 4248.368,
+        "offsetFromStartM": -163.535,
+        "lateralM": -1.962,
+        "side": "left",
+        "eastM": -11.01,
+        "southM": 466.478,
+        "frontS": 4250.468
+      },
+      {
+        "number": 22,
+        "s": 4240.371,
+        "offsetFromStartM": -171.532,
+        "lateralM": 2.445,
+        "side": "right",
+        "eastM": -2.002,
+        "southM": 467.966,
+        "frontS": 4242.471
+      }
+    ],
+    "gridStripesS": [
+      40.0,
+      0.0
+    ],
+    "lightsS": 40.0,
+    "polePaintGapM": 1.02
+  },
+  "centerlineSource": "circuits/budapest.ref.geojson (role=centerline)",
+  "widthSource": "tumftm-Budapest.csv (TUMFTM widths, spatial ICP RMS 0.70 m)",
+  "tumRegistration": {
+    "file": "tumftm-Budapest.csv",
+    "method": "spatial",
+    "rmsM": 0.7,
+    "rmsInlierM": 0.7,
+    "inlierFraction": 1.0,
+    "p95M": 1.468,
+    "mirror": true,
+    "rotationDeg": -1.252,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 275.23,
+      "station": 138,
+      "kind": "footbridge",
+      "clearanceM": 6.5,
+      "deckDepthM": 2.4,
+      "widthM": 4.0,
+      "spanM": 44.0,
+      "yawDeg": -51.81,
+      "trackYawDeg": -141.81,
+      "gltfMeters": [
+        -323.674,
+        35.586,
+        217.72
+      ],
+      "label": "footbridge over the main straight and pit lane",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 971.66,
+      "station": 486,
+      "kind": "road",
+      "clearanceM": 5.5,
+      "deckDepthM": 1.4,
+      "widthM": 6.0,
+      "spanM": 38.0,
+      "yawDeg": 129.3,
+      "trackYawDeg": 38.303,
+      "gltfMeters": [
+        -295.865,
+        23.532,
+        77.79
+      ],
+      "label": "service road bridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 276.01,
+      "station": 138,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -50.66,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 701.78,
+      "station": 351,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -88.51,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 971.76,
+      "station": 486,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 129.26,
+      "level": 1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 1069.3,
+    "source": "OSM ways [231417580] (pit.osm_way_ids)",
+    "widthM": 10.4,
+    "entryStation": 1930,
+    "exitStation": 301,
+    "entryS": 3858.25,
+    "exitS": 602.02,
+    "samples": 356,
+    "tunnelSamples": 0
+  },
+  "bankFile": "BudapestBank.bin",
+  "overrideSHA256": "b16809d2002eb82c45bd1f1258c9f13b53700d110ed21c70213bd4af61344798",
+  "overrideInputsSHA256": "a58b27171632a0de17d974c0c586b815198bc344660991aa685b8d426877d3a7",
+  "venueBoundsMeters": {
+    "min": [
+      -1012.02,
+      -26.94,
+      -1112.71
+    ],
+    "max": [
+      903.32,
+      102.88,
+      935.03
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:4326, 2.00 m)",
+    "file": "dtm.tif",
+    "resolutionM": 1.996,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:4326, 2.00 m)",
+        "resolutionM": 1.996,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:4326",
+        "gridCellM": 1.996,
+        "coveragePct": 99.9,
+        "license": "Copernicus DEM licence (ESA / Airbus, free) + ODbL-1.0 (OpenStreetMap) + CDLA-Permissive-2.0 / ODbL (Overture)",
+        "source": "Derived: Copernicus GLO-30 DSM (data/budapest/dsm.tif) masked by circuit_builder.raster.build_masked_dsm (Overture buildings +3 m, WorldCover trees, bridge decks removed; opening + Laplacian fill), resampled to 2 m, plus one earthwork: the levelled main-straight / pit-lane / pit-building platform (OSM way 231417580, Overture building 25e08d9e-78dd-4b51-a4da-8c429a6579f9) set to the road height of the nearest centreline station and blended over 18 m. Built by build/track-audit/budapest/w2/make_dtm.py (W2-budapest).",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": -0.001
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.4, \"bridgeShapes\": 18, \"buildingPct\": 8.2, \"buildings\": 189, \"landcover\": true, \"maxRemovalM\": 22.39, \"outsideFilePct\": 63.5, \"pixels\": 13328, \"removedPct\": 43.4, \"treePct\": 36.0, \"waterPct\": 0.0}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset -0.00 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:4326, 2.00 m)",
+    "reverse": false,
+    "reference": "location-16-58.json",
+    "medianErrorM": 1.15,
+    "p95ErrorM": 1.6,
+    "maxGapM": 352,
+    "lapWeight": 0.0,
+    "referenceSpanM": 9.45,
+    "rawSpanM": 37.2,
+    "spanM": 37.19,
+    "maxAdjustmentM": 0.02,
+    "landVertexFixes": 2,
+    "meshes": [
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_Runoff_Asphalt",
+      "Permanent_Runoff_Grass",
+      "Permanent_Runoff_Gravel",
+      "Permanent_Runoff_Sadu",
+      "Shoulder_Budapest",
+      "Land_Budapest",
+      "Detail_Budapest"
+    ],
+    "pitMerge": {
+      "stations": 0
+    },
+    "bridges": 1,
+    "instances": 22110,
+    "hism": {
+      "count": 0,
+      "mode": "ground",
+      "seated": 0,
+      "maxAdjustmentM": 0.0,
+      "sourceSHA256": "734f61b28ce9f240bdd949acc626392e29e326268b2159895751d0f860b17adb"
+    },
+    "water": {
+      "bodies": 2,
+      "shifted": 2,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 120,
+        "maxExtentM": 254.0
+      },
+      "structure": {
+        "clusters": 19,
+        "maxExtentM": 230.4
+      }
+    },
+    "detail": {
+      "pieces": 5545,
+      "attached": 5524
+    },
+    "bank": true
+  }
+}

@@ -46,15 +46,15 @@ struct RaceTiming {
         let stints: [TyreStint]
         let pitStops: [PitStop]
 
-        func distance(at time: Double) -> Double { interpolated(at: time, \.distance) }
+        func distance(at time: Double) -> Double { progress(at: time).distance }
+        func lateral(at time: Double) -> Double { progress(at: time).lateral }
 
-        /// Signed offset across the track at `time`; see `progress`.
-        func lateral(at time: Double) -> Double { interpolated(at: time, \.lateral) }
-
-        private func interpolated(at time: Double, _ value: (Element) -> Double) -> Double {
-            guard let first = progress.first else { return 0 }
-            if time <= first.time { return value(first) }
-            if let last = progress.last, time >= last.time { return value(last) }
+        /// Both coordinates come from the same samples. Search once for the
+        /// bracket when positioning every car in the replay.
+        func progress(at time: Double) -> (distance: Double, lateral: Double) {
+            guard let first = progress.first else { return (0, 0) }
+            if time <= first.time { return (first.distance, first.lateral) }
+            if let last = progress.last, time >= last.time { return (last.distance, last.lateral) }
             var low = 0
             var high = progress.count - 1
             while low + 1 < high {
@@ -64,9 +64,9 @@ struct RaceTiming {
             let a = progress[low]
             let b = progress[high]
             let fraction = (time - a.time) / max(0.0001, b.time - a.time)
-            return value(a) + (value(b) - value(a)) * fraction
+            return (a.distance + (b.distance - a.distance) * fraction,
+                    a.lateral + (b.lateral - a.lateral) * fraction)
         }
-        private typealias Element = (time: Double, distance: Double, lateral: Double)
 
         /// When this car first reached `distance`, or nil if it never has.
         func time(reaching distance: Double) -> Double? {

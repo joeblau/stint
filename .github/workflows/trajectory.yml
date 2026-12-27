@@ -1,0 +1,32 @@
+name: Trajectory parity
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - run: bun install --frozen-lockfile
+      - run: bun test --timeout=90000 packages/replay-core/trajectory tools/web-export/replays/ccd.test.ts tools/web-export/replays/audit.test.ts
+      - run: bun run trajectory:parity
+      - run: bun run trajectory:audit --motion-audit --report build/trajectory/ccd.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trajectory-ccd
+          path: |
+            build/trajectory/ccd.json
+            build/trajectory/ccd.json.md
+          retention-days: 7

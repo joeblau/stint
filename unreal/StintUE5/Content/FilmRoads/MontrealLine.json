@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0096,
+  "bankSHA256": "240a68e09a8677f0f982f00de1d2418de2b0f5f5a05cd985fb996d7707ae8c71",
+  "centerlineLapTimeS": 87.45,
+  "circuit": "montreal",
+  "dRaceRangeM": [
+    -4.99,
+    5.486
+  ],
+  "elapsedS": 6.7,
+  "gainVsCenterlineS": 11.509,
+  "gainVsMinCurvS": 0.472,
+  "kerbStripsMatched": 14,
+  "kerbsSource": "telemetry/geometry/tracks2026/montreal.kerbs.json",
+  "lapLengthM": 4362.56,
+  "leftKerbFraction": 0.085,
+  "lineSHA256": "de18abd33ad6ee8d9787d5a994dd5f120bec78816fa8b04433c66df952ef6074",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 76.413,
+  "minTimeLapTimeS": 75.941,
+  "rightKerbFraction": 0.087,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/MontrealRoad.bin",
+  "roadSHA256": "0dcae8b8dc079c3e35f98a86cf5f20ab7f766ccd51fa2b6588fa7a0dcd5e10eb",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2181,
+  "street": true,
+  "vMaxKmh": 326.1,
+  "vMinKmh": 50.3,
+  "version": 1
+}

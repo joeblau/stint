@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0156,
+  "bankSHA256": "ffdb2079b95adc6f9eeb6dc9e72ddcd3a685881e3ce8118116a6945fa12db409",
+  "centerlineLapTimeS": 130.784,
+  "circuit": "miami",
+  "dRaceRangeM": [
+    -6.497,
+    6.615
+  ],
+  "elapsedS": 9.16,
+  "gainVsCenterlineS": 40.163,
+  "gainVsMinCurvS": 3.106,
+  "kerbStripsMatched": 28,
+  "kerbsSource": "telemetry/geometry/tracks2026/miami.kerbs.json",
+  "lapLengthM": 5411.45,
+  "leftKerbFraction": 0.176,
+  "lineSHA256": "b699aa4740a0591c46c9732888cce3b397cc9a18053932c51d08588a62587785",
+  "maxBankDeg": 2.98,
+  "minCurvLapTimeS": 93.726,
+  "minTimeLapTimeS": 90.621,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/MiamiRoad.bin",
+  "roadSHA256": "f782145f68cbdcb9319b13d7869e3c694d1fffc1d2c22ee03cb3e32a57ed69e5",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2710,
+  "street": true,
+  "vMaxKmh": 331.6,
+  "vMinKmh": 45.5,
+  "version": 1
+}

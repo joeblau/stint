@@ -1,0 +1,1531 @@
+{
+  "version": 2,
+  "circuitID": "lasvegas",
+  "displayName": "Las Vegas",
+  "eventName": "Las Vegas Grand Prix",
+  "circuitName": "Las Vegas Street Circuit",
+  "round": 21,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 36.115893935027835,
+    "longitude": -115.16674383936999,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110961.12525061773,
+    "lonMetersPerDeg": 90031.66659844737
+  },
+  "lapLengthMeters": 6180.1,
+  "fiaLengthMeters": 6201.0,
+  "stationCount": 3090,
+  "elevationSource": "DTM dtm-plaza2026.tif (EPSG:32611, 1.00 m)",
+  "elevationRangeMeters": {
+    "min": -0.418,
+    "max": 15.841,
+    "span": 16.259
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "night",
+    "night": true,
+    "sunPitchDeg": -18,
+    "sunYawDeg": -88
+  },
+  "glbFile": "LasvegasVenue.glb",
+  "glbSHA256": "17e0190a478629bfd80d655079ee4f3f48831aeb06845b6d0de09ed7c828c03f",
+  "glbBytes": 56929260,
+  "provenanceFile": "lasvegas-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1002.0,
+      -12.3,
+      -1488.7
+    ],
+    "max": [
+      1017.7,
+      143.7,
+      1300.2
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -100200.0,
+      -148870.0,
+      -1230.0
+    ],
+    "max": [
+      101770.0,
+      130020.0,
+      14370.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Lasvegas_Sphere",
+      "material": "M_SphereLED",
+      "vertices": 7245,
+      "triangles": 14080
+    },
+    {
+      "name": "Permanent_Lasvegas_SpherePlinth",
+      "material": "M_Concrete",
+      "vertices": 384,
+      "triangles": 192
+    },
+    {
+      "name": "Permanent_Lasvegas_LatticeTower",
+      "material": "M_Steel",
+      "vertices": 16636,
+      "triangles": 8318
+    },
+    {
+      "name": "Permanent_Lasvegas_Balloon",
+      "material": "M_BalloonSkin",
+      "vertices": 863,
+      "triangles": 1376
+    },
+    {
+      "name": "Permanent_Lasvegas_PitRoofCover",
+      "material": "M_RoofMembrane",
+      "vertices": 18,
+      "triangles": 6
+    },
+    {
+      "name": "Permanent_Lasvegas_Wheel",
+      "material": "M_Steel",
+      "vertices": 16144,
+      "triangles": 8072
+    },
+    {
+      "name": "Permanent_Lasvegas_Landmark_Accent",
+      "material": "M_GlassDark",
+      "vertices": 6468,
+      "triangles": 11200
+    },
+    {
+      "name": "Permanent_Lasvegas_LakeBalustrade",
+      "material": "M_Concrete",
+      "vertices": 26080,
+      "triangles": 13040
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 24728,
+      "triangles": 24720
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 12364,
+      "triangles": 12360
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2037,
+      "triangles": 679
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 328,
+      "triangles": 326
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 1320,
+      "triangles": 660
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 2304,
+      "triangles": 1152
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 2192,
+      "triangles": 1096
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 4480,
+      "triangles": 2240
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 12364,
+      "triangles": 12360
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 3387,
+      "triangles": 1129
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 24062,
+      "triangles": 8544
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 67272,
+      "triangles": 33636
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 3684,
+      "triangles": 1842
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 23652,
+      "triangles": 11826
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 13540,
+      "triangles": 6770
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 1300,
+      "triangles": 650
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 200,
+      "triangles": 100
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 22000,
+      "triangles": 11000
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 4400,
+      "triangles": 2200
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 448,
+      "triangles": 224
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 12564,
+      "triangles": 6282
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 1340,
+      "triangles": 670
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 17792,
+      "triangles": 8896
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_NightTower",
+      "material": "M_Facade_NightTower",
+      "vertices": 2860,
+      "triangles": 1430
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 1388,
+      "triangles": 694
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 256,
+      "triangles": 128
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Lasvegas TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 343.3,
+      "gltfPositionMeters": [
+        488.017,
+        14.171,
+        646.633
+      ],
+      "gltfTargetMeters": [
+        494.139,
+        6.768,
+        673.764
+      ],
+      "ue5PositionCm": [
+        48801.7,
+        64663.3,
+        1417.1
+      ],
+      "ue5TargetCm": [
+        49413.9,
+        67376.4,
+        676.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Lasvegas TV Sector 2",
+      "trackDistanceStart": 343.3,
+      "trackDistanceEnd": 686.7,
+      "gltfPositionMeters": [
+        407.415,
+        14.346,
+        612.506
+      ],
+      "gltfTargetMeters": [
+        408.722,
+        6.92,
+        584.5
+      ],
+      "ue5PositionCm": [
+        40741.5,
+        61250.6,
+        1434.6
+      ],
+      "ue5TargetCm": [
+        40872.2,
+        58450.0,
+        692.0
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-03",
+      "name": "Lasvegas TV Sector 3",
+      "trackDistanceStart": 686.7,
+      "trackDistanceEnd": 1030.0,
+      "gltfPositionMeters": [
+        268.384,
+        12.56,
+        357.794
+      ],
+      "gltfTargetMeters": [
+        245.068,
+        5.179,
+        374.858
+      ],
+      "ue5PositionCm": [
+        26838.4,
+        35779.4,
+        1256.0
+      ],
+      "ue5TargetCm": [
+        24506.800000000003,
+        37485.8,
+        517.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Lasvegas TV Sector 4",
+      "trackDistanceStart": 1030.0,
+      "trackDistanceEnd": 1373.4,
+      "gltfPositionMeters": [
+        262.846,
+        12.64,
+        14.767
+      ],
+      "gltfTargetMeters": [
+        239.674,
+        5.29,
+        30.93
+      ],
+      "ue5PositionCm": [
+        26284.6,
+        1476.7,
+        1264.0
+      ],
+      "ue5TargetCm": [
+        23967.4,
+        3093.0,
+        529.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Lasvegas TV Sector 5",
+      "trackDistanceStart": 1373.4,
+      "trackDistanceEnd": 1716.7,
+      "gltfPositionMeters": [
+        263.932,
+        12.559,
+        -323.821
+      ],
+      "gltfTargetMeters": [
+        237.498,
+        5.15,
+        -313.017
+      ],
+      "ue5PositionCm": [
+        26393.2,
+        -32382.100000000002,
+        1255.8999999999999
+      ],
+      "ue5TargetCm": [
+        23749.8,
+        -31301.7,
+        515.0
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-06",
+      "name": "Lasvegas TV Sector 6",
+      "trackDistanceStart": 1716.7,
+      "trackDistanceEnd": 2060.0,
+      "gltfPositionMeters": [
+        558.421,
+        9.229,
+        -384.779
+      ],
+      "gltfTargetMeters": [
+        530.795,
+        1.891,
+        -390.562
+      ],
+      "ue5PositionCm": [
+        55842.100000000006,
+        -38477.9,
+        922.8999999999999
+      ],
+      "ue5TargetCm": [
+        53079.49999999999,
+        -39056.200000000004,
+        189.1
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Lasvegas TV Sector 7",
+      "trackDistanceStart": 2060.0,
+      "trackDistanceEnd": 2403.4,
+      "gltfPositionMeters": [
+        598.417,
+        7.995,
+        -700.143
+      ],
+      "gltfTargetMeters": [
+        578.851,
+        0.611,
+        -675.74
+      ],
+      "ue5PositionCm": [
+        59841.700000000004,
+        -70014.3,
+        799.5
+      ],
+      "ue5TargetCm": [
+        57885.1,
+        -67574.0,
+        61.1
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-08",
+      "name": "Lasvegas TV Sector 8",
+      "trackDistanceStart": 2403.4,
+      "trackDistanceEnd": 2746.7,
+      "gltfPositionMeters": [
+        234.673,
+        11.285,
+        -687.463
+      ],
+      "gltfTargetMeters": [
+        253.604,
+        3.704,
+        -710.275
+      ],
+      "ue5PositionCm": [
+        23467.3,
+        -68746.3,
+        1128.5
+      ],
+      "ue5TargetCm": [
+        25360.4,
+        -71027.5,
+        370.40000000000003
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Lasvegas TV Sector 9",
+      "trackDistanceStart": 2746.7,
+      "trackDistanceEnd": 3090.1,
+      "gltfPositionMeters": [
+        22.106,
+        12.317,
+        -934.748
+      ],
+      "gltfTargetMeters": [
+        8.532,
+        4.94,
+        -910.35
+      ],
+      "ue5PositionCm": [
+        2210.6000000000004,
+        -93474.8,
+        1231.7
+      ],
+      "ue5TargetCm": [
+        853.2,
+        -91035.0,
+        494.00000000000006
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Lasvegas TV Sector 10",
+      "trackDistanceStart": 3090.1,
+      "trackDistanceEnd": 3433.4,
+      "gltfPositionMeters": [
+        -241.038,
+        13.246,
+        -1020.105
+      ],
+      "gltfTargetMeters": [
+        -256.926,
+        5.84,
+        -1044.14
+      ],
+      "ue5PositionCm": [
+        -24103.800000000003,
+        -102010.5,
+        1324.6000000000001
+      ],
+      "ue5TargetCm": [
+        -25692.6,
+        -104414.00000000001,
+        584.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Lasvegas TV Sector 11",
+      "trackDistanceStart": 3433.4,
+      "trackDistanceEnd": 3776.8,
+      "gltfPositionMeters": [
+        -405.587,
+        16.744,
+        -714.179
+      ],
+      "gltfTargetMeters": [
+        -417.391,
+        9.149,
+        -740.17
+      ],
+      "ue5PositionCm": [
+        -40558.7,
+        -71417.9,
+        1674.4
+      ],
+      "ue5TargetCm": [
+        -41739.1,
+        -74017.0,
+        914.8999999999999
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Lasvegas TV Sector 12",
+      "trackDistanceStart": 3776.8,
+      "trackDistanceEnd": 4120.1,
+      "gltfPositionMeters": [
+        -512.826,
+        20.332,
+        -399.947
+      ],
+      "gltfTargetMeters": [
+        -532.615,
+        12.805,
+        -419.788
+      ],
+      "ue5PositionCm": [
+        -51282.600000000006,
+        -39994.7,
+        2033.2
+      ],
+      "ue5TargetCm": [
+        -53261.5,
+        -41978.8,
+        1280.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Lasvegas TV Sector 13",
+      "trackDistanceStart": 4120.1,
+      "trackDistanceEnd": 4463.4,
+      "gltfPositionMeters": [
+        -586.6,
+        21.319,
+        -62.364
+      ],
+      "gltfTargetMeters": [
+        -564.022,
+        13.917,
+        -78.19
+      ],
+      "ue5PositionCm": [
+        -58660.0,
+        -6236.4,
+        2131.9
+      ],
+      "ue5TargetCm": [
+        -56402.200000000004,
+        -7819.0,
+        1391.7
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Lasvegas TV Sector 14",
+      "trackDistanceStart": 4463.4,
+      "trackDistanceEnd": 4806.8,
+      "gltfPositionMeters": [
+        -546.027,
+        21.709,
+        282.611
+      ],
+      "gltfTargetMeters": [
+        -569.657,
+        14.292,
+        265.747
+      ],
+      "ue5PositionCm": [
+        -54602.700000000004,
+        28261.1,
+        2170.9
+      ],
+      "ue5TargetCm": [
+        -56965.700000000004,
+        26574.7,
+        1429.2
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Lasvegas TV Sector 15",
+      "trackDistanceStart": 4806.8,
+      "trackDistanceEnd": 5150.1,
+      "gltfPositionMeters": [
+        -603.58,
+        22.871,
+        623.919
+      ],
+      "gltfTargetMeters": [
+        -579.788,
+        15.179,
+        607.607
+      ],
+      "ue5PositionCm": [
+        -60358.00000000001,
+        62391.9,
+        2287.1
+      ],
+      "ue5TargetCm": [
+        -57978.8,
+        60760.7,
+        1517.9
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Lasvegas TV Sector 16",
+      "trackDistanceStart": 5150.1,
+      "trackDistanceEnd": 5493.5,
+      "gltfPositionMeters": [
+        -440.86,
+        23.974,
+        900.676
+      ],
+      "gltfTargetMeters": [
+        -456.14,
+        16.645,
+        875.727
+      ],
+      "ue5PositionCm": [
+        -44086.0,
+        90067.6,
+        2397.4
+      ],
+      "ue5TargetCm": [
+        -45614.0,
+        87572.7,
+        1664.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Lasvegas TV Sector 17",
+      "trackDistanceStart": 5493.5,
+      "trackDistanceEnd": 5836.8,
+      "gltfPositionMeters": [
+        -96.204,
+        21.378,
+        853.117
+      ],
+      "gltfTargetMeters": [
+        -112.225,
+        14.121,
+        877.564
+      ],
+      "ue5PositionCm": [
+        -9620.4,
+        85311.7,
+        2137.8
+      ],
+      "ue5TargetCm": [
+        -11222.5,
+        87756.4,
+        1412.1000000000001
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Lasvegas TV Sector 18",
+      "trackDistanceStart": 5836.8,
+      "trackDistanceEnd": 6180.1,
+      "gltfPositionMeters": [
+        248.99,
+        17.337,
+        897.072
+      ],
+      "gltfTargetMeters": [
+        229.668,
+        10.147,
+        875.704
+      ],
+      "ue5PositionCm": [
+        24899.0,
+        89707.2,
+        1733.7
+      ],
+      "ue5TargetCm": [
+        22966.8,
+        87570.4,
+        1014.7
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Lasvegas Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 6180.1,
+      "gltfPositionMeters": [
+        164.62,
+        142.427,
+        -146.559
+      ],
+      "gltfTargetMeters": [
+        -15.38,
+        7.427,
+        -6.559
+      ],
+      "ue5PositionCm": [
+        16462.0,
+        -14655.9,
+        14242.7
+      ],
+      "ue5TargetCm": [
+        -1538.0,
+        -655.9,
+        742.7
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -115.1625502,
+    "lat": 36.1086576,
+    "shiftM": 6180.121,
+    "declared": true,
+    "offsetM": 1.203,
+    "gridS": 91.92,
+    "gantryS": 89.9,
+    "timingS": 0.0,
+    "controlToStartM": 91.916,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 85.922,
+        "offsetFromStartM": -5.994,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 436.36,
+        "southM": 740.293,
+        "frontS": 88.008
+      },
+      {
+        "number": 2,
+        "s": 77.919,
+        "offsetFromStartM": -13.997,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 427.718,
+        "southM": 743.255,
+        "frontS": 80.008
+      },
+      {
+        "number": 3,
+        "s": 69.911,
+        "offsetFromStartM": -22.005,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 425.623,
+        "southM": 752.136,
+        "frontS": 72.025
+      },
+      {
+        "number": 4,
+        "s": 61.915,
+        "offsetFromStartM": -30.001,
+        "lateralM": -2.202,
+        "side": "left",
+        "eastM": 417.022,
+        "southM": 755.182,
+        "frontS": 64.021
+      },
+      {
+        "number": 5,
+        "s": 53.919,
+        "offsetFromStartM": -37.997,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 415.004,
+        "southM": 764.089,
+        "frontS": 56.013
+      },
+      {
+        "number": 6,
+        "s": 45.916,
+        "offsetFromStartM": -46.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 406.397,
+        "southM": 767.145,
+        "frontS": 48.017
+      },
+      {
+        "number": 7,
+        "s": 37.919,
+        "offsetFromStartM": -53.997,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 404.37,
+        "southM": 776.052,
+        "frontS": 40.008
+      },
+      {
+        "number": 8,
+        "s": 29.919,
+        "offsetFromStartM": -61.998,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 395.77,
+        "southM": 779.111,
+        "frontS": 32.019
+      },
+      {
+        "number": 9,
+        "s": 21.916,
+        "offsetFromStartM": -70.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 393.769,
+        "southM": 788.022,
+        "frontS": 24.016
+      },
+      {
+        "number": 10,
+        "s": 13.914,
+        "offsetFromStartM": -78.002,
+        "lateralM": -2.202,
+        "side": "left",
+        "eastM": 385.176,
+        "southM": 791.101,
+        "frontS": 16.02
+      },
+      {
+        "number": 11,
+        "s": 5.915,
+        "offsetFromStartM": -86.001,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": 383.152,
+        "southM": 800.007,
+        "frontS": 8.007
+      },
+      {
+        "number": 12,
+        "s": 6178.256,
+        "offsetFromStartM": -94.003,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 374.535,
+        "southM": 803.017,
+        "frontS": 0.021
+      },
+      {
+        "number": 13,
+        "s": 6170.263,
+        "offsetFromStartM": -101.996,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 372.368,
+        "southM": 811.89,
+        "frontS": 6172.347
+      },
+      {
+        "number": 14,
+        "s": 6162.248,
+        "offsetFromStartM": -110.012,
+        "lateralM": -2.199,
+        "side": "left",
+        "eastM": 363.672,
+        "southM": 814.651,
+        "frontS": 6164.379
+      },
+      {
+        "number": 15,
+        "s": 6154.264,
+        "offsetFromStartM": -117.995,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 361.096,
+        "southM": 823.404,
+        "frontS": 6156.341
+      },
+      {
+        "number": 16,
+        "s": 6146.252,
+        "offsetFromStartM": -126.008,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 352.268,
+        "southM": 825.693,
+        "frontS": 6148.396
+      },
+      {
+        "number": 17,
+        "s": 6138.26,
+        "offsetFromStartM": -133.999,
+        "lateralM": 2.198,
+        "side": "right",
+        "eastM": 349.127,
+        "southM": 834.252,
+        "frontS": 6140.339
+      },
+      {
+        "number": 18,
+        "s": 6130.239,
+        "offsetFromStartM": -142.02,
+        "lateralM": -2.203,
+        "side": "left",
+        "eastM": 340.186,
+        "southM": 835.968,
+        "frontS": 6132.397
+      },
+      {
+        "number": 19,
+        "s": 6122.272,
+        "offsetFromStartM": -149.987,
+        "lateralM": 2.196,
+        "side": "right",
+        "eastM": 336.234,
+        "southM": 844.166,
+        "frontS": 6124.338
+      },
+      {
+        "number": 20,
+        "s": 6114.25,
+        "offsetFromStartM": -158.01,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": 327.114,
+        "southM": 844.741,
+        "frontS": 6116.355
+      },
+      {
+        "number": 21,
+        "s": 6106.274,
+        "offsetFromStartM": -165.986,
+        "lateralM": 2.201,
+        "side": "right",
+        "eastM": 322.527,
+        "southM": 852.647,
+        "frontS": 6108.337
+      },
+      {
+        "number": 22,
+        "s": 6098.261,
+        "offsetFromStartM": -173.998,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 313.38,
+        "southM": 852.725,
+        "frontS": 6100.347
+      }
+    ],
+    "gridStripesS": [
+      91.916,
+      0.0
+    ],
+    "lightsS": 88.765,
+    "polePaintGapM": 3.496
+  },
+  "centerlineSource": "circuits/lasvegas.ref.geojson (role=centerline)",
+  "widthSource": "circuits/lasvegas.ref.geojson (edge rays)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 2565.72,
+      "station": 1283,
+      "kind": "monorail",
+      "clearanceM": 10.2,
+      "deckDepthM": 1.6,
+      "widthM": 1.4,
+      "spanM": 27.13,
+      "yawDeg": -25.0,
+      "trackYawDeg": -178.551,
+      "gltfMeters": [
+        265.597,
+        2.563,
+        -709.849
+      ],
+      "label": "Monorail guideway over Sands Ave (westbound beam)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2566.02,
+      "station": 1283,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 27.13,
+      "yawDeg": -94.1,
+      "trackYawDeg": -178.551,
+      "gltfMeters": [
+        265.597,
+        2.563,
+        -709.849
+      ],
+      "label": "Sands Ave footbridge (arena to resort)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2574.06,
+      "station": 1287,
+      "kind": "monorail",
+      "clearanceM": 10.2,
+      "deckDepthM": 1.6,
+      "widthM": 1.4,
+      "spanM": 27.12,
+      "yawDeg": 146.0,
+      "trackYawDeg": -177.65,
+      "gltfMeters": [
+        257.601,
+        2.655,
+        -710.109
+      ],
+      "label": "Monorail guideway over Sands Ave (eastbound beam)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3145.75,
+      "station": 1573,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 24.15,
+      "yawDeg": -53.6,
+      "trackYawDeg": -164.561,
+      "gltfMeters": [
+        -154.094,
+        4.392,
+        -1053.55
+      ],
+      "label": "T11 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 3545.36,
+      "station": 1773,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 26.06,
+      "yawDeg": 23.9,
+      "trackYawDeg": 121.12,
+      "gltfMeters": [
+        -387.405,
+        7.366,
+        -794.428
+      ],
+      "label": "Boulevard footbridge north",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4428.7,
+      "station": 2214,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 27.6,
+      "yawDeg": -143.3,
+      "trackYawDeg": 90.109,
+      "gltfMeters": [
+        -565.196,
+        13.057,
+        55.803
+      ],
+      "label": "Boulevard footbridge (diagonal)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4554.61,
+      "station": 2277,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 28.22,
+      "yawDeg": 0.2,
+      "trackYawDeg": 91.936,
+      "gltfMeters": [
+        -566.939,
+        13.27,
+        181.786
+      ],
+      "label": "Boulevard footbridge centre",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5108.26,
+      "station": 2554,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 26.42,
+      "yawDeg": 31.1,
+      "trackYawDeg": 92.06,
+      "gltfMeters": [
+        -580.608,
+        15.128,
+        735.595
+      ],
+      "label": "Boulevard footbridge south",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5282.99,
+      "station": 2641,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.8,
+      "widthM": 6.5,
+      "spanM": 24.73,
+      "yawDeg": -82.0,
+      "trackYawDeg": 30.969,
+      "gltfMeters": [
+        -494.519,
+        15.839,
+        859.964
+      ],
+      "label": "Harmon Ave footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5713.06,
+      "station": 2856,
+      "kind": "monorail",
+      "clearanceM": 8.0,
+      "deckDepthM": 1.6,
+      "widthM": 1.4,
+      "spanM": 27.22,
+      "yawDeg": 90.0,
+      "trackYawDeg": 0.953,
+      "gltfMeters": [
+        -68.222,
+        12.723,
+        877.804
+      ],
+      "label": "Monorail guideway over Harmon Ave (beam 1)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 5716.73,
+      "station": 2858,
+      "kind": "monorail",
+      "clearanceM": 8.0,
+      "deckDepthM": 1.6,
+      "widthM": 1.4,
+      "spanM": 27.14,
+      "yawDeg": -90.1,
+      "trackYawDeg": 0.967,
+      "gltfMeters": [
+        -64.222,
+        12.688,
+        877.871
+      ],
+      "label": "Monorail guideway over Harmon Ave (beam 2)",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 2565.92,
+      "station": 1283,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -25.95,
+      "level": 2,
+      "class": "monorail"
+    },
+    {
+      "s": 2565.92,
+      "station": 1283,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -94.05,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 2573.93,
+      "station": 1287,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 146.25,
+      "level": 2,
+      "class": "monorail"
+    },
+    {
+      "s": 3145.96,
+      "station": 1573,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -53.57,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 3545.95,
+      "station": 1773,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 23.91,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 4428.03,
+      "station": 2214,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -143.34,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 4554.05,
+      "station": 2277,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 0.2,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 5108.1,
+      "station": 2554,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 31.06,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 5282.07,
+      "station": 2641,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -82.0,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 5712.1,
+      "station": 2856,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 89.97,
+      "level": 2,
+      "class": "monorail"
+    },
+    {
+      "s": 5716.1,
+      "station": 2858,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -90.06,
+      "level": 2,
+      "class": "monorail"
+    }
+  ],
+  "pit": {
+    "side": "left",
+    "lengthM": 493.0,
+    "source": "circuits/lasvegas.ref.geojson role=pit",
+    "widthM": 10.0,
+    "entryStation": 3018,
+    "exitStation": 185,
+    "entryS": 6036.14,
+    "exitS": 370.0,
+    "samples": 164,
+    "tunnelSamples": 0
+  },
+  "bankFile": "LasvegasBank.bin",
+  "overrideSHA256": "8f4e2499125c5a7bf981d90b44b3b206628c6d47a691f005877d1e308880fa35",
+  "overrideInputsSHA256": "54f2c07d02dec6435fcc079ea0c76ee99fa7714be5d6f65f608fe728b57b51bd",
+  "venueBoundsMeters": {
+    "min": [
+      -1175.43,
+      -10.31,
+      -1575.11
+    ],
+    "max": [
+      1017.75,
+      201.25,
+      1370.04
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm-plaza2026.tif (EPSG:32611, 1.00 m)",
+    "file": "dtm-plaza2026.tif",
+    "resolutionM": 1.0,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm-plaza2026.tif (EPSG:32611, 1.00 m)",
+        "resolutionM": 1.0,
+        "datumOffsetM": 0.0,
+        "file": "dtm-plaza2026.tif",
+        "crs": "EPSG:32611",
+        "gridCellM": 1.0,
+        "coveragePct": 100.0,
+        "license": "Public Domain (USGS 3DEP)",
+        "source": "USGS 3DEP 1 m DEM (ImageServer)",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "kind": "usgs",
+        "name": "USGS 3DEP 1m DEM (EPSG:26911, 1.00 m)",
+        "resolutionM": 1.0,
+        "datumOffsetM": -0.006,
+        "file": [
+          "USGS_1M_11_x66y400_NV_ClarkCounty_B22.tif",
+          "USGS_1M_11_x66y400_NV_Las_Vegas_Region_2016_A16.tif"
+        ],
+        "crs": "EPSG:26911",
+        "gridCellM": 1.0,
+        "coveragePct": 96.1,
+        "license": null,
+        "source": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/NV_ClarkCounty_B22/TIFF/USGS_1M_11_x66y400_NV_ClarkCounty_B22.tif",
+        "retrieved": null
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.331
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 8.1, \"bridgeShapes\": 282, \"buildingPct\": 62.0, \"buildings\": 672, \"landcover\": true, \"maxRemovalM\": 28.34, \"outsideFilePct\": 58.0, \"pixels\": 14396, \"removedPct\": 76.0, \"treePct\": 21.8, \"waterPct\": 0.8}",
+      "USGS 3DEP 1m DEM (EPSG:26911, 1.00 m): datum offset -0.01 m",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.33 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm-plaza2026.tif (EPSG:32611, 1.00 m)",
+    "reverse": false,
+    "reference": "location-30-50.json",
+    "medianErrorM": 1.16,
+    "p95ErrorM": 8.84,
+    "maxGapM": 62,
+    "lapWeight": 0.0,
+    "referenceSpanM": 16.07,
+    "rawSpanM": 16.26,
+    "spanM": 16.26,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Lasvegas_Sphere",
+      "Permanent_Lasvegas_SpherePlinth",
+      "Permanent_Lasvegas_LatticeTower",
+      "Permanent_Lasvegas_Balloon",
+      "Permanent_Lasvegas_PitRoofCover",
+      "Permanent_Lasvegas_Wheel",
+      "Permanent_Lasvegas_Landmark_Accent",
+      "Permanent_Lasvegas_LakeBalustrade",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_NightTower",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Shoulder_Lasvegas",
+      "Land_Lasvegas",
+      "Detail_Lasvegas"
+    ],
+    "pitMerge": {
+      "stations": 15,
+      "taper": 7,
+      "maxHeightAdjustmentM": 0.3849
+    },
+    "bridges": 7,
+    "instances": 2957,
+    "hism": {
+      "count": 486,
+      "mode": "ground",
+      "seated": 486,
+      "maxAdjustmentM": 0.917,
+      "sourceSHA256": "6cba2ae5f0dd54e2890edd648aa0dfc67d8bfaae287d411942de68b04e6cda19"
+    },
+    "water": {
+      "bodies": 17,
+      "shifted": 17,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 543,
+        "maxExtentM": 603.2
+      },
+      "structure": {
+        "clusters": 41,
+        "maxExtentM": 199.3
+      }
+    },
+    "detail": {
+      "pieces": 29702,
+      "attached": 29677
+    },
+    "bank": true
+  }
+}

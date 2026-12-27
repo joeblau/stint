@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0165,
+  "bankSHA256": "cefaf39d52b9a8dfa9fcd889cbbdbc5337b425e0811b63651a118571637a2c24",
+  "centerlineLapTimeS": 110.94,
+  "circuit": "singapore",
+  "dRaceRangeM": [
+    -4.74,
+    5.366
+  ],
+  "elapsedS": 7.68,
+  "gainVsCenterlineS": 17.836,
+  "gainVsMinCurvS": 1.727,
+  "kerbStripsMatched": 28,
+  "kerbsSource": "telemetry/geometry/tracks2026/singapore.kerbs.json",
+  "lapLengthM": 4902.51,
+  "leftKerbFraction": 0.0,
+  "lineSHA256": "f0db277f6853b21d92142f406675d253f6d267ac6bbd8c93e052a2d2b41464df",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 94.831,
+  "minTimeLapTimeS": 93.104,
+  "rightKerbFraction": 0.184,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/SingaporeRoad.bin",
+  "roadSHA256": "23f92f08195a12f20025e7eb8e7c8e3e4b1e43b5e9f7cdc0b9718e2af3f461fe",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2451,
+  "street": true,
+  "vMaxKmh": 318.6,
+  "vMinKmh": 29.9,
+  "version": 1
+}

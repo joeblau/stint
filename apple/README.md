@@ -172,3 +172,7 @@ Car model: [“2026 Aston Martin AMR26”](https://sketchfab.com/3d-models/2026-
 Jet model: [“Gulfstream G650ER”](https://sketchfab.com/3d-models/gulfstream-g650er-b88fa0194c2b49ef8560337ab96d7579) by [Luca Martina](https://sketchfab.com/LucaMartina), licensed [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/). The license is in `Stint/Resources/Plane/Plane-LICENSE.txt`; the mesh is decimated to 90k triangles, oriented nose-forward, and scaled to 30 m (`Stint/Resources/Plane/g650.obj`).
 
 Circuit GeoJSON: [Tomislav Bacinger / f1-circuits](https://github.com/bacinger/f1-circuits), MIT. The license is included in `Stint/Resources/Circuit-LICENSE.txt`. Circuit outlines may represent historical layouts. Apple Maps retains its native attribution.
+
+## Bundled soundtrack samples
+
+The theme uses French horn and violas for the melody, violins for the upper octave, and bowed and plucked cellos and double basses for the rhythm. A centered low tone reinforces the bass. The stereo recordings come from [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e) by Sam Gossner and Simon Dalzell, released under [CC0](https://versilian-studios.com/vsco-community/). Drum hits come from the original recording.

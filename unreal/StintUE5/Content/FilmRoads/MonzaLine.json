@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0087,
+  "bankSHA256": "52739659d90472214446e843fcff19df41312e820b0cf699ffeaa479addf5555",
+  "centerlineLapTimeS": 96.464,
+  "circuit": "monza",
+  "dRaceRangeM": [
+    -3.266,
+    4.182
+  ],
+  "elapsedS": 11.67,
+  "gainVsCenterlineS": 12.015,
+  "gainVsMinCurvS": 0.632,
+  "kerbStripsMatched": 16,
+  "kerbsSource": "telemetry/geometry/tracks2026/monza.kerbs.json",
+  "lapLengthM": 5798.75,
+  "leftKerbFraction": 0.086,
+  "lineSHA256": "4d86af7e4685bfc303dace7fb707e1f2e0903dc8f3f7a2a2125d2587569ef8ba",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 85.081,
+  "minTimeLapTimeS": 84.449,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/MonzaRoad.bin",
+  "roadSHA256": "30bb88bdd13391bd985a3ba7213f00f78e36bb73a6db75b569bc20ce810b985b",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2899,
+  "street": false,
+  "vMaxKmh": 333.9,
+  "vMinKmh": 45.4,
+  "version": 1
+}

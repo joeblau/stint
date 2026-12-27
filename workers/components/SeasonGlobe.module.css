@@ -1,0 +1,98 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(ellipse at 46% 39%, #101c2d 0%, #090e17 43%, #05070b 74%, #040509 100%);
+}
+
+.viewport[data-drag] { cursor: grabbing; }
+.viewport:focus-visible { outline: none; }
+.viewport:focus-visible::after {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #fff6;
+  border-radius: 10px;
+  pointer-events: none;
+  content: "";
+}
+
+.viewport canvas, .surface, .pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.surface::before {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: var(--diameter);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 28% 16%, #192940, #07101d 62%, #040814);
+  border-radius: 50%;
+  content: "";
+  box-shadow: -14px -11px 74px #4b98ff24;
+}
+.surface[data-renderer]:not([data-renderer="canvas2d"])::before { display: none; }
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 100%;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: center;
+  touch-action: manipulation;
+  font-family: var(--font-sans);
+}
+
+.pin[hidden], .pin span[hidden] { display: none; }
+
+
+.mark, .caption {
+  display: grid;
+  place-items: center;
+  font: 700 11px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px #0006;
+}
+.mark {
+  height: 28px;
+  width: 28px;
+  color: #0b0b0b;
+  background-color: #f5f5f5;
+  border-radius: 100%;
+  transition: scale .2s, background-color .2s;
+}
+.pin[data-future] .mark { background: #a7a7a7; }
+.caption {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  white-space: nowrap;
+  color: #f5f5f5;
+  background: rgb(0 0 0 / 70%);
+  border-radius: 4px;
+  font-weight: 600;
+}
+.pin[data-active] { z-index: 2; }
+.pin[data-active] .mark, .pin[data-active] .caption { color: #f5f5f5; background: #e10600; }
+.pin:is(:hover, :focus-visible) { z-index: 3; }
+.pin:is(:hover, :focus-visible) .mark { scale: 1.12; }
+.viewport [data-jet] { pointer-events: none; }

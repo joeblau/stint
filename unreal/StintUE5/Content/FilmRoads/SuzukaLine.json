@@ -1,0 +1,30 @@
+{
+  "asymmetricMeanDiffM": 0.0188,
+  "bankSHA256": "8ab1d8d7ba422bdb677382a32a87d6f58ff0603ff36e055467b80599f5f3963c",
+  "centerlineLapTimeS": 113.066,
+  "circuit": "suzuka",
+  "dRaceRangeM": [
+    -5.468,
+    3.837
+  ],
+  "elapsedS": 10.51,
+  "gainVsCenterlineS": 23.679,
+  "gainVsMinCurvS": 1.682,
+  "kerbStripsMatched": 26,
+  "kerbsSource": "telemetry/geometry/tracks2026/suzuka.kerbs.json",
+  "lapLengthM": 5805.74,
+  "leftKerbFraction": 0.156,
+  "lineSHA256": "b6609b29039f371859c5b2138fac3c636ddc7e682b49d2f83af338cb741597fc",
+  "maxBankDeg": 0.0,
+  "minCurvLapTimeS": 91.069,
+  "minTimeLapTimeS": 89.386,
+  "rightKerbFraction": 0.0,
+  "roadPath": "unreal/StintUE5/Content/FilmRoads/SuzukaRoad.bin",
+  "roadSHA256": "79ae3675e34538e27f60842ac842f4cb76c5720e6186fa11bd85ad5016110b3e",
+  "solver": "min_time_ocp_ggv_v1",
+  "stationCount": 2901,
+  "street": false,
+  "vMaxKmh": 331.0,
+  "vMinKmh": 51.4,
+  "version": 1
+}

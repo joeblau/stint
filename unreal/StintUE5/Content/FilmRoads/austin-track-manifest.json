@@ -1,0 +1,1345 @@
+{
+  "version": 2,
+  "circuitID": "austin",
+  "displayName": "Austin",
+  "eventName": "United States Grand Prix",
+  "circuitName": "Circuit of the Americas",
+  "round": 18,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 30.135469401691942,
+    "longitude": -97.63453002401337,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110854.70862009414,
+    "lonMetersPerDeg": 96355.0318399734
+  },
+  "lapLengthMeters": 5514.0,
+  "fiaLengthMeters": 5513.0,
+  "stationCount": 2760,
+  "elevationSource": "USGS 1m DEM + Copernicus 30m DSM",
+  "elevationRangeMeters": {
+    "min": -0.584,
+    "max": 30.058,
+    "span": 30.642
+  },
+  "maxBankingDegrees": 2.29,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -36.49,
+    "sunYawDeg": -47.39
+  },
+  "glbFile": "AustinVenue.glb",
+  "glbSHA256": "c01c85826013904772bc63613f9b6e20b412a40e394a7a42a09251efb2036c4d",
+  "glbBytes": 46049512,
+  "provenanceFile": "austin-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1280.2,
+      -10.6,
+      -861.4
+    ],
+    "max": [
+      1390.1,
+      151.3,
+      1022.5
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -128020.0,
+      -86140.0,
+      -1060.0
+    ],
+    "max": [
+      139010.0,
+      102250.0,
+      15130.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Austin_Landmark_Accent",
+      "material": "M_AustinVeilRed",
+      "vertices": 10368,
+      "triangles": 5184
+    },
+    {
+      "name": "Permanent_Austin_Landmark_Gondola_Steel",
+      "material": "M_Steel",
+      "vertices": 1308,
+      "triangles": 654
+    },
+    {
+      "name": "Permanent_Austin_Landmark_Gondola_Cabins",
+      "material": "M_AustinGondolaCabin",
+      "vertices": 360,
+      "triangles": 180
+    },
+    {
+      "name": "Permanent_Austin_Landmark_Gondola_Terminals",
+      "material": "M_Concrete",
+      "vertices": 80,
+      "triangles": 40
+    },
+    {
+      "name": "Permanent_Track_Markings_AustinLimitLines",
+      "material": "M_AustinLimitBlue",
+      "vertices": 1426,
+      "triangles": 1380
+    },
+    {
+      "name": "Permanent_Austin_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 232,
+      "triangles": 116
+    },
+    {
+      "name": "Permanent_Austin_Landmark_Membrane",
+      "material": "M_StadiumRoof",
+      "vertices": 256,
+      "triangles": 128
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 22088,
+      "triangles": 22080
+    },
+    {
+      "name": "Permanent_Track_Asphalt_Resurfaced",
+      "material": "M_AsphaltResurfaced",
+      "vertices": 2784,
+      "triangles": 2760
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 11044,
+      "triangles": 11040
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 2094,
+      "triangles": 698
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 632,
+      "triangles": 630
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2328,
+      "triangles": 1164
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4224,
+      "triangles": 2112
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 4100,
+      "triangles": 2050
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 8540,
+      "triangles": 4270
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 11044,
+      "triangles": 11040
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 738,
+      "triangles": 246
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 2500,
+      "triangles": 840
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 57660,
+      "triangles": 28830
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 3228,
+      "triangles": 1614
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 1392,
+      "triangles": 696
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 6868,
+      "triangles": 3434
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 11996,
+      "triangles": 5998
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 2204,
+      "triangles": 1102
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 312,
+      "triangles": 156
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 256,
+      "triangles": 128
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 2308,
+      "triangles": 1154
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 24,
+      "triangles": 12
+    },
+    {
+      "name": "Permanent_Track_Kerbs_C",
+      "material": "M_KerbC",
+      "vertices": 432,
+      "triangles": 216
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 1128,
+      "triangles": 564
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 2744,
+      "triangles": 1372
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Austin TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 306.3,
+      "gltfPositionMeters": [
+        -595.712,
+        11.524,
+        301.322
+      ],
+      "gltfTargetMeters": [
+        -623.018,
+        4.127,
+        310.357
+      ],
+      "ue5PositionCm": [
+        -59571.2,
+        30132.2,
+        1152.3999999999999
+      ],
+      "ue5TargetCm": [
+        -62301.8,
+        31035.700000000004,
+        412.7
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Austin TV Sector 2",
+      "trackDistanceStart": 306.3,
+      "trackDistanceEnd": 612.7,
+      "gltfPositionMeters": [
+        -355.42,
+        19.523,
+        490.162
+      ],
+      "gltfTargetMeters": [
+        -382.808,
+        10.752,
+        498.944
+      ],
+      "ue5PositionCm": [
+        -35542.0,
+        49016.2,
+        1952.3
+      ],
+      "ue5TargetCm": [
+        -38280.8,
+        49894.4,
+        1075.2
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-03",
+      "name": "Austin TV Sector 3",
+      "trackDistanceStart": 612.7,
+      "trackDistanceEnd": 919.0,
+      "gltfPositionMeters": [
+        -270.515,
+        28.765,
+        489.37
+      ],
+      "gltfTargetMeters": [
+        -243.498,
+        23.088,
+        496.948
+      ],
+      "ue5PositionCm": [
+        -27051.5,
+        48937.0,
+        2876.5
+      ],
+      "ue5TargetCm": [
+        -24349.8,
+        49694.799999999996,
+        2308.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Austin TV Sector 4",
+      "trackDistanceStart": 919.0,
+      "trackDistanceEnd": 1225.3,
+      "gltfPositionMeters": [
+        -108.704,
+        21.575,
+        267.77
+      ],
+      "gltfTargetMeters": [
+        -134.158,
+        13.942,
+        257.011
+      ],
+      "ue5PositionCm": [
+        -10870.4,
+        26777.0,
+        2157.5
+      ],
+      "ue5TargetCm": [
+        -13415.8,
+        25701.100000000002,
+        1394.2
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-05",
+      "name": "Austin TV Sector 5",
+      "trackDistanceStart": 1225.3,
+      "trackDistanceEnd": 1531.7,
+      "gltfPositionMeters": [
+        101.361,
+        19.467,
+        41.08
+      ],
+      "gltfTargetMeters": [
+        76.535,
+        12.168,
+        53.24
+      ],
+      "ue5PositionCm": [
+        10136.1,
+        4108.0,
+        1946.6999999999998
+      ],
+      "ue5TargetCm": [
+        7653.5,
+        5324.0,
+        1216.8
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Austin TV Sector 6",
+      "trackDistanceStart": 1531.7,
+      "trackDistanceEnd": 1838.0,
+      "gltfPositionMeters": [
+        300.251,
+        21.686,
+        -14.731
+      ],
+      "gltfTargetMeters": [
+        294.892,
+        14.422,
+        -41.847
+      ],
+      "ue5PositionCm": [
+        30025.1,
+        -1473.1,
+        2168.6
+      ],
+      "ue5TargetCm": [
+        29489.2,
+        -4184.7,
+        1442.2
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Austin TV Sector 7",
+      "trackDistanceStart": 1838.0,
+      "trackDistanceEnd": 2144.3,
+      "gltfPositionMeters": [
+        559.306,
+        31.803,
+        -58.397
+      ],
+      "gltfTargetMeters": [
+        538.75,
+        23.839,
+        -77.473
+      ],
+      "ue5PositionCm": [
+        55930.600000000006,
+        -5839.7,
+        3180.3
+      ],
+      "ue5TargetCm": [
+        53875.0,
+        -7747.3,
+        2383.8999999999996
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Austin TV Sector 8",
+      "trackDistanceStart": 2144.3,
+      "trackDistanceEnd": 2450.7,
+      "gltfPositionMeters": [
+        791.817,
+        21.478,
+        -233.182
+      ],
+      "gltfTargetMeters": [
+        799.656,
+        14.734,
+        -205.925
+      ],
+      "ue5PositionCm": [
+        79181.7,
+        -23318.199999999997,
+        2147.8
+      ],
+      "ue5TargetCm": [
+        79965.59999999999,
+        -20592.5,
+        1473.4
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Austin TV Sector 9",
+      "trackDistanceStart": 2450.7,
+      "trackDistanceEnd": 2757.0,
+      "gltfPositionMeters": [
+        928.829,
+        22.798,
+        -461.313
+      ],
+      "gltfTargetMeters": [
+        951.669,
+        15.84,
+        -441.375
+      ],
+      "ue5PositionCm": [
+        92882.9,
+        -46131.299999999996,
+        2279.7999999999997
+      ],
+      "ue5TargetCm": [
+        95166.9,
+        -44137.5,
+        1584.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Austin TV Sector 10",
+      "trackDistanceStart": 2757.0,
+      "trackDistanceEnd": 3063.3,
+      "gltfPositionMeters": [
+        647.541,
+        17.679,
+        -326.472
+      ],
+      "gltfTargetMeters": [
+        656.73,
+        9.805,
+        -353.087
+      ],
+      "ue5PositionCm": [
+        64754.100000000006,
+        -32647.199999999997,
+        1767.8999999999999
+      ],
+      "ue5TargetCm": [
+        65673.0,
+        -35308.7,
+        980.5
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Austin TV Sector 11",
+      "trackDistanceStart": 3063.3,
+      "trackDistanceEnd": 3369.7,
+      "gltfPositionMeters": [
+        347.236,
+        17.222,
+        -259.537
+      ],
+      "gltfTargetMeters": [
+        358.379,
+        10.096,
+        -285.446
+      ],
+      "ue5PositionCm": [
+        34723.6,
+        -25953.699999999997,
+        1722.2
+      ],
+      "ue5TargetCm": [
+        35837.9,
+        -28544.600000000002,
+        1009.6
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-12",
+      "name": "Austin TV Sector 12",
+      "trackDistanceStart": 3369.7,
+      "trackDistanceEnd": 3676.0,
+      "gltfPositionMeters": [
+        38.094,
+        17.252,
+        -262.056
+      ],
+      "gltfTargetMeters": [
+        56.634,
+        9.86,
+        -239.806
+      ],
+      "ue5PositionCm": [
+        3809.4,
+        -26205.6,
+        1725.1999999999998
+      ],
+      "ue5TargetCm": [
+        5663.4,
+        -23980.600000000002,
+        986.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Austin TV Sector 13",
+      "trackDistanceStart": 3676.0,
+      "trackDistanceEnd": 3982.3,
+      "gltfPositionMeters": [
+        -150.419,
+        14.157,
+        -170.722
+      ],
+      "gltfTargetMeters": [
+        -179.264,
+        6.82,
+        -169.444
+      ],
+      "ue5PositionCm": [
+        -15041.900000000001,
+        -17072.2,
+        1415.7
+      ],
+      "ue5TargetCm": [
+        -17926.4,
+        -16944.399999999998,
+        682.0
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Austin TV Sector 14",
+      "trackDistanceStart": 3982.3,
+      "trackDistanceEnd": 4288.7,
+      "gltfPositionMeters": [
+        -175.351,
+        15.967,
+        -60.765
+      ],
+      "gltfTargetMeters": [
+        -191.468,
+        8.833,
+        -37.744
+      ],
+      "ue5PositionCm": [
+        -17535.1,
+        -6076.5,
+        1596.7
+      ],
+      "ue5TargetCm": [
+        -19146.8,
+        -3774.4,
+        883.3000000000001
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Austin TV Sector 15",
+      "trackDistanceStart": 4288.7,
+      "trackDistanceEnd": 4595.0,
+      "gltfPositionMeters": [
+        -220.137,
+        16.507,
+        9.025
+      ],
+      "gltfTargetMeters": [
+        -247.615,
+        8.881,
+        5.581
+      ],
+      "ue5PositionCm": [
+        -22013.7,
+        902.5,
+        1650.7
+      ],
+      "ue5TargetCm": [
+        -24761.5,
+        558.1,
+        888.1
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Austin TV Sector 16",
+      "trackDistanceStart": 4595.0,
+      "trackDistanceEnd": 4901.3,
+      "gltfPositionMeters": [
+        -396.17,
+        18.057,
+        218.694
+      ],
+      "gltfTargetMeters": [
+        -373.904,
+        11.063,
+        200.137
+      ],
+      "ue5PositionCm": [
+        -39617.0,
+        21869.399999999998,
+        1805.6999999999998
+      ],
+      "ue5TargetCm": [
+        -37390.4,
+        20013.7,
+        1106.3
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-17",
+      "name": "Austin TV Sector 17",
+      "trackDistanceStart": 4901.3,
+      "trackDistanceEnd": 5207.7,
+      "gltfPositionMeters": [
+        -604.903,
+        12.023,
+        -29.199
+      ],
+      "gltfTargetMeters": [
+        -586.666,
+        5.014,
+        -4.892
+      ],
+      "ue5PositionCm": [
+        -60490.3,
+        -2919.9,
+        1202.3
+      ],
+      "ue5TargetCm": [
+        -58666.600000000006,
+        -489.20000000000005,
+        501.40000000000003
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-18",
+      "name": "Austin TV Sector 18",
+      "trackDistanceStart": 5207.7,
+      "trackDistanceEnd": 5514.0,
+      "gltfPositionMeters": [
+        -866.695,
+        11.098,
+        148.282
+      ],
+      "gltfTargetMeters": [
+        -859.971,
+        3.387,
+        117.875
+      ],
+      "ue5PositionCm": [
+        -86669.5,
+        14828.2,
+        1109.8000000000002
+      ],
+      "ue5TargetCm": [
+        -85997.1,
+        11787.5,
+        338.7
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-heli",
+      "name": "Austin Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 5514.0,
+      "gltfPositionMeters": [
+        176.241,
+        145.271,
+        -136.26
+      ],
+      "gltfTargetMeters": [
+        -3.759,
+        10.271,
+        3.74
+      ],
+      "ue5PositionCm": [
+        17624.1,
+        -13626.0,
+        14527.1
+      ],
+      "ue5TargetCm": [
+        -375.9,
+        374.0,
+        1027.1
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": -97.6422571,
+    "lat": 30.1335232,
+    "shiftM": 5195.815,
+    "declared": true,
+    "offsetM": 1.65,
+    "gridS": 295.99,
+    "gantryS": 295.99,
+    "timingS": 0.0,
+    "controlToStartM": 295.992,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 287.993,
+        "offsetFromStartM": -8.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -518.631,
+        "southM": 394.381,
+        "frontS": 290.092
+      },
+      {
+        "number": 2,
+        "s": 279.993,
+        "offsetFromStartM": -16.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -522.242,
+        "southM": 385.995,
+        "frontS": 282.093
+      },
+      {
+        "number": 3,
+        "s": 271.993,
+        "offsetFromStartM": -24.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -531.258,
+        "southM": 384.554,
+        "frontS": 274.093
+      },
+      {
+        "number": 4,
+        "s": 263.993,
+        "offsetFromStartM": -32.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -534.869,
+        "southM": 376.169,
+        "frontS": 266.093
+      },
+      {
+        "number": 5,
+        "s": 255.993,
+        "offsetFromStartM": -40.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -543.885,
+        "southM": 374.728,
+        "frontS": 258.093
+      },
+      {
+        "number": 6,
+        "s": 247.993,
+        "offsetFromStartM": -48.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -547.496,
+        "southM": 366.342,
+        "frontS": 250.093
+      },
+      {
+        "number": 7,
+        "s": 239.993,
+        "offsetFromStartM": -56.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -556.512,
+        "southM": 364.901,
+        "frontS": 242.093
+      },
+      {
+        "number": 8,
+        "s": 231.993,
+        "offsetFromStartM": -64.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -560.123,
+        "southM": 356.515,
+        "frontS": 234.093
+      },
+      {
+        "number": 9,
+        "s": 223.993,
+        "offsetFromStartM": -72.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -569.139,
+        "southM": 355.074,
+        "frontS": 226.093
+      },
+      {
+        "number": 10,
+        "s": 215.993,
+        "offsetFromStartM": -80.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -572.75,
+        "southM": 346.689,
+        "frontS": 218.093
+      },
+      {
+        "number": 11,
+        "s": 207.993,
+        "offsetFromStartM": -88.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -581.765,
+        "southM": 345.248,
+        "frontS": 210.093
+      },
+      {
+        "number": 12,
+        "s": 199.993,
+        "offsetFromStartM": -96.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -585.377,
+        "southM": 336.862,
+        "frontS": 202.093
+      },
+      {
+        "number": 13,
+        "s": 191.992,
+        "offsetFromStartM": -104.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -594.392,
+        "southM": 335.421,
+        "frontS": 194.093
+      },
+      {
+        "number": 14,
+        "s": 183.993,
+        "offsetFromStartM": -112.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -598.003,
+        "southM": 327.036,
+        "frontS": 186.093
+      },
+      {
+        "number": 15,
+        "s": 175.993,
+        "offsetFromStartM": -120.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -607.019,
+        "southM": 325.595,
+        "frontS": 178.093
+      },
+      {
+        "number": 16,
+        "s": 167.993,
+        "offsetFromStartM": -128.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -610.63,
+        "southM": 317.209,
+        "frontS": 170.093
+      },
+      {
+        "number": 17,
+        "s": 159.993,
+        "offsetFromStartM": -136.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -619.646,
+        "southM": 315.768,
+        "frontS": 162.093
+      },
+      {
+        "number": 18,
+        "s": 151.993,
+        "offsetFromStartM": -144.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -623.257,
+        "southM": 307.382,
+        "frontS": 154.093
+      },
+      {
+        "number": 19,
+        "s": 143.993,
+        "offsetFromStartM": -152.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -632.273,
+        "southM": 305.942,
+        "frontS": 146.093
+      },
+      {
+        "number": 20,
+        "s": 135.993,
+        "offsetFromStartM": -160.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -635.884,
+        "southM": 297.556,
+        "frontS": 138.093
+      },
+      {
+        "number": 21,
+        "s": 127.993,
+        "offsetFromStartM": -168.0,
+        "lateralM": 2.199,
+        "side": "right",
+        "eastM": -644.9,
+        "southM": 296.115,
+        "frontS": 130.093
+      },
+      {
+        "number": 22,
+        "s": 119.993,
+        "offsetFromStartM": -176.0,
+        "lateralM": -2.201,
+        "side": "left",
+        "eastM": -648.511,
+        "southM": 287.729,
+        "frontS": 122.093
+      }
+    ],
+    "gridStripesS": [
+      295.642,
+      296.342,
+      0.0
+    ],
+    "lightsS": 295.993,
+    "polePaintGapM": 5.29
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/austin/route.geojson",
+  "widthSource": "tumftm-Austin.csv (TUMFTM widths, spatial ICP RMS 0.92 m) + 3 override range(s)",
+  "tumRegistration": {
+    "file": "tumftm-Austin.csv",
+    "method": "spatial",
+    "rmsM": 0.918,
+    "rmsInlierM": 0.918,
+    "inlierFraction": 1.0,
+    "p95M": 1.668,
+    "mirror": true,
+    "rotationDeg": 0.653,
+    "stationsMatched": 1.0
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 667.73,
+      "station": 334,
+      "kind": "gondola",
+      "clearanceM": 18.0,
+      "deckDepthM": 0.2,
+      "widthM": 1.0,
+      "spanM": 99.8,
+      "yawDeg": 38.4,
+      "trackYawDeg": -77.659,
+      "gltfMeters": [
+        -213.441,
+        30.058,
+        589.863
+      ],
+      "label": "T1 gondola",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1134.83,
+      "station": 568,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 70.0,
+      "yawDeg": 58.017,
+      "trackYawDeg": -31.983,
+      "gltfMeters": [
+        -81.507,
+        13.414,
+        224.329
+      ],
+      "label": "T3 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2163.42,
+      "station": 1083,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 50.0,
+      "yawDeg": 77.424,
+      "trackYawDeg": -12.576,
+      "gltfMeters": [
+        706.81,
+        21.759,
+        -113.972
+      ],
+      "label": "T10 footbridge",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4499.62,
+      "station": 2252,
+      "kind": "footbridge",
+      "clearanceM": 6.0,
+      "deckDepthM": 2.6,
+      "widthM": 4.0,
+      "spanM": 70.0,
+      "yawDeg": 152.201,
+      "trackYawDeg": 62.201,
+      "gltfMeters": [
+        -221.084,
+        8.692,
+        54.871
+      ],
+      "label": "T17 footbridge",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 441.4,
+      "station": 221,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -37.03,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 449.41,
+      "station": 225,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 142.29,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 1134.9,
+      "station": 568,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 59.19,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 2163.92,
+      "station": 1083,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -106.59,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 3530.59,
+      "station": 1767,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -97.2,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4498.82,
+      "station": 2252,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -17.94,
+      "level": 1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "left",
+    "lengthM": 949.2,
+    "source": "OSM ways [514836373] (pit.osm_way_ids)",
+    "widthM": 9.0,
+    "entryStation": 2569,
+    "exitStation": 315,
+    "entryS": 5132.0,
+    "exitS": 629.32,
+    "samples": 316,
+    "tunnelSamples": 0
+  },
+  "bankFile": "AustinBank.bin",
+  "overrideSHA256": "383de2e17dc368e45366f28efe3d4fdbef558f7baae642926d48449f146c1423",
+  "overrideInputsSHA256": "5ccb621fd246511cdb5295eba17af7618e08966d67403ff618377859fa096392",
+  "venueBoundsMeters": {
+    "min": [
+      -1280.2,
+      -8.58,
+      -861.37
+    ],
+    "max": [
+      1390.14,
+      86.14,
+      1022.45
+    ]
+  },
+  "elevationKind": "usgs",
+  "elevationModel": {
+    "kind": "usgs",
+    "name": "USGS 1m DEM + Copernicus 30m DSM",
+    "file": "USGS_one_meter_x63y334_TX_Central_B1_2017.tif",
+    "resolutionM": 1.0,
+    "layers": [
+      {
+        "kind": "usgs",
+        "name": "USGS 3DEP 1m DEM (EPSG:26914, 1.00 m)",
+        "resolutionM": 1.0,
+        "datumOffsetM": 0.0,
+        "file": "USGS_one_meter_x63y334_TX_Central_B1_2017.tif",
+        "crs": "EPSG:26914",
+        "gridCellM": 1.0,
+        "coveragePct": 97.4,
+        "license": null,
+        "source": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/TX_Central_B1_2017/TIFF/USGS_one_meter_x63y334_TX_Central_B1_2017.tif",
+        "retrieved": null
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.142
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 1.0, \"bridgeShapes\": 18, \"buildingPct\": 12.9, \"buildings\": 317, \"landcover\": true, \"maxRemovalM\": 12.6, \"outsideFilePct\": 60.0, \"pixels\": 12420, \"removedPct\": 32.0, \"treePct\": 20.4, \"waterPct\": 0.6}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.14 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "USGS 1m DEM + Copernicus 30m DSM",
+    "reverse": false,
+    "reference": "location-16-42.json",
+    "medianErrorM": 2.85,
+    "p95ErrorM": 6.6,
+    "maxGapM": 98,
+    "lapWeight": 0.0,
+    "referenceSpanM": 30.17,
+    "rawSpanM": 30.64,
+    "spanM": 30.64,
+    "maxAdjustmentM": 0.0,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Austin_Landmark_Accent",
+      "Permanent_Austin_Landmark_Gondola_Steel",
+      "Permanent_Austin_Landmark_Gondola_Cabins",
+      "Permanent_Austin_Landmark_Gondola_Terminals",
+      "Permanent_Track_Markings_AustinLimitLines",
+      "Permanent_Austin_Landmark_Steel",
+      "Permanent_Austin_Landmark_Membrane",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_Asphalt_Resurfaced",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Track_Kerbs_C",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Shoulder_Austin",
+      "Land_Austin",
+      "Detail_Austin"
+    ],
+    "pitMerge": {
+      "stations": 122,
+      "taper": 15,
+      "maxHeightAdjustmentM": 0.3097,
+      "pitOverlapLoweredM": 0.00572
+    },
+    "bridges": 3,
+    "chicaneGrade": {
+      "leftEdgeCount": 16,
+      "maxAdjustmentM": 0.1851
+    },
+    "instances": 3176,
+    "hism": {
+      "count": 270,
+      "mode": "ground",
+      "seated": 270,
+      "maxAdjustmentM": 0.005,
+      "sourceSHA256": "592f6cc7f56628e97b970a461d2e8d5beb256eea0364a18abe4dadfc2b15559e"
+    },
+    "water": {
+      "bodies": 12,
+      "shifted": 12,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 217,
+        "maxExtentM": 301.3
+      },
+      "structure": {
+        "clusters": 12,
+        "maxExtentM": 254.9
+      }
+    },
+    "detail": {
+      "pieces": 1794,
+      "attached": 1793
+    },
+    "bank": true
+  }
+}

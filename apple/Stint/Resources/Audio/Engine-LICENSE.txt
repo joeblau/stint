@@ -1,0 +1,32 @@
+Stint engine recordings
+
+Montreal.wav is adapted from "Formula F1 Racing.wav" by monkeyman535
+https://freesound.org/people/monkeyman535/sounds/400130/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Monza.wav is adapted from "Monza track side.wav" by wandererscapes
+https://freesound.org/people/wandererscapes/sounds/410894/
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Both clips are excerpts from the high-quality stereo Ogg previews on
+Freesound. Stint trimmed, filtered, pitch-stabilized, levelled and looped
+the engine passes and resampled them to 48 kHz stereo PCM. Playback varies
+pitch and blends them with synthesized engine and transmission sounds.
+The recordists do not endorse Stint.
+
+Pursuit.wav is adapted from "live formula 1 racing 4" by Geoff Bremner
+(Geoff-Bremner-Audio, https://linktr.ee/gbaudio)
+https://freesound.org/people/Geoff-Bremner-Audio/sounds/752118/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Trimmed, filtered, pitch-stabilized, levelled and looped for passing cars.
+
+Grandstand.wav is adapted from "R08-38-Cheering Crowd at Sporting Event.wav"
+by craigsmith, Vintage Crowds - Sports (Red Lib)
+https://freesound.org/people/craigsmith/sounds/486218/
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+Two excerpts were filtered, combined in stereo and crossfaded into a loop.
+Both adaptations use the high-quality Freesound previews, resampled to 48 kHz.

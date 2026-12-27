@@ -1,0 +1,1226 @@
+{
+  "version": 2,
+  "circuitID": "zandvoort",
+  "displayName": "Zandvoort",
+  "eventName": "Dutch Grand Prix",
+  "circuitName": "Circuit Zandvoort",
+  "round": 12,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 52.38775190606367,
+    "longitude": 4.54545177964127,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 111274.67007440192,
+    "lonMetersPerDeg": 68083.0446242856
+  },
+  "lapLengthMeters": 4258.0,
+  "fiaLengthMeters": 4259.0,
+  "stationCount": 2132,
+  "elevationSource": "DTM dtm.tif (EPSG:28992, 0.50 m)",
+  "elevationRangeMeters": {
+    "min": -0.028,
+    "max": 8.666,
+    "span": 8.694
+  },
+  "maxBankingDegrees": 18.5,
+  "lighting": {
+    "mode": "day",
+    "night": false,
+    "sunPitchDeg": -43.49,
+    "sunYawDeg": -51.95
+  },
+  "glbFile": "ZandvoortVenue.glb",
+  "glbSHA256": "9f0ab5ae88839bc6195d3ef4fcd52c1f92d44f36231d864229cbf783854f862c",
+  "glbBytes": 48463728,
+  "provenanceFile": "zandvoort-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -876.7,
+      -6.2,
+      -871.4
+    ],
+    "max": [
+      937.9,
+      130.8,
+      797.0
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -87670.0,
+      -87140.0,
+      -620.0
+    ],
+    "max": [
+      93790.0,
+      79700.0,
+      13080.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 17064,
+      "triangles": 17056
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 8532,
+      "triangles": 8528
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1860,
+      "triangles": 620
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 504,
+      "triangles": 502
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 2040,
+      "triangles": 1020
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4032,
+      "triangles": 2016
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 3904,
+      "triangles": 1952
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 8156,
+      "triangles": 4078
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 8532,
+      "triangles": 8528
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1596,
+      "triangles": 532
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 6821,
+      "triangles": 2277
+    },
+    {
+      "name": "Temporary_Track_Barriers_Armco",
+      "material": "M_Armco",
+      "vertices": 42924,
+      "triangles": 21462
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 3804,
+      "triangles": 1902
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 300,
+      "triangles": 150
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 15264,
+      "triangles": 7632
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 8752,
+      "triangles": 4376
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 26132,
+      "triangles": 13066
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 5208,
+      "triangles": 2604
+    },
+    {
+      "name": "Temporary_Paddock_Complex",
+      "material": "M_Facade_Paddock",
+      "vertices": 20,
+      "triangles": 10
+    },
+    {
+      "name": "Temporary_PedestrianBridges",
+      "material": "M_Steel",
+      "vertices": 128,
+      "triangles": 64
+    },
+    {
+      "name": "Permanent_Buildings_BelleEpoque",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 7664,
+      "triangles": 3832
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 5896,
+      "triangles": 2948
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 192,
+      "triangles": 96
+    },
+    {
+      "name": "Permanent_Track_Kerbs_C",
+      "material": "M_KerbC",
+      "vertices": 216,
+      "triangles": 108
+    },
+    {
+      "name": "Temporary_Track_TyreWalls",
+      "material": "M_TyreWall",
+      "vertices": 3156,
+      "triangles": 1578
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 284,
+      "triangles": 142
+    },
+    {
+      "name": "Permanent_Runoff_Gravel",
+      "material": "M_RunoffGravel",
+      "vertices": 13268,
+      "triangles": 6634
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Zandvoort TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 236.6,
+      "gltfPositionMeters": [
+        -239.531,
+        10.929952474629307,
+        -251.355
+      ],
+      "gltfTargetMeters": [
+        -266.354,
+        3.5331274006661353,
+        -245.156
+      ],
+      "ue5PositionCm": [
+        -23953.100000000002,
+        -25135.5,
+        1092.9952474629306
+      ],
+      "ue5TargetCm": [
+        -26635.399999999998,
+        -24515.600000000002,
+        353.3127400666135
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Zandvoort TV Sector 2",
+      "trackDistanceStart": 236.6,
+      "trackDistanceEnd": 473.1,
+      "gltfPositionMeters": [
+        -140.631,
+        12.116556162297808,
+        -472.659
+      ],
+      "gltfTargetMeters": [
+        -161.033,
+        4.558143873039673,
+        -450.365
+      ],
+      "ue5PositionCm": [
+        -14063.1,
+        -47265.9,
+        1211.655616229781
+      ],
+      "ue5TargetCm": [
+        -16103.3,
+        -45036.5,
+        455.8143873039673
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-03",
+      "name": "Zandvoort TV Sector 3",
+      "trackDistanceStart": 473.1,
+      "trackDistanceEnd": 709.7,
+      "gltfPositionMeters": [
+        -192.301,
+        10.438465636387393,
+        -243.969
+      ],
+      "gltfTargetMeters": [
+        -168.965,
+        3.103602654953121,
+        -257.435
+      ],
+      "ue5PositionCm": [
+        -19230.1,
+        -24396.899999999998,
+        1043.8465636387393
+      ],
+      "ue5TargetCm": [
+        -16896.5,
+        -25743.5,
+        310.3602654953121
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Zandvoort TV Sector 4",
+      "trackDistanceStart": 709.7,
+      "trackDistanceEnd": 946.2,
+      "gltfPositionMeters": [
+        -308.234,
+        9.377470616064217,
+        -65.929
+      ],
+      "gltfTargetMeters": [
+        -286.426,
+        2.2445963650038276,
+        -85.033
+      ],
+      "ue5PositionCm": [
+        -30823.399999999998,
+        -6592.900000000001,
+        937.7470616064218
+      ],
+      "ue5TargetCm": [
+        -28642.6,
+        -8503.3,
+        224.45963650038277
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-05",
+      "name": "Zandvoort TV Sector 5",
+      "trackDistanceStart": 946.2,
+      "trackDistanceEnd": 1182.8,
+      "gltfPositionMeters": [
+        -69.35,
+        15.451103392194783,
+        -101.655
+      ],
+      "gltfTargetMeters": [
+        -85.524,
+        8.54884276965677,
+        -79.688
+      ],
+      "ue5PositionCm": [
+        -6934.999999999999,
+        -10165.5,
+        1545.1103392194784
+      ],
+      "ue5TargetCm": [
+        -8552.4,
+        -7968.8,
+        854.884276965677
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Zandvoort TV Sector 6",
+      "trackDistanceStart": 1182.8,
+      "trackDistanceEnd": 1419.3,
+      "gltfPositionMeters": [
+        169.338,
+        9.818017717909512,
+        -59.623
+      ],
+      "gltfTargetMeters": [
+        145.798,
+        2.427904256646165,
+        -70.951
+      ],
+      "ue5PositionCm": [
+        16933.8,
+        -5962.3,
+        981.8017717909513
+      ],
+      "ue5TargetCm": [
+        14579.8,
+        -7095.099999999999,
+        242.7904256646165
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Zandvoort TV Sector 7",
+      "trackDistanceStart": 1419.3,
+      "trackDistanceEnd": 1655.9,
+      "gltfPositionMeters": [
+        383.726,
+        16.957124607859267,
+        -151.43
+      ],
+      "gltfTargetMeters": [
+        366.47,
+        9.658292832593473,
+        -131.296
+      ],
+      "ue5PositionCm": [
+        38372.6,
+        -15143.0,
+        1695.7124607859266
+      ],
+      "ue5TargetCm": [
+        36647.0,
+        -13129.599999999999,
+        965.8292832593472
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Zandvoort TV Sector 8",
+      "trackDistanceStart": 1655.9,
+      "trackDistanceEnd": 1892.4,
+      "gltfPositionMeters": [
+        527.451,
+        11.082283240610943,
+        26.016
+      ],
+      "gltfTargetMeters": [
+        514.025,
+        3.2846698839611945,
+        1.118
+      ],
+      "ue5PositionCm": [
+        52745.100000000006,
+        2601.6,
+        1108.2283240610943
+      ],
+      "ue5TargetCm": [
+        51402.5,
+        111.80000000000001,
+        328.46698839611946
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-09",
+      "name": "Zandvoort TV Sector 9",
+      "trackDistanceStart": 1892.4,
+      "trackDistanceEnd": 2129.0,
+      "gltfPositionMeters": [
+        402.377,
+        10.263074663089299,
+        238.02
+      ],
+      "gltfTargetMeters": [
+        397.267,
+        3.006001650267104,
+        204.697
+      ],
+      "ue5PositionCm": [
+        40237.700000000004,
+        23802.0,
+        1026.3074663089299
+      ],
+      "ue5TargetCm": [
+        39726.7,
+        20469.7,
+        300.6001650267104
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-10",
+      "name": "Zandvoort TV Sector 10",
+      "trackDistanceStart": 2129.0,
+      "trackDistanceEnd": 2365.5,
+      "gltfPositionMeters": [
+        165.343,
+        9.546900734793548,
+        138.444
+      ],
+      "gltfTargetMeters": [
+        192.172,
+        2.1869821926192476,
+        157.257
+      ],
+      "ue5PositionCm": [
+        16534.3,
+        13844.4,
+        954.6900734793547
+      ],
+      "ue5TargetCm": [
+        19217.2,
+        15725.7,
+        218.69821926192478
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-11",
+      "name": "Zandvoort TV Sector 11",
+      "trackDistanceStart": 2365.5,
+      "trackDistanceEnd": 2602.1,
+      "gltfPositionMeters": [
+        408.406,
+        9.880263274827657,
+        43.972
+      ],
+      "gltfTargetMeters": [
+        379.404,
+        2.4045187990400487,
+        50.634
+      ],
+      "ue5PositionCm": [
+        40840.6,
+        4397.2,
+        988.0263274827657
+      ],
+      "ue5TargetCm": [
+        37940.4,
+        5063.4,
+        240.45187990400487
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Zandvoort TV Sector 12",
+      "trackDistanceStart": 2602.1,
+      "trackDistanceEnd": 2838.6,
+      "gltfPositionMeters": [
+        189.503,
+        10.716181092208082,
+        -55.481
+      ],
+      "gltfTargetMeters": [
+        207.66,
+        3.227010074917165,
+        -33.21
+      ],
+      "ue5PositionCm": [
+        18950.3,
+        -5548.1,
+        1071.6181092208083
+      ],
+      "ue5TargetCm": [
+        20766.0,
+        -3321.0,
+        322.7010074917165
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Zandvoort TV Sector 13",
+      "trackDistanceStart": 2838.6,
+      "trackDistanceEnd": 3075.2,
+      "gltfPositionMeters": [
+        -45.012,
+        12.042152443875327,
+        -0.345
+      ],
+      "gltfTargetMeters": [
+        -22.214,
+        4.95000210952471,
+        15.146
+      ],
+      "ue5PositionCm": [
+        -4501.2,
+        -34.5,
+        1204.2152443875327
+      ],
+      "ue5TargetCm": [
+        -2221.3999999999996,
+        1514.6000000000001,
+        495.000210952471
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Zandvoort TV Sector 14",
+      "trackDistanceStart": 3075.2,
+      "trackDistanceEnd": 3311.7,
+      "gltfPositionMeters": [
+        -252.288,
+        8.560088797943234,
+        41.069
+      ],
+      "gltfTargetMeters": [
+        -223.715,
+        1.1324852922459916,
+        38.847
+      ],
+      "ue5PositionCm": [
+        -25228.800000000003,
+        4106.900000000001,
+        856.0088797943233
+      ],
+      "ue5TargetCm": [
+        -22371.5,
+        3884.7000000000003,
+        113.24852922459915
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-15",
+      "name": "Zandvoort TV Sector 15",
+      "trackDistanceStart": 3311.7,
+      "trackDistanceEnd": 3548.3,
+      "gltfPositionMeters": [
+        -180.261,
+        8.532534480269062,
+        281.0
+      ],
+      "gltfTargetMeters": [
+        -203.665,
+        1.0572654704574997,
+        268.784
+      ],
+      "ue5PositionCm": [
+        -18026.1,
+        28100.0,
+        853.2534480269062
+      ],
+      "ue5TargetCm": [
+        -20366.5,
+        26878.399999999998,
+        105.72654704574998
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Zandvoort TV Sector 16",
+      "trackDistanceStart": 3548.3,
+      "trackDistanceEnd": 3784.8,
+      "gltfPositionMeters": [
+        -371.511,
+        11.775052696448173,
+        389.958
+      ],
+      "gltfTargetMeters": [
+        -349.492,
+        3.865927366388043,
+        373.8
+      ],
+      "ue5PositionCm": [
+        -37151.100000000006,
+        38995.8,
+        1177.5052696448172
+      ],
+      "ue5TargetCm": [
+        -34949.200000000004,
+        37380.0,
+        386.5927366388043
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Zandvoort TV Sector 17",
+      "trackDistanceStart": 3784.8,
+      "trackDistanceEnd": 4021.4,
+      "gltfPositionMeters": [
+        -461.286,
+        13.043039891016825,
+        169.835
+      ],
+      "gltfTargetMeters": [
+        -447.684,
+        5.696643499437852,
+        192.743
+      ],
+      "ue5PositionCm": [
+        -46128.6,
+        16983.5,
+        1304.3039891016824
+      ],
+      "ue5TargetCm": [
+        -44768.4,
+        19274.3,
+        569.6643499437852
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Zandvoort TV Sector 18",
+      "trackDistanceStart": 4021.4,
+      "trackDistanceEnd": 4258.0,
+      "gltfPositionMeters": [
+        -371.342,
+        10.903803333610666,
+        -48.325
+      ],
+      "gltfTargetMeters": [
+        -357.658,
+        3.50273434050153,
+        -25.358
+      ],
+      "ue5PositionCm": [
+        -37134.2,
+        -4832.5,
+        1090.3803333610665
+      ],
+      "ue5TargetCm": [
+        -35765.8,
+        -2535.8,
+        350.273434050153
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-heli",
+      "name": "Zandvoort Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4258.0,
+      "gltfPositionMeters": [
+        162.017,
+        137.794,
+        -142.337
+      ],
+      "gltfTargetMeters": [
+        -17.983,
+        2.794,
+        -2.337
+      ],
+      "ue5PositionCm": [
+        16201.7,
+        -14233.7,
+        13779.4
+      ],
+      "ue5TargetCm": [
+        -1798.3,
+        -233.7,
+        279.4
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 4.5408869,
+    "lat": 52.3889921,
+    "shiftM": 70.361,
+    "declared": true,
+    "offsetM": 0.788,
+    "gridS": 55.19,
+    "gantryS": 55.19,
+    "timingS": 4259.962,
+    "controlToStartM": 56.0,
+    "poleSide": "left",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 51.655,
+        "offsetFromStartM": -3.531,
+        "lateralM": -2.113,
+        "side": "left",
+        "eastM": -293.037,
+        "southM": -186.559,
+        "frontS": 53.755
+      },
+      {
+        "number": 2,
+        "s": 43.656,
+        "offsetFromStartM": -11.53,
+        "lateralM": 2.288,
+        "side": "right",
+        "eastM": -292.037,
+        "southM": -177.484,
+        "frontS": 45.756
+      },
+      {
+        "number": 3,
+        "s": 35.655,
+        "offsetFromStartM": -19.531,
+        "lateralM": -2.111,
+        "side": "left",
+        "eastM": -299.166,
+        "southM": -171.78,
+        "frontS": 37.755
+      },
+      {
+        "number": 4,
+        "s": 27.656,
+        "offsetFromStartM": -27.53,
+        "lateralM": 2.29,
+        "side": "right",
+        "eastM": -298.166,
+        "southM": -162.704,
+        "frontS": 29.756
+      },
+      {
+        "number": 5,
+        "s": 19.655,
+        "offsetFromStartM": -35.531,
+        "lateralM": -2.109,
+        "side": "left",
+        "eastM": -305.295,
+        "southM": -157.0,
+        "frontS": 21.755
+      },
+      {
+        "number": 6,
+        "s": 11.656,
+        "offsetFromStartM": -43.53,
+        "lateralM": 2.292,
+        "side": "right",
+        "eastM": -304.295,
+        "southM": -147.925,
+        "frontS": 13.756
+      },
+      {
+        "number": 7,
+        "s": 3.655,
+        "offsetFromStartM": -51.531,
+        "lateralM": -2.107,
+        "side": "left",
+        "eastM": -311.424,
+        "southM": -142.221,
+        "frontS": 5.755
+      },
+      {
+        "number": 8,
+        "s": 4256.432,
+        "offsetFromStartM": -59.53,
+        "lateralM": 2.295,
+        "side": "right",
+        "eastM": -310.424,
+        "southM": -133.145,
+        "frontS": 4258.532
+      },
+      {
+        "number": 9,
+        "s": 4248.431,
+        "offsetFromStartM": -67.531,
+        "lateralM": -2.104,
+        "side": "left",
+        "eastM": -317.553,
+        "southM": -127.441,
+        "frontS": 4250.531
+      },
+      {
+        "number": 10,
+        "s": 4240.432,
+        "offsetFromStartM": -75.53,
+        "lateralM": 2.297,
+        "side": "right",
+        "eastM": -316.553,
+        "southM": -118.366,
+        "frontS": 4242.532
+      },
+      {
+        "number": 11,
+        "s": 4232.431,
+        "offsetFromStartM": -83.531,
+        "lateralM": -2.102,
+        "side": "left",
+        "eastM": -323.682,
+        "southM": -112.662,
+        "frontS": 4234.531
+      },
+      {
+        "number": 12,
+        "s": 4224.432,
+        "offsetFromStartM": -91.53,
+        "lateralM": 2.299,
+        "side": "right",
+        "eastM": -322.682,
+        "southM": -103.586,
+        "frontS": 4226.532
+      },
+      {
+        "number": 13,
+        "s": 4216.431,
+        "offsetFromStartM": -99.531,
+        "lateralM": -2.1,
+        "side": "left",
+        "eastM": -329.811,
+        "southM": -97.882,
+        "frontS": 4218.531
+      },
+      {
+        "number": 14,
+        "s": 4208.432,
+        "offsetFromStartM": -107.53,
+        "lateralM": 2.301,
+        "side": "right",
+        "eastM": -328.811,
+        "southM": -88.807,
+        "frontS": 4210.532
+      },
+      {
+        "number": 15,
+        "s": 4200.431,
+        "offsetFromStartM": -115.531,
+        "lateralM": -2.098,
+        "side": "left",
+        "eastM": -335.94,
+        "southM": -83.102,
+        "frontS": 4202.531
+      },
+      {
+        "number": 16,
+        "s": 4192.44,
+        "offsetFromStartM": -123.523,
+        "lateralM": 2.303,
+        "side": "right",
+        "eastM": -334.943,
+        "southM": -74.028,
+        "frontS": 4194.533
+      },
+      {
+        "number": 17,
+        "s": 4184.428,
+        "offsetFromStartM": -131.535,
+        "lateralM": -2.096,
+        "side": "left",
+        "eastM": -342.133,
+        "southM": -68.376,
+        "frontS": 4186.528
+      },
+      {
+        "number": 18,
+        "s": 4176.417,
+        "offsetFromStartM": -139.546,
+        "lateralM": 2.305,
+        "side": "right",
+        "eastM": -341.241,
+        "southM": -59.291,
+        "frontS": 4178.528
+      },
+      {
+        "number": 19,
+        "s": 4168.433,
+        "offsetFromStartM": -147.529,
+        "lateralM": -2.094,
+        "side": "left",
+        "eastM": -348.365,
+        "southM": -53.612,
+        "frontS": 4170.533
+      },
+      {
+        "number": 20,
+        "s": 4160.432,
+        "offsetFromStartM": -155.531,
+        "lateralM": 2.307,
+        "side": "right",
+        "eastM": -347.354,
+        "southM": -44.537,
+        "frontS": 4162.532
+      },
+      {
+        "number": 21,
+        "s": 4152.431,
+        "offsetFromStartM": -163.531,
+        "lateralM": -2.092,
+        "side": "left",
+        "eastM": -354.475,
+        "southM": -38.823,
+        "frontS": 4154.531
+      },
+      {
+        "number": 22,
+        "s": 4144.432,
+        "offsetFromStartM": -171.53,
+        "lateralM": 2.309,
+        "side": "right",
+        "eastM": -353.464,
+        "southM": -29.749,
+        "frontS": 4146.532
+      }
+    ],
+    "gridStripesS": [
+      55.186,
+      4259.962
+    ],
+    "lightsS": 55.186,
+    "polePaintGapM": 1.02
+  },
+  "centerlineSource": "telemetry/reports/season-2026/data/zandvoort/route.geojson",
+  "widthSource": "tumftm-Zandvoort.csv (TUMFTM widths, spatial ICP RMS 2.86 m)",
+  "tumRegistration": {
+    "file": "tumftm-Zandvoort.csv",
+    "method": "spatial",
+    "rmsM": 2.862,
+    "rmsInlierM": 1.478,
+    "inlierFraction": 0.977,
+    "p95M": 3.563,
+    "mirror": true,
+    "rotationDeg": 1.185,
+    "stationsMatched": 0.985
+  },
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 1929.3,
+      "station": 966,
+      "kind": "ad_arch",
+      "clearanceM": 4.6,
+      "deckDepthM": 0.8,
+      "widthM": 1.0,
+      "spanM": 30.0,
+      "yawDeg": 205.636,
+      "trackYawDeg": 115.636,
+      "gltfMeters": [
+        430.11,
+        3.471,
+        133.96
+      ],
+      "label": "gantry (AHN4 DSM, after T7)",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 2835.53,
+      "station": 1420,
+      "kind": "ad_arch",
+      "clearanceM": 5.0,
+      "deckDepthM": 1.2,
+      "widthM": 1.0,
+      "spanM": 30.0,
+      "yawDeg": 255.892,
+      "trackYawDeg": 165.892,
+      "gltfMeters": [
+        90.864,
+        3.001,
+        -18.234
+      ],
+      "label": "gantry (AHN4 DSM, before T11)",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [],
+  "crossings": [
+    {
+      "s": 224.01,
+      "station": 112,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 21.19,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 3662.17,
+      "station": 1834,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 98.53,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 4027.95,
+      "station": 2017,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 22.48,
+      "level": -1,
+      "class": "service"
+    }
+  ],
+  "pit": {
+    "side": "right",
+    "lengthM": 754.8,
+    "source": "override pit.polyline_ll",
+    "widthM": 6.0,
+    "entryStation": 2010,
+    "exitStation": 272,
+    "entryS": 4013.95,
+    "exitS": 543.31,
+    "samples": 252,
+    "tunnelSamples": 0
+  },
+  "bankFile": "ZandvoortBank.bin",
+  "overrideSHA256": "697e9d2e657019c95f26ac8eae7603d9ca6489a774df48999216183168a3b77a",
+  "overrideInputsSHA256": "b99dffe75b18d97d446fefaebea8ff43b29710cca4e18597e2f0d3cc9270f696",
+  "venueBoundsMeters": {
+    "min": [
+      -876.67,
+      -4.2,
+      -871.38
+    ],
+    "max": [
+      937.9,
+      26.92,
+      797.05
+    ]
+  },
+  "elevationKind": "dtm",
+  "elevationModel": {
+    "kind": "dtm",
+    "name": "DTM dtm.tif (EPSG:28992, 0.50 m)",
+    "file": "dtm.tif",
+    "resolutionM": 0.5,
+    "layers": [
+      {
+        "kind": "dtm",
+        "name": "DTM dtm.tif (EPSG:28992, 0.50 m)",
+        "resolutionM": 0.5,
+        "datumOffsetM": 0.0,
+        "file": "dtm.tif",
+        "crs": "EPSG:28992",
+        "gridCellM": 1.0,
+        "coveragePct": 86.0,
+        "license": "CC0 1.0 (AHN, Rijkswaterstaat / Het Waterschapshuis via PDOK)",
+        "source": "AHN4 DTM 0.5 m (Actueel Hoogtebestand Nederland)",
+        "retrieved": "2026-12-14T21:18:07Z"
+      }
+    ],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (horizon fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.852
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 0.2, \"bridgeShapes\": 11, \"buildingPct\": 23.5, \"buildings\": 1091, \"landcover\": true, \"maxRemovalM\": 9.53, \"outsideFilePct\": 67.4, \"pixels\": 8245, \"removedPct\": 42.2, \"treePct\": 22.1, \"waterPct\": 3.1}",
+      "Copernicus GLO-30 DSM, masked (horizon fill): datum offset +0.85 m"
+    ]
+  },
+  "filmRoad": {
+    "source": "DTM dtm.tif (EPSG:28992, 0.50 m)",
+    "reverse": false,
+    "reference": "location-16-60.json",
+    "medianErrorM": 1.95,
+    "p95ErrorM": 5.27,
+    "maxGapM": 58,
+    "lapWeight": 0.0,
+    "referenceSpanM": 8.92,
+    "rawSpanM": 8.69,
+    "spanM": 8.69,
+    "maxAdjustmentM": 0.03,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Armco",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Paddock_Complex",
+      "Temporary_PedestrianBridges",
+      "Permanent_Buildings_BelleEpoque",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Track_Kerbs_C",
+      "Temporary_Track_TyreWalls",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Runoff_Gravel",
+      "Shoulder_Zandvoort",
+      "Land_Zandvoort",
+      "Detail_Zandvoort"
+    ],
+    "pitMerge": {
+      "stations": 68,
+      "taper": 15,
+      "maxHeightAdjustmentM": 0.4751,
+      "pitOverlapLoweredM": 0.02706
+    },
+    "bridges": 0,
+    "instances": 8855,
+    "hism": {
+      "count": 0,
+      "mode": "ground",
+      "seated": 0,
+      "maxAdjustmentM": 0.0,
+      "sourceSHA256": "734f61b28ce9f240bdd949acc626392e29e326268b2159895751d0f860b17adb"
+    },
+    "water": {
+      "bodies": 24,
+      "shifted": 24,
+      "kept": 0
+    },
+    "rigid": {
+      "building": {
+        "clusters": 549,
+        "maxExtentM": 171.6
+      },
+      "structure": {
+        "clusters": 48,
+        "maxExtentM": 144.1
+      }
+    },
+    "detail": {
+      "pieces": 6829,
+      "attached": 6766
+    },
+    "bank": true
+  }
+}

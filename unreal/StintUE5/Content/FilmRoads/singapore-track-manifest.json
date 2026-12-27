@@ -1,0 +1,1983 @@
+{
+  "version": 2,
+  "circuitID": "singapore",
+  "displayName": "Singapore",
+  "eventName": "Singapore Grand Prix",
+  "circuitName": "Marina Bay Street Circuit",
+  "round": 17,
+  "offline": true,
+  "targetEngine": "Unreal Engine 5.9 (Apple Silicon Metal)",
+  "coordinateSystem": {
+    "glb": "Right-handed Y-up meters (+X East, +Y Up, +Z South)",
+    "ue5Import": "Left-handed Z-up centimeters (+X East, +Y South, +Z Up; Interchange auto-scales x100)"
+  },
+  "origin": {
+    "latitude": 1.2907699014728182,
+    "longitude": 103.85824844664185,
+    "altitudeMeters": 0,
+    "latMetersPerDeg": 110574.83837511367,
+    "lonMetersPerDeg": 111291.28258070661
+  },
+  "lapLengthMeters": 4902.5,
+  "fiaLengthMeters": 4927.0,
+  "stationCount": 2451,
+  "elevationSource": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill) + registered OpenF1 2026 relative heights",
+  "elevationRangeMeters": {
+    "min": 1.835,
+    "max": 6.933,
+    "span": 5.098
+  },
+  "maxBankingDegrees": 0.0,
+  "lighting": {
+    "mode": "night",
+    "night": true,
+    "sunPitchDeg": 24.63,
+    "sunYawDeg": -7.26
+  },
+  "glbFile": "SingaporeVenue.glb",
+  "glbSHA256": "71f163aa7dec5df8064eba9b7bc728cdce91528ed5dac0b61b14313e9dfd4d27",
+  "glbBytes": 48429276,
+  "provenanceFile": "singapore-provenance.json",
+  "boundsMeters": {
+    "min": [
+      -1166.6,
+      -7.0,
+      -867.6
+    ],
+    "max": [
+      1110.5,
+      122.3,
+      880.0
+    ]
+  },
+  "boundsUE5Cm": {
+    "min": [
+      -116660.0,
+      -86760.0,
+      -700.0
+    ],
+    "max": [
+      111050.0,
+      88000.0,
+      12230.0
+    ]
+  },
+  "layers": [
+    {
+      "name": "Permanent_Singapore_Landmark_HotelTowers",
+      "material": "M_GlassDark",
+      "vertices": 216,
+      "triangles": 108
+    },
+    {
+      "name": "Permanent_Singapore_Landmark_RoofPark",
+      "material": "M_Concrete",
+      "vertices": 48,
+      "triangles": 24
+    },
+    {
+      "name": "Permanent_Singapore_Landmark_BridgeArches",
+      "material": "M_Steel",
+      "vertices": 2208,
+      "triangles": 1104
+    },
+    {
+      "name": "Temporary_Singapore_DeckBarriers",
+      "material": "M_Concrete",
+      "vertices": 3888,
+      "triangles": 1944
+    },
+    {
+      "name": "Temporary_Singapore_DeckCatchFences",
+      "material": "M_CatchFence",
+      "vertices": 2592,
+      "triangles": 1296
+    },
+    {
+      "name": "Permanent_Singapore_Landmark_Steel",
+      "material": "M_Steel",
+      "vertices": 16656,
+      "triangles": 8328
+    },
+    {
+      "name": "Permanent_Singapore_Landmark_Accent",
+      "material": "M_FloodlightLED",
+      "vertices": 560,
+      "triangles": 280
+    },
+    {
+      "name": "Permanent_Singapore_Landmark_Glass",
+      "material": "M_GlassDark",
+      "vertices": 1920,
+      "triangles": 960
+    },
+    {
+      "name": "Permanent_Track_Asphalt",
+      "material": "M_AsphaltMain",
+      "vertices": 19616,
+      "triangles": 19608
+    },
+    {
+      "name": "Permanent_Track_WhiteLines",
+      "material": "M_WhiteLine",
+      "vertices": 9808,
+      "triangles": 9804
+    },
+    {
+      "name": "Permanent_Track_StartGrid",
+      "material": "M_StartGrid",
+      "vertices": 1710,
+      "triangles": 570
+    },
+    {
+      "name": "Permanent_Track_PitLane",
+      "material": "M_AsphaltMain",
+      "vertices": 452,
+      "triangles": 450
+    },
+    {
+      "name": "Permanent_Track_PitWall",
+      "material": "M_Concrete",
+      "vertices": 1824,
+      "triangles": 912
+    },
+    {
+      "name": "Permanent_Track_Kerbs_A",
+      "material": "M_KerbA",
+      "vertices": 4428,
+      "triangles": 2214
+    },
+    {
+      "name": "Permanent_Track_Kerbs_B",
+      "material": "M_KerbB",
+      "vertices": 3796,
+      "triangles": 1898
+    },
+    {
+      "name": "Permanent_Track_Drainage",
+      "material": "M_DrainChannel",
+      "vertices": 8228,
+      "triangles": 4114
+    },
+    {
+      "name": "Permanent_Track_Aprons",
+      "material": "M_Apron",
+      "vertices": 9808,
+      "triangles": 9804
+    },
+    {
+      "name": "Permanent_Terrain_Ground",
+      "material": "M_OrthoGround",
+      "vertices": 44100,
+      "triangles": 87362
+    },
+    {
+      "name": "Permanent_Water",
+      "material": "M_Water",
+      "vertices": 1236,
+      "triangles": 412
+    },
+    {
+      "name": "Permanent_Roofs",
+      "material": "M_OrthoRoofs",
+      "vertices": 24295,
+      "triangles": 8575
+    },
+    {
+      "name": "Temporary_Track_Barriers_Concrete",
+      "material": "M_ConcreteBarrier",
+      "vertices": 46332,
+      "triangles": 23166
+    },
+    {
+      "name": "Temporary_Track_Tecpro",
+      "material": "M_Tecpro",
+      "vertices": 4572,
+      "triangles": 2286
+    },
+    {
+      "name": "Temporary_Track_CatchFences",
+      "material": "M_CatchFence",
+      "vertices": 16968,
+      "triangles": 8484
+    },
+    {
+      "name": "Temporary_Track_Sponsors",
+      "material": "M_SponsorBoard",
+      "vertices": 9264,
+      "triangles": 4632
+    },
+    {
+      "name": "Temporary_Track_StartGantry",
+      "material": "M_Steel",
+      "vertices": 60,
+      "triangles": 30
+    },
+    {
+      "name": "Temporary_Track_StartLights",
+      "material": "M_StartLights",
+      "vertices": 100,
+      "triangles": 50
+    },
+    {
+      "name": "Temporary_Grandstands",
+      "material": "M_Concrete",
+      "vertices": 18240,
+      "triangles": 9120
+    },
+    {
+      "name": "Temporary_Spectators",
+      "material": "M_Spectators",
+      "vertices": 3648,
+      "triangles": 1824
+    },
+    {
+      "name": "Temporary_Cranes_TVTowers",
+      "material": "M_Steel",
+      "vertices": 64,
+      "triangles": 32
+    },
+    {
+      "name": "Permanent_Buildings_BelleEpoque",
+      "material": "M_Facade_BelleEpoque",
+      "vertices": 6432,
+      "triangles": 3216
+    },
+    {
+      "name": "Permanent_Buildings_Riviera",
+      "material": "M_Facade_Riviera",
+      "vertices": 6060,
+      "triangles": 3030
+    },
+    {
+      "name": "Permanent_Buildings_Tower",
+      "material": "M_Facade_Tower",
+      "vertices": 7616,
+      "triangles": 3808
+    },
+    {
+      "name": "Permanent_Buildings_Subtropical",
+      "material": "M_Facade_Subtropical",
+      "vertices": 9808,
+      "triangles": 4904
+    },
+    {
+      "name": "Permanent_Buildings_Paddock",
+      "material": "M_Facade_Paddock",
+      "vertices": 44,
+      "triangles": 22
+    },
+    {
+      "name": "Permanent_Buildings_NightTower",
+      "material": "M_Facade_NightTower",
+      "vertices": 7440,
+      "triangles": 3720
+    },
+    {
+      "name": "Permanent_Buildings_Industrial",
+      "material": "M_Facade_Industrial",
+      "vertices": 152,
+      "triangles": 76
+    },
+    {
+      "name": "Permanent_Overpasses",
+      "material": "M_Concrete",
+      "vertices": 3080,
+      "triangles": 1540
+    },
+    {
+      "name": "Permanent_TrackDecks",
+      "material": "M_Concrete",
+      "vertices": 6072,
+      "triangles": 3196
+    }
+  ],
+  "cameras": [
+    {
+      "id": "cam-01",
+      "name": "Singapore TV Sector 1",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 272.4,
+      "gltfPositionMeters": [
+        629.85,
+        11.222668007697498,
+        -110.488
+      ],
+      "gltfTargetMeters": [
+        657.816,
+        3.823415258097524,
+        -98.286
+      ],
+      "ue5PositionCm": [
+        62985.0,
+        -11048.8,
+        1122.2668007697498
+      ],
+      "ue5TargetCm": [
+        65781.6,
+        -9828.6,
+        382.3415258097524
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-02",
+      "name": "Singapore TV Sector 2",
+      "trackDistanceStart": 272.4,
+      "trackDistanceEnd": 544.7,
+      "gltfPositionMeters": [
+        641.585,
+        11.065320135637768,
+        -390.536
+      ],
+      "gltfTargetMeters": [
+        621.216,
+        3.692395036144706,
+        -369.824
+      ],
+      "ue5PositionCm": [
+        64158.5,
+        -39053.6,
+        1106.5320135637767
+      ],
+      "ue5TargetCm": [
+        62121.6,
+        -36982.4,
+        369.2395036144706
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-03",
+      "name": "Singapore TV Sector 3",
+      "trackDistanceStart": 544.7,
+      "trackDistanceEnd": 817.1,
+      "gltfPositionMeters": [
+        434.601,
+        10.210256010191557,
+        -340.857
+      ],
+      "gltfTargetMeters": [
+        455.26,
+        2.990667958099144,
+        -360.686
+      ],
+      "ue5PositionCm": [
+        43460.1,
+        -34085.700000000004,
+        1021.0256010191557
+      ],
+      "ue5TargetCm": [
+        45526.0,
+        -36068.6,
+        299.0667958099144
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-04",
+      "name": "Singapore TV Sector 4",
+      "trackDistanceStart": 817.1,
+      "trackDistanceEnd": 1089.4,
+      "gltfPositionMeters": [
+        544.666,
+        11.141386755310394,
+        -76.923
+      ],
+      "gltfTargetMeters": [
+        523.515,
+        3.7990314972898105,
+        -99.315
+      ],
+      "ue5PositionCm": [
+        54466.600000000006,
+        -7692.3,
+        1114.1386755310396
+      ],
+      "ue5TargetCm": [
+        52351.5,
+        -9931.5,
+        379.903149728981
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-05",
+      "name": "Singapore TV Sector 5",
+      "trackDistanceStart": 1089.4,
+      "trackDistanceEnd": 1361.8,
+      "gltfPositionMeters": [
+        261.446,
+        11.407670998542793,
+        -39.991
+      ],
+      "gltfTargetMeters": [
+        278.812,
+        4.01909606898171,
+        -61.89
+      ],
+      "ue5PositionCm": [
+        26144.600000000002,
+        -3999.1,
+        1140.7670998542792
+      ],
+      "ue5TargetCm": [
+        27881.2,
+        -6189.0,
+        401.90960689817103
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-06",
+      "name": "Singapore TV Sector 6",
+      "trackDistanceStart": 1361.8,
+      "trackDistanceEnd": 1634.2,
+      "gltfPositionMeters": [
+        -12.639,
+        11.521073611287122,
+        -92.122
+      ],
+      "gltfTargetMeters": [
+        12.514,
+        4.104052585287081,
+        -103.86
+      ],
+      "ue5PositionCm": [
+        -1263.8999999999999,
+        -9212.2,
+        1152.1073611287122
+      ],
+      "ue5TargetCm": [
+        1251.3999999999999,
+        -10386.0,
+        410.40525852870815
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-07",
+      "name": "Singapore TV Sector 7",
+      "trackDistanceStart": 1634.2,
+      "trackDistanceEnd": 1906.5,
+      "gltfPositionMeters": [
+        -224.92,
+        11.590665319218237,
+        -267.096
+      ],
+      "gltfTargetMeters": [
+        -223.373,
+        4.133358175608472,
+        -239.338
+      ],
+      "ue5PositionCm": [
+        -22492.0,
+        -26709.6,
+        1159.0665319218238
+      ],
+      "ue5TargetCm": [
+        -22337.3,
+        -23933.8,
+        413.3358175608472
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-08",
+      "name": "Singapore TV Sector 8",
+      "trackDistanceStart": 1906.5,
+      "trackDistanceEnd": 2178.9,
+      "gltfPositionMeters": [
+        -421.799,
+        11.983793876204917,
+        -87.924
+      ],
+      "gltfTargetMeters": [
+        -394.303,
+        4.536757831335104,
+        -91.944
+      ],
+      "ue5PositionCm": [
+        -42179.899999999994,
+        -8792.400000000001,
+        1198.3793876204918
+      ],
+      "ue5TargetCm": [
+        -39430.3,
+        -9194.4,
+        453.6757831335104
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-09",
+      "name": "Singapore TV Sector 9",
+      "trackDistanceStart": 2178.9,
+      "trackDistanceEnd": 2451.3,
+      "gltfPositionMeters": [
+        -572.633,
+        12.706730922956677,
+        -102.271
+      ],
+      "gltfTargetMeters": [
+        -584.945,
+        5.26012094163637,
+        -126.977
+      ],
+      "ue5PositionCm": [
+        -57263.3,
+        -10227.1,
+        1270.6730922956676
+      ],
+      "ue5TargetCm": [
+        -58494.50000000001,
+        -12697.7,
+        526.012094163637
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-10",
+      "name": "Singapore TV Sector 10",
+      "trackDistanceStart": 2451.3,
+      "trackDistanceEnd": 2723.6,
+      "gltfPositionMeters": [
+        -705.884,
+        12.732327736105201,
+        135.583
+      ],
+      "gltfTargetMeters": [
+        -717.78,
+        5.365265025044215,
+        110.409
+      ],
+      "ue5PositionCm": [
+        -70588.4,
+        13558.3,
+        1273.23277361052
+      ],
+      "ue5TargetCm": [
+        -71778.0,
+        11040.900000000001,
+        536.5265025044215
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-11",
+      "name": "Singapore TV Sector 11",
+      "trackDistanceStart": 2723.6,
+      "trackDistanceEnd": 2996.0,
+      "gltfPositionMeters": [
+        -649.542,
+        12.951599742439052,
+        355.151
+      ],
+      "gltfTargetMeters": [
+        -641.961,
+        5.172547608695763,
+        326.07
+      ],
+      "ue5PositionCm": [
+        -64954.200000000004,
+        35515.1,
+        1295.1599742439053
+      ],
+      "ue5TargetCm": [
+        -64196.1,
+        32607.0,
+        517.2547608695763
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-12",
+      "name": "Singapore TV Sector 12",
+      "trackDistanceStart": 2996.0,
+      "trackDistanceEnd": 3268.3,
+      "gltfPositionMeters": [
+        -460.04,
+        15.323027737649435,
+        375.891
+      ],
+      "gltfTargetMeters": [
+        -485.319,
+        7.923290840316179,
+        387.391
+      ],
+      "ue5PositionCm": [
+        -46004.0,
+        37589.1,
+        1532.3027737649434
+      ],
+      "ue5TargetCm": [
+        -48531.9,
+        38739.1,
+        792.3290840316179
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-13",
+      "name": "Singapore TV Sector 13",
+      "trackDistanceStart": 3268.3,
+      "trackDistanceEnd": 3540.7,
+      "gltfPositionMeters": [
+        -442.512,
+        13.82782617904017,
+        99.015
+      ],
+      "gltfTargetMeters": [
+        -426.889,
+        6.849714394458177,
+        122.092
+      ],
+      "ue5PositionCm": [
+        -44251.2,
+        9901.5,
+        1382.782617904017
+      ],
+      "ue5TargetCm": [
+        -42688.9,
+        12209.2,
+        684.9714394458177
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-14",
+      "name": "Singapore TV Sector 14",
+      "trackDistanceStart": 3540.7,
+      "trackDistanceEnd": 3813.1,
+      "gltfPositionMeters": [
+        -262.4,
+        11.31272746114078,
+        -7.496
+      ],
+      "gltfTargetMeters": [
+        -289.09,
+        3.9296072561156836,
+        -0.455
+      ],
+      "ue5PositionCm": [
+        -26239.999999999996,
+        -749.6,
+        1131.272746114078
+      ],
+      "ue5TargetCm": [
+        -28908.999999999996,
+        -45.5,
+        392.96072561156836
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-15",
+      "name": "Singapore TV Sector 15",
+      "trackDistanceStart": 3813.1,
+      "trackDistanceEnd": 4085.4,
+      "gltfPositionMeters": [
+        -37.816,
+        12.06118754347007,
+        93.064
+      ],
+      "gltfTargetMeters": [
+        -54.427,
+        4.7711843989238725,
+        114.937
+      ],
+      "ue5PositionCm": [
+        -3781.6000000000004,
+        9306.4,
+        1206.1187543470069
+      ],
+      "ue5TargetCm": [
+        -5442.7,
+        11493.699999999999,
+        477.11843989238724
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-16",
+      "name": "Singapore TV Sector 16",
+      "trackDistanceStart": 4085.4,
+      "trackDistanceEnd": 4357.8,
+      "gltfPositionMeters": [
+        232.022,
+        11.523031577624517,
+        152.772
+      ],
+      "gltfTargetMeters": [
+        217.235,
+        4.1523082897497225,
+        129.252
+      ],
+      "ue5PositionCm": [
+        23202.2,
+        15277.199999999999,
+        1152.3031577624517
+      ],
+      "ue5TargetCm": [
+        21723.5,
+        12925.2,
+        415.23082897497227
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-17",
+      "name": "Singapore TV Sector 17",
+      "trackDistanceStart": 4357.8,
+      "trackDistanceEnd": 4630.2,
+      "gltfPositionMeters": [
+        451.438,
+        10.850608642420639,
+        199.415
+      ],
+      "gltfTargetMeters": [
+        435.271,
+        3.5169713615937885,
+        221.964
+      ],
+      "ue5PositionCm": [
+        45143.799999999996,
+        19941.5,
+        1085.0608642420639
+      ],
+      "ue5TargetCm": [
+        43527.1,
+        22196.4,
+        351.69713615937883
+      ],
+      "fovDegrees": 30
+    },
+    {
+      "id": "cam-18",
+      "name": "Singapore TV Sector 18",
+      "trackDistanceStart": 4630.2,
+      "trackDistanceEnd": 4902.5,
+      "gltfPositionMeters": [
+        705.567,
+        11.239615174872853,
+        166.628
+      ],
+      "gltfTargetMeters": [
+        675.14,
+        3.84753878197567,
+        167.37
+      ],
+      "ue5PositionCm": [
+        70556.7,
+        16662.8,
+        1123.9615174872852
+      ],
+      "ue5TargetCm": [
+        67514.0,
+        16737.0,
+        384.753878197567
+      ],
+      "fovDegrees": 36
+    },
+    {
+      "id": "cam-heli",
+      "name": "Singapore Helicopter Overview",
+      "trackDistanceStart": 0.0,
+      "trackDistanceEnd": 4902.5,
+      "gltfPositionMeters": [
+        182.48,
+        138.522,
+        -141.118
+      ],
+      "gltfTargetMeters": [
+        2.48,
+        3.522,
+        -1.118
+      ],
+      "ue5PositionCm": [
+        18248.0,
+        -14111.8,
+        13852.2
+      ],
+      "ue5TargetCm": [
+        248.0,
+        -111.8,
+        352.2
+      ],
+      "fovDegrees": 44
+    }
+  ],
+  "startLine": {
+    "lon": 103.8643723,
+    "lat": 1.290466,
+    "shiftM": 0.411,
+    "declared": true,
+    "offsetM": 2.032,
+    "gridS": 136.86,
+    "gantryS": 136.86,
+    "timingS": 4902.378,
+    "controlToStartM": 137.0,
+    "poleSide": "right",
+    "gridSlots": [
+      {
+        "number": 1,
+        "s": 124.865,
+        "offsetFromStartM": -12.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 661.354,
+        "southM": -89.547,
+        "frontS": 126.961
+      },
+      {
+        "number": 2,
+        "s": 116.867,
+        "offsetFromStartM": -19.998,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 658.193,
+        "southM": -80.979,
+        "frontS": 118.956
+      },
+      {
+        "number": 3,
+        "s": 108.864,
+        "offsetFromStartM": -28.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 663.824,
+        "southM": -73.785,
+        "frontS": 110.969
+      },
+      {
+        "number": 4,
+        "s": 100.865,
+        "offsetFromStartM": -35.999,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 660.855,
+        "southM": -65.151,
+        "frontS": 102.955
+      },
+      {
+        "number": 5,
+        "s": 92.861,
+        "offsetFromStartM": -44.003,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 666.627,
+        "southM": -58.091,
+        "frontS": 94.985
+      },
+      {
+        "number": 6,
+        "s": 84.864,
+        "offsetFromStartM": -52.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 663.855,
+        "southM": -49.397,
+        "frontS": 86.958
+      },
+      {
+        "number": 7,
+        "s": 76.865,
+        "offsetFromStartM": -60.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 669.717,
+        "southM": -42.389,
+        "frontS": 78.963
+      },
+      {
+        "number": 8,
+        "s": 68.864,
+        "offsetFromStartM": -68.0,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 666.899,
+        "southM": -33.699,
+        "frontS": 70.963
+      },
+      {
+        "number": 9,
+        "s": 60.865,
+        "offsetFromStartM": -75.999,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 672.722,
+        "southM": -26.673,
+        "frontS": 62.967
+      },
+      {
+        "number": 10,
+        "s": 52.865,
+        "offsetFromStartM": -83.999,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 669.914,
+        "southM": -17.982,
+        "frontS": 54.968
+      },
+      {
+        "number": 11,
+        "s": 44.868,
+        "offsetFromStartM": -91.996,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 675.736,
+        "southM": -10.949,
+        "frontS": 46.964
+      },
+      {
+        "number": 12,
+        "s": 36.858,
+        "offsetFromStartM": -100.006,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 672.913,
+        "southM": -2.275,
+        "frontS": 38.971
+      },
+      {
+        "number": 13,
+        "s": 28.866,
+        "offsetFromStartM": -107.998,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 678.74,
+        "southM": 4.764,
+        "frontS": 30.954
+      },
+      {
+        "number": 14,
+        "s": 20.865,
+        "offsetFromStartM": -115.999,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 675.861,
+        "southM": 13.421,
+        "frontS": 22.977
+      },
+      {
+        "number": 15,
+        "s": 12.865,
+        "offsetFromStartM": -123.999,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 681.537,
+        "southM": 20.567,
+        "frontS": 14.955
+      },
+      {
+        "number": 16,
+        "s": 4.871,
+        "offsetFromStartM": -131.993,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 678.538,
+        "southM": 29.203,
+        "frontS": 6.958
+      },
+      {
+        "number": 17,
+        "s": 4899.378,
+        "offsetFromStartM": -140.0,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 684.196,
+        "southM": 36.361,
+        "frontS": 4901.478
+      },
+      {
+        "number": 18,
+        "s": 4891.376,
+        "offsetFromStartM": -148.002,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 681.091,
+        "southM": 44.942,
+        "frontS": 4893.489
+      },
+      {
+        "number": 19,
+        "s": 4883.371,
+        "offsetFromStartM": -156.007,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 686.63,
+        "southM": 52.205,
+        "frontS": 4885.472
+      },
+      {
+        "number": 20,
+        "s": 4875.38,
+        "offsetFromStartM": -163.998,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 683.321,
+        "southM": 60.716,
+        "frontS": 4877.483
+      },
+      {
+        "number": 21,
+        "s": 4867.377,
+        "offsetFromStartM": -172.001,
+        "lateralM": 2.2,
+        "side": "right",
+        "eastM": 688.615,
+        "southM": 68.161,
+        "frontS": 4869.464
+      },
+      {
+        "number": 22,
+        "s": 4859.386,
+        "offsetFromStartM": -179.992,
+        "lateralM": -2.2,
+        "side": "left",
+        "eastM": 685.063,
+        "southM": 76.58,
+        "frontS": 4861.48
+      }
+    ],
+    "gridStripesS": [
+      136.864,
+      4902.378
+    ],
+    "lightsS": 136.864,
+    "polePaintGapM": 9.484
+  },
+  "centerlineSource": "circuits/singapore.ref.geojson (role=centerline)",
+  "widthSource": "default_half_m + 9 override range(s)",
+  "tumRegistration": {},
+  "tunnelSpans": [],
+  "overpasses": [
+    {
+      "s": 345.36,
+      "station": 173,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 9.0,
+      "spanM": 48.0,
+      "yawDeg": 158.6,
+      "trackYawDeg": -97.588,
+      "gltfMeters": [
+        629.842,
+        2.687,
+        -308.418
+      ],
+      "label": "expressway ramp",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 373.75,
+      "station": 187,
+      "kind": "road",
+      "clearanceM": 9.0,
+      "deckDepthM": 2.0,
+      "widthM": 24.0,
+      "spanM": 48.0,
+      "yawDeg": 166.9,
+      "trackYawDeg": -98.332,
+      "gltfMeters": [
+        626.05,
+        2.685,
+        -336.164
+      ],
+      "label": "expressway viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 399.43,
+      "station": 200,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 9.0,
+      "spanM": 48.0,
+      "yawDeg": -3.9,
+      "trackYawDeg": -98.614,
+      "gltfMeters": [
+        622.341,
+        2.71,
+        -361.902
+      ],
+      "label": "expressway ramp",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 658.88,
+      "station": 329,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 9.0,
+      "spanM": 24.4,
+      "yawDeg": 183.993,
+      "trackYawDeg": 93.993,
+      "gltfMeters": [
+        455.871,
+        2.009,
+        -382.668
+      ],
+      "label": "expressway ramp",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 778.23,
+      "station": 389,
+      "kind": "road",
+      "clearanceM": 9.0,
+      "deckDepthM": 2.0,
+      "widthM": 26.0,
+      "spanM": 40.0,
+      "yawDeg": -41.3,
+      "trackYawDeg": 68.215,
+      "gltfMeters": [
+        484.044,
+        2.366,
+        -267.582
+      ],
+      "label": "expressway viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 835.25,
+      "station": 418,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 9.0,
+      "spanM": 24.4,
+      "yawDeg": 143.4,
+      "trackYawDeg": 71.631,
+      "gltfMeters": [
+        504.802,
+        2.73,
+        -213.417
+      ],
+      "label": "expressway ramp",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1046.66,
+      "station": 523,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 14.0,
+      "spanM": 24.4,
+      "yawDeg": -86.355,
+      "trackYawDeg": -176.355,
+      "gltfMeters": [
+        456.627,
+        2.881,
+        -53.525
+      ],
+      "label": "road viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1117.91,
+      "station": 559,
+      "kind": "road",
+      "clearanceM": 9.0,
+      "deckDepthM": 2.0,
+      "widthM": 22.0,
+      "spanM": 24.4,
+      "yawDeg": 95.6,
+      "trackYawDeg": -177.083,
+      "gltfMeters": [
+        384.755,
+        2.899,
+        -58.008
+      ],
+      "label": "expressway viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 1162.02,
+      "station": 581,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 9.0,
+      "spanM": 24.4,
+      "yawDeg": -91.8,
+      "trackYawDeg": -177.408,
+      "gltfMeters": [
+        340.776,
+        3.035,
+        -59.52
+      ],
+      "label": "road viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4401.42,
+      "station": 2200,
+      "kind": "road",
+      "clearanceM": 6.5,
+      "deckDepthM": 1.6,
+      "widthM": 8.0,
+      "spanM": 24.4,
+      "yawDeg": 141.644,
+      "trackYawDeg": 51.644,
+      "gltfMeters": [
+        349.602,
+        2.771,
+        201.281
+      ],
+      "label": "road viaduct",
+      "confirmed": true,
+      "source": "override"
+    },
+    {
+      "s": 4433.01,
+      "station": 2216,
+      "kind": "road",
+      "clearanceM": 9.0,
+      "deckDepthM": 2.0,
+      "widthM": 32.0,
+      "spanM": 24.4,
+      "yawDeg": 101.164,
+      "trackYawDeg": 11.164,
+      "gltfMeters": [
+        375.375,
+        2.583,
+        218.899
+      ],
+      "label": "expressway viaduct",
+      "confirmed": true,
+      "source": "override"
+    }
+  ],
+  "deckSpans": [
+    {
+      "kind": "track_on_bridge",
+      "s0": 2899.19,
+      "s1": 2984.19,
+      "stations": [
+        1450,
+        1491
+      ],
+      "flatS0": 2911.69,
+      "flatS1": 2971.69,
+      "deckY": 4.796,
+      "clearanceM": null,
+      "lowerS": null,
+      "lowerY": null,
+      "parapet": true
+    },
+    {
+      "kind": "track_on_bridge",
+      "s0": 3093.22,
+      "s1": 3338.22,
+      "stations": [
+        1547,
+        1668
+      ],
+      "flatS0": 3105.72,
+      "flatS1": 3325.72,
+      "deckY": 6.805,
+      "clearanceM": null,
+      "lowerS": null,
+      "lowerY": null,
+      "parapet": true
+    }
+  ],
+  "crossings": [
+    {
+      "s": 338.06,
+      "station": 169,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 158.12,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 346.06,
+      "station": 173,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 158.61,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 368.06,
+      "station": 184,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 165.47,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 380.07,
+      "station": 190,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -11.76,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 400.07,
+      "station": 200,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -3.87,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 406.07,
+      "station": 203,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -3.3,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 534.08,
+      "station": 267,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -37.48,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 652.09,
+      "station": 326,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 26.43,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 658.09,
+      "station": 329,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 28.97,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 772.11,
+      "station": 386,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -39.67,
+      "level": 2,
+      "class": "motorway"
+    },
+    {
+      "s": 786.12,
+      "station": 393,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 138.39,
+      "level": 2,
+      "class": "motorway"
+    },
+    {
+      "s": 836.12,
+      "station": 418,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 143.37,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 842.13,
+      "station": 421,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 148.08,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1040.15,
+      "station": 520,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -68.84,
+      "level": 1,
+      "class": "footway"
+    },
+    {
+      "s": 1046.15,
+      "station": 523,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 112.04,
+      "level": 1,
+      "class": "trunk"
+    },
+    {
+      "s": 1112.16,
+      "station": 556,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 95.8,
+      "level": 2,
+      "class": "motorway"
+    },
+    {
+      "s": 1124.16,
+      "station": 562,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -84.56,
+      "level": 2,
+      "class": "motorway"
+    },
+    {
+      "s": 1162.17,
+      "station": 581,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -91.77,
+      "level": 1,
+      "class": "trunk"
+    },
+    {
+      "s": 1170.17,
+      "station": 585,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 87.85,
+      "level": 2,
+      "class": "footway"
+    },
+    {
+      "s": 1180.17,
+      "station": 590,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 91.48,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 1182.17,
+      "station": 591,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -88.52,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 1206.18,
+      "station": 603,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 88.86,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 1208.18,
+      "station": 604,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -90.34,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 1356.2,
+      "station": 678,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 91.83,
+      "level": -2,
+      "class": "service"
+    },
+    {
+      "s": 1528.23,
+      "station": 764,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 119.61,
+      "level": -2,
+      "class": "service"
+    },
+    {
+      "s": 1534.23,
+      "station": 767,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 120.48,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 1536.23,
+      "station": 768,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -60.45,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 1544.24,
+      "station": 772,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -60.08,
+      "level": -2,
+      "class": "service"
+    },
+    {
+      "s": 1786.28,
+      "station": 893,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -39.6,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 1812.27,
+      "station": 906,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 31.8,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 1818.27,
+      "station": 909,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -148.34,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 1992.29,
+      "station": 996,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 33.79,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2014.3,
+      "station": 1007,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -144.72,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2018.29,
+      "station": 1009,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 81.86,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2024.27,
+      "station": 1012,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 125.65,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 2276.26,
+      "station": 1138,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 57.31,
+      "level": -2,
+      "class": "subway"
+    },
+    {
+      "s": 2278.26,
+      "station": 1139,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -122.36,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 2298.26,
+      "station": 1149,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 60.57,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 2300.26,
+      "station": 1150,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -119.57,
+      "level": -2,
+      "class": "subway"
+    },
+    {
+      "s": 2820.28,
+      "station": 1410,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -61.19,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 2832.28,
+      "station": 1416,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 124.01,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 2838.28,
+      "station": 1419,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 116.7,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 2838.28,
+      "station": 1419,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -62.98,
+      "level": -2,
+      "class": "subway"
+    },
+    {
+      "s": 2890.29,
+      "station": 1445,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -46.72,
+      "level": -1,
+      "class": "cycleway"
+    },
+    {
+      "s": 3104.25,
+      "station": 1552,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 34.71,
+      "level": -1,
+      "class": "pedestrian"
+    },
+    {
+      "s": 3326.29,
+      "station": 1663,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 1.5,
+      "level": -1,
+      "class": "cycleway"
+    },
+    {
+      "s": 3458.31,
+      "station": 1729,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -159.06,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 3462.31,
+      "station": 1731,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 24.53,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 3478.31,
+      "station": 1739,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -157.65,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 3570.33,
+      "station": 1785,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 23.89,
+      "level": -1,
+      "class": "service"
+    },
+    {
+      "s": 3580.33,
+      "station": 1790,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -123.94,
+      "level": -1,
+      "class": "footway"
+    },
+    {
+      "s": 4322.43,
+      "station": 2161,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -95.01,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 4324.43,
+      "station": 2162,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 84.97,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 4334.43,
+      "station": 2167,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": -95.68,
+      "level": -4,
+      "class": "subway"
+    },
+    {
+      "s": 4338.43,
+      "station": 2169,
+      "kind": "tunnel",
+      "relation": "under",
+      "yawDeg": 84.3,
+      "level": -3,
+      "class": "subway"
+    },
+    {
+      "s": 4388.43,
+      "station": 2194,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 88.05,
+      "level": 2,
+      "class": "footway"
+    },
+    {
+      "s": 4400.43,
+      "station": 2200,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -92.06,
+      "level": 1,
+      "class": "trunk"
+    },
+    {
+      "s": 4418.43,
+      "station": 2209,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -88.12,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 4436.44,
+      "station": 2218,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 93.07,
+      "level": 1,
+      "class": "motorway"
+    },
+    {
+      "s": 4448.44,
+      "station": 2224,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": 93.89,
+      "level": 1,
+      "class": "trunk"
+    },
+    {
+      "s": 4452.44,
+      "station": 2226,
+      "kind": "bridge",
+      "relation": "over",
+      "yawDeg": -84.22,
+      "level": 1,
+      "class": "footway"
+    }
+  ],
+  "pit": {
+    "side": "left",
+    "lengthM": 677.6,
+    "source": "circuits/singapore.ref.geojson role=pit",
+    "widthM": 9.0,
+    "entryStation": 2357,
+    "exitStation": 259,
+    "entryS": 4714.48,
+    "exitS": 518.08,
+    "samples": 226,
+    "tunnelSamples": 0
+  },
+  "bankFile": "SingaporeBank.bin",
+  "overrideSHA256": "28c50ebb545d9770aae2662bcf5e42dc85894e20aa6d46ad8da6b09e2498fb69",
+  "overrideInputsSHA256": "436baf2928c65cd9acdfb2639cdce95e35dd7f57a50bc73a362b6768c37fd69e",
+  "venueBoundsMeters": {
+    "min": [
+      -1166.64,
+      -5.39,
+      -867.57
+    ],
+    "max": [
+      1110.52,
+      286.91,
+      989.27
+    ]
+  },
+  "elevationKind": "masked_dsm",
+  "elevationModel": {
+    "kind": "masked_dsm",
+    "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "file": null,
+    "resolutionM": 30.0,
+    "layers": [],
+    "fallback": {
+      "kind": "masked_dsm",
+      "name": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+      "resolutionM": 30.0,
+      "datumOffsetM": 0.0
+    },
+    "notes": [
+      "masked_dsm: {\"bridgePct\": 10.7, \"bridgeShapes\": 183, \"buildingPct\": 51.3, \"buildings\": 910, \"landcover\": true, \"maxRemovalM\": 25.7, \"outsideFilePct\": 63.1, \"pixels\": 9256, \"removedPct\": 69.7, \"treePct\": 23.2, \"waterPct\": 23.2}"
+    ]
+  },
+  "filmRoad": {
+    "source": "Copernicus GLO-30 DSM, masked (Overture buildings +3 m, WorldCover trees, bridge decks; opening + Laplacian fill)",
+    "reverse": false,
+    "reference": "location-16-41.json",
+    "medianErrorM": 2.74,
+    "p95ErrorM": 8.11,
+    "maxGapM": 74,
+    "lapWeight": 1.0,
+    "referenceSpanM": 5.2,
+    "rawSpanM": 5.1,
+    "spanM": 5.2,
+    "maxAdjustmentM": 0.61,
+    "expectReverse": false,
+    "landVertexFixes": 0,
+    "meshes": [
+      "Permanent_Singapore_Landmark_HotelTowers",
+      "Permanent_Singapore_Landmark_RoofPark",
+      "Permanent_Singapore_Landmark_BridgeArches",
+      "Temporary_Singapore_DeckBarriers",
+      "Temporary_Singapore_DeckCatchFences",
+      "Permanent_Singapore_Landmark_Steel",
+      "Permanent_Singapore_Landmark_Accent",
+      "Permanent_Singapore_Landmark_Glass",
+      "Permanent_Track_Asphalt",
+      "Permanent_Track_WhiteLines",
+      "Permanent_Track_StartGrid",
+      "Permanent_Track_PitLane",
+      "Permanent_Track_PitWall",
+      "Permanent_Track_Kerbs_A",
+      "Permanent_Track_Kerbs_B",
+      "Permanent_Track_Drainage",
+      "Permanent_Water",
+      "Permanent_Roofs",
+      "Temporary_Track_Barriers_Concrete",
+      "Temporary_Track_Tecpro",
+      "Temporary_Track_CatchFences",
+      "Temporary_Track_Sponsors",
+      "Temporary_Track_StartGantry",
+      "Temporary_Track_StartLights",
+      "Temporary_Grandstands",
+      "Temporary_Cranes_TVTowers",
+      "Permanent_Buildings_BelleEpoque",
+      "Permanent_Buildings_Riviera",
+      "Permanent_Buildings_Tower",
+      "Permanent_Buildings_Subtropical",
+      "Permanent_Buildings_Paddock",
+      "Permanent_Buildings_NightTower",
+      "Permanent_Buildings_Industrial",
+      "Permanent_Overpasses",
+      "Permanent_TrackDecks",
+      "Shoulder_Singapore",
+      "Land_Singapore",
+      "Detail_Singapore"
+    ],
+    "pitMerge": {
+      "stations": 41,
+      "taper": 25,
+      "maxHeightAdjustmentM": 1.8097
+    },
+    "bridges": 0,
+    "instances": 2121,
+    "hism": {
+      "count": 494,
+      "mode": "ground",
+      "seated": 494,
+      "maxAdjustmentM": 3.818,
+      "sourceSHA256": "ca56c50ead71a4f880043c4306a7d66972bae720bf2f822ddaf7ec5b72504561"
+    },
+    "water": {
+      "bodies": 9,
+      "shifted": 8,
+      "kept": 1
+    },
+    "rigid": {
+      "building": {
+        "clusters": 769,
+        "maxExtentM": 485.8
+      },
+      "structure": {
+        "clusters": 17,
+        "maxExtentM": 297.8
+      }
+    },
+    "detail": {
+      "pieces": 25159,
+      "attached": 25150
+    },
+    "bank": true
+  }
+}

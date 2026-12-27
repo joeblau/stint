@@ -1,0 +1,21 @@
+.value { display: inline-block; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.toolbar { position: relative; pointer-events: auto; }
+.toolbar .toggle {
+  padding: 0;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: #18191ec4; color: #fff; border: 1px solid #fff3; backdrop-filter: blur(14px); cursor: pointer;
+}
+.toolbar .toggle[data-playing=true] { color: #e10600; }
+.toolbar .toggle svg { width: 19px; height: 19px; }
+.menu, .alert {
+  border-radius: 16px; background: #18191ef5; border: 1px solid #fff3; color: #fff;
+  box-shadow: 0 12px 50px #0007; overflow-wrap: anywhere;
+}
+.menu { position: absolute; left: -65px; bottom: calc(100% + 8px); width: min(225px, 74vw); padding: 6px; z-index: 3; }
+.menu .item { width: 100%; height: auto; font-size: 13px; white-space: normal; text-align: left; min-height: 40px; padding: 9px; border-radius: 10px; }
+.menu .item:hover, .alert button:hover { background: #ffffff1c; }
+.alert { max-width: min(390px, 90vw); margin: auto; padding: 20px; font-size: 14px; }
+.alert h2 { font-size: 18px; }
+.alert p { line-height: 1.45; margin: 12px 0 16px; color: #e4e6eb; }
+.alert button { width: 100%; background: #ffffff14; padding: 12px; border-radius: 10px; font-size: 14px; }
+.alert::backdrop { background: #05060a80; backdrop-filter: blur(8px); }
